@@ -2,24 +2,15 @@ import { useI18n } from "../i18n";
 import { Mark } from "./Nav";
 
 export default function About() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const a = t.about;
-  const [qo, qc] = lang === "fr" ? ["« ", " »"] : lang === "de" ? ["„", "“"] : ["“", "”"];
   return (
     <section id="a-propos" className="cv scroll-mt-24 overflow-hidden py-24 sm:py-32" style={{ background: "var(--bg-2)" }} aria-labelledby="about-heading">
       <div className="wrap">
         <h2 id="about-heading" className="h2 max-w-4xl" data-reveal="rise">
           {a.title}
         </h2>
-        <blockquote className="mt-10 max-w-4xl font-display text-[clamp(1.75rem,3.4vw,3rem)] italic leading-[1.12]" style={{ color: "var(--ink-2)" }} data-reveal="rise">
-          <span aria-hidden="true" style={{ color: "var(--iris-ink)" }}>
-            {qo}
-          </span>
-          {a.quote}
-          <span aria-hidden="true" style={{ color: "var(--iris-ink)" }}>
-            {qc}
-          </span>
-        </blockquote>
+        
 
         <div className="mt-16 grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5" data-reveal="rise">

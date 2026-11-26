@@ -29,18 +29,6 @@ export const PROJECTS: Project[] = [
     tech: [],
   },
   {
-    slug: "pizzabelle",
-    name: "Pizza'Belle",
-    href: "https://pizzabelle-saint-paul.vercel.app/",
-    external: true,
-    example: false,
-    mockup: true,
-    copy: "pizza",
-    image: "/projets/pizzabelle.webp",
-    mobile: "/projets/pizzabelle-m.webp",
-    tech: [],
-  },
-  {
     slug: "nexus",
     name: "NEXUS",
     href: "https://nexus-multitools.nexus-multitools.workers.dev/",

@@ -1,10 +1,8 @@
 import Layout from "../components/Layout";
 import Hero from "../components/Hero";
 import Projects from "../components/Projects";
-import Method from "../components/Method";
 import Offers from "../components/Offers";
 import About from "../components/About";
-import Capabilities from "../components/Capabilities";
 import Why from "../components/Why";
 import Faq from "../components/Faq";
 import ContactCTA from "../components/ContactCTA";
@@ -18,10 +16,8 @@ export default function Home() {
     <Layout>
       <Hero />
       <Projects />
-      <Capabilities />
       <Why />
       <Offers />
-      <Method />
       <About />
       <Faq />
       <ContactCTA />

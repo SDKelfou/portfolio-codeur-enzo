@@ -15,9 +15,6 @@ export default function Why() {
         <h2 id="why-heading" className="font-display max-w-5xl text-[clamp(3rem,7.6vw,7rem)] leading-[0.92] tracking-[-0.03em]" data-reveal="rise">
           {w.title}
         </h2>
-        <p className="muted mt-8 max-w-2xl text-lg" data-reveal="rise" style={{ ["--i" as string]: 1 }}>
-          {w.intro}
-        </p>
         <div className="why-split mt-16">
           {sides.map(({ key, data, featured }) => (
             <article key={key} className="why-side" data-featured={featured} data-reveal="rise">

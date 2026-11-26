@@ -131,7 +131,6 @@ ${fr.offers.note}
 
 ## Réalisations / Work
 - LEOS Export Consulting (${fr.work.inProgress}) — ${fr.work.leos.text} (https://leos-export-consulting.vercel.app/)
-- Pizza'Belle (${fr.work.mockup}) — ${fr.work.pizza.text} (https://pizzabelle-saint-paul.vercel.app/)
 - NEXUS — ${fr.work.items[0].text} (https://nexus-multitools.nexus-multitools.workers.dev/)
 - Café Mistral — ${fr.work.items[1].text} (${SITE}/exemples/cafe-mistral/)
 - Atelier Lune — ${fr.work.items[2].text} (${SITE}/exemples/atelier-lune/)

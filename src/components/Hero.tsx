@@ -2,31 +2,37 @@ import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as RPointerEvent } from "react";
 import { ArrowRight, Check, Lock } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
-import LiveTiming from "./LiveTiming";
 import TLink from "./TLink";
 
-const STEPS = 6;
-const STEP_MS = 820;
-const HOLD_MS = 2300;
-const RESET_MS = 420;
-
-const CURSORS: [number, number, number, number][] = [
-  [46, 46, 82, 78],
-  [34, 9, 86, 72],
-  [44, 33, 74, 12],
-  [76, 40, 58, 28],
-  [17, 63, 66, 46],
-  [52, 84, 24, 86],
-  [86, 93, 70, 80],
+const SITES = [
+  { url: "leos-export-consulting.vercel.app", img: "/projets/leos-export-hd.webp" },
+  { url: "nexus-multitools.workers.dev", img: "/projets/nexus-hd.webp" },
+  { url: "enzo.dev/exemples/cafe-mistral", img: "/projets/cafe-mistral-hd.webp" },
+  { url: "enzo.dev/exemples/atelier-lune", img: "/projets/atelier-lune-hd.webp" },
 ];
 
-function Cursor({ x, y, color, label, dark }: { x: number; y: number; color: string; label: string; dark?: boolean }) {
+const REGIONS: [number, number, number, number][] = [
+  [0, 0, 100, 11],
+  [0, 11, 53, 40],
+  [53, 11, 47, 52],
+  [0, 51, 53, 24],
+  [0, 63, 100, 37],
+];
+
+const STEPS = REGIONS.length + 1;
+const STEP_MS = 900;
+const HOLD_MS = 2600;
+const RESET_MS = 450;
+
+const center = (r: [number, number, number, number]) => [r[0] + r[2] * 0.62, r[1] + r[3] * 0.55] as const;
+
+function Cursor({ x, y, color, label }: { x: number; y: number; color: string; label: string }) {
   return (
     <div className="mock-cursor" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">
       <svg width="20" height="22" viewBox="0 0 20 22">
         <path d="M2 1.5 17.5 11l-7 1.6L7 20Z" fill={color} stroke="#24222d" strokeWidth="1.6" strokeLinejoin="round" />
       </svg>
-      <span style={{ background: color, color: dark ? "#fff" : "#24222d" }}>{label}</span>
+      <span style={{ background: color, color: "#24222d" }}>{label}</span>
     </div>
   );
 }
@@ -67,6 +73,10 @@ export default function Hero() {
     let timer = 0;
     let visible = true;
     let paused = false;
+    const preload = (i: number) => {
+      const img = new Image();
+      img.src = SITES[i % SITES.length].img;
+    };
     const tick = () => {
       if (!visible || document.hidden) {
         paused = true;
@@ -75,16 +85,17 @@ export default function Hero() {
       if (s < STEPS) {
         s += 1;
         setStep(s);
+        if (s === 2) preload(v + 1);
         timer = window.setTimeout(tick, s === STEPS ? HOLD_MS : STEP_MS);
       } else {
         setResetting(true);
         timer = window.setTimeout(() => {
           s = 0;
-          v = (v + 1) % b.sites.length;
+          v = (v + 1) % SITES.length;
           setSite(v);
           setStep(0);
           setResetting(false);
-          timer = window.setTimeout(tick, 500);
+          timer = window.setTimeout(tick, 450);
         }, RESET_MS);
       }
     };
@@ -101,18 +112,19 @@ export default function Hero() {
     const el = document.querySelector(".mock");
     if (el) io.observe(el);
     document.addEventListener("visibilitychange", resume);
-    timer = window.setTimeout(tick, 450);
+    timer = window.setTimeout(tick, 500);
     return () => {
       window.clearTimeout(timer);
       io.disconnect();
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [b.sites.length]);
+  }, []);
 
-  const s = b.sites[site];
-  const built = (n: number) => (step >= n && !resetting ? " is-built" : "");
-  const activeCls = (n: number) => (step === n && step < STEPS ? " is-active" : "");
-  const [ex, ey, yx, yy] = CURSORS[resetting ? 0 : step];
+  const s = SITES[site];
+  const live = step >= STEPS && !resetting;
+  const activeIndex = !resetting && step >= 1 && step <= REGIONS.length ? step - 1 : -1;
+  const target = activeIndex >= 0 ? center(REGIONS[activeIndex]) : live ? ([86, 90] as const) : ([48, 48] as const);
+  const other = activeIndex >= 0 ? center(REGIONS[(activeIndex + 2) % REGIONS.length]) : ([72, 78] as const);
 
   return (
     <section className="relative overflow-x-clip" aria-labelledby="hero-heading" onPointerMove={tilt} onPointerLeave={untilt}>
@@ -137,13 +149,6 @@ export default function Hero() {
               {h.ctaWork}
             </TLink>
           </div>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.8125rem]" style={{ color: "var(--ink-3)" }}>
-            <span className="font-semibold" style={{ color: "var(--ink)" }}>
-              {h.by}
-            </span>
-            <span>{h.reply}</span>
-            <LiveTiming />
-          </div>
         </div>
 
         <div className="mock-stage lg:col-span-6 xl:col-span-5" ref={stageRef}>
@@ -159,59 +164,49 @@ export default function Hero() {
                 {s.url}
               </span>
             </div>
-            <div className={`mock-canvas v${site}`} aria-hidden="true">
-              <div className={`blk blk-nav${built(1)}${activeCls(1)}`} data-tag={b.steps[0]}>
-                <span className="logo">
-                  <i /> {s.brand}
-                </span>
-                <span className="links">
-                  {s.nav.map((n) => (
-                    <span key={n}>{n}</span>
-                  ))}
-                </span>
-              </div>
-              <div className={`blk blk-title${built(2)}${activeCls(2)}`} data-tag={b.steps[1]}>
-                {s.title}
-              </div>
-              <div className={`blk blk-photo${built(3)}${activeCls(3)}`} data-tag={b.steps[2]}>
-                <span className="sun" />
-                <span className="loaf l1" />
-                <span className="loaf l2" />
-                <span className="loaf l3" />
-              </div>
-              <div className={`blk blk-cta${built(4)}${activeCls(4)}`} data-tag={b.steps[3]}>
-                <span className="sub">{s.sub}</span>
-                <span className="btn-mock">{s.cta}</span>
-                <span className="stars">★★★★★</span>
-              </div>
-              <div className={`blk blk-cards${built(5)}${activeCls(5)}`} data-tag={b.steps[4]}>
-                {s.cards.map((c, i) => (
-                  <span key={c} className="card">
-                    <i className={`ic ic${i}`} />
-                    {c}
-                  </span>
-                ))}
-              </div>
-              <div className={`mock-toast${built(6)}`}>
+            <div className="mock-canvas shot-canvas" aria-hidden="true">
+              {REGIONS.map((r, i) => (
+                <div
+                  key={`${site}-${i}`}
+                  className={`shot${step >= i + 1 && !resetting ? " is-built" : ""}`}
+                  style={{
+                    backgroundImage: `url(${s.img})`,
+                    clipPath: `inset(${r[1]}% ${100 - r[0] - r[2]}% ${100 - r[1] - r[3]}% ${r[0]}% round 6px)`,
+                  }}
+                />
+              ))}
+              <div className={`shot shot-full${live ? " is-built" : ""}`} style={{ backgroundImage: `url(${s.img})` }} />
+              {activeIndex >= 0 && (
+                <div
+                  className="shot-frame"
+                  data-tag={b.steps[activeIndex]}
+                  style={{
+                    left: `${REGIONS[activeIndex][0]}%`,
+                    top: `${REGIONS[activeIndex][1]}%`,
+                    width: `${REGIONS[activeIndex][2]}%`,
+                    height: `${REGIONS[activeIndex][3]}%`,
+                  }}
+                />
+              )}
+              <div className={`mock-toast${live ? " is-built" : ""}`}>
                 <Check size={14} />
                 {b.live}
               </div>
               {!reduced && (
                 <>
-                  <Cursor x={ex} y={ey} color="#fff010" label="Enzo" />
-                  <Cursor x={yx} y={yy} color="#a99bcf" label={b.you} />
+                  <Cursor x={target[0]} y={target[1]} color="#fff010" label="Enzo" />
+                  <Cursor x={other[0]} y={other[1]} color="#c4b1f5" label={b.you} />
                 </>
               )}
             </div>
           </figure>
           <ol className="mock-rail" aria-hidden="true">
             {b.steps.map((st, i) => (
-              <li key={st} data-on={step >= i + 1 && !resetting} data-current={step === i + 1 && !resetting}>
+              <li key={st} data-on={step >= i + 1 && !resetting} data-current={(activeIndex === i || (live && i === b.steps.length - 1)) && !resetting}>
                 {st}
               </li>
             ))}
           </ol>
-          <p className="meta mt-2 text-center">{b.note}</p>
         </div>
       </div>
     </section>
