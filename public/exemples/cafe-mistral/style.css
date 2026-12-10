@@ -5,7 +5,7 @@
   --creme: #f7ecd2;
   --papier: #fffaf0;
   --orange: #e8743b;
-  --terre: #c4582f;
+  --terre: #923716;
   --lavande: #8e9be0;
   --bleu: #4a5aa8;
   --nuit: #2f2a55;
@@ -261,3 +261,5 @@ address { font-size: clamp(1.2rem, 1.8vw, 1.6rem); line-height: 1.45; margin: 20
 .soir .moment { background: rgba(255,250,240,.2); }
 .soir .moment { color: var(--papier); }
 .moment[aria-pressed="false"] span:first-child, .moment[aria-pressed="true"] span:last-child { color: var(--nuit); }
+.ardoise small { font-size: .8rem; }
+@media (max-width: 700px) { .eyebrow { font-size: .8rem; } .top .brand, .foot a { display: inline-flex; align-items: center; min-height: 44px; } }

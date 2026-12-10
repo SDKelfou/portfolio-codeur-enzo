@@ -761,3 +761,6 @@ h1 em {
 [data-f="peche"] { --c: #ff6a3d; }
 [data-f="yuzu"] { --c: #f6c800; }
 [data-f="cerise"] { --c: #c8173f; }
+.price strong { color: #c2401a; }
+.stepper button { min-width: 44px; min-height: 44px; }
+@media (max-width: 700px) { .top nav a, .logo { display: inline-flex; align-items: center; min-height: 44px; } }

@@ -10,7 +10,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Referenzen — Enzo, Webentwickler",
-      description: "LEOS Export Consulting, NEXUS und sieben Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral und Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS und elf Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil und Dix œuvres rouges.",
     },
     contact: {
       title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
@@ -90,7 +90,7 @@ const de: Dict = {
     ringHint: "Ziehen zum Blättern · klicken zum Öffnen",
     ringMockup: "Entwurf",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und sieben Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und elf Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     legendLabel: "Legende der Kennzeichnungen",
     kinds: {"client": "Echter Kunde", "soft": "Eigene Software", "demo": "Demo · fiktiver Betrieb"},
     roleLabel: "Meine Rolle",
@@ -155,6 +155,30 @@ const de: Dict = {
         text: "Poolbauer: echtes 3D-Wasser, das unter dem Finger Wellen schlägt, und ein Simulator, der das Becken zeichnet und den Preis live nach Form, Größe und Optionen berechnet.",
         role: "WebGL-Wasser-Shader, Simulator, Code",
         gain: "Ein glaubwürdiger Preis in 30 Sekunden und bereits qualifizierte Anfragen.",
+      },
+      {
+        type: "Website · Uhrmacherei",
+        text: "Eine Luxusuhr in echtem 3D: Das Gehäuse dreht sich beim Scrollen, wendet sich, um das Uhrwerk zu zeigen, und wechselt zwischen zwei Editionen, Roségold oder schwarzer Stahl.",
+        role: "3D-Modell, WebGL, Art Direction",
+        gain: "Das Produkt lässt sich wie im Laden in die Hand nehmen, schon vor dem Termin.",
+      },
+      {
+        type: "Lokalradio",
+        text: "Freies Radio: echter Klang, im Browser erzeugt, ein Senderknopf zum Drehen, animierter Equalizer und ein Tagesprogramm, das der Uhrzeit folgt.",
+        role: "Audiosynthese, Design, Code",
+        gain: "Man hört zu, bevor man liest, und weiß, was gerade läuft.",
+      },
+      {
+        type: "Galerie · Ausstellung",
+        text: "Eine imaginäre Ausstellung mit zehn roten Gemälden aus der Gemeinfreiheit: editoriales Layout, und der Rotanteil jedes Werks wird live Pixel für Pixel gemessen.",
+        role: "Art Direction, Layout, Code",
+        gain: "Eine Ausstellung, die Lust auf einen Besuch macht, mit Quellenangabe für jedes Bild.",
+      },
+      {
+        type: "Kletterhalle",
+        text: "Kletterhalle: Kletterer steigen auf, während man nach unten scrollt, eine Wand, deren Routen je nach Niveau aufleuchten, klare Preise und Kurse.",
+        role: "Animierte Illustration, Design, Code",
+        gain: "In zehn Sekunden weiß man, welche Route passt und was die erste Session kostet.",
       },
     ],
   },

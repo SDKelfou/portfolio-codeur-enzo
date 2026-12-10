@@ -124,3 +124,6 @@ input[type="range"] { width: 100%; height: 30px; accent-color: var(--fond); curs
   html { scroll-behavior: auto; }
   .hero > * { animation: none; }
 }
+.kick { color: #b23a20; }
+.top a { display: inline-flex; align-items: center; min-height: 44px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; }

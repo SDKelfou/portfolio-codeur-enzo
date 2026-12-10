@@ -630,3 +630,6 @@ tbody th {
 .pick:hover .card img {
   transform: scale(1.05) translateY(-4px);
 }
+.swatches button { width: 2.75rem; height: 2.75rem; }
+.hint { font-size: .8rem; }
+@media (max-width: 600px) { table { min-width: 0; font-size: .88rem; } th, td { padding-left: .35rem; padding-right: .35rem; } .top a { display: inline-flex; align-items: center; min-height: 44px; } }

@@ -10,7 +10,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Trabalhos — Enzo, programador web",
-      description: "LEOS Export Consulting, NEXUS e sete demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral e Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS e onze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil e Dix œuvres rouges.",
     },
     contact: {
       title: "Contacto e orçamento gratuito — Enzo, programador web",
@@ -90,7 +90,7 @@ const pt: Dict = {
     ringHint: "Arraste para explorar · clique para abrir",
     ringMockup: "Maquete",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e sete demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e onze demos. Cada projeto está identificado pelo que é.",
     legendLabel: "Legenda das etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software próprio", "demo": "Demo · negócio fictício"},
     roleLabel: "O meu papel",
@@ -155,6 +155,30 @@ const pt: Dict = {
         text: "Construtor de piscinas: água 3D real que ondula sob o dedo e um simulador que desenha a piscina e calcula o preço ao vivo conforme forma, tamanho e opções.",
         role: "Shader de água WebGL, simulador, código",
         gain: "Um preço credível em 30 segundos e pedidos de orçamento já qualificados.",
+      },
+      {
+        type: "Site institucional · relojoaria",
+        text: "Um relógio de luxo em 3D real: a caixa gira com o scroll, vira para mostrar o mecanismo e alterna entre duas edições, ouro rosa ou aço preto.",
+        role: "Modelo 3D, WebGL, direção de arte",
+        gain: "O produto manuseia-se como na loja, antes mesmo da marcação.",
+      },
+      {
+        type: "Rádio local",
+        text: "Rádio associativa: som real gerado no navegador, um botão que se roda de estação em estação, equalizador animado e grelha do dia em direto.",
+        role: "Síntese de áudio, design, código",
+        gain: "Ouve-se antes de ler, e sabe-se o que está a dar agora.",
+      },
+      {
+        type: "Galeria · exposição",
+        text: "Exposição imaginária de dez quadros vermelhos do domínio público: paginação editorial e a parte de vermelho de cada obra medida píxel a píxel.",
+        role: "Direção de arte, paginação, código",
+        gain: "Uma exposição que dá vontade de reservar, com a fonte de cada imagem citada.",
+      },
+      {
+        type: "Ginásio de escalada",
+        text: "Ginásio de escalada: escaladores sobem enquanto se desce a página, uma parede cujas vias se acendem conforme o nível, preços e aulas claros.",
+        role: "Ilustração animada, design, código",
+        gain: "Em dez segundos sabe-se que via serve e quanto custa a primeira sessão.",
       },
     ],
   },

@@ -8,7 +8,7 @@ const fr = {
   pages: {
     work: {
       title: "Réalisations — Enzo, développeur web",
-      description: "LEOS Export Consulting, NEXUS, et sept démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral et Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS, et onze démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil et Dix œuvres rouges.",
     },
     contact: {
       title: "Contact et devis gratuit — Enzo, développeur web",
@@ -96,7 +96,7 @@ const fr = {
     ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
     ringMockup: "Maquette",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et sept démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et onze démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",
     kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},
     roleLabel: "Mon rôle",
@@ -161,6 +161,30 @@ const fr = {
         text: "Pisciniste : vraie eau en 3D qui ondule sous le doigt, et simulateur qui dessine le bassin et chiffre le projet en direct selon la forme, la taille et les options.",
         role: "Shader d'eau WebGL, simulateur, code",
         gain: "Un prix crédible en 30 secondes, et des demandes de devis déjà qualifiées.",
+      },
+      {
+        type: "Site vitrine · horlogerie",
+        text: "Montre de luxe en vraie 3D : le boîtier tourne au fil du scroll, on retourne la montre pour voir le mouvement, et on bascule entre deux éditions, or rose ou acier noir.",
+        role: "Modèle 3D, WebGL, direction artistique",
+        gain: "Le produit se manipule comme en boutique, avant même le rendez-vous.",
+      },
+      {
+        type: "Radio locale",
+        text: "Radio associative : un vrai son généré dans le navigateur, un bouton qu'on tourne d'une station à l'autre, égaliseur animé et grille du jour qui suit l'heure.",
+        role: "Synthèse audio, design, code",
+        gain: "On écoute avant même de lire, et on sait ce qui passe en ce moment.",
+      },
+      {
+        type: "Galerie · exposition",
+        text: "Exposition imaginaire de dix tableaux rouges du domaine public : mise en page éditoriale, et la part de rouge de chaque œuvre mesurée pixel par pixel en direct.",
+        role: "Direction artistique, mise en page, code",
+        gain: "Une expo qui donne envie de réserver, avec les sources de chaque image citées.",
+      },
+      {
+        type: "Salle d'escalade",
+        text: "Salle d'escalade : des grimpeurs montent pendant qu'on descend la page, un mur dont les voies s'allument selon son niveau, tarifs et cours lisibles.",
+        role: "Illustration animée, design, code",
+        gain: "On sait en dix secondes quelle voie est faite pour soi et combien coûte la première séance.",
       },
     ],
   },

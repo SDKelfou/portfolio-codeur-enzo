@@ -3,7 +3,7 @@
   --sable: #f3e2c2;
   --peche: #f6a234;
   --corail: #e85b4d;
-  --vert: #4f7d2f;
+  --vert: #3f6a22;
   --prune: #3d2340;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -109,3 +109,7 @@ h3 { font: italic 600 1.4rem var(--serif); margin-bottom: 14px; }
   .fr, .chips li, .toast { animation: none; }
   html { scroll-behavior: auto; }
 }
+.km, .b-price { color: color-mix(in oklab, var(--c) 55%, #2a1a0a); }
+.feat .b-price { color: #ffb19f; }
+.cart b { background: #c4471f; }
+.cart, .foot a { display: inline-flex; align-items: center; min-height: 44px; }

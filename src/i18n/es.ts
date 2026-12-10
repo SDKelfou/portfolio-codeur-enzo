@@ -10,7 +10,7 @@ const es: Dict = {
   pages: {
     work: {
       title: "Proyectos — Enzo, desarrollador web",
-      description: "LEOS Export Consulting, NEXUS y siete demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral y Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS y once demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil y Dix œuvres rouges.",
     },
     contact: {
       title: "Contacto y presupuesto gratuito — Enzo, desarrollador web",
@@ -90,7 +90,7 @@ const es: Dict = {
     ringHint: "Desliza para explorar · haz clic para abrir",
     ringMockup: "Maqueta",
     filterAll: "Todo",
-    lead: "Un cliente real, un software propio y siete demos. Cada proyecto lleva la etiqueta de lo que es.",
+    lead: "Un cliente real, un software propio y once demos. Cada proyecto lleva la etiqueta de lo que es.",
     legendLabel: "Leyenda de etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software propio", "demo": "Demo · negocio ficticio"},
     roleLabel: "Mi papel",
@@ -155,6 +155,30 @@ const es: Dict = {
         text: "Constructor de piscinas: agua 3D real que ondula bajo el dedo y un simulador que dibuja la piscina y calcula el precio en directo según forma, tamaño y opciones.",
         role: "Shader de agua WebGL, simulador, código",
         gain: "Un precio creíble en 30 segundos y solicitudes de presupuesto ya cualificadas.",
+      },
+      {
+        type: "Web corporativa · relojería",
+        text: "Un reloj de lujo en 3D real: la caja gira al hacer scroll, se da la vuelta para mostrar el movimiento y cambia entre dos ediciones, oro rosa o acero negro.",
+        role: "Modelo 3D, WebGL, dirección de arte",
+        gain: "El producto se manipula como en tienda, antes incluso de la cita.",
+      },
+      {
+        type: "Radio local",
+        text: "Radio asociativa: sonido real generado en el navegador, un dial que se gira de emisora en emisora, ecualizador animado y parrilla del día en directo.",
+        role: "Síntesis de audio, diseño, código",
+        gain: "Escuchas antes de leer y sabes qué suena ahora mismo.",
+      },
+      {
+        type: "Galería · exposición",
+        text: "Exposición imaginaria de diez cuadros rojos de dominio público: maquetación editorial y la proporción de rojo de cada obra medida píxel a píxel.",
+        role: "Dirección de arte, maquetación, código",
+        gain: "Una exposición que invita a reservar, con la fuente de cada imagen citada.",
+      },
+      {
+        type: "Rocódromo",
+        text: "Rocódromo: escaladores que suben mientras bajas la página, un muro cuyas vías se iluminan según tu nivel, precios y clases claros.",
+        role: "Ilustración animada, diseño, código",
+        gain: "En diez segundos sabes qué vía es para ti y cuánto cuesta la primera sesión.",
       },
     ],
   },

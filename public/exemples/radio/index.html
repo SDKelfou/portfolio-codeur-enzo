@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grésil 94.6 · La radio locale qui grésille juste ce qu'il faut</title>
+<meta name="description" content="Grésil, radio locale associative de Valmont sur 94.6 FM. Tournez le bouton, écoutez trois ambiances. Radio imaginaire, site d'exemple.">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="demo">Radio imaginaire · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+<header class="top">
+  <a class="logo" href="#haut">Grésil<span>94.6</span></a>
+  <p class="live"><i aria-hidden="true"></i><span id="onair">À l'antenne</span></p>
+  <nav aria-label="Sections"><a href="#grille">Grille</a><a href="#frequences">Fréquences</a><a href="#antenne">Passer à l'antenne</a></nav>
+</header>
+<main id="haut">
+  <section class="hero">
+    <h1 aria-label="Grésil"><span>GRÉSIL</span></h1>
+    <div class="meta"><p>Radio locale associative</p><p>Valmont et alentours</p><p>Depuis 1984</p><p id="clock">00:00</p></div>
+  </section>
+
+  <section class="tuner" aria-labelledby="t-tuner">
+    <div class="tuner-head">
+      <h2 id="t-tuner">Tournez le bouton.</h2>
+      <p>Trois ambiances sur la bande. Entre les deux, le grésil.</p>
+    </div>
+    <div class="deck">
+      <button class="play" id="play" type="button" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="lbl">Écouter</span></button>
+      <div class="readout"><b id="freq">94.6</b><span>MHz</span><p id="station">Grésil Matin</p></div>
+      <canvas id="eq" aria-hidden="true"></canvas>
+    </div>
+    <div class="band">
+      <div class="scale" id="scale" aria-hidden="true"></div>
+      <div class="needle" id="needle" aria-hidden="true"></div>
+      <input type="range" id="dial" min="88" max="108" step="0.1" value="94.6" aria-label="Fréquence, de 88 à 108 MHz">
+    </div>
+    <p class="sound">Le son est généré dans votre navigateur. Volume modéré, coupez quand vous voulez.</p>
+  </section>
+
+  <section class="grille" id="grille" aria-labelledby="t-grille">
+    <h2 id="t-grille">Aujourd'hui<br>sur l'antenne</h2>
+    <ol id="shows">
+      <li data-h="6"><time>06:00</time><b>Réveil Gravier</b><span>Infos locales, météo, trafic sur la départementale</span></li>
+      <li data-h="9"><time>09:00</time><b>Le Comptoir</b><span>Un invité, un café, une heure de discussion</span></li>
+      <li data-h="12"><time>12:00</time><b>Midi Pile</b><span>Les agendas de la semaine, les marchés, les assos</span></li>
+      <li data-h="14"><time>14:00</time><b>Sieste Sonore</b><span>Deux heures sans parole, que de la musique</span></li>
+      <li data-h="17"><time>17:00</time><b>Retour de Bus</b><span>Les lycéens prennent le micro</span></li>
+      <li data-h="20"><time>20:00</time><b>Grésil Nuit</b><span>Ambient, jazz, et les auditeurs qui appellent</span></li>
+      <li data-h="0"><time>00:00</time><b>Bruits de Fond</b><span>Musique en continu jusqu'au matin</span></li>
+    </ol>
+  </section>
+
+  <section class="freqs" id="frequences" aria-labelledby="t-freqs">
+    <h2 id="t-freqs">Où nous capter</h2>
+    <dl>
+      <div><dt>Valmont</dt><dd>94.6</dd></div>
+      <div><dt>Rochebrune</dt><dd>97.2</dd></div>
+      <div><dt>Plaine du Lauzon</dt><dd>101.8</dd></div>
+      <div><dt>Partout</dt><dd>DAB+</dd></div>
+    </dl>
+  </section>
+
+  <section class="antenne" id="antenne" aria-labelledby="t-antenne">
+    <h2 id="t-antenne">Passer<br>à l'antenne</h2>
+    <form class="form" id="form">
+      <label><span>Votre prénom</span><input name="prenom" autocomplete="given-name" required></label>
+      <label><span>Votre message pour le studio</span><textarea name="msg" rows="3" required></textarea></label>
+      <button type="submit">Envoyer au studio</button>
+      <p class="note" id="note" role="status"></p>
+    </form>
+    <p class="tel">Ou appelez le studio : <a href="tel:+33465719460">04 65 71 94 60</a></p>
+  </section>
+</main>
+<footer class="foot"><p>Grésil est une radio imaginaire. Site d'exemple réalisé par Enzo.</p><a href="/projets">← Retour au portfolio</a></footer>
+<script src="gresil.js"></script>
+</body>
+</html>

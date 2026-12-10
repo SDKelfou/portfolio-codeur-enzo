@@ -10,7 +10,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Projecten — Enzo, webontwikkelaar",
-      description: "LEOS Export Consulting, NEXUS en zeven demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral en Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS en elf demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil en Dix œuvres rouges.",
     },
     contact: {
       title: "Contact en gratis offerte — Enzo, webontwikkelaar",
@@ -90,7 +90,7 @@ const nl: Dict = {
     ringHint: "Sleep om te bladeren · klik om te openen",
     ringMockup: "Ontwerp",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en zeven demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en elf demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",
     kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
     roleLabel: "Mijn rol",
@@ -155,6 +155,30 @@ const nl: Dict = {
         text: "Zwembadbouwer: echt 3D-water dat rimpelt onder je vinger, en een simulator die het bad tekent en de prijs live berekent op vorm, maat en opties.",
         role: "WebGL-watershader, simulator, code",
         gain: "Een geloofwaardige prijs in 30 seconden en offerteaanvragen die al gekwalificeerd zijn.",
+      },
+      {
+        type: "Website · horlogerie",
+        text: "Een luxehorloge in echt 3D: de kast draait mee met het scrollen, keert om om het uurwerk te tonen en wisselt tussen twee edities, roségoud of zwart staal.",
+        role: "3D-model, WebGL, art direction",
+        gain: "Je bekijkt het product als in de winkel, nog voor de afspraak.",
+      },
+      {
+        type: "Lokale radio",
+        text: "Vrije radio: echt geluid gemaakt in de browser, een knop om van zender naar zender te draaien, bewegende equalizer en een dagprogramma dat de klok volgt.",
+        role: "Audiosynthese, design, code",
+        gain: "Je luistert voordat je leest, en weet wat er nu speelt.",
+      },
+      {
+        type: "Galerie · tentoonstelling",
+        text: "Een denkbeeldige tentoonstelling van tien rode schilderijen uit het publiek domein: redactionele opmaak, en het aandeel rood van elk werk live per pixel gemeten.",
+        role: "Art direction, opmaak, code",
+        gain: "Een expositie die zin geeft om te boeken, met de bron van elk beeld vermeld.",
+      },
+      {
+        type: "Klimhal",
+        text: "Klimhal: klimmers gaan omhoog terwijl jij naar beneden scrolt, een wand waarvan de routes oplichten per niveau, duidelijke prijzen en lessen.",
+        role: "Geanimeerde illustratie, design, code",
+        gain: "In tien seconden weet je welke route bij je past en wat de eerste sessie kost.",
       },
     ],
   },

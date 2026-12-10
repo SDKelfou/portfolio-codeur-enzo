@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurèle · Pétale 38, or rose et laque noire</title>
+<meta name="description" content="Pétale 38, montre automatique en or rose de la manufacture Aurèle, en deux éditions : Aube et Minuit. Maison imaginaire, site d'exemple.">
+<meta name="theme-color" content="#0b0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-v="aube">
+<canvas id="gl" aria-hidden="true"></canvas>
+<p class="demo">Maison imaginaire · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+<header class="top">
+  <a class="mark" href="#haut">Aurèle</a>
+  <nav aria-label="Sections"><a href="#boitier">Boîtier</a><a href="#cadran">Cadran</a><a href="#mouvement">Mouvement</a><a href="#editions">Éditions</a></nav>
+  <a class="rdv" href="#rendez-vous">Rendez-vous</a>
+</header>
+<main id="haut">
+  <section class="ch intro" data-k>
+    <p class="ref">Réf. 38.P — Série de cent vingt</p>
+    <h1><span>Pétale</span><em>trente-huit</em></h1>
+    <p class="lede">Or rose dix-huit carats, laque noire, et le battement régulier d'un cœur mécanique. Elle donne l'heure de Valmont, à la seconde près.</p>
+    <p class="clock"><span>Valmont</span><b id="now">00:00:00</b></p>
+    <p class="hint">Glissez pour la faire tourner</p>
+  </section>
+  <section class="ch right" id="boitier" data-k>
+    <p class="num">I — Le boîtier</p>
+    <h2>Trente-huit millimètres, pas un de plus.</h2>
+    <p>Or rose poli miroir sur la lunette, satiné sur les flancs. Neuf millimètres d'épaisseur pour glisser sous une manchette. La couronne porte un cabochon de spinelle rose.</p>
+  </section>
+  <section class="ch" id="cadran" data-k>
+    <p class="num">II — Le cadran</p>
+    <h2>Onze couches de laque.</h2>
+    <p>Poncées à la main entre chaque passage, jusqu'à ce noir profond qui reflète la pièce. Les index sont appliqués un à un ; la trotteuse est teintée d'un rose plus vif, comme une signature.</p>
+  </section>
+  <section class="ch right" id="mouvement" data-k>
+    <p class="num">III — Le mouvement</p>
+    <h2>Un cœur qui se voit.</h2>
+    <p>Calibre A-21 à remontage automatique, quarante-deux heures de réserve. Par le fond saphir : les côtes de Genève, les rubis, et le rotor en or qui tourne à chaque geste.</p>
+  </section>
+  <section class="ch editions" id="editions" data-k>
+    <p class="num">IV — Deux éditions</p>
+    <div class="vs" role="group" aria-label="Choisir l'édition">
+      <button type="button" data-v="aube" aria-pressed="true"><i class="sw sw-a" aria-hidden="true"></i><b>Aube</b><span>Or rose, laque noire, veau rose</span></button>
+      <button type="button" data-v="minuit" aria-pressed="false"><i class="sw sw-m" aria-hidden="true"></i><b>Minuit</b><span>Acier noir, laque rose, veau noir</span></button>
+    </div>
+  </section>
+
+  <section class="specs" aria-labelledby="t-specs">
+    <h2 id="t-specs">Caractéristiques</h2>
+    <dl>
+      <div><dt>Boîtier</dt><dd>Or rose 18 carats ou acier noir, 38 × 9 mm</dd></div>
+      <div><dt>Cadran</dt><dd>Laque noire ou rose, index appliqués</dd></div>
+      <div><dt>Mouvement</dt><dd>Calibre A-21, automatique, 28 800 alt/h</dd></div>
+      <div><dt>Réserve</dt><dd>42 heures</dd></div>
+      <div><dt>Verre</dt><dd>Saphir bombé antireflet, fond saphir</dd></div>
+      <div><dt>Couronne</dt><dd>Cabochon de spinelle rose</dd></div>
+      <div><dt>Bracelet</dt><dd>Veau, boucle ardillon assortie</dd></div>
+      <div><dt>Série</dt><dd>120 exemplaires numérotés par édition</dd></div>
+    </dl>
+  </section>
+
+  <section class="rdv-s" id="rendez-vous" aria-labelledby="t-rdv">
+    <p class="kick">Salon de la rue des Horlogers, Valmont</p>
+    <h2 id="t-rdv">Elle ne s'achète pas en ligne.<br><em>Elle s'essaie.</em></h2>
+    <p class="price">Aube, 14 800 € · Minuit, 9 600 €</p>
+    <form class="form" id="form">
+      <label><span>Votre nom</span><input name="nom" autocomplete="name" required></label>
+      <label><span>Jour souhaité</span><input name="jour" type="date" required></label>
+      <button type="submit">Demander un rendez-vous</button>
+      <p class="note" id="note" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer class="foot">
+  <p>Aurèle est une maison imaginaire. Site d'exemple réalisé par Enzo, aucune montre n'est vendue.</p>
+  <a href="/projets">← Retour au portfolio</a>
+</footer>
+<script src="aurele.js" defer></script>
+</body>
+</html>

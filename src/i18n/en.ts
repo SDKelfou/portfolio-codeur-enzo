@@ -10,7 +10,7 @@ const en: Dict = {
   pages: {
     work: {
       title: "Work — Enzo, web developer",
-      description: "LEOS Export Consulting, NEXUS, and seven demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral and Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS, and eleven demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil and Dix œuvres rouges.",
     },
     contact: {
       title: "Contact and free quote — Enzo, web developer",
@@ -90,7 +90,7 @@ const en: Dict = {
     ringHint: "Drag to browse · click to open",
     ringMockup: "Mockup",
     filterAll: "All",
-    lead: "One real client, one in-house software and seven demos. Every project is labelled for what it is.",
+    lead: "One real client, one in-house software and eleven demos. Every project is labelled for what it is.",
     legendLabel: "Label legend",
     kinds: {"client": "Real client", "soft": "In-house software", "demo": "Demo · fictional business"},
     roleLabel: "My role",
@@ -155,6 +155,30 @@ const en: Dict = {
         text: "Pool builder: real 3D water that ripples under your finger, and a simulator that draws the pool and prices the project live by shape, size and options.",
         role: "WebGL water shader, simulator, code",
         gain: "A credible price in 30 seconds, and quote requests that arrive pre-qualified.",
+      },
+      {
+        type: "Showcase site · watchmaking",
+        text: "A luxury watch in real 3D: the case turns as you scroll, flips over to show the movement, and switches between two editions, rose gold or black steel.",
+        role: "3D model, WebGL, art direction",
+        gain: "The product handles like it would in store, before the appointment.",
+      },
+      {
+        type: "Local radio",
+        text: "Community radio: real sound generated in the browser, a dial you turn from station to station, animated equaliser and a live daily schedule.",
+        role: "Audio synthesis, design, code",
+        gain: "You listen before you read, and you know what's on right now.",
+      },
+      {
+        type: "Gallery · exhibition",
+        text: "An imaginary show of ten public-domain red paintings: editorial layout, with each work's share of red measured pixel by pixel, live.",
+        role: "Art direction, layout, code",
+        gain: "An exhibition that makes you want to book, with every image source credited.",
+      },
+      {
+        type: "Climbing gym",
+        text: "Climbing gym: climbers go up as you scroll down, a wall whose routes light up for your level, clear prices and lessons.",
+        role: "Animated illustration, design, code",
+        gain: "In ten seconds you know which route suits you and what the first session costs.",
       },
     ],
   },
