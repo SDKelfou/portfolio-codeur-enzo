@@ -158,7 +158,7 @@ const pt: Dict = {
       },
       {
         type: "Site institucional · relojoaria",
-        text: "Um relógio de luxo em 3D real: a caixa gira com o scroll, vira para mostrar o mecanismo e alterna entre duas edições, ouro rosa ou aço preto.",
+        text: "Um relógio de luxo em 3D real: luneta canelada e mostrador guilloché, vista explodida das peças com o scroll, mecanismo visível pelo fundo e alterna entre duas edições, ouro rosa ou aço preto.",
         role: "Modelo 3D, WebGL, direção de arte",
         gain: "O produto manuseia-se como na loja, antes mesmo da marcação.",
       },
@@ -176,7 +176,7 @@ const pt: Dict = {
       },
       {
         type: "Ginásio de escalada",
-        text: "Ginásio de escalada: escaladores sobem enquanto se desce a página, uma parede cujas vias se acendem conforme o nível, preços e aulas claros.",
+        text: "Ginásio de escalada: um escalador sobe a parede enquanto se desce a página, altímetro ao vivo, uma parede cujas vias se acendem conforme o nível, preços e aulas claros.",
         role: "Ilustração animada, design, código",
         gain: "Em dez segundos sabe-se que via serve e quanto custa a primeira sessão.",
       },

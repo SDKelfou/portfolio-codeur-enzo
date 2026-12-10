@@ -164,7 +164,7 @@ const fr = {
       },
       {
         type: "Site vitrine · horlogerie",
-        text: "Montre de luxe en vraie 3D : le boîtier tourne au fil du scroll, on retourne la montre pour voir le mouvement, et on bascule entre deux éditions, or rose ou acier noir.",
+        text: "Montre de luxe en vraie 3D : lunette cannelée et cadran guilloché, vue éclatée des pièces au fil du scroll, mouvement visible par le fond, et on bascule entre deux éditions, or rose ou acier noir.",
         role: "Modèle 3D, WebGL, direction artistique",
         gain: "Le produit se manipule comme en boutique, avant même le rendez-vous.",
       },
@@ -182,7 +182,7 @@ const fr = {
       },
       {
         type: "Salle d'escalade",
-        text: "Salle d'escalade : des grimpeurs montent pendant qu'on descend la page, un mur dont les voies s'allument selon son niveau, tarifs et cours lisibles.",
+        text: "Salle d'escalade : un grimpeur monte le mur pendant qu'on descend la page, altimètre en direct, un mur dont les voies s'allument selon son niveau, tarifs et cours lisibles.",
         role: "Illustration animée, design, code",
         gain: "On sait en dix secondes quelle voie est faite pour soi et combien coûte la première séance.",
       },

@@ -158,7 +158,7 @@ const de: Dict = {
       },
       {
         type: "Website · Uhrmacherei",
-        text: "Eine Luxusuhr in echtem 3D: Das Gehäuse dreht sich beim Scrollen, wendet sich, um das Uhrwerk zu zeigen, und wechselt zwischen zwei Editionen, Roségold oder schwarzer Stahl.",
+        text: "Eine Luxusuhr in echtem 3D: kannelierte Lünette und guillochiertes Zifferblatt, Explosionsansicht beim Scrollen, Uhrwerk durch den Glasboden, und wechselt zwischen zwei Editionen, Roségold oder schwarzer Stahl.",
         role: "3D-Modell, WebGL, Art Direction",
         gain: "Das Produkt lässt sich wie im Laden in die Hand nehmen, schon vor dem Termin.",
       },
@@ -176,7 +176,7 @@ const de: Dict = {
       },
       {
         type: "Kletterhalle",
-        text: "Kletterhalle: Kletterer steigen auf, während man nach unten scrollt, eine Wand, deren Routen je nach Niveau aufleuchten, klare Preise und Kurse.",
+        text: "Kletterhalle: ein Kletterer steigt die Wand hinauf, während man scrollt, mit Live-Höhenmesser, eine Wand, deren Routen je nach Niveau aufleuchten, klare Preise und Kurse.",
         role: "Animierte Illustration, Design, Code",
         gain: "In zehn Sekunden weiß man, welche Route passt und was die erste Session kostet.",
       },

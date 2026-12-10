@@ -38,7 +38,14 @@
       <div class="needle" id="needle" aria-hidden="true"></div>
       <input type="range" id="dial" min="88" max="108" step="0.1" value="94.6" aria-label="Fréquence, de 88 à 108 MHz">
     </div>
-    <p class="sound">Le son est généré dans votre navigateur. Volume modéré, coupez quand vous voulez.</p>
+    <div class="presets" role="group" aria-label="Stations">
+      <button type="button" class="seek" data-seek="-1" aria-label="Station précédente">‹</button>
+      <button type="button" data-f="94.6"><b>94.6</b>Matin</button>
+      <button type="button" data-f="97.2"><b>97.2</b>Nuit</button>
+      <button type="button" data-f="101.8"><b>101.8</b>Club</button>
+      <button type="button" class="seek" data-seek="1" aria-label="Station suivante">›</button>
+    </div>
+    <p class="sound" id="sound">Toute la musique est composée en direct par votre navigateur, aucun fichier audio. Sur iPhone, montez le volume.</p>
   </section>
 
   <section class="grille" id="grille" aria-labelledby="t-grille">

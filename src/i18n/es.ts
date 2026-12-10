@@ -158,7 +158,7 @@ const es: Dict = {
       },
       {
         type: "Web corporativa · relojería",
-        text: "Un reloj de lujo en 3D real: la caja gira al hacer scroll, se da la vuelta para mostrar el movimiento y cambia entre dos ediciones, oro rosa o acero negro.",
+        text: "Un reloj de lujo en 3D real: bisel estriado y esfera guilloché, vista despiezada al hacer scroll, movimiento visible por el fondo y cambia entre dos ediciones, oro rosa o acero negro.",
         role: "Modelo 3D, WebGL, dirección de arte",
         gain: "El producto se manipula como en tienda, antes incluso de la cita.",
       },
@@ -176,7 +176,7 @@ const es: Dict = {
       },
       {
         type: "Rocódromo",
-        text: "Rocódromo: escaladores que suben mientras bajas la página, un muro cuyas vías se iluminan según tu nivel, precios y clases claros.",
+        text: "Rocódromo: un escalador sube el muro mientras bajas la página, altímetro en directo, un muro cuyas vías se iluminan según tu nivel, precios y clases claros.",
         role: "Ilustración animada, diseño, código",
         gain: "En diez segundos sabes qué vía es para ti y cuánto cuesta la primera sesión.",
       },

@@ -4,75 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aurèle · Pétale 38, or rose et laque noire</title>
-<meta name="description" content="Pétale 38, montre automatique en or rose de la manufacture Aurèle, en deux éditions : Aube et Minuit. Maison imaginaire, site d'exemple.">
-<meta name="theme-color" content="#0b0a0a">
+<meta name="description" content="Pétale 38, montre automatique en or rose de la manufacture Aurèle : boîtier cannelé, cadran guilloché, calibre A-21. Deux éditions, Aube et Minuit. Maison imaginaire, site d'exemple.">
+<meta name="theme-color" content="#0a0909">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/cormorant-garamond-latin-300-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-v="aube">
+<div class="veil" aria-hidden="true"><div class="veil-in"><span class="veil-mark">Aurèle</span><i class="veil-line"></i><span class="veil-sub">Manufacture · Valmont</span></div></div>
 <canvas id="gl" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"><span>Glisser</span></div>
 <p class="demo">Maison imaginaire · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
 <header class="top">
-  <a class="mark" href="#haut">Aurèle</a>
-  <nav aria-label="Sections"><a href="#boitier">Boîtier</a><a href="#cadran">Cadran</a><a href="#mouvement">Mouvement</a><a href="#editions">Éditions</a></nav>
-  <a class="rdv" href="#rendez-vous">Rendez-vous</a>
+  <nav aria-label="Sections"><a href="#boitier">Boîtier</a><a href="#cadran">Cadran</a><a href="#anatomie">Anatomie</a><a href="#mouvement">Mouvement</a></nav>
+  <a class="mark" href="#haut" aria-label="Aurèle, retour en haut">Aurèle</a>
+  <div class="top-r"><a href="#editions" class="ed">Éditions</a><a class="rdv" href="#rendez-vous">Prendre rendez-vous</a></div>
 </header>
 <main id="haut">
   <section class="ch intro" data-k>
-    <p class="ref">Réf. 38.P — Série de cent vingt</p>
-    <h1><span>Pétale</span><em>trente-huit</em></h1>
+    <p class="ref">Réf. 38.P <span>·</span> Série numérotée de cent vingt</p>
+    <h1><span class="gold">Pétale</span><em>trente-huit</em></h1>
     <p class="lede">Or rose dix-huit carats, laque noire, et le battement régulier d'un cœur mécanique. Elle donne l'heure de Valmont, à la seconde près.</p>
-    <p class="clock"><span>Valmont</span><b id="now">00:00:00</b></p>
+    <p class="clock"><span>Il est, à Valmont</span><b id="now">00:00:00</b></p>
     <p class="hint">Glissez pour la faire tourner</p>
   </section>
   <section class="ch right" id="boitier" data-k>
-    <p class="num">I — Le boîtier</p>
-    <h2>Trente-huit millimètres, pas un de plus.</h2>
-    <p>Or rose poli miroir sur la lunette, satiné sur les flancs. Neuf millimètres d'épaisseur pour glisser sous une manchette. La couronne porte un cabochon de spinelle rose.</p>
+    <p class="num"><b>I</b>Le boîtier</p>
+    <h2 class="gold">Trente-huit millimètres, pas un de plus.</h2>
+    <p>Une lunette cannelée de soixante cannelures, polies une à une au bois de buis. Des flancs satinés, neuf millimètres d'épaisseur pour glisser sous une manchette, et une couronne coiffée d'un cabochon de spinelle rose.</p>
   </section>
   <section class="ch" id="cadran" data-k>
-    <p class="num">II — Le cadran</p>
-    <h2>Onze couches de laque.</h2>
-    <p>Poncées à la main entre chaque passage, jusqu'à ce noir profond qui reflète la pièce. Les index sont appliqués un à un ; la trotteuse est teintée d'un rose plus vif, comme une signature.</p>
+    <p class="num"><b>II</b>Le cadran</p>
+    <h2 class="gold">Onze couches de laque, un guilloché à la main.</h2>
+    <p>Au centre, une rosace tracée au tour à guillocher, cent quarante-quatre passes. Autour, onze couches de laque poncées entre chaque passage. La trotteuse se termine par un pétale : c'est la signature de la maison.</p>
   </section>
-  <section class="ch right" id="mouvement" data-k>
-    <p class="num">III — Le mouvement</p>
-    <h2>Un cœur qui se voit.</h2>
-    <p>Calibre A-21 à remontage automatique, quarante-deux heures de réserve. Par le fond saphir : les côtes de Genève, les rubis, et le rotor en or qui tourne à chaque geste.</p>
+  <section class="ch right" id="anatomie" data-k>
+    <p class="num"><b>III</b>Anatomie</p>
+    <h2 class="gold">Cent quarante-deux pièces, assemblées à la main.</h2>
+    <ol class="parts">
+      <li><span>01</span>Verre saphir bombé, traité antireflet</li>
+      <li><span>02</span>Aiguilles dauphine facettées, trotteuse pétale</li>
+      <li><span>03</span>Index appliqués en or rose</li>
+      <li><span>04</span>Cadran laqué et guilloché</li>
+      <li><span>05</span>Lunette cannelée, polie miroir</li>
+      <li><span>06</span>Calibre A-21 et rotor squeletté</li>
+    </ol>
+  </section>
+  <section class="ch" id="mouvement" data-k>
+    <p class="num"><b>IV</b>Le mouvement</p>
+    <h2 class="gold">Un cœur qui se voit.</h2>
+    <p>Calibre A-21 à remontage automatique, quarante-deux heures de réserve. Par le fond saphir : les côtes de Genève, le perlage, les vis bleuies à la flamme et le rotor en or gravé qui tourne à chaque geste.</p>
   </section>
   <section class="ch editions" id="editions" data-k>
-    <p class="num">IV — Deux éditions</p>
+    <p class="num"><b>V</b>Deux éditions</p>
     <div class="vs" role="group" aria-label="Choisir l'édition">
-      <button type="button" data-v="aube" aria-pressed="true"><i class="sw sw-a" aria-hidden="true"></i><b>Aube</b><span>Or rose, laque noire, veau rose</span></button>
-      <button type="button" data-v="minuit" aria-pressed="false"><i class="sw sw-m" aria-hidden="true"></i><b>Minuit</b><span>Acier noir, laque rose, veau noir</span></button>
+      <button type="button" data-v="aube" aria-pressed="true"><i class="sw sw-a" aria-hidden="true"></i><b>Aube</b><span>Or rose, laque noire, alligator noir</span></button>
+      <button type="button" data-v="minuit" aria-pressed="false"><i class="sw sw-m" aria-hidden="true"></i><b>Minuit</b><span>Acier noir, laque rose, alligator rose</span></button>
     </div>
   </section>
 
+  <section class="savoir" aria-labelledby="t-savoir">
+    <h2 id="t-savoir" class="rv">Le temps qu'il faut</h2>
+    <dl class="rv">
+      <div><dt>pièces assemblées</dt><dd data-n="142">142</dd></div>
+      <div><dt>heures de finition</dt><dd data-n="310">310</dd></div>
+      <div><dt>alternances par heure</dt><dd data-n="28800">28 800</dd></div>
+      <div><dt>exemplaires par édition</dt><dd data-n="120">120</dd></div>
+    </dl>
+  </section>
+
   <section class="specs" aria-labelledby="t-specs">
-    <h2 id="t-specs">Caractéristiques</h2>
-    <dl>
-      <div><dt>Boîtier</dt><dd>Or rose 18 carats ou acier noir, 38 × 9 mm</dd></div>
-      <div><dt>Cadran</dt><dd>Laque noire ou rose, index appliqués</dd></div>
-      <div><dt>Mouvement</dt><dd>Calibre A-21, automatique, 28 800 alt/h</dd></div>
+    <h2 id="t-specs" class="rv">Caractéristiques</h2>
+    <dl class="rv">
+      <div><dt>Boîtier</dt><dd>Or rose 18 carats ou acier noir, 38 × 9 mm, lunette cannelée</dd></div>
+      <div><dt>Cadran</dt><dd>Laque noire ou rose, centre guilloché, index appliqués</dd></div>
+      <div><dt>Mouvement</dt><dd>Calibre A-21, automatique, 28 800 alt/h, 21 rubis</dd></div>
       <div><dt>Réserve</dt><dd>42 heures</dd></div>
       <div><dt>Verre</dt><dd>Saphir bombé antireflet, fond saphir</dd></div>
-      <div><dt>Couronne</dt><dd>Cabochon de spinelle rose</dd></div>
-      <div><dt>Bracelet</dt><dd>Veau, boucle ardillon assortie</dd></div>
+      <div><dt>Couronne</dt><dd>Cannelée, cabochon de spinelle rose</dd></div>
+      <div><dt>Bracelet</dt><dd>Alligator cousu main, boucle ardillon assortie</dd></div>
       <div><dt>Série</dt><dd>120 exemplaires numérotés par édition</dd></div>
     </dl>
   </section>
 
   <section class="rdv-s" id="rendez-vous" aria-labelledby="t-rdv">
-    <p class="kick">Salon de la rue des Horlogers, Valmont</p>
-    <h2 id="t-rdv">Elle ne s'achète pas en ligne.<br><em>Elle s'essaie.</em></h2>
-    <p class="price">Aube, 14 800 € · Minuit, 9 600 €</p>
-    <form class="form" id="form">
+    <p class="kick rv">Salon de la rue des Horlogers, Valmont</p>
+    <h2 id="t-rdv" class="rv">Elle ne s'achète pas en ligne.<br><em class="gold">Elle s'essaie.</em></h2>
+    <p class="price rv">Aube, 14 800 € <span>·</span> Minuit, 9 600 €</p>
+    <form class="form rv" id="form">
       <label><span>Votre nom</span><input name="nom" autocomplete="name" required></label>
       <label><span>Jour souhaité</span><input name="jour" type="date" required></label>
       <button type="submit">Demander un rendez-vous</button>
       <p class="note" id="note" role="status"></p>
     </form>
+    <p class="concierge rv">Ou appelez le salon : <a href="tel:+33465713838">04 65 71 38 38</a>. Un horloger vous reçoit, une coupe de champagne vous attend.</p>
   </section>
 </main>
 <footer class="foot">

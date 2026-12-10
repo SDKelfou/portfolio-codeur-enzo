@@ -158,7 +158,7 @@ const nl: Dict = {
       },
       {
         type: "Website · horlogerie",
-        text: "Een luxehorloge in echt 3D: de kast draait mee met het scrollen, keert om om het uurwerk te tonen en wisselt tussen twee edities, roségoud of zwart staal.",
+        text: "Een luxehorloge in echt 3D: gecanneleerde lunette en guilloché wijzerplaat, exploded view tijdens het scrollen, uurwerk zichtbaar door de bodem en wisselt tussen twee edities, roségoud of zwart staal.",
         role: "3D-model, WebGL, art direction",
         gain: "Je bekijkt het product als in de winkel, nog voor de afspraak.",
       },
@@ -176,7 +176,7 @@ const nl: Dict = {
       },
       {
         type: "Klimhal",
-        text: "Klimhal: klimmers gaan omhoog terwijl jij naar beneden scrolt, een wand waarvan de routes oplichten per niveau, duidelijke prijzen en lessen.",
+        text: "Klimhal: een klimmer gaat de wand op terwijl jij scrolt, live hoogtemeter, een wand waarvan de routes oplichten per niveau, duidelijke prijzen en lessen.",
         role: "Geanimeerde illustratie, design, code",
         gain: "In tien seconden weet je welke route bij je past en wat de eerste sessie kost.",
       },

@@ -158,7 +158,7 @@ const it: Dict = {
       },
       {
         type: "Sito vetrina · orologeria",
-        text: "Un orologio di lusso in vero 3D: la cassa ruota con lo scroll, si gira per mostrare il movimento e passa tra due edizioni, oro rosa o acciaio nero.",
+        text: "Un orologio di lusso in vero 3D: lunetta zigrinata e quadrante guilloché, vista esplosa dei pezzi con lo scroll, movimento visibile dal fondello e passa tra due edizioni, oro rosa o acciaio nero.",
         role: "Modello 3D, WebGL, direzione artistica",
         gain: "Il prodotto si maneggia come in negozio, ancora prima dell'appuntamento.",
       },
@@ -176,7 +176,7 @@ const it: Dict = {
       },
       {
         type: "Palestra di arrampicata",
-        text: "Palestra di arrampicata: scalatori che salgono mentre scorri in giù, una parete le cui vie si accendono in base al livello, prezzi e corsi chiari.",
+        text: "Palestra di arrampicata: uno scalatore sale la parete mentre scorri, altimetro in diretta, una parete le cui vie si accendono in base al livello, prezzi e corsi chiari.",
         role: "Illustrazione animata, design, codice",
         gain: "In dieci secondi sai quale via fa per te e quanto costa la prima sessione.",
       },

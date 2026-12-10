@@ -95,3 +95,12 @@ body.static .hero h1 span { animation: shake .12s steps(2) infinite; }
   .freqs dl { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { h1 span, .live i, body.static .hero h1 span { animation: none; } html { scroll-behavior: auto; } }
+.presets { display: grid; grid-template-columns: 56px repeat(3, 1fr) 56px; margin-top: 14px; border: 1px solid var(--j); }
+.presets button { display: grid; gap: 2px; justify-items: center; align-content: center; min-height: 64px; padding: 8px; border: 0; border-left: 1px solid var(--j); background: transparent; color: var(--j); font: 700 .78rem "Mono", monospace; text-transform: uppercase; cursor: pointer; transition: background .2s, color .2s; }
+.presets button:first-child { border-left: 0; }
+.presets button b { font: 400 1.6rem/1 "Anton", Impact, sans-serif; }
+.presets .seek { font: 400 2rem/1 "Anton", Impact, sans-serif; }
+.presets button:hover { background: #1c1c10; }
+.presets button[aria-pressed="true"] { background: var(--j); color: var(--n); }
+.sound { font-size: .82rem; opacity: .8; }
+@media (max-width: 560px) { .presets { grid-template-columns: 44px repeat(3, 1fr) 44px; } .presets button b { font-size: 1.25rem; } }

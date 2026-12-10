@@ -4,81 +4,132 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dévers · Salle d'escalade de bloc et de voie à Valmont</title>
-<meta name="description" content="Dévers, salle d'escalade à Valmont : 14 mètres de voies, un grand espace bloc, des cours pour débuter. Salle imaginaire, site d'exemple.">
-<meta name="theme-color" content="#c8ff1e">
+<meta name="description" content="Dévers, salle d'escalade à Valmont : 14 mètres de voies, 230 m² de bloc, des cours pour débuter et une première séance encadrée offerte. Salle imaginaire, site d'exemple.">
+<meta name="theme-color" content="#0f110c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/bricolage-grotesque-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <p class="demo">Salle imaginaire · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
 <header class="top">
-  <a class="logo" href="#haut">Dévers<sup>®</sup></a>
-  <nav aria-label="Sections"><a href="#voies">Les voies</a><a href="#tarifs">Tarifs</a><a href="#cours">Cours</a><a href="#infos">Infos</a></nav>
-  <a class="cta" href="#tarifs">Première séance</a>
+  <a class="logo" href="#haut" aria-label="Dévers, accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28 L14 4 L18 14 L22 9 L28 28 Z"/></svg>Dévers</a>
+  <nav aria-label="Sections"><a href="#salle">La salle</a><a href="#voies">Les voies</a><a href="#tarifs">Tarifs</a><a href="#cours">Cours</a><a href="#infos">Infos</a></nav>
+  <p class="status" id="status"><i></i><span>—</span></p>
+  <a class="cta" href="#premiere">Première séance</a>
 </header>
+
 <main id="haut">
-  <div class="wall" aria-hidden="true"><svg id="wall"></svg></div>
-  <div class="col">
-    <section class="hero blk">
-      <p class="lab">Salle d'escalade · Valmont · <span id="open">—</span></p>
-      <h1>Ça grimpe<br>pendant que<br>vous lisez.</h1>
-      <p class="lede">Quatorze mètres de voies, deux cents mètres carrés de bloc et des prises changées chaque lundi. Que vous n'ayez jamais grimpé ou que vous cherchiez votre premier 7a.</p>
-      <div class="facts"><p><b>14</b><span>mètres de haut</span></p><p><b>230</b><span>prises changées par semaine</span></p><p><b>38</b><span>voies ouvertes</span></p></div>
-    </section>
-    <section class="blk" id="voies" aria-labelledby="t-voies">
-      <p class="lab">01 — Les voies du moment</p>
-      <h2 id="t-voies">Une couleur, une voie.</h2>
-      <p>Choisissez votre niveau : le mur à côté s'allume sur les voies qui vous attendent.</p>
-      <div class="lvl" role="group" aria-label="Niveau">
-        <button type="button" data-l="all" aria-pressed="true">Tout le mur</button>
-        <button type="button" data-l="1" aria-pressed="false">Je débute</button>
-        <button type="button" data-l="2" aria-pressed="false">Je progresse</button>
-        <button type="button" data-l="3" aria-pressed="false">Je pousse</button>
-      </div>
-      <ol class="topo">
-        <li data-l="1"><i style="--c:#ffd21f"></i><b>Le Toboggan</b><span>4c</span><small>Dalle couchée, grosses prises</small></li>
-        <li data-l="1"><i style="--c:#ff8a3d"></i><b>Premier Café</b><span>5a</span><small>Verticale, idéale pour apprendre</small></li>
-        <li data-l="2"><i style="--c:#3db8ff"></i><b>Mistral Gagnant</b><span>6a</span><small>Petit dévers, mouvements amples</small></li>
-        <li data-l="2"><i style="--c:#ff3d8b"></i><b>La Lessive</b><span>6b+</span><small>Réglettes, pieds précis</small></li>
-        <li data-l="3"><i style="--c:#9b5cff"></i><b>Plafond Bas</b><span>7a</span><small>Toit de trois mètres, ça tire</small></li>
-        <li data-l="3"><i style="--c:#f4f4f0"></i><b>Neige de Juin</b><span>7b</span><small>Plats et compression, pour finir</small></li>
-      </ol>
-    </section>
-    <section class="blk" id="tarifs" aria-labelledby="t-tarifs">
-      <p class="lab">02 — Tarifs</p>
-      <h2 id="t-tarifs">Sans engagement.</h2>
-      <dl class="prices">
-        <div><dt>Entrée à la séance</dt><dd>12 €</dd></div>
-        <div><dt>Carnet de 10 entrées</dt><dd>100 €</dd></div>
-        <div class="hot"><dt>Abonnement mensuel</dt><dd>42 €<small>/mois</small></dd></div>
-        <div><dt>Location chaussons + baudrier</dt><dd>4 €</dd></div>
-      </dl>
-      <p class="small">Tarif réduit étudiants et moins de 18 ans : −20 %. Première séance : un moniteur vous montre les bases, gratuitement.</p>
-    </section>
-    <section class="blk" id="cours" aria-labelledby="t-cours">
-      <p class="lab">03 — Cours</p>
-      <h2 id="t-cours">On vous apprend à tomber.</h2>
-      <ul class="cours">
-        <li><b>Initiation adultes</b><span>Samedi · 10 h – 12 h</span><em>25 €</em></li>
-        <li><b>Grimpe enfants, 6–12 ans</b><span>Mercredi · 14 h – 15 h 30</span><em>18 €</em></li>
-        <li><b>Passeport voie autonome</b><span>Jeudi · 19 h – 21 h</span><em>40 €</em></li>
-      </ul>
-    </section>
-    <section class="blk" id="infos" aria-labelledby="t-infos">
-      <p class="lab">04 — Infos</p>
-      <h2 id="t-infos">Zone artisanale des Rives.</h2>
-      <dl class="hours" id="hours">
-        <div data-d="1"><dt>Lundi</dt><dd>12 h – 23 h</dd></div>
-        <div data-d="2"><dt>Mardi</dt><dd>12 h – 23 h</dd></div>
-        <div data-d="3"><dt>Mercredi</dt><dd>10 h – 23 h</dd></div>
-        <div data-d="4"><dt>Jeudi</dt><dd>12 h – 23 h</dd></div>
-        <div data-d="5"><dt>Vendredi</dt><dd>12 h – 23 h</dd></div>
-        <div data-d="6"><dt>Samedi</dt><dd>9 h – 20 h</dd></div>
-        <div data-d="0"><dt>Dimanche</dt><dd>9 h – 19 h</dd></div>
-      </dl>
-      <p class="small">12 rue des Tanneurs, Valmont · <a href="tel:+33465714090">04 65 71 40 90</a> · Parking vélo et voiture devant la salle.</p>
-    </section>
+  <div class="stage">
+    <div class="wall" id="wallbox" aria-hidden="true">
+      <svg id="wall" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="meter"><b id="alt">0,0</b><span>mètres</span><div class="track"><i id="bar"></i></div></div>
+      <p class="top-out" id="topout">Sommet. Bravo.</p>
+    </div>
+
+    <div class="col">
+      <section class="hero" aria-labelledby="t-hero">
+        <p class="eyebrow">Salle d'escalade · Valmont</p>
+        <h1 id="t-hero">Ça grimpe pendant que vous lisez.</h1>
+        <p class="lede">Quatorze mètres de voies, deux cent trente mètres carrés de bloc et des prises changées chaque lundi. Que vous n'ayez jamais grimpé ou que vous cherchiez votre premier 7a, il y a un mur pour vous.</p>
+        <div class="actions"><a class="btn" href="#premiere">Réserver ma première séance</a><a class="link" href="#tarifs">Voir les tarifs</a></div>
+        <dl class="facts">
+          <div><dt>Hauteur</dt><dd>14 m</dd></div>
+          <div><dt>Voies ouvertes</dt><dd>38</dd></div>
+          <div><dt>Blocs</dt><dd>120</dd></div>
+        </dl>
+      </section>
+
+      <section class="sec" id="salle" aria-labelledby="t-salle">
+        <p class="eyebrow">01 · La salle</p>
+        <h2 id="t-salle">Deux façons de grimper.</h2>
+        <div class="duo">
+          <article>
+            <h3>La voie</h3>
+            <p>Encordé, jusqu'à 14 mètres. On grimpe à deux : l'un monte, l'autre assure. Le passeport voie s'obtient en une soirée de cours.</p>
+            <p class="tag">Dès 8 ans, avec un adulte</p>
+          </article>
+          <article>
+            <h3>Le bloc</h3>
+            <p>Sans corde, à 4 mètres maximum, au-dessus d'épais tapis. On vient seul, on enchaîne les essais, on discute entre deux blocs.</p>
+            <p class="tag">Accès libre, sans formation</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="sec" id="voies" aria-labelledby="t-voies">
+        <p class="eyebrow">02 · Les voies du moment</p>
+        <h2 id="t-voies">Une couleur, une voie.</h2>
+        <p class="txt">Choisissez votre niveau : le mur s'allume sur les voies faites pour vous.</p>
+        <div class="lvl" role="group" aria-label="Filtrer par niveau">
+          <button type="button" data-l="all" aria-pressed="true">Tout le mur</button>
+          <button type="button" data-l="1" aria-pressed="false">Je débute</button>
+          <button type="button" data-l="2" aria-pressed="false">Je progresse</button>
+          <button type="button" data-l="3" aria-pressed="false">Je pousse</button>
+        </div>
+        <ol class="topo">
+          <li data-l="1"><i style="--c:#ffd21f"></i><div><b>Le Toboggan</b><small>Dalle couchée, grosses prises</small></div><span>4c</span></li>
+          <li data-l="1"><i style="--c:#ff8a3d"></i><div><b>Premier Café</b><small>Verticale, idéale pour apprendre</small></div><span>5a</span></li>
+          <li data-l="2"><i style="--c:#3db8ff"></i><div><b>Mistral Gagnant</b><small>Petit dévers, mouvements amples</small></div><span>6a</span></li>
+          <li data-l="2"><i style="--c:#ff3d8b"></i><div><b>La Lessive</b><small>Réglettes, pieds précis</small></div><span>6b+</span></li>
+          <li data-l="3"><i style="--c:#a978ff"></i><div><b>Plafond Bas</b><small>Toit de trois mètres, ça tire</small></div><span>7a</span></li>
+          <li data-l="3"><i style="--c:#f4f4f0"></i><div><b>Neige de Juin</b><small>Plats et compression, pour finir</small></div><span>7b</span></li>
+        </ol>
+      </section>
+
+      <section class="sec" id="premiere" aria-labelledby="t-premiere">
+        <p class="eyebrow">03 · Première séance</p>
+        <h2 id="t-premiere">Vous n'avez jamais grimpé ? Parfait.</h2>
+        <ol class="steps">
+          <li><b>Vous arrivez</b><p>En tenue de sport, c'est tout. Chaussons et baudrier sont prêtés à l'accueil.</p></li>
+          <li><b>Un moniteur vous accueille</b><p>Vingt minutes pour apprendre à tomber, à faire le nœud et à assurer. Offert.</p></li>
+          <li><b>Vous grimpez</b><p>Sur les voies jaunes et orange, faites pour une première fois. Restez autant que vous voulez.</p></li>
+        </ol>
+      </section>
+
+      <section class="sec" id="tarifs" aria-labelledby="t-tarifs">
+        <p class="eyebrow">04 · Tarifs</p>
+        <h2 id="t-tarifs">Sans engagement.</h2>
+        <ul class="prices">
+          <li><span>Entrée à la séance</span><b>12 €</b></li>
+          <li><span>Carnet de 10 entrées</span><b>100 €</b></li>
+          <li class="hot"><span>Abonnement mensuel<small>Accès illimité, résiliable chaque mois</small></span><b>42 €<small>/mois</small></b></li>
+          <li><span>Location chaussons + baudrier</span><b>4 €</b></li>
+        </ul>
+        <p class="note">Étudiants et moins de 18 ans : −20 % sur tous les tarifs.</p>
+      </section>
+
+      <section class="sec" id="cours" aria-labelledby="t-cours">
+        <p class="eyebrow">05 · Cours</p>
+        <h2 id="t-cours">On vous apprend à tomber.</h2>
+        <ul class="cours">
+          <li><div><b>Initiation adultes</b><span>Samedi, 10 h – 12 h</span></div><em>25 €</em></li>
+          <li><div><b>Grimpe enfants, 6 à 12 ans</b><span>Mercredi, 14 h – 15 h 30</span></div><em>18 €</em></li>
+          <li><div><b>Passeport voie autonome</b><span>Jeudi, 19 h – 21 h</span></div><em>40 €</em></li>
+        </ul>
+      </section>
+
+      <section class="sec" id="infos" aria-labelledby="t-infos">
+        <p class="eyebrow">06 · Infos pratiques</p>
+        <h2 id="t-infos">Zone des Rives, à Valmont.</h2>
+        <dl class="hours" id="hours">
+          <div data-d="1"><dt>Lundi</dt><dd>12 h – 23 h</dd></div>
+          <div data-d="2"><dt>Mardi</dt><dd>12 h – 23 h</dd></div>
+          <div data-d="3"><dt>Mercredi</dt><dd>10 h – 23 h</dd></div>
+          <div data-d="4"><dt>Jeudi</dt><dd>12 h – 23 h</dd></div>
+          <div data-d="5"><dt>Vendredi</dt><dd>12 h – 23 h</dd></div>
+          <div data-d="6"><dt>Samedi</dt><dd>9 h – 20 h</dd></div>
+          <div data-d="0"><dt>Dimanche</dt><dd>9 h – 19 h</dd></div>
+        </dl>
+        <p class="addr">12 rue des Tanneurs, Valmont<br><a href="tel:+33465714090">04 65 71 40 90</a> · Parking vélo et voiture devant la salle</p>
+        <div class="faq">
+          <details><summary>Faut-il réserver ?</summary><p>Non pour grimper. Oui pour les cours et la première séance encadrée, pour être sûr qu'un moniteur soit libre.</p></details>
+          <details><summary>À partir de quel âge ?</summary><p>Dès 6 ans en cours enfants, dès 8 ans en accès libre accompagné d'un adulte.</p></details>
+          <details><summary>Y a-t-il des vestiaires ?</summary><p>Oui, avec douches et casiers. Prévoyez un cadenas ou empruntez-en un à l'accueil.</p></details>
+        </div>
+      </section>
+    </div>
   </div>
 </main>
 <footer class="foot"><p>Dévers est une salle imaginaire. Site d'exemple réalisé par Enzo.</p><a href="/projets">← Retour au portfolio</a></footer>

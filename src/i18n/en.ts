@@ -158,7 +158,7 @@ const en: Dict = {
       },
       {
         type: "Showcase site · watchmaking",
-        text: "A luxury watch in real 3D: the case turns as you scroll, flips over to show the movement, and switches between two editions, rose gold or black steel.",
+        text: "A luxury watch in real 3D: fluted bezel and guilloché dial, an exploded view of the parts as you scroll, the movement seen through the caseback, and switches between two editions, rose gold or black steel.",
         role: "3D model, WebGL, art direction",
         gain: "The product handles like it would in store, before the appointment.",
       },
@@ -176,7 +176,7 @@ const en: Dict = {
       },
       {
         type: "Climbing gym",
-        text: "Climbing gym: climbers go up as you scroll down, a wall whose routes light up for your level, clear prices and lessons.",
+        text: "Climbing gym: a climber goes up the wall as you scroll down, live altimeter, a wall whose routes light up for your level, clear prices and lessons.",
         role: "Animated illustration, design, code",
         gain: "In ten seconds you know which route suits you and what the first session costs.",
       },
