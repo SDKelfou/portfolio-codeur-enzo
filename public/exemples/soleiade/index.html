@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soleiade · Primeur, fruits et légumes de saison à Valmont</title>
+<meta name="description" content="Soleiade, primeur de village : fruits et légumes des producteurs voisins, calendrier de saison et paniers de la semaine. Commerce fictif, site d'exemple.">
+<meta name="theme-color" content="#fbf1df">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="soleiade.js" defer></script>
+</head>
+<body>
+<p class="demo">Commerce fictif · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+
+<header class="top">
+  <nav aria-label="Navigation" class="nav-l">
+    <a href="#saison">Saison</a>
+    <a href="#paniers">Paniers</a>
+  </nav>
+  <a class="logo" href="#haut">Soleiade</a>
+  <nav aria-label="Infos" class="nav-r">
+    <a href="#infos">Infos</a>
+    <a class="cart" href="#paniers">Panier <b id="cart-n">0</b></a>
+  </nav>
+</header>
+
+<main id="haut">
+  <section class="hero" aria-labelledby="titre">
+    <svg class="fruits" viewBox="0 0 1200 420" role="img" aria-label="Illustration : abricot, pamplemousse, orange, citron, figue et cerises posés en rang">
+      <defs>
+        <radialGradient id="g-or" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#f6a234"/><stop offset="1" stop-color="#d9731b"/></radialGradient>
+        <radialGradient id="g-ci" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff6a8"/><stop offset=".6" stop-color="#f2d23c"/><stop offset="1" stop-color="#c9a114"/></radialGradient>
+        <radialGradient id="g-ab" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".5" stop-color="#f7a64e"/><stop offset="1" stop-color="#e0662f"/></radialGradient>
+        <radialGradient id="g-pa" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#ffd1c4"/><stop offset=".75" stop-color="#f27a6c"/><stop offset="1" stop-color="#e85b4d"/></radialGradient>
+        <radialGradient id="g-fi" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#9a6aa6"/><stop offset=".6" stop-color="#6b3f78"/><stop offset="1" stop-color="#43234f"/></radialGradient>
+        <radialGradient id="g-ce" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".55" stop-color="#d8212f"/><stop offset="1" stop-color="#8f0f1c"/></radialGradient>
+        <linearGradient id="g-fe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fbf5a"/><stop offset="1" stop-color="#4c7d2c"/></linearGradient>
+        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .18 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <path id="feuille" d="M0 0C20-30 70-38 104-20C80 10 34 22 0 0Z"/>
+      </defs>
+      <ellipse cx="600" cy="392" rx="560" ry="16" fill="#ecd9b6"/>
+
+      <g class="fr" data-depth=".5">
+        <circle cx="150" cy="300" r="82" fill="url(#g-ab)"/>
+        <circle cx="150" cy="300" r="82" filter="url(#grain)"/>
+        <path d="M150 220q-10 60 6 160" fill="none" stroke="#c9582a" stroke-width="3" opacity=".45"/>
+        <use href="#feuille" fill="url(#g-fe)" transform="translate(150 222) rotate(-30)"/>
+      </g>
+
+      <g class="fr" data-depth=".9">
+        <circle cx="330" cy="270" r="112" fill="#f6a35a"/>
+        <circle cx="330" cy="270" r="100" fill="#fbe3c2"/>
+        <circle cx="330" cy="270" r="88" fill="url(#g-pa)"/>
+        <g stroke="#fbe3c2" stroke-width="5" stroke-linecap="round">
+          <path d="M330 270V184M330 270V356M330 270H244M330 270H416M330 270l61-61M330 270l-61 61M330 270l61 61M330 270l-61-61"/>
+        </g>
+        <circle cx="330" cy="270" r="10" fill="#fbe3c2"/>
+      </g>
+
+      <g class="fr" data-depth="1.2">
+        <circle cx="560" cy="236" r="150" fill="url(#g-or)"/>
+        <circle cx="560" cy="236" r="150" filter="url(#grain)"/>
+        <ellipse cx="510" cy="180" rx="40" ry="22" fill="#fff" opacity=".22" transform="rotate(-30 510 180)"/>
+        <circle cx="560" cy="92" r="7" fill="#8a5a1a"/>
+        <use href="#feuille" fill="url(#g-fe)" transform="translate(566 92) rotate(-24) scale(1.25)"/>
+        <use href="#feuille" fill="#6f9e3e" transform="translate(556 94) rotate(200) scale(.8)"/>
+        <g fill="#fff" opacity=".92"><circle cx="640" cy="80" r="8"/><circle cx="654" cy="70" r="8"/><circle cx="660" cy="86" r="8"/><circle cx="646" cy="94" r="8"/><circle cx="634" cy="86" r="8"/><circle cx="648" cy="82" r="5" fill="#f2c84b"/></g>
+      </g>
+
+      <g class="fr" data-depth=".8">
+        <ellipse cx="800" cy="300" rx="112" ry="80" fill="url(#g-ci)" transform="rotate(-12 800 300)"/>
+        <ellipse cx="800" cy="300" rx="112" ry="80" filter="url(#grain)" transform="rotate(-12 800 300)"/>
+        <path d="M688 318q-14 4-14 10q12 2 18-4zM912 274q14-6 16-12q-12-4-20 4z" fill="#d6b11c"/>
+        <use href="#feuille" fill="url(#g-fe)" transform="translate(902 262) rotate(-60) scale(.8)"/>
+      </g>
+
+      <g class="fr" data-depth="1">
+        <path d="M980 380c-70 0-92-60-72-110c16-40 46-58 56-96c4-14 18-14 22 0c10 38 40 56 56 96c20 50-2 110-62 110z" fill="url(#g-fi)"/>
+        <path d="M986 174q-4-24 8-34" fill="none" stroke="#5c7d2c" stroke-width="6" stroke-linecap="round"/>
+        <path d="M970 260q10 40 2 100M1000 250q-6 50 6 110" fill="none" stroke="#2e1438" stroke-width="2" opacity=".35"/>
+      </g>
+
+      <g class="fr" data-depth=".6">
+        <path d="M1108 196q-10 60-36 128M1108 196q20 50 56 120" fill="none" stroke="#5c7d2c" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="1070" cy="340" r="30" fill="url(#g-ce)"/>
+        <circle cx="1166" cy="334" r="28" fill="url(#g-ce)"/>
+        <circle cx="1060" cy="330" r="6" fill="#fff" opacity=".5"/>
+        <circle cx="1156" cy="324" r="6" fill="#fff" opacity=".5"/>
+        <use href="#feuille" fill="url(#g-fe)" transform="translate(1108 198) rotate(-150) scale(.7)"/>
+      </g>
+    </svg>
+
+    <div class="hero-row">
+      <h1 id="titre">Le marché du samedi,<br><em>tous les jours.</em></h1>
+      <p class="lead">Fruits et légumes cueillis par des producteurs qu'on connaît par leur prénom, à moins de 30 km de la boutique.</p>
+      <a class="btn" href="#paniers">Voir les paniers</a>
+    </div>
+  </section>
+
+  <section class="saison" id="saison" aria-labelledby="t-saison">
+    <div class="wrap">
+      <p class="kick">Calendrier de saison</p>
+      <h2 id="t-saison">Ce qui est bon <em id="mois-titre">ce mois-ci</em></h2>
+      <div class="months" role="tablist" aria-label="Choisir un mois" id="months"></div>
+      <div class="season-grid">
+        <div><h3>Fruits</h3><ul class="chips" id="fruits"></ul></div>
+        <div><h3>Légumes</h3><ul class="chips" id="legumes"></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prod" aria-labelledby="t-prod">
+    <div class="wrap">
+      <p class="kick">Nos producteurs</p>
+      <h2 id="t-prod">On sait d'où ça vient,<br><em>au kilomètre près.</em></h2>
+      <ul class="farms">
+        <li style="--c:#f6a234"><span class="km"><b>6</b> km</span><p class="f-name">Les Vergers de Marthe</p><p class="f-what">Abricots, pêches, cerises</p><p class="f-where">Coteaux de Valmont</p></li>
+        <li style="--c:#4f7d2f"><span class="km"><b>12</b> km</span><p class="f-name">Jardin des Bastides</p><p class="f-what">Tomates, courgettes, salades</p><p class="f-where">Plaine du Lauzon</p></li>
+        <li style="--c:#e85b4d"><span class="km"><b>23</b> km</span><p class="f-name">Mas des Figuiers</p><p class="f-what">Figues, raisin, huile d'olive</p><p class="f-where">Collines de Rochebrune</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="paniers" id="paniers" aria-labelledby="t-pan">
+    <div class="wrap">
+      <p class="kick">Paniers de la semaine</p>
+      <h2 id="t-pan">Un panier, et la semaine est réglée.</h2>
+      <ul class="baskets">
+        <li class="basket" style="--c:#f6a234">
+          <p class="b-size">Petit</p>
+          <p class="b-for">1 à 2 personnes</p>
+          <p class="b-price">15 €</p>
+          <p class="b-list">≈ 5 kg · 4 légumes, 3 fruits</p>
+          <button type="button" class="btn add" data-name="Petit panier">Ajouter</button>
+        </li>
+        <li class="basket feat" style="--c:#e85b4d">
+          <p class="b-tag">Le plus pris</p>
+          <p class="b-size">Famille</p>
+          <p class="b-for">3 à 4 personnes</p>
+          <p class="b-price">26 €</p>
+          <p class="b-list">≈ 9 kg · 6 légumes, 4 fruits, herbes</p>
+          <button type="button" class="btn add" data-name="Panier famille">Ajouter</button>
+        </li>
+        <li class="basket" style="--c:#5c8a3a">
+          <p class="b-size">Grand</p>
+          <p class="b-for">5 personnes et plus</p>
+          <p class="b-price">38 €</p>
+          <p class="b-list">≈ 14 kg · 8 légumes, 5 fruits, œufs</p>
+          <button type="button" class="btn add" data-name="Grand panier">Ajouter</button>
+        </li>
+      </ul>
+      <p class="toast" id="toast" role="status" hidden></p>
+    </div>
+  </section>
+
+  <section class="infos" id="infos" aria-labelledby="t-infos">
+    <div class="wrap infos-grid">
+      <h2 id="t-infos">Passez nous voir</h2>
+      <p>8 place du Marché, Valmont<br>Du mardi au samedi, 8 h – 19 h<br>Dimanche, 8 h – 12 h 30</p>
+      <p>Retrait des paniers le vendredi dès 16 h.<br><a href="tel:+33465713308">04 65 71 33 08</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><strong>Commerce fictif, site d'exemple réalisé par Enzo.</strong> Valmont est une ville imaginaire ; le numéro appartient à une plage réservée à la fiction.</p>
+  <a href="/projets">← Retour au portfolio</a>
+</footer>
+</body>
+</html>

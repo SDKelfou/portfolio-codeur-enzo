@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison Ferrand · Boucherie-charcuterie à Valmont</title>
+<meta name="description" content="Maison Ferrand, boucherie-charcuterie de village : viandes d'éleveurs de la Drôme, colis du week-end à commander en ligne. Commerce fictif, site d'exemple.">
+<meta name="theme-color" content="#5c0b16">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="ferrand.js" defer></script>
+</head>
+<body>
+<p class="demo">Commerce fictif · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+
+<header class="top">
+  <a class="logo" href="#haut">Maison <b>Ferrand</b></a>
+  <nav aria-label="Navigation">
+    <a href="#decoupe">La découpe</a>
+    <a href="#colis">Colis</a>
+    <a href="#horaires">Horaires</a>
+  </nav>
+  <a class="tel" href="tel:+33465714412">04 65 71 44 12</a>
+</header>
+
+<main id="haut">
+  <section class="hero" aria-labelledby="titre">
+    <p class="kick">Boucher-charcutier · Valmont</p>
+    <h1 id="titre" class="giant"><span data-stretch>BOU</span><span data-stretch>CHE</span><span data-stretch>RIE</span></h1>
+    <div class="hero-row">
+      <p class="lead">Des bêtes élevées à moins de 40 km, découpées ici, devant vous. Le reste, c'est du savoir-faire et un bon couteau.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="#colis">Composer mon colis</a>
+        <a class="btn btn-line" href="#decoupe">Choisir un morceau</a>
+      </div>
+    </div>
+    <ul class="ticker" aria-label="Nos engagements">
+      <li>Éleveurs de la Drôme</li><li>Maturation 21 jours</li><li>Charcuterie maison</li><li>Commande la veille, prêt le lendemain</li>
+      <li aria-hidden="true">Éleveurs de la Drôme</li><li aria-hidden="true">Maturation 21 jours</li><li aria-hidden="true">Charcuterie maison</li><li aria-hidden="true">Commande la veille, prêt le lendemain</li>
+    </ul>
+  </section>
+
+  <section class="cut" id="decoupe" aria-labelledby="t-cut">
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <defs>
+        <filter id="craie" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" result="d"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.75" result="m"/>
+          <feComposite in="d" in2="m" operator="in"/>
+        </filter>
+        <pattern id="hachures" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+          <rect width="9" height="9" fill="rgba(231,169,47,.16)"/>
+          <path d="M0 4.5H9" stroke="#f0c25e" stroke-width="2.4" stroke-linecap="round"/>
+        </pattern>
+        <clipPath id="vache"><path d="M60 110C70 92 96 88 112 96L140 92C200 70 300 66 400 70C470 72 530 76 572 92C590 98 598 112 596 130C596 170 590 200 572 222L566 340L540 342L536 262C520 270 500 274 490 272L486 340L462 342L458 262C400 262 300 264 230 262L222 340L198 342L192 262C182 262 170 262 160 258L156 340L132 342L128 250C118 240 110 225 104 205C96 190 90 180 80 176C66 176 50 178 40 172C28 166 24 150 30 138C36 126 48 118 60 110Z"/></clipPath>
+      </defs>
+    </svg>
+    <div class="wrap">
+      <div class="slate">
+        <div class="cut-grid">
+          <div class="cut-text">
+            <p class="chalk-kick">La découpe du jour</p>
+            <h2 id="t-cut" class="chalk-title">Quel morceau<br>pour quel plat ?</h2>
+            <p class="chalk-sub">Passez sur le bœuf : on vous dit comment le cuire.</p>
+            <div class="card" id="cut-card" aria-live="polite">
+              <p class="card-name">Entrecôte</p>
+              <p class="card-text">Persillée, goûteuse. Poêle très chaude, 2 minutes par face, repos 5 minutes.</p>
+              <p class="card-meta"><span>Cuisson : vive</span><b>34 €/kg</b></p>
+            </div>
+          </div>
+          <svg class="beef" viewBox="0 0 640 380" role="group" aria-label="Schéma des morceaux du bœuf, dessiné à la craie">
+            <g clip-path="url(#vache)">
+              <g class="parts">
+          <path data-cut="joue" tabindex="0" d="M10 150L108 160L118 220L10 220Z"/>
+          <path data-cut="collier" tabindex="0" d="M100 60L184 60L178 172L108 160Z"/>
+          <path data-cut="paleron" tabindex="0" d="M184 60L264 60L262 176L178 172Z"/>
+          <path data-cut="entrecote" tabindex="0" d="M264 60L344 60L342 172L262 176Z"/>
+          <path data-cut="faux-filet" tabindex="0" d="M344 60L424 60L424 170L342 172Z"/>
+          <path data-cut="rumsteck" tabindex="0" d="M424 60L512 60L506 176L424 170Z"/>
+          <path data-cut="tende" tabindex="0" d="M512 60L600 60L600 250L560 250L506 176Z"/>
+          <path data-cut="poitrine" tabindex="0" d="M108 160L178 172L190 266L120 260L104 205Z"/>
+          <path data-cut="plat-de-cote" tabindex="0" d="M178 172L262 176L262 270L190 266Z"/>
+          <path data-cut="bavette" tabindex="0" d="M262 176L424 170L430 272L262 270Z"/>
+          <path data-cut="gite" tabindex="0" d="M424 170L506 176L560 250L540 280L430 272Z"/>
+          <path data-cut="jarret" tabindex="0" d="M110 262L246 262L246 360L110 360Z"/>
+          <path data-cut="jarret" tabindex="0" d="M440 272L580 250L580 360L440 360Z"/>
+              </g>
+            </g>
+            <g class="chalk" filter="url(#craie)" aria-hidden="true">
+              <path d="M60 110C70 92 96 88 112 96L140 92C200 70 300 66 400 70C470 72 530 76 572 92C590 98 598 112 596 130C596 170 590 200 572 222L566 340L540 342L536 262C520 270 500 274 490 272L486 340L462 342L458 262C400 262 300 264 230 262L222 340L198 342L192 262C182 262 170 262 160 258L156 340L132 342L128 250C118 240 110 225 104 205C96 190 90 180 80 176C66 176 50 178 40 172C28 166 24 150 30 138C36 126 48 118 60 110Z" class="outline"/>
+              <path d="M96 94C92 78 100 68 112 66M112 104C126 100 134 108 128 116" class="outline"/>
+              <circle cx="62" cy="130" r="4" fill="#efe9dc"/>
+              <path d="M600 262L606 282M594 262L590 284M598 264L598 288" class="outline thin"/>
+              <path class="seams" d="M108 160L178 172L262 176L342 172L424 170L506 176L560 250M184 70L178 172M264 66L262 176M344 66L342 172M424 70L424 170M512 76L506 176M178 172L190 266M262 176L262 270M424 170L430 272"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="colis" id="colis" aria-labelledby="t-colis">
+    <div class="wrap">
+      <p class="kick">Colis du week-end</p>
+      <h2 id="t-colis">Commandez avant 18 h,<br>c'est prêt le lendemain.</h2>
+      <form class="box" id="box">
+        <ul class="items" id="items"></ul>
+        <aside class="ticket" aria-live="polite">
+          <p class="ticket-h">Votre ticket</p>
+          <ul id="ticket-lines"><li class="empty">Ajoutez un morceau pour commencer.</li></ul>
+          <p class="ticket-total"><span>Total estimé</span><b id="total">0,00 €</b></p>
+          <label class="pick">Retrait
+            <select id="day"></select>
+          </label>
+          <button type="submit" class="btn btn-gold" id="order" disabled>Réserver mon colis</button>
+          <p class="note" id="note" hidden>Démonstration : aucune commande n'est envoyée. Sur un vrai site, la boucherie reçoit le ticket par e-mail.</p>
+        </aside>
+      </form>
+    </div>
+  </section>
+
+  <section class="hours" id="horaires" aria-labelledby="t-h">
+    <div class="wrap hours-grid">
+      <h2 id="t-h">Horaires</h2>
+      <dl>
+        <div><dt>Mardi – Vendredi</dt><dd>7 h 30 – 12 h 30 · 15 h 30 – 19 h</dd></div>
+        <div><dt>Samedi</dt><dd>7 h – 13 h</dd></div>
+        <div><dt>Dimanche</dt><dd>8 h – 12 h 30</dd></div>
+        <div><dt>Lundi</dt><dd>Fermé</dd></div>
+      </dl>
+      <address>4 rue des Halles, Valmont<br><a href="tel:+33465714412">04 65 71 44 12</a></address>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><strong>Commerce fictif, site d'exemple réalisé par Enzo.</strong> Valmont est une ville imaginaire ; le numéro appartient à une plage réservée à la fiction.</p>
+  <a href="/projets">← Retour au portfolio</a>
+</footer>
+</body>
+</html>

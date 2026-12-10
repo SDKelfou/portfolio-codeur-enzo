@@ -8,7 +8,7 @@ const fr = {
   pages: {
     work: {
       title: "Réalisations — Enzo, développeur web",
-      description: "LEOS Export Consulting, NEXUS, et quatre démos : Bullo et Écume Studio en 3D, Café Mistral et Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS, et sept démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral et Atelier Lune.",
     },
     contact: {
       title: "Contact et devis gratuit — Enzo, développeur web",
@@ -96,7 +96,7 @@ const fr = {
     ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
     ringMockup: "Maquette",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et quatre démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et sept démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",
     kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},
     roleLabel: "Mon rôle",
@@ -143,6 +143,24 @@ const fr = {
         text: "Une marque de vêtements imaginaire : un t-shirt en 3D porté par un mannequin invisible, qu'on fait tourner et qu'on change de couleur.",
         role: "Direction artistique, 3D WebGL et code",
         gain: "Voir la pièce sous tous les angles, dans chaque couleur, avant d'acheter.",
+      },
+      {
+        type: "Site vitrine · boucherie",
+        text: "Boucherie de village : découpe du bœuf dessinée à la craie, chaque morceau expliqué, et colis du week-end à composer en ligne avec ticket et créneau de retrait.",
+        role: "Direction artistique, illustration, code",
+        gain: "Les clients choisissent leur morceau et réservent leur colis sans téléphoner.",
+      },
+      {
+        type: "Site vitrine · primeur",
+        text: "Primeur de quartier : fruits illustrés qui bougent à la souris, calendrier de saison mois par mois, producteurs au kilomètre près et paniers de la semaine.",
+        role: "Illustration, design, code",
+        gain: "On voit ce qui est de saison et on réserve son panier en deux clics.",
+      },
+      {
+        type: "Site vitrine · pisciniste",
+        text: "Pisciniste : vraie eau en 3D qui ondule sous le doigt, et simulateur qui dessine le bassin et chiffre le projet en direct selon la forme, la taille et les options.",
+        role: "Shader d'eau WebGL, simulateur, code",
+        gain: "Un prix crédible en 30 secondes, et des demandes de devis déjà qualifiées.",
       },
     ],
   },

@@ -10,7 +10,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Projecten — Enzo, webontwikkelaar",
-      description: "LEOS Export Consulting, NEXUS en vier demo's: Bullo en Écume Studio in 3D, Café Mistral en Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS en zeven demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral en Atelier Lune.",
     },
     contact: {
       title: "Contact en gratis offerte — Enzo, webontwikkelaar",
@@ -90,7 +90,7 @@ const nl: Dict = {
     ringHint: "Sleep om te bladeren · klik om te openen",
     ringMockup: "Ontwerp",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en vier demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en zeven demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",
     kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
     roleLabel: "Mijn rol",
@@ -137,6 +137,24 @@ const nl: Dict = {
         text: "Een verzonnen kledingmerk: een 3D-T-shirt gedragen door een onzichtbare paspop, dat je kunt draaien en van kleur kunt veranderen.",
         role: "Art direction, WebGL-3D en code",
         gain: "Het stuk van alle kanten en in elke kleur zien voor je koopt.",
+      },
+      {
+        type: "Website · slagerij",
+        text: "Dorpsslager: rundvleesdelen met krijt getekend, elk stuk uitgelegd, en een weekendpakket online samenstellen met bon en ophaalmoment.",
+        role: "Art direction, illustratie, code",
+        gain: "Klanten kiezen hun stuk en reserveren hun pakket zonder te bellen.",
+      },
+      {
+        type: "Website · groenteboer",
+        text: "Groenteboer in de buurt: geïllustreerd fruit dat de muis volgt, seizoenskalender per maand, telers op kilometer en weekpakketten.",
+        role: "Illustratie, ontwerp, code",
+        gain: "Je ziet wat in het seizoen is en reserveert je pakket in twee klikken.",
+      },
+      {
+        type: "Website · zwembadbouw",
+        text: "Zwembadbouwer: echt 3D-water dat rimpelt onder je vinger, en een simulator die het bad tekent en de prijs live berekent op vorm, maat en opties.",
+        role: "WebGL-watershader, simulator, code",
+        gain: "Een geloofwaardige prijs in 30 seconden en offerteaanvragen die al gekwalificeerd zijn.",
       },
     ],
   },

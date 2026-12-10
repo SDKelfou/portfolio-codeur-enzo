@@ -10,7 +10,7 @@ const es: Dict = {
   pages: {
     work: {
       title: "Proyectos — Enzo, desarrollador web",
-      description: "LEOS Export Consulting, NEXUS y cuatro demos: Bullo y Écume Studio en 3D, Café Mistral y Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS y siete demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral y Atelier Lune.",
     },
     contact: {
       title: "Contacto y presupuesto gratuito — Enzo, desarrollador web",
@@ -90,7 +90,7 @@ const es: Dict = {
     ringHint: "Desliza para explorar · haz clic para abrir",
     ringMockup: "Maqueta",
     filterAll: "Todo",
-    lead: "Un cliente real, un software propio y cuatro demos. Cada proyecto lleva la etiqueta de lo que es.",
+    lead: "Un cliente real, un software propio y siete demos. Cada proyecto lleva la etiqueta de lo que es.",
     legendLabel: "Leyenda de etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software propio", "demo": "Demo · negocio ficticio"},
     roleLabel: "Mi papel",
@@ -137,6 +137,24 @@ const es: Dict = {
         text: "Una marca de ropa imaginaria: una camiseta en 3D llevada por un maniquí invisible, que se puede girar y cambiar de color.",
         role: "Dirección de arte, 3D WebGL y código",
         gain: "Ver la prenda desde todos los ángulos y en cada color antes de comprar.",
+      },
+      {
+        type: "Web escaparate · carnicería",
+        text: "Carnicería de pueblo: despiece de la ternera dibujado con tiza, cada pieza explicada, y caja del fin de semana para montar en línea con ticket y horario de recogida.",
+        role: "Dirección de arte, ilustración, código",
+        gain: "Los clientes eligen su pieza y reservan su caja sin llamar.",
+      },
+      {
+        type: "Web escaparate · frutería",
+        text: "Frutería de barrio: frutas ilustradas que siguen el ratón, calendario de temporada mes a mes, productores por kilómetro y cestas de la semana.",
+        role: "Ilustración, diseño, código",
+        gain: "Se ve lo que es de temporada y se reserva la cesta en dos clics.",
+      },
+      {
+        type: "Web escaparate · piscinas",
+        text: "Constructor de piscinas: agua 3D real que ondula bajo el dedo y un simulador que dibuja la piscina y calcula el precio en directo según forma, tamaño y opciones.",
+        role: "Shader de agua WebGL, simulador, código",
+        gain: "Un precio creíble en 30 segundos y solicitudes de presupuesto ya cualificadas.",
       },
     ],
   },

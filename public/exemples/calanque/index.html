@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calanque Piscines · Construction et entretien de piscines à Valmont</title>
+<meta name="description" content="Calanque Piscines : construction, rénovation et entretien de piscines. Estimez votre projet en 30 secondes. Entreprise fictive, site d'exemple.">
+<meta name="theme-color" content="#0b4f5c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="calanque.js" defer></script>
+</head>
+<body>
+<p class="demo">Entreprise fictive · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+
+<header class="top">
+  <a class="logo" href="#haut"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2bc4cf"/><path d="M5 19c3-3 5-3 7.5 0s4.5 3 7 0 4.5-3 7.5 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M5 12c3-3 5-3 7.5 0s4.5 3 7 0 4.5-3 7.5 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/></svg>Calanque</a>
+  <nav aria-label="Navigation">
+    <a href="#projet">Estimer</a>
+    <a href="#savoir">Savoir-faire</a>
+    <a href="#entretien">Entretien</a>
+  </nav>
+  <a class="btn btn-sm" href="#projet">Mon devis</a>
+</header>
+
+<main id="haut">
+  <section class="hero" aria-labelledby="titre">
+    <canvas id="water" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <p class="kick">Piscinier à Valmont depuis 1989</p>
+      <h1 id="titre">Plongez<br>chez vous.</h1>
+      <p class="lead">On creuse, on construit, on entretient. Une seule équipe, du premier coup de pelle au premier plongeon.</p>
+      <div class="cta">
+        <a class="btn" href="#projet">Estimer mon projet</a>
+        <a class="phone" href="tel:+33465715520">04 65 71 55 20</a>
+      </div>
+    </div>
+    <p class="touch" aria-hidden="true">Passez la main sur l'eau</p>
+  </section>
+
+  <section class="facts" aria-label="En chiffres">
+    <ul class="wrap facts-in">
+      <li><b>8</b><span>semaines de chantier en moyenne</span></li>
+      <li><b>10 ans</b><span>de garantie décennale</span></li>
+      <li><b>48 h</b><span>pour intervenir en saison</span></li>
+    </ul>
+  </section>
+
+  <section class="projet" id="projet" aria-labelledby="t-proj">
+    <div class="wrap proj-grid">
+      <div>
+        <p class="kick">Estimation en 30 secondes</p>
+        <h2 id="t-proj">Votre piscine, chiffrée tout de suite.</h2>
+        <form class="sim" id="sim">
+          <fieldset>
+            <legend>Forme</legend>
+            <div class="seg">
+              <label><input type="radio" name="shape" value="rect" checked><span>Rectangle</span></label>
+              <label><input type="radio" name="shape" value="couloir"><span>Couloir de nage</span></label>
+              <label><input type="radio" name="shape" value="libre"><span>Forme libre</span></label>
+            </div>
+          </fieldset>
+          <label class="range"><span>Longueur <output id="len-o">8 m</output></span>
+            <input type="range" id="len" min="4" max="14" step="1" value="8">
+          </label>
+          <label class="range"><span>Largeur <output id="wid-o">4 m</output></span>
+            <input type="range" id="wid" min="2" max="6" step="0.5" value="4">
+          </label>
+          <fieldset>
+            <legend>Options</legend>
+            <div class="opts">
+              <label><input type="checkbox" data-p="6500"><span>Volet roulant</span></label>
+              <label><input type="checkbox" data-p="4200"><span>Pompe à chaleur</span></label>
+              <label><input type="checkbox" data-p="900"><span>Éclairage LED</span></label>
+              <label><input type="checkbox" data-p="5200"><span>Plage en pierre</span></label>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <aside class="result" aria-live="polite">
+        <svg class="plan" viewBox="0 0 340 220" aria-hidden="true">
+          <defs>
+            <pattern id="tuiles" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#25b5c2"/><path d="M14 0H0V14" fill="none" stroke="#5fd6de" stroke-width="1"/></pattern>
+            <pattern id="dalles" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#f2dcb8"/><path d="M26 0H0V26" fill="none" stroke="#e3c79b" stroke-width="2"/></pattern>
+          </defs>
+          <rect width="340" height="220" rx="22" fill="#9fc27a"/>
+          <path id="plage" d="" fill="url(#dalles)" stroke="url(#dalles)" stroke-width="34" stroke-linejoin="round"/>
+          <path id="pool" d="" fill="url(#tuiles)" stroke="#fff" stroke-width="5"/>
+          <text id="dim" x="170" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#0b3b44"></text>
+        </svg>
+        <p class="res-label">Fourchette estimée, posée</p>
+        <p class="res-price" id="price">—</p>
+        <p class="res-meta" id="meta">—</p>
+        <button type="button" class="btn" id="ask">Recevoir mon devis détaillé</button>
+        <p class="res-note" id="note" hidden>Démonstration : aucune demande n'est envoyée. Les prix sont indicatifs.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="savoir" id="savoir" aria-labelledby="t-sav">
+    <div class="wrap">
+      <p class="kick">Savoir-faire</p>
+      <h2 id="t-sav">Quatre étapes, une seule équipe.</h2>
+      <ol class="steps">
+        <li><b>01</b><h3>Visite et plan</h3><p>On vient chez vous, on mesure, on dessine. Le plan est offert.</p></li>
+        <li><b>02</b><h3>Terrassement</h3><p>Nos pelles, nos chauffeurs. Les terres partent le jour même.</p></li>
+        <li><b>03</b><h3>Bassin et filtration</h3><p>Béton armé, local technique, filtration à sable ou à verre.</p></li>
+        <li><b>04</b><h3>Mise en eau</h3><p>On remplit, on règle, on vous explique tout. Le premier plongeon est pour vous.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="entretien" id="entretien" aria-labelledby="t-ent">
+    <div class="wrap ent-grid">
+      <div>
+        <p class="kick">Entretien</p>
+        <h2 id="t-ent">Vous nagez,<br>on s'occupe du reste.</h2>
+      </div>
+      <ul class="plans">
+        <li><p class="p-name">Ouverture et hivernage</p><p class="p-price">190 €<small>/an</small></p><p>Deux passages : remise en route au printemps, mise en sommeil à l'automne.</p></li>
+        <li class="hot"><p class="p-name">Sérénité</p><p class="p-price">59 €<small>/mois</small></p><p>Un passage par semaine en saison, analyses d'eau et produits compris.</p></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><strong>Entreprise fictive, site d'exemple réalisé par Enzo.</strong> Les prix sont indicatifs ; le numéro appartient à une plage réservée à la fiction.</p>
+  <a href="/projets">← Retour au portfolio</a>
+</footer>
+</body>
+</html>

@@ -10,7 +10,7 @@ const it: Dict = {
   pages: {
     work: {
       title: "Progetti — Enzo, sviluppatore web",
-      description: "LEOS Export Consulting, NEXUS e quattro demo: Bullo ed Écume Studio in 3D, Café Mistral e Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS e sette demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral e Atelier Lune.",
     },
     contact: {
       title: "Contatto e preventivo gratuito — Enzo, sviluppatore web",
@@ -90,7 +90,7 @@ const it: Dict = {
     ringHint: "Trascina per sfogliare · clicca per aprire",
     ringMockup: "Bozza",
     filterAll: "Tutti",
-    lead: "Un cliente reale, un software proprio e quattro demo. Ogni progetto è etichettato per quello che è.",
+    lead: "Un cliente reale, un software proprio e sette demo. Ogni progetto è etichettato per quello che è.",
     legendLabel: "Legenda delle etichette",
     kinds: {"client": "Cliente reale", "soft": "Software proprio", "demo": "Demo · attività immaginaria"},
     roleLabel: "Il mio ruolo",
@@ -137,6 +137,24 @@ const it: Dict = {
         text: "Un marchio di abbigliamento immaginario: una t-shirt 3D indossata da un manichino invisibile, da far girare e cambiare colore.",
         role: "Direzione artistica, 3D WebGL e codice",
         gain: "Vedere il capo da ogni angolo e in ogni colore prima di comprare.",
+      },
+      {
+        type: "Sito vetrina · macelleria",
+        text: "Macelleria di paese: tagli del manzo disegnati col gesso, ogni taglio spiegato, e cassetta del weekend da comporre online con scontrino e orario di ritiro.",
+        role: "Direzione artistica, illustrazione, codice",
+        gain: "I clienti scelgono il taglio e prenotano la cassetta senza telefonare.",
+      },
+      {
+        type: "Sito vetrina · fruttivendolo",
+        text: "Fruttivendolo di quartiere: frutta illustrata che segue il mouse, calendario di stagione mese per mese, produttori al chilometro e cassette della settimana.",
+        role: "Illustrazione, design, codice",
+        gain: "Si vede cosa è di stagione e si prenota la cassetta in due clic.",
+      },
+      {
+        type: "Sito vetrina · piscine",
+        text: "Costruttore di piscine: vera acqua 3D che si increspa sotto il dito e un simulatore che disegna la vasca e calcola il prezzo dal vivo secondo forma, misure e opzioni.",
+        role: "Shader d'acqua WebGL, simulatore, codice",
+        gain: "Un prezzo credibile in 30 secondi e richieste di preventivo già qualificate.",
       },
     ],
   },

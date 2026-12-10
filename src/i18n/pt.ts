@@ -10,7 +10,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Trabalhos — Enzo, programador web",
-      description: "LEOS Export Consulting, NEXUS e quatro demos: Bullo e Écume Studio em 3D, Café Mistral e Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS e sete demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral e Atelier Lune.",
     },
     contact: {
       title: "Contacto e orçamento gratuito — Enzo, programador web",
@@ -90,7 +90,7 @@ const pt: Dict = {
     ringHint: "Arraste para explorar · clique para abrir",
     ringMockup: "Maquete",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e quatro demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e sete demos. Cada projeto está identificado pelo que é.",
     legendLabel: "Legenda das etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software próprio", "demo": "Demo · negócio fictício"},
     roleLabel: "O meu papel",
@@ -137,6 +137,24 @@ const pt: Dict = {
         text: "Uma marca de roupa imaginária: uma t-shirt 3D vestida por um manequim invisível, que se pode rodar e mudar de cor.",
         role: "Direção de arte, 3D WebGL e código",
         gain: "Ver a peça de todos os ângulos, em cada cor, antes de comprar.",
+      },
+      {
+        type: "Site institucional · talho",
+        text: "Talho de aldeia: cortes da vitela desenhados a giz, cada peça explicada, e cabaz de fim de semana para montar online com talão e horário de levantamento.",
+        role: "Direção de arte, ilustração, código",
+        gain: "Os clientes escolhem a peça e reservam o cabaz sem telefonar.",
+      },
+      {
+        type: "Site institucional · frutaria",
+        text: "Frutaria de bairro: frutas ilustradas que seguem o rato, calendário da época mês a mês, produtores ao quilómetro e cabazes da semana.",
+        role: "Ilustração, design, código",
+        gain: "Vê-se o que é da época e reserva-se o cabaz em dois cliques.",
+      },
+      {
+        type: "Site institucional · piscinas",
+        text: "Construtor de piscinas: água 3D real que ondula sob o dedo e um simulador que desenha a piscina e calcula o preço ao vivo conforme forma, tamanho e opções.",
+        role: "Shader de água WebGL, simulador, código",
+        gain: "Um preço credível em 30 segundos e pedidos de orçamento já qualificados.",
       },
     ],
   },

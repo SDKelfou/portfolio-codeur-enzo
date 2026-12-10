@@ -111,7 +111,7 @@ for (const { code } of LANGS) {
 
 fs.writeFileSync(path.join(DIST, "404.html"), page("fr", "/404", render("/__introuvable"), { noindex: true }));
 
-const examples = ["/exemples/bullo/", "/exemples/ecume/", "/exemples/cafe-mistral/", "/exemples/atelier-lune/"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);
+const examples = ["/exemples/bullo/", "/exemples/ecume/", "/exemples/cafe-mistral/", "/exemples/atelier-lune/", "/exemples/calanque/", "/exemples/boucherie-ferrand/", "/exemples/soleiade/"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);
 fs.writeFileSync(
   path.join(DIST, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...sitemap, ...examples].join("\n")}\n</urlset>\n`
@@ -141,6 +141,9 @@ ${fr.offers.note}
 - Atelier Lune — ${fr.work.items[2].text} (${SITE}/exemples/atelier-lune/)
 - Bullo — ${fr.work.items[3].text} (${SITE}/exemples/bullo/)
 - Écume Studio — ${fr.work.items[4].text} (${SITE}/exemples/ecume/)
+- Maison Ferrand — ${fr.work.items[5].text} (${SITE}/exemples/boucherie-ferrand/)
+- Soleiade — ${fr.work.items[6].text} (${SITE}/exemples/soleiade/)
+- Calanque Piscines — ${fr.work.items[7].text} (${SITE}/exemples/calanque/)
 
 ## Contact
 - E-mail: ${EMAIL}

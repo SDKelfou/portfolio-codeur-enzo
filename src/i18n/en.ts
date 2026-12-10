@@ -10,7 +10,7 @@ const en: Dict = {
   pages: {
     work: {
       title: "Work — Enzo, web developer",
-      description: "LEOS Export Consulting, NEXUS, and four demos: Bullo and Écume Studio in 3D, Café Mistral and Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS, and seven demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral and Atelier Lune.",
     },
     contact: {
       title: "Contact and free quote — Enzo, web developer",
@@ -90,7 +90,7 @@ const en: Dict = {
     ringHint: "Drag to browse · click to open",
     ringMockup: "Mockup",
     filterAll: "All",
-    lead: "One real client, one in-house software and four demos. Every project is labelled for what it is.",
+    lead: "One real client, one in-house software and seven demos. Every project is labelled for what it is.",
     legendLabel: "Label legend",
     kinds: {"client": "Real client", "soft": "In-house software", "demo": "Demo · fictional business"},
     roleLabel: "My role",
@@ -137,6 +137,24 @@ const en: Dict = {
         text: "An imaginary clothing brand: a 3D t-shirt worn by an invisible mannequin, that you can spin and recolour.",
         role: "Art direction, WebGL 3D and code",
         gain: "See the piece from every angle, in every colour, before buying.",
+      },
+      {
+        type: "Showcase site · butcher",
+        text: "Village butcher: a chalk-drawn beef cut chart with every cut explained, and a weekend box to build online with receipt and pickup slot.",
+        role: "Art direction, illustration, code",
+        gain: "Customers pick their cut and book their box without calling.",
+      },
+      {
+        type: "Showcase site · greengrocer",
+        text: "Neighbourhood greengrocer: illustrated fruit that follows the mouse, a month-by-month seasonal calendar, growers listed by distance and weekly baskets.",
+        role: "Illustration, design, code",
+        gain: "You see what's in season and book a basket in two clicks.",
+      },
+      {
+        type: "Showcase site · pool builder",
+        text: "Pool builder: real 3D water that ripples under your finger, and a simulator that draws the pool and prices the project live by shape, size and options.",
+        role: "WebGL water shader, simulator, code",
+        gain: "A credible price in 30 seconds, and quote requests that arrive pre-qualified.",
       },
     ],
   },

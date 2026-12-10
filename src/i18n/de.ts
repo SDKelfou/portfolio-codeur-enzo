@@ -10,7 +10,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Referenzen — Enzo, Webentwickler",
-      description: "LEOS Export Consulting, NEXUS und vier Demos: Bullo und Écume Studio in 3D, Café Mistral und Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS und sieben Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral und Atelier Lune.",
     },
     contact: {
       title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
@@ -90,7 +90,7 @@ const de: Dict = {
     ringHint: "Ziehen zum Blättern · klicken zum Öffnen",
     ringMockup: "Entwurf",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und vier Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und sieben Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     legendLabel: "Legende der Kennzeichnungen",
     kinds: {"client": "Echter Kunde", "soft": "Eigene Software", "demo": "Demo · fiktiver Betrieb"},
     roleLabel: "Meine Rolle",
@@ -137,6 +137,24 @@ const de: Dict = {
         text: "Eine erfundene Modemarke: ein 3D-T-Shirt an einer unsichtbaren Puppe, das man drehen und umfärben kann.",
         role: "Art Direction, WebGL-3D und Code",
         gain: "Das Teil vor dem Kauf aus jedem Winkel und in jeder Farbe sehen.",
+      },
+      {
+        type: "Website · Metzgerei",
+        text: "Dorfmetzgerei: Rinderzuschnitt mit Kreide gezeichnet, jedes Stück erklärt, und ein Wochenendpaket online zusammenstellen, mit Bon und Abholzeit.",
+        role: "Art Direction, Illustration, Code",
+        gain: "Kunden wählen ihr Stück und reservieren ihr Paket ohne Anruf.",
+      },
+      {
+        type: "Website · Obst und Gemüse",
+        text: "Gemüseladen im Viertel: illustriertes Obst, das der Maus folgt, Saisonkalender Monat für Monat, Erzeuger nach Kilometern und Wochenkörbe.",
+        role: "Illustration, Design, Code",
+        gain: "Man sieht, was Saison hat, und reserviert seinen Korb mit zwei Klicks.",
+      },
+      {
+        type: "Website · Poolbau",
+        text: "Poolbauer: echtes 3D-Wasser, das unter dem Finger Wellen schlägt, und ein Simulator, der das Becken zeichnet und den Preis live nach Form, Größe und Optionen berechnet.",
+        role: "WebGL-Wasser-Shader, Simulator, Code",
+        gain: "Ein glaubwürdiger Preis in 30 Sekunden und bereits qualifizierte Anfragen.",
       },
     ],
   },
