@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 
 const SITE = "https://portfolio-codeur-enzo.vercel.app";
 const DIST = path.resolve("dist");
-const ROUTES = ["/", "/projets", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
+const ROUTES = ["/", "/projets", "/methode", "/tarifs", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
 const template = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
@@ -51,11 +51,12 @@ function jsonLd(lang, route, t) {
       ],
     });
   }
-  if (route === "/" || route === "/contact") {
+  const faqPick = { "/methode": [3, 6, 1, 7, 2, 8], "/tarifs": [0, 5, 4, 9] }[route];
+  if (faqPick) {
     blocks.push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: t.faq.items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      mainEntity: faqPick.map((i) => t.faq.items[i]).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     });
   }
   return blocks.map((b) => `<script type="application/ld+json">${JSON.stringify(b)}</script>`).join("\n    ");

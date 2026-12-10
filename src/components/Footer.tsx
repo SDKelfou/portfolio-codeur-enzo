@@ -12,7 +12,7 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = location !== "/" && location !== "/contact" && location !== "/projets";
+  const showCta = !["/", "/contact", "/projets", "/methode", "/tarifs"].includes(location);
 
   return (
     <footer className="tone-inv site-footer">

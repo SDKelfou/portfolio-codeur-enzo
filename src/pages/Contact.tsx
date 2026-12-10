@@ -1,8 +1,6 @@
 import Layout from "../components/Layout";
-import Offers from "../components/Offers";
+import PageHero from "../components/PageHero";
 import ContactCTA from "../components/ContactCTA";
-import Faq from "../components/Faq";
-import Prep from "../components/Prep";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 
@@ -11,20 +9,8 @@ export default function Contact() {
   usePageMeta(t.pages.contact.title, t.pages.contact.description);
   return (
     <Layout>
-      <section className="tone-acid page-hero">
-        <div className="wrap">
-          <p className="hud sec-index">
-            <span>enzo.dev</span>
-            {t.nav.contact}
-          </p>
-          <h1 className="display page-title">{t.contact.title}</h1>
-          <p className="page-lead">{t.contact.text}</p>
-        </div>
-      </section>
+      <PageHero index="01" label={t.nav.contact} title={t.contact.title} lead={t.contact.text} pose="orbit" />
       <ContactCTA />
-      <Offers index="02" onPage />
-      <Prep />
-      <Faq index="04" />
     </Layout>
   );
 }

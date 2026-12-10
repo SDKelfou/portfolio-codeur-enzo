@@ -39,6 +39,8 @@ let bound = false;
 function measure() {
   ticking = false;
   const vh = window.innerHeight;
+  const max = document.documentElement.scrollHeight - vh;
+  document.documentElement.style.setProperty("--sp", (max > 0 ? Math.min(1, window.scrollY / max) : 0).toFixed(4));
   for (const t of tracks) {
     const r = t.el.getBoundingClientRect();
     let p: number;
@@ -61,14 +63,22 @@ function request() {
   }
 }
 
+function bind() {
+  if (bound || typeof window === "undefined") return;
+  bound = true;
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+}
+
+export function watchScroll() {
+  bind();
+  request();
+}
+
 export function trackScroll(el: HTMLElement, mode: Track["mode"]) {
   const t: Track = { el, mode };
   tracks.add(t);
-  if (!bound) {
-    bound = true;
-    window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", request);
-  }
+  bind();
   request();
   return () => {
     tracks.delete(t);

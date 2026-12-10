@@ -13,10 +13,23 @@ const en: Dict = {
       description: "NEXUS, a Windows app designed and built by Enzo, and two example websites for businesses: Café Mistral and Atelier Lune.",
     },
     contact: {
-      title: "Pricing and quote — Enzo, web developer",
-      description: "Clear pricing: Essential site from 799 €, Art direction from 990 €, hosting and domain name 30 €/month. Prepare your quote request in a minute.",
+      title: "Contact and free quote — Enzo, web developer",
+      description: "Describe your project in a few lines: a personal reply within 48 hours, with a free quote.",
+    },
+    method: {
+      title: "Process — Enzo, web developer",
+      description: "How your website gets made: one conversation, 1 to 3 weeks of building, a guided launch. Plus what to prepare.",
+    },
+    pricing: {
+      title: "Pricing — Enzo, web developer",
+      description: "Essential website from 799 €, Art direction from 990 €, custom projects on quote. Hosting and domain name: 30 €/month.",
     },
     notFound: { title: "Page not found — enzo.dev", description: "This page does not exist." },
+  },
+  home: {
+    methodLink: "See the full process",
+    pricingLink: "See all pricing",
+    pricingLead: "Three plans, prices shown upfront. The quote is free.",
   },
   skip: "Skip to content",
   nav: {
@@ -73,6 +86,7 @@ const en: Dict = {
     },
   },
   work: {
+    filterAll: "All",
     lead: "One real client, one in-house software and two demos. Every project is labelled for what it is.",
     legendLabel: "Label legend",
     kinds: {"client": "Real client", "soft": "In-house software", "demo": "Demo · fictional business"},

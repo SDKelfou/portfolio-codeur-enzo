@@ -90,14 +90,18 @@ export default function ContactCTA() {
     <section id="contact" className="tone-base contact scroll-mt-20" aria-labelledby="contact-heading">
       <div className="wrap grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p className="hud sec-index">
-            <span>01</span>
-            {t.nav.contact}
-          </p>
           <h2 id="contact-heading" className="contact-title">
             {t.about.title}
           </h2>
           <p className="muted mt-5 max-w-md text-lg">{t.about.text}</p>
+          <ul className="how-list">
+            {t.about.how.map((x, i) => (
+              <li key={x}>
+                <span className="hud">{String(i + 1).padStart(2, "0")}</span>
+                {x}
+              </li>
+            ))}
+          </ul>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href={`mailto:${CONTACT_EMAIL}`} className="link break-all text-lg font-bold" style={{ color: "var(--ink)" }}>
               {CONTACT_EMAIL}
@@ -107,7 +111,7 @@ export default function ContactCTA() {
               <span aria-live="polite">{copied === "email" ? c.copied : c.copy}</span>
             </button>
           </div>
-          <TLink href="/contact#preparer" className="link mt-6 inline-flex items-center gap-2 font-bold" style={{ color: "var(--ink)" }}>
+          <TLink href="/methode#preparer" className="link mt-6 inline-flex items-center gap-2 font-bold" style={{ color: "var(--ink)" }}>
             {t.prep.link}
             <ArrowRight size={16} aria-hidden="true" />
           </TLink>

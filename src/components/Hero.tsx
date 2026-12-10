@@ -1,8 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { ArrowRight, ArrowDown } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
-import { trackScroll } from "../lib/motion";
-import type { Scene } from "../lib/scene";
+import { useScene } from "../lib/useScene";
 import TLink from "./TLink";
 
 export default function Hero() {
@@ -11,53 +10,7 @@ export default function Hero() {
   const secRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const sec = secRef.current;
-    const canvas = canvasRef.current;
-    if (!sec || !canvas) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let scene: Scene | null = null;
-    let progress = 0;
-    let dead = false;
-
-    const onProgress = (e: Event) => {
-      progress = (e as CustomEvent<number>).detail;
-      scene?.setProgress(progress);
-    };
-    sec.addEventListener("progress", onProgress);
-    const untrack = trackScroll(sec, "pin");
-
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
-    };
-    const onTheme = () => window.setTimeout(() => scene?.refreshColors(), 30);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("enzo:theme", onTheme);
-
-    const boot = () =>
-      import("../lib/scene").then((m) => {
-        if (dead) return;
-        scene = m.mountScene(canvas, { reduced });
-        if (!scene) {
-          sec.classList.add("no-gl");
-          return;
-        }
-        scene.setProgress(progress);
-      });
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    const idle = w.requestIdleCallback ? w.requestIdleCallback(boot, { timeout: 1500 }) : window.setTimeout(boot, 200);
-
-    return () => {
-      dead = true;
-      if (!w.requestIdleCallback) window.clearTimeout(idle);
-      sec.removeEventListener("progress", onProgress);
-      untrack();
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("enzo:theme", onTheme);
-      scene?.destroy();
-    };
-  }, []);
+  useScene(secRef, canvasRef, "site");
 
   return (
     <section ref={secRef} className="hero" aria-labelledby="hero-heading">

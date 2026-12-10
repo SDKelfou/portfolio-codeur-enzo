@@ -6,7 +6,7 @@ import TLink from "./TLink";
 
 const FEATURED = 1;
 
-export default function Offers({ index = "04", onPage = false }: { index?: string; onPage?: boolean }) {
+export default function Offers() {
   const { t } = useI18n();
   const o = t.offers;
   const c = t.care;
@@ -14,29 +14,13 @@ export default function Offers({ index = "04", onPage = false }: { index?: strin
   const choose = (i: number) => presetQuote({ offer: i });
 
   return (
-    <section id="tarifs" className="tone-base offers scroll-mt-20" aria-labelledby="pricing-heading">
+    <section id="formules" className="tone-base offers offers-page scroll-mt-20" aria-label={o.title}>
       <div className="wrap">
-        <div className="sec-head">
-          <p className="hud sec-index">
-            <span>{index}</span>
-            {t.nav.pricing}
-          </p>
-          <h2 id="pricing-heading" className="display sec-title">
-            {o.title}
-          </h2>
-          <p className="sec-lead">{o.intro}</p>
-        </div>
-
         <ol className="plans">
           {o.items.map((offer, i) => {
             const featured = i === FEATURED;
             const stripe = i === 0 ? STRIPE_LINKS.essentiel : "";
-            const Cta = onPage ? (
-              <button type="button" onClick={() => choose(i)} className={`btn ${featured ? "btn-acid" : "btn-line"}`}>
-                {o.cta}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            ) : (
+            const Cta = (
               <TLink href="/contact#contact" onClick={() => choose(i)} className={`btn ${featured ? "btn-acid" : "btn-line"}`}>
                 {o.cta}
                 <ArrowRight size={16} aria-hidden="true" />
@@ -97,15 +81,9 @@ export default function Offers({ index = "04", onPage = false }: { index?: strin
               <li key={f}>{f}</li>
             ))}
           </ul>
-          {onPage ? (
-            <button type="button" onClick={() => presetQuote({ care: true })} className="btn btn-acid">
-              {c.cta}
-            </button>
-          ) : (
-            <TLink href="/contact#contact" onClick={() => presetQuote({ care: true })} className="btn btn-acid">
-              {c.cta}
-            </TLink>
-          )}
+          <TLink href="/contact#contact" onClick={() => presetQuote({ care: true })} className="btn btn-acid">
+            {c.cta}
+          </TLink>
         </div>
       </div>
     </section>

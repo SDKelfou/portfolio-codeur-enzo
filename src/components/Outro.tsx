@@ -4,7 +4,7 @@ import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import TLink from "./TLink";
 
-export default function Outro() {
+export default function Outro({ index = "05" }: { index?: string }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
@@ -22,10 +22,10 @@ export default function Outro() {
     <section className="tone-acid outro" aria-labelledby="outro-heading">
       <div className="wrap">
         <p className="hud sec-index">
-          <span>06</span>
+          <span>{index}</span>
           {t.nav.contact}
         </p>
-        <h2 id="outro-heading" className="display outro-title" data-reveal="rise">
+        <h2 id="outro-heading" className="display outro-title" data-reveal="mask">
           {t.contact.title}
         </h2>
         <div className="outro-grid">

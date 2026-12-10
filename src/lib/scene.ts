@@ -10,6 +10,37 @@ interface Block {
   phase: number;
 }
 
+export type Pose = "site" | "gallery" | "steps" | "pillars" | "orbit";
+
+type Layout = { p: V3[]; s: V3[]; gx: number; gy: number };
+
+const LAYOUTS: Record<Exclude<Pose, "site">, Layout> = {
+  gallery: {
+    p: [[0, 0.28, 0], [-0.78, 1.02, 0.08], [-1.4, 0.1, -0.6], [1.4, 0.1, -0.6], [1.08, -0.32, 0.5], [-0.72, -0.88, 0.18], [0, -0.88, 0.18], [0.72, -0.88, 0.18], [0, -1.22, 0]],
+    s: [[1.0, 0.62, 0.04], [0.26, 0.06, 0.04], [0.58, 0.38, 0.04], [0.58, 0.38, 0.04], [0.19, 0.38, 0.035], [0.3, 0.17, 0.04], [0.3, 0.17, 0.04], [0.3, 0.17, 0.04], [1.7, 0.03, 0.34]],
+    gx: -0.12,
+    gy: 0.34,
+  },
+  steps: {
+    p: [[-1.1, -0.53, 0], ([1.1, -0.3, 0]), [0, 0.07, 0], ([0, -0.6, 0]), [1.1, 0.75, 0], [-1.1, -0.9, 0], [0, -0.6, 0], [1.1, -0.3, 0], [0, -1.2, 0]],
+    s: [[0.12, 0.12, 0.12], [0.3, 0.3, 0.3], [0.14, 0.14, 0.14], [0.3, 0.3, 0.3], [0.2, 0.2, 0.2], [0.5, 0.25, 0.5], [0.5, 0.55, 0.5], [0.5, 0.85, 0.5], [1.75, 0.05, 0.62]],
+    gx: -0.32,
+    gy: 0.55,
+  },
+  pillars: {
+    p: [[-1.05, -0.25, 0], [0, -0.6, 0], [1.05, 0.95, 0], [1.05, -0.4, 0], [0, -0.45, 0], [-1.05, -0.75, 0], [1.05, -0.15, 0], [1.05, 0.2, 0], [0, -1.26, 0]],
+    s: [[0.27, 0.05, 0.27], [0.2, 0.2, 0.2], [0.27, 0.05, 0.27], [0.2, 0.2, 0.2], [0.38, 0.75, 0.38], [0.38, 0.45, 0.38], [0.38, 1.05, 0.38], [0.2, 0.2, 0.2], [1.75, 0.06, 0.62]],
+    gx: -0.28,
+    gy: 0.5,
+  },
+  orbit: {
+    p: Array.from({ length: 9 }, () => [0, 0, 0] as V3),
+    s: Array.from({ length: 9 }, (_, i) => (i === 4 ? [0.52, 0.52, 0.52] : [0.1, 0.1, 0.1]) as V3),
+    gx: -0.3,
+    gy: 0.5,
+  },
+};
+
 const BLOCKS: Block[] = [
   { ap: [-1.45, 1.05, -0.6], as: [0.36, 0.2, 0.3], ar: [0.4, 0.7, 0.2], spin: [0.21, 0.34, 0.12], bp: [0, 1.27, 0], bs: [1.62, 0.085, 0.05], phase: 0.1 },
   { ap: [1.55, 1.3, 0.3], as: [0.17, 0.17, 0.17], ar: [0.9, 0.3, 0.5], spin: [0.5, 0.2, 0.36], bp: [-1.4, 1.27, 0.1], bs: [0.11, 0.11, 0.09], phase: 1.7 },
@@ -45,6 +76,7 @@ uniform vec3 uAccent;
 uniform vec3 uEdge;
 uniform float uEdgeAmt;
 uniform float uDark;
+uniform float uPx;
 out vec4 o;
 int gMask;
 float sdBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -83,13 +115,22 @@ void main(){
   int id=0;
   bool hit=false;
   float tmax=uDist+5.;
-  for(int s=0;s<96;s++){
+  float pm=1e3;
+  int pid=0;
+  for(int s=0;s<110;s++){
     float d=map(go+gd*t,id);
-    if(d<.0006*t){hit=true;break;}
+    if(d<.0004*t){hit=true;break;}
+    if(t>1.&&d/t<pm){pm=d/t;pid=id;}
     t+=d;
     if(t>tmax)break;
   }
-  if(!hit){o=vec4(0.);return;}
+  if(!hit){
+    float a=1.-smoothstep(0.,uPx,pm);
+    if(a<.004){o=vec4(0.);return;}
+    vec3 sc=mix(pid==${ACCENT}?uAccent*.8:uBase*.72,uEdge,uEdgeAmt*(pid==${ACCENT}?.3:1.));
+    o=vec4(sc*a,a);
+    return;
+  }
   vec3 p=go+gd*t;
   map(p,id);
   vec3 ng=nrm(p);
@@ -111,7 +152,8 @@ void main(){
   float m1=min(q.x,min(q.y,q.z));
   float m3=max(q.x,max(q.y,q.z));
   float m2=q.x+q.y+q.z-m1-m3;
-  float edge=1.-smoothstep(.006,.022,m2);
+  float ew=max(.006,uPx*t*.9);
+  float edge=1.-smoothstep(ew,ew+.016,m2);
   c=mix(c,acc?uEdge*.25+uAccent*.75:uEdge,edge*uEdgeAmt);
   o=vec4(c,1.);
 }`;
@@ -155,11 +197,14 @@ function hexToRgb(v: string): V3 {
 export interface Scene {
   setProgress(p: number): void;
   setPointer(x: number, y: number): void;
+  setDrift(d: number): void;
   refreshColors(): void;
   destroy(): void;
 }
 
-export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }): Scene | null {
+export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean; pose?: Pose }): Scene | null {
+  const pose: Pose = opts.pose ?? "site";
+  const lay = pose === "site" ? null : LAYOUTS[pose];
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl) return null;
 
@@ -198,10 +243,12 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }
     edge: u("uEdge"),
     edgeAmt: u("uEdgeAmt"),
     dark: u("uDark"),
+    px: u("uPx"),
   };
 
   const coarse = window.matchMedia("(pointer: coarse)").matches;
-  let scale = coarse ? 0.6 : 0.8;
+  let scale = coarse ? 0.9 : 1;
+  const minScale = coarse ? 0.62 : 0.68;
   const fovT = Math.tan((32 * Math.PI) / 360);
   const pos = new Float32Array(N * 3);
   const size = new Float32Array(N * 3);
@@ -209,6 +256,8 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }
   const group = new Float32Array(9);
 
   let target = 0;
+  let drift = 0;
+  let driftT = 0;
   let prog01 = opts.reduced ? 1 : 0;
   let px = 0, py = 0, tx = 0, ty = 0;
   let w = 0, h = 0, aspect = 1, side = false;
@@ -230,7 +279,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }
 
   const resize = () => {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 2 : 1.5);
     w = Math.max(1, Math.round(r.width * dpr * scale));
     h = Math.max(1, Math.round(r.height * dpr * scale));
     aspect = r.width / Math.max(1, r.height);
@@ -239,6 +288,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }
     canvas.height = h;
     gl.viewport(0, 0, w, h);
     gl.uniform2f(U.res, w, h);
+    gl.uniform1f(U.px, (2 * fovT) / h * 1.25);
   };
 
   const draw = () => {
@@ -246,37 +296,54 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }
     const idle = 1 - p * 0.85;
     for (let i = 0; i < N; i++) {
       const b = BLOCKS[i];
-      const e = ease(clamp01((p - i * 0.035) / 0.68));
-      const fl = Math.sin(time * 0.9 + b.phase) * 0.07 * idle;
+      const e = ease(clamp01((p - i * 0.035) / 0.68)) * (1 - drift * 0.22);
+      const fl = Math.sin(time * 0.9 + b.phase) * (0.07 * idle + 0.025 * p);
       const fl2 = Math.cos(time * 0.7 + b.phase * 1.3) * 0.05 * idle;
-      pos[i * 3] = b.ap[0] + (b.bp[0] - b.ap[0]) * e + fl2;
-      pos[i * 3 + 1] = b.ap[1] + (b.bp[1] - b.ap[1]) * e + fl;
-      pos[i * 3 + 2] = b.ap[2] + (b.bp[2] - b.ap[2]) * e;
-      size[i * 3] = b.as[0] + (b.bs[0] - b.as[0]) * e;
-      size[i * 3 + 1] = b.as[1] + (b.bs[1] - b.as[1]) * e;
-      size[i * 3 + 2] = b.as[2] + (b.bs[2] - b.as[2]) * e;
+      let bx = b.bp[0], by = b.bp[1], bz = b.bp[2];
+      let sx = b.bs[0], sy = b.bs[1], sz = b.bs[2];
+      if (lay) {
+        sx = lay.s[i][0]; sy = lay.s[i][1]; sz = lay.s[i][2];
+        if (pose === "orbit" && i !== ACCENT) {
+          const a = (i / N) * Math.PI * 2 + time * 0.32;
+          const r = 1.25 + Math.sin(time * 0.6 + b.phase) * 0.06;
+          bx = Math.cos(a) * r;
+          by = Math.sin(a * 2 + b.phase) * 0.22;
+          bz = Math.sin(a) * r;
+        } else {
+          bx = lay.p[i][0]; by = lay.p[i][1]; bz = lay.p[i][2];
+        }
+      }
+      pos[i * 3] = b.ap[0] + (bx - b.ap[0]) * e + fl2;
+      pos[i * 3 + 1] = b.ap[1] + (by - b.ap[1]) * e + fl;
+      pos[i * 3 + 2] = b.ap[2] + (bz - b.ap[2]) * e;
+      size[i * 3] = b.as[0] + (sx - b.as[0]) * e;
+      size[i * 3 + 1] = b.as[1] + (sy - b.as[1]) * e;
+      size[i * 3 + 2] = b.as[2] + (sz - b.as[2]) * e;
       const k = 1 - e;
+      const spinA = pose === "orbit" && i === ACCENT ? time * 0.35 * p : 0;
       rotT(
-        (b.ar[0] + time * b.spin[0]) * k,
-        (b.ar[1] + time * b.spin[1]) * k,
+        (b.ar[0] + time * b.spin[0]) * k + spinA * 0.4,
+        (b.ar[1] + time * b.spin[1]) * k + spinA,
         (b.ar[2] + time * b.spin[2]) * k,
         rots,
         i * 9
       );
     }
     const settle = ease(clamp01((p - 0.1) / 0.8));
-    const gx = (-0.12 - Math.sin(time * 0.21) * 0.05 * (1 - settle)) * (1 - settle) + -0.26 * settle + py * 0.16;
-    const gy = Math.sin(time * 0.17) * 0.35 * (1 - settle) + 0.42 * settle + px * 0.22;
+    const sgx = lay ? lay.gx : -0.26;
+    const sgy = lay ? lay.gy : 0.42;
+    const gx = (-0.12 - Math.sin(time * 0.21) * 0.05 * (1 - settle)) * (1 - settle) + sgx * settle + py * 0.16 + drift * 0.18;
+    const gy = Math.sin(time * 0.17) * 0.35 * (1 - settle) + sgy * settle + px * 0.22 + Math.sin(time * 0.23) * 0.05 * settle + drift * 0.5;
     rot(gx, gy, group);
     const fit = aspect < 1 ? 1.95 / aspect : 2.05 / Math.min(aspect, 1.25);
-    const dist = Math.max(6.4, fit / fovT + 0.4) + (side ? settle * 1.3 : 0);
+    const dist = Math.max(6.4, fit / fovT + 0.4) + (side && !lay ? settle * 1.3 : 0);
     gl.uniform3fv(U.pos, pos);
     gl.uniform3fv(U.size, size);
     gl.uniformMatrix3fv(U.rot, false, rots);
     gl.uniformMatrix3fv(U.group, false, group);
     gl.uniform1f(U.dist, dist);
     gl.uniform1f(U.fov, fovT);
-    gl.uniform1f(U.shift, side ? settle * 0.34 * Math.min(aspect, 1.2) : 0);
+    gl.uniform1f(U.shift, side && !lay ? settle * 0.34 * Math.min(aspect, 1.2) : 0);
     gl.uniform1f(U.edgeAmt, 0.18 + 0.5 * settle);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -289,15 +356,16 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     time += dt;
-    prog01 += (target - prog01) * Math.min(1, dt * 6);
+    prog01 += (target - prog01) * Math.min(1, dt * (lay ? 1.8 : 6));
+    drift += (driftT - drift) * Math.min(1, dt * 5);
     px += (tx - px) * Math.min(1, dt * 3);
     py += (ty - py) * Math.min(1, dt * 3);
     draw();
     if (dt > 0.028) slow++;
     frames++;
     if (frames >= 40) {
-      if (slow > 14 && scale > 0.42) {
-        scale = Math.max(0.42, scale - 0.12);
+      if (slow > 14 && scale > minScale) {
+        scale = Math.max(minScale, scale - 0.1);
         resize();
       }
       slow = 0;
@@ -348,6 +416,9 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }
     setPointer(x, y) {
       tx = x;
       ty = y;
+    },
+    setDrift(d) {
+      driftT = clamp01(d);
     },
     refreshColors() {
       refreshColors();

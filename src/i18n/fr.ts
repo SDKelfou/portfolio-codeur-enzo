@@ -11,10 +11,23 @@ const fr = {
       description: "NEXUS, un logiciel Windows conçu et développé par Enzo, et deux sites d'exemple pour des commerces : Café Mistral et Atelier Lune.",
     },
     contact: {
-      title: "Tarifs et devis — Enzo, développeur web",
-      description: "Tarifs clairs : site Essentiel dès 799 €, Direction artistique dès 990 €, hébergement et nom de domaine 30 €/mois. Préparez votre demande de devis en une minute.",
+      title: "Contact et devis gratuit — Enzo, développeur web",
+      description: "Décrivez votre projet en quelques lignes : réponse personnelle sous 48 h, avec un devis gratuit.",
+    },
+    method: {
+      title: "Méthode — Enzo, développeur web",
+      description: "Comment se déroule la création de votre site : un échange, 1 à 3 semaines de création, une mise en ligne accompagnée. Et ce qu'il faut préparer.",
+    },
+    pricing: {
+      title: "Tarifs — Enzo, développeur web",
+      description: "Site Essentiel dès 799 €, Direction artistique dès 990 €, projets sur mesure sur devis. Hébergement et nom de domaine : 30 €/mois.",
     },
     notFound: { title: "Page introuvable — enzo.dev", description: "Cette page n'existe pas." },
+  },
+  home: {
+    methodLink: "Voir la méthode en détail",
+    pricingLink: "Voir tous les tarifs",
+    pricingLead: "Trois formules, des prix affichés. Le devis est gratuit.",
   },
   skip: "Aller au contenu",
   nav: {
@@ -79,6 +92,7 @@ const fr = {
     }
   },
   work: {
+    filterAll: "Tout",
     lead: "Un client réel, un logiciel maison et deux démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",
     kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},

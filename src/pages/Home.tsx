@@ -3,8 +3,7 @@ import Hero from "../components/Hero";
 import Manifesto from "../components/Manifesto";
 import Projects from "../components/Projects";
 import Method from "../components/Method";
-import Offers from "../components/Offers";
-import Faq from "../components/Faq";
+import Pricing from "../components/Pricing";
 import Outro from "../components/Outro";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
@@ -16,11 +15,10 @@ export default function Home() {
     <Layout>
       <Hero />
       <Manifesto />
-      <Projects />
-      <Method />
-      <Offers />
-      <Faq limit={5} />
-      <Outro />
+      <Projects index="02" />
+      <Method index="03" />
+      <Pricing index="04" />
+      <Outro index="05" />
     </Layout>
   );
 }

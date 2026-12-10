@@ -423,6 +423,19 @@
   border-bottom-color: var(--line);
 }
 
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--acid);
+  transform: scaleX(var(--sp, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
 .nav-row {
   height: var(--nav-h);
   display: flex;
@@ -520,7 +533,7 @@
 }
 
 .sec-title {
-  font-size: clamp(1.9rem, 9vw, 10rem);
+  font-size: clamp(1.9rem, 6.6vw, 7.4rem);
   overflow-wrap: break-word;
 }
 
@@ -530,7 +543,7 @@
   }
 
   .sec-title {
-    font-size: 9.4vw;
+    font-size: 9vw;
   }
 }
 
@@ -1570,25 +1583,6 @@ details[open] > summary .plus {
   gap: 0.5rem 1.25rem;
 }
 
-.page-hero {
-  padding: calc(var(--nav-h) + clamp(3rem, 8vw, 6rem)) 0 clamp(3rem, 6vw, 5rem);
-}
-
-.page-title {
-  margin-top: 1.5rem;
-  font-size: clamp(2.6rem, 8vw, 8.5rem);
-}
-
-.page-lead {
-  margin-top: 1.5rem;
-  max-width: 40rem;
-  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-}
-
-.page-top {
-  height: var(--nav-h);
-}
-
 .contact {
   padding: clamp(4rem, 8vw, 7rem) 0;
 }
@@ -1730,6 +1724,311 @@ details[open] > summary .plus {
 
   .hero-hud .cap-b {
     opacity: 1;
+  }
+}
+
+
+.phero {
+  position: relative;
+  padding: calc(var(--nav-h) + clamp(2.5rem, 6vw, 5rem)) 0 clamp(2.5rem, 5vw, 4.5rem);
+  overflow: hidden;
+}
+
+.phero-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+.phero-text {
+  position: relative;
+  z-index: 1;
+}
+
+.phero-title {
+  margin-top: 1.5rem;
+  font-size: clamp(2.3rem, 5.2vw, 5.6rem);
+  max-width: 12ch;
+}
+
+.phero-lead {
+  margin-top: 1.5rem;
+  max-width: 34rem;
+  color: var(--ink-2);
+  font-size: clamp(1.05rem, 1.35vw, 1.22rem);
+}
+
+.phero-stage {
+  position: relative;
+  height: clamp(17rem, 46vw, 24rem);
+  margin: 0 calc(var(--gutter) * -1);
+}
+
+.phero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1200ms var(--ease-out);
+}
+
+.phero-canvas.is-on {
+  opacity: 1;
+}
+
+.phero.no-gl .phero-stage {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .phero {
+    min-height: min(92svh, 56rem);
+    display: flex;
+    align-items: center;
+  }
+
+  .phero-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    width: 100%;
+  }
+
+  .phero-stage {
+    height: min(72svh, 40rem);
+    margin: 0 calc(var(--gutter) * -1) 0 -4rem;
+  }
+}
+
+.sec-more {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.6rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color var(--dur-comp), color var(--dur-comp), border-color var(--dur-comp);
+}
+
+.filter i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+}
+
+.filter i[data-k="client"] {
+  background: var(--acid);
+}
+
+.filter i[data-k="soft"] {
+  background: var(--ink);
+}
+
+.filter i[data-k="demo"] {
+  border: 1px solid var(--ink);
+}
+
+.filter-n {
+  opacity: 0.55;
+}
+
+.filter:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.filter[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.filter[aria-pressed="true"] i[data-k="soft"] {
+  background: var(--bg);
+}
+
+.filter[aria-pressed="true"] i[data-k="demo"] {
+  border-color: var(--bg);
+}
+
+.work-page {
+  padding-top: clamp(3rem, 6vw, 5rem);
+}
+
+.pricing {
+  padding: var(--sec-y) 0;
+}
+
+.ptiles {
+  display: grid;
+  border-top: 1px solid var(--line-strong);
+}
+
+.ptile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ptile-name {
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.ptile-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.ptile-price .hud {
+  color: var(--ink-3);
+}
+
+.ptile-price .display {
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  white-space: nowrap;
+}
+
+.ptile[data-featured="true"] .ptile-price .display {
+  box-shadow: inset 0 -0.16em 0 var(--acid);
+}
+
+.ptile-care {
+  margin-top: 1.25rem;
+  color: var(--ink-2);
+}
+
+@media (min-width: 1024px) {
+  .ptiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ptile {
+    gap: 2.5rem;
+    padding: 2rem 2rem 2.25rem;
+    border-bottom: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .ptile:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+.method-page {
+  padding-top: clamp(2rem, 4vw, 3rem);
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  --rail: clamp(3.2rem, 7vw, 7rem);
+}
+
+.timeline::before,
+.timeline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--rail) / 2);
+  width: 2px;
+  background: var(--line);
+}
+
+.timeline::after {
+  background: var(--acid);
+  transform: scaleY(clamp(0, calc((var(--p, 0) - 0.18) * 1.9), 1));
+  transform-origin: top;
+}
+
+.tl-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3rem);
+  padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+.tl-n {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: var(--rail);
+  background: var(--bg);
+  font-size: clamp(1.6rem, 3.4vw, 3.4rem);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+.tl-title {
+  margin-top: 0.5rem;
+  font-size: clamp(1.9rem, 4.4vw, 4.4rem);
+}
+
+.tl-text {
+  margin-top: 1rem;
+  max-width: 34rem;
+  color: var(--ink-2);
+  font-size: clamp(1.05rem, 1.3vw, 1.18rem);
+}
+
+.how-list {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.how-list li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.how-list .hud {
+  padding-top: 0.2rem;
+  color: var(--ink-3);
+}
+
+:root.js [data-reveal="mask"]:not(.is-in) {
+  opacity: 1;
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(0.4em);
+}
+
+[data-reveal="mask"] {
+  clip-path: inset(-0.2em -0.2em -0.3em -0.2em);
+  transition:
+    clip-path 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.js [data-reveal="mask"]:not(.is-in) {
+    clip-path: none;
+    transform: none;
+  }
+
+  .timeline::after {
+    transform: none;
   }
 }
 

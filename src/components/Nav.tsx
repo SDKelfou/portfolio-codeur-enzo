@@ -46,9 +46,9 @@ export default function Nav() {
 
   const links = [
     { href: "/projets", label: t.nav.work },
-    { href: "/#methode", label: t.nav.method },
-    { href: "/#tarifs", label: t.nav.pricing },
-    { href: "/contact#contact", label: t.nav.contact },
+    { href: "/methode", label: t.nav.method },
+    { href: "/tarifs", label: t.nav.pricing },
+    { href: "/contact", label: t.nav.contact },
   ];
 
   return (

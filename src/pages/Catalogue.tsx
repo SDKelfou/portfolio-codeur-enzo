@@ -1,6 +1,6 @@
 import Layout from "../components/Layout";
+import PageHero from "../components/PageHero";
 import Projects from "../components/Projects";
-import Method from "../components/Method";
 import Outro from "../components/Outro";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
@@ -10,10 +10,9 @@ export default function Catalogue() {
   usePageMeta(t.pages.work.title, t.pages.work.description);
   return (
     <Layout>
-      <div className="page-top" />
-      <Projects headingLevel={1} full />
-      <Method />
-      <Outro />
+      <PageHero index="01" label={t.nav.work} title={t.work.title} lead={t.work.lead} pose="gallery" />
+      <Projects page />
+      <Outro index="02" />
     </Layout>
   );
 }

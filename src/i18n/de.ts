@@ -13,10 +13,23 @@ const de: Dict = {
       description: "NEXUS, eine von Enzo entworfene und entwickelte Windows-Software, und zwei Beispiel-Websites für Geschäfte: Café Mistral und Atelier Lune.",
     },
     contact: {
-      title: "Preise und Angebot — Enzo, Webentwickler",
-      description: "Klare Preise: Essential-Website ab 799 €, Art Direction ab 990 €, Hosting und Domain 30 €/Monat. Bereiten Sie Ihre Anfrage in einer Minute vor.",
+      title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
+      description: "Beschreiben Sie Ihr Projekt in wenigen Zeilen: persönliche Antwort innerhalb von 48 Stunden, mit kostenlosem Angebot.",
+    },
+    method: {
+      title: "Vorgehen — Enzo, Webentwickler",
+      description: "So entsteht Ihre Website: ein Gespräch, 1 bis 3 Wochen Umsetzung, ein begleiteter Start. Und was Sie vorbereiten sollten.",
+    },
+    pricing: {
+      title: "Preise — Enzo, Webentwickler",
+      description: "Website Essential ab 799 €, Art Direction ab 990 €, Projekte nach Maß auf Anfrage. Hosting und Domain: 30 €/Monat.",
     },
     notFound: { title: "Seite nicht gefunden — enzo.dev", description: "Diese Seite existiert nicht." },
+  },
+  home: {
+    methodLink: "Das Vorgehen im Detail",
+    pricingLink: "Alle Preise ansehen",
+    pricingLead: "Drei Pakete, offene Preise. Das Angebot ist kostenlos.",
   },
   skip: "Zum Inhalt springen",
   nav: {
@@ -73,6 +86,7 @@ const de: Dict = {
     },
   },
   work: {
+    filterAll: "Alle",
     lead: "Ein echter Kunde, eine eigene Software und zwei Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     legendLabel: "Legende der Kennzeichnungen",
     kinds: {"client": "Echter Kunde", "soft": "Eigene Software", "demo": "Demo · fiktiver Betrieb"},

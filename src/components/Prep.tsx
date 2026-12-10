@@ -1,7 +1,7 @@
 import { Check } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 
-export default function Prep() {
+export default function Prep({ index = "02" }: { index?: string }) {
   const { t } = useI18n();
   const p = t.prep;
   return (
@@ -9,7 +9,7 @@ export default function Prep() {
       <div className="wrap">
         <div className="sec-head">
           <p className="hud sec-index">
-            <span>03</span>
+            <span>{index}</span>
             {p.link}
           </p>
           <h2 id="prep-heading" className="display sec-title sec-title-m">

@@ -7,6 +7,8 @@ import CookieBanner from "./components/CookieBanner";
 import Home from "./pages/Home";
 import Catalogue from "./pages/Catalogue";
 import Contact from "./pages/Contact";
+import MethodPage from "./pages/MethodPage";
+import PricingPage from "./pages/PricingPage";
 import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 
@@ -17,6 +19,8 @@ function Routes() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/projets" component={Catalogue} />
+      <Route path="/methode" component={MethodPage} />
+      <Route path="/tarifs" component={PricingPage} />
       <Route path="/contact" component={Contact} />
       <Route path="/mentions-legales">{() => <Legal page="notice" />}</Route>
       <Route path="/confidentialite">{() => <Legal page="privacy" />}</Route>

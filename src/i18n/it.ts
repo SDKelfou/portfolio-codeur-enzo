@@ -13,10 +13,23 @@ const it: Dict = {
       description: "NEXUS, un software per Windows ideato e sviluppato da Enzo, e due siti di esempio per attività commerciali: Café Mistral e Atelier Lune.",
     },
     contact: {
-      title: "Tariffe e preventivo — Enzo, sviluppatore web",
-      description: "Tariffe chiare: sito Essenziale da 799 €, Direzione artistica da 990 €, hosting e dominio 30 €/mese. Prepari la sua richiesta di preventivo in un minuto.",
+      title: "Contatto e preventivo gratuito — Enzo, sviluppatore web",
+      description: "Descriva il suo progetto in poche righe: risposta personale entro 48 ore, con un preventivo gratuito.",
+    },
+    method: {
+      title: "Metodo — Enzo, sviluppatore web",
+      description: "Come nasce il suo sito: un confronto, da 1 a 3 settimane di creazione, una messa online accompagnata. E cosa preparare.",
+    },
+    pricing: {
+      title: "Tariffe — Enzo, sviluppatore web",
+      description: "Sito Essenziale da 799 €, Direzione artistica da 990 €, progetti su misura su preventivo. Hosting e dominio: 30 €/mese.",
     },
     notFound: { title: "Pagina non trovata — enzo.dev", description: "Questa pagina non esiste." },
+  },
+  home: {
+    methodLink: "Vedere il metodo nel dettaglio",
+    pricingLink: "Vedere tutte le tariffe",
+    pricingLead: "Tre formule, prezzi chiari. Il preventivo è gratuito.",
   },
   skip: "Vai al contenuto",
   nav: {
@@ -73,6 +86,7 @@ const it: Dict = {
     },
   },
   work: {
+    filterAll: "Tutti",
     lead: "Un cliente reale, un software proprio e due demo. Ogni progetto è etichettato per quello che è.",
     legendLabel: "Legenda delle etichette",
     kinds: {"client": "Cliente reale", "soft": "Software proprio", "demo": "Demo · attività immaginaria"},

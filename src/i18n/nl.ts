@@ -13,10 +13,23 @@ const nl: Dict = {
       description: "NEXUS, een Windows-programma ontworpen en ontwikkeld door Enzo, en twee voorbeeldsites voor bedrijven: Café Mistral en Atelier Lune.",
     },
     contact: {
-      title: "Tarieven en offerte — Enzo, webontwikkelaar",
-      description: "Duidelijke tarieven: Essentieel-site vanaf 799 €, Art direction vanaf 990 €, hosting en domeinnaam 30 €/maand. Bereid uw offerteaanvraag voor in een minuut.",
+      title: "Contact en gratis offerte — Enzo, webontwikkelaar",
+      description: "Beschrijf uw project in een paar regels: persoonlijk antwoord binnen 48 uur, met een gratis offerte.",
+    },
+    method: {
+      title: "Werkwijze — Enzo, webontwikkelaar",
+      description: "Zo komt uw website tot stand: een gesprek, 1 tot 3 weken bouwen, een begeleide lancering. En wat u kunt voorbereiden.",
+    },
+    pricing: {
+      title: "Tarieven — Enzo, webontwikkelaar",
+      description: "Website Essentieel vanaf 799 €, Art direction vanaf 990 €, maatwerk op offerte. Hosting en domeinnaam: 30 €/maand.",
     },
     notFound: { title: "Pagina niet gevonden — enzo.dev", description: "Deze pagina bestaat niet." },
+  },
+  home: {
+    methodLink: "De werkwijze in detail",
+    pricingLink: "Alle tarieven bekijken",
+    pricingLead: "Drie formules, prijzen vooraf zichtbaar. De offerte is gratis.",
   },
   skip: "Naar de inhoud",
   nav: {
@@ -73,6 +86,7 @@ const nl: Dict = {
     },
   },
   work: {
+    filterAll: "Alle",
     lead: "Eén echte klant, eigen software en twee demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",
     kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
