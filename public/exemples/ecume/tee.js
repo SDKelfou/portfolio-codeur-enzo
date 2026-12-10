@@ -60,19 +60,19 @@ vec3 warp(vec3 p){
 }
 float torso(vec3 p){
   float y=p.y;
-  float w=.54+.11*smoothstep(-.75,.32,y);
-  float dp=.27+.06*smoothstep(-.35,.25,y)+.02*smoothstep(.1,-.9,y);
-  dp*=p.z<0.?1.1+.06*smoothstep(-.3,.3,y):1.;
+  float w=.55+.1*smoothstep(-.75,.3,y);
+  bool fr=p.z>0.;
+  float dp=fr?.25+.075*smoothstep(-.7,.22,y)-.02*smoothstep(.3,.6,y):.27+.05*smoothstep(-.5,.35,y);
+  float n=fr?3.2:2.3;
   float a=atan(p.z,p.x);
   float fold=.012*sin(a*6.+uTime*1.2+y*3.)*smoothstep(0.,-1.1,y)+.006*sin(a*11.-y*5.);
-  vec2 e=p.xz/vec2(w,dp);
-  float d=(length(e)-1.)*min(w,dp)*.9+fold;
-  float pec=exp(-pow((abs(p.x)-.22)/.17,2.)-pow((y-.2)/.2,2.))*step(0.,p.z);
-  d-=.075*pec;
-  float blade=exp(-pow((abs(p.x)-.2)/.18,2.)-pow((y-.22)/.22,2.))*step(p.z,0.);
-  d-=.04*blade;
-  float ab=exp(-pow(p.x/.2,2.)-pow((y+.35)/.35,2.))*step(0.,p.z);
-  d-=.012*ab;
+  vec2 e=abs(p.xz)/vec2(w,dp);
+  float l=pow(pow(e.x,n)+pow(e.y,n),1./n);
+  float d=(l-1.)*min(w,dp)*.85+fold;
+  float plate=smoothstep(-.02,.14,y)*smoothstep(.46,.3,y)*smoothstep(.42,.24,abs(p.x));
+  d-=fr?.022*plate:0.;
+  float blade=smoothstep(-.1,.2,y)*smoothstep(.5,.3,y)*smoothstep(.45,.2,abs(p.x));
+  d-=fr?0.:.018*blade;
   float top=.72-.22*smoothstep(.14,.8,abs(p.x));
   return smax(d,p.y-top,.13);
 }

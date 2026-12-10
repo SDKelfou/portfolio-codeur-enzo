@@ -10,7 +10,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Projecten — Enzo, webontwikkelaar",
-      description: "NEXUS, een Windows-programma ontworpen en ontwikkeld door Enzo, en twee voorbeeldsites voor bedrijven: Café Mistral en Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS en vier demo's: Bullo en Écume Studio in 3D, Café Mistral en Atelier Lune.",
     },
     contact: {
       title: "Contact en gratis offerte — Enzo, webontwikkelaar",
@@ -87,8 +87,10 @@ const nl: Dict = {
     },
   },
   work: {
+    ringHint: "Sleep om te bladeren · klik om te openen",
+    ringMockup: "Ontwerp",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en twee demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en vier demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",
     kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
     roleLabel: "Mijn rol",

@@ -3,12 +3,12 @@ import { ArrowRight } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import TLink from "./TLink";
 
-export default function Mockups({ index = "02" }: { index?: string }) {
+export default function Mockups({ index = "02", tone = "inv" }: { index?: string; tone?: "inv" | "base" }) {
   const { t } = useI18n();
   const m = t.mockups;
   const [cur, setCur] = useState(0);
   return (
-    <section id="maquettes" className="tone-inv mockups scroll-mt-20" aria-labelledby="mockups-heading">
+    <section id="maquettes" className={`tone-${tone} mockups scroll-mt-20`} aria-labelledby="mockups-heading">
       <div className="wrap">
         <div className="sec-head">
           <p className="hud sec-index">

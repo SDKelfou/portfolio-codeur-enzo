@@ -2098,3 +2098,117 @@ main > section:not(:first-child) {
 .mk-offer { display: grid; gap: 1.5rem; align-items: center; }
 @media (min-width: 1024px) { .mk-offer { grid-template-columns: 1fr auto; } }
 .mk-offer-text { font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.1; max-width: 32ch; }
+
+.phero[data-pose="ring"],
+.phero[data-pose="flat"] {
+  min-height: 0;
+  display: block;
+}
+
+.phero[data-pose="flat"] {
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.phero[data-pose="ring"] .phero-grid,
+.phero[data-pose="flat"] .phero-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.phero[data-pose="ring"] {
+  padding-bottom: 0;
+}
+
+.phero[data-pose="ring"] .phero-lead {
+  max-width: 40rem;
+}
+
+.ring-wrap {
+  position: relative;
+  margin: 0 calc(var(--gutter) * -1);
+}
+
+.ring-stage {
+  position: relative;
+  height: clamp(22rem, 58vw, 40rem);
+  overflow: hidden;
+  perspective-origin: 50% 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.ring-stage:active {
+  cursor: grabbing;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.ring-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cw, 260px);
+  height: var(--ch, 162px);
+  margin: calc(var(--ch, 162px) / -2) 0 0 calc(var(--cw, 260px) / -2);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-2);
+  box-shadow: 0 0 0 1px var(--line);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.ring-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  pointer-events: none;
+  transition: filter var(--dur-comp) var(--ease-out);
+  filter: saturate(0.85) brightness(0.82);
+}
+
+.ring-card:hover img {
+  filter: none;
+}
+
+.ring-name {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: var(--acid);
+  color: var(--acid-ink);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--dur-comp) var(--ease-out), transform var(--dur-comp) var(--ease-out);
+}
+
+.ring-card:hover .ring-name {
+  opacity: 1;
+  transform: none;
+}
+
+.ring-hint {
+  text-align: center;
+  padding: 1rem 0 clamp(2rem, 4vw, 3rem);
+  color: var(--ink-3);
+}
+
+@media (hover: none) {
+  .ring-name {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ring-card img {
+    filter: none;
+  }
+}

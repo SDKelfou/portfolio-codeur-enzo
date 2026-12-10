@@ -8,7 +8,7 @@ const fr = {
   pages: {
     work: {
       title: "Réalisations — Enzo, développeur web",
-      description: "NEXUS, un logiciel Windows conçu et développé par Enzo, et deux sites d'exemple pour des commerces : Café Mistral et Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS, et quatre démos : Bullo et Écume Studio en 3D, Café Mistral et Atelier Lune.",
     },
     contact: {
       title: "Contact et devis gratuit — Enzo, développeur web",
@@ -93,8 +93,10 @@ const fr = {
     }
   },
   work: {
+    ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
+    ringMockup: "Maquette",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et deux démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et quatre démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",
     kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},
     roleLabel: "Mon rôle",

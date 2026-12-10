@@ -32,7 +32,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
         h: "Propriété intellectuelle",
         p: [
           "L'ensemble des contenus de ce site (textes, design, code, animations, logos) est protégé par le droit d'auteur. Toute reproduction, même partielle, sans autorisation écrite préalable est interdite.",
-          "Les projets « Café Mistral » et « Atelier Lune » sont des exemples fictifs réalisés pour illustrer mon savoir-faire : toute ressemblance avec des établissements existants serait fortuite.",
+          "Les projets « Bullo », « Écume Studio », « Café Mistral » et « Atelier Lune » sont des exemples fictifs réalisés pour illustrer mon savoir-faire : toute ressemblance avec des établissements existants serait fortuite.",
         ],
       },
       {
@@ -102,7 +102,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
       {
         h: "3. Prix",
         p: [
-          "Les prix sont exprimés en euros. L'offre Essentiel démarre à 799 € ; un prix inférieur est possible pour un site plus court, à condition que le Client fournisse sa charte graphique (polices, couleurs, formes). L'offre Direction artistique démarre à 990 € ; la Création totale est sur devis. Tout devis, dont le montant peut être inférieur ou supérieur selon le projet. Le régime de TVA applicable est précisé sur le devis.",
+          "Les prix sont exprimés en euros. L'offre Essentiel démarre à 799 € ; un prix inférieur est possible pour un site plus court, à condition que le Client fournisse sa charte graphique (polices, couleurs, formes). L'offre Direction artistique démarre à 990 € ; la Création totale est sur devis. Le montant final est celui du devis : il peut être inférieur ou supérieur selon le projet. Le régime de TVA applicable est précisé sur le devis.",
         ],
       },
       {
@@ -172,7 +172,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
         h: "Intellectual property",
         p: [
           "All content on this site (text, design, code, animations, logos) is protected by copyright. Any reproduction, even partial, without prior written consent is prohibited.",
-          "“Café Mistral” and “Atelier Lune” are fictional examples created to showcase my work; any resemblance to existing businesses is coincidental.",
+          "“Bullo”, “Écume Studio”, “Café Mistral” and “Atelier Lune” are fictional examples created to showcase my work; any resemblance to existing businesses is coincidental.",
         ],
       },
       {

@@ -9,20 +9,22 @@ export default function PageHero({
   title,
   lead,
   pose,
+  stage,
   children,
 }: {
   index: string;
   label: string;
   title: string;
   lead: string;
-  pose: Pose;
+  pose?: Pose;
+  stage?: ReactNode;
   children?: ReactNode;
 }) {
   const secRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  useScene(secRef, canvasRef, pose);
+  useScene(secRef, canvasRef, pose ?? "gallery");
   return (
-    <section ref={secRef} className="tone-base phero" aria-labelledby="page-heading" data-pose={pose}>
+    <section ref={secRef} className="tone-base phero" aria-labelledby="page-heading" data-pose={stage ? "ring" : pose ?? "flat"}>
       <div className="wrap phero-grid">
         <div className="phero-text">
           <p className="hud sec-index phero-index">
@@ -35,9 +37,12 @@ export default function PageHero({
           <p className="phero-lead">{lead}</p>
           {children}
         </div>
-        <div className="phero-stage" aria-hidden="true">
-          <canvas ref={canvasRef} className="phero-canvas" />
-        </div>
+        {stage ??
+          (pose && (
+            <div className="phero-stage" aria-hidden="true">
+              <canvas ref={canvasRef} className="phero-canvas" />
+            </div>
+          ))}
       </div>
     </section>
   );

@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#f5c05a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script src="mistral.js" defer></script>
 </head>
 <body>
 <p class="demo-bar">Commerce fictif · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
@@ -44,11 +45,12 @@
     <p class="eyebrow rise" style="--i:0">Café-bar de village · Valmont</p>
     <h1 id="titre" class="rise" style="--i:1">Café <br>Mistral</h1>
     <p class="lead rise" style="--i:2">Terrasse sous les platanes, petits-déjeuners, plat du jour et apéro.</p>
-    <p class="rating rise" style="--i:3"><span class="stars" aria-hidden="true">★★★★★</span> <strong>4,8</strong> sur 5 · 212 avis</p>
+    <p class="status rise" style="--i:3" id="statut"><i aria-hidden="true"></i><span>Terrasse ouverte du mardi au dimanche</span></p>
     <div class="actions rise" style="--i:4">
       <a class="call" href="tel:+33465712031">Appeler le 04 65 71 20 31</a>
       <a class="ghost" href="#carte">Voir la carte</a>
     </div>
+    <button type="button" class="moment rise" style="--i:5" id="moment" aria-pressed="false"><span>Midi</span><span>Apéro</span></button>
   </div>
 
   <svg class="scene" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration : la terrasse du café sous les platanes, nappes et feuilles agitées par le mistral">
@@ -74,10 +76,12 @@
       <path id="feuille" d="M0 0C4-9 12-12 20-8C24-4 24 4 20 8C12 12 4 9 0 0Z"/>
     </defs>
 
+    <g class="lay" data-d="0.12">
     <path d="M0 290C180 230 330 270 520 238S900 196 1100 244S1360 236 1440 220V460H0Z" fill="#8e9be0"/>
     <path d="M0 330C220 280 380 320 600 290S1000 270 1200 306S1380 296 1440 290V460H0Z" fill="#6f7cc6"/>
+    </g>
 
-    <g>
+    <g class="lay" data-d="0.3">
       <rect x="430" y="150" width="520" height="250" fill="#f3d9a4"/>
       <path d="M412 156L470 100H910L968 156Z" fill="#c4582f"/>
       <path d="M440 140H940M450 124H930M462 110H918" stroke="#a8461f" stroke-width="3" opacity=".6"/>
@@ -94,10 +98,11 @@
       <g stroke="#2f2a55" stroke-width="2"><path d="M499 208v84M462 250h74M879 208v84M842 250h74"/></g>
       <path d="M452 304h476l22 30H430z" fill="#c4582f"/>
       <path d="M452 304h31l-8 30h-45zM514 304h31l-4 30h-31zM576 304h31v30h-31zM638 304h31l4 30h-31zM700 304h31l8 30h-31zM762 304h31l12 30h-31zM824 304h31l16 30h-31zM886 304h31l22 30h-31z" fill="#f7ecd2"/>
-      <rect x="590" y="166" width="200" height="38" rx="6" fill="#2f2a55"/>
-      <text x="690" y="192" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="22" letter-spacing="5" fill="#f5c05a">CAFÉ MISTRAL</text>
+      <rect x="566" y="166" width="248" height="38" rx="6" fill="#2f2a55"/>
+      <text x="690" y="192" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="21" letter-spacing="4" fill="#f5c05a">CAFÉ MISTRAL</text>
     </g>
 
+    <g class="lay" data-d="0.62">
     <g class="arbre arbre-g">
       <path d="M180 410C186 360 176 320 184 250L222 250C226 320 214 360 224 410Z" fill="#e8d6ac"/>
       <path d="M190 330q10-6 8-18q10 10 4 24zM204 270q8 2 10 12q-10-2-10-12zM196 380q10-4 14 6q-10 4-14-6z" fill="#a78a5a" opacity=".75"/>
@@ -115,8 +120,16 @@
       </g>
     </g>
 
-    <rect x="0" y="396" width="1440" height="64" fill="url(#sol)"/>
-    <path d="M0 412h1440M0 430h1440M0 448h1440" stroke="#a8601f" stroke-width="2" opacity=".35"/>
+    </g>
+
+    <g class="lay guirlande" data-d="0.62">
+      <path d="M250 215Q700 330 1170 205" fill="none" stroke="#2f2a55" stroke-width="2.5"/>
+      <g class="ampoules"><circle cx="295" cy="233" r="6" style="--k:0"/><circle cx="340" cy="243" r="6" style="--k:1"/><circle cx="385" cy="251" r="6" style="--k:2"/><circle cx="431" cy="258" r="6" style="--k:3"/><circle cx="476" cy="265" r="6" style="--k:0"/><circle cx="522" cy="269" r="6" style="--k:1"/><circle cx="567" cy="273" r="6" style="--k:2"/><circle cx="613" cy="276" r="6" style="--k:3"/><circle cx="659" cy="277" r="6" style="--k:0"/><circle cx="705" cy="277" r="6" style="--k:1"/><circle cx="751" cy="276" r="6" style="--k:2"/><circle cx="797" cy="274" r="6" style="--k:3"/><circle cx="843" cy="270" r="6" style="--k:0"/><circle cx="890" cy="265" r="6" style="--k:1"/><circle cx="936" cy="259" r="6" style="--k:2"/><circle cx="983" cy="252" r="6" style="--k:3"/><circle cx="1029" cy="244" r="6" style="--k:0"/><circle cx="1076" cy="235" r="6" style="--k:1"/><circle cx="1123" cy="224" r="6" style="--k:2"/></g>
+    </g>
+
+    <g class="lay" data-d="1">
+    <rect x="-80" y="396" width="1600" height="64" fill="url(#sol)"/>
+    <path d="M-80 412h1600M-80 430h1600M-80 448h1600" stroke="#a8601f" stroke-width="2" opacity=".35"/>
 
     <use href="#chaise" x="290" y="414"/>
     <use href="#table" x="370" y="414"/>
@@ -130,6 +143,7 @@
     <use href="#table" x="1066" y="414"/>
     <use href="#chaise" x="1146" y="414"/>
     <g transform="translate(700 452) scale(1.3)"><use href="#table"/></g>
+    </g>
 
     <g fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" opacity=".85">
       <path class="rafale" style="--d:0s" d="M1440 120C1250 100 1100 150 900 120S640 90 520 118c-30 8-34 36-8 34"/>
@@ -146,6 +160,7 @@
       <use class="f" href="#feuille" fill="#e8a43a" style="--y:30px;--y2:260px;--t:14s;--d:7.5s"/>
     </g>
   </svg>
+  <p class="vent" aria-hidden="true">Bougez la souris : le mistral se lève</p>
 </section>
 
 <section class="sec" id="presentation" aria-labelledby="t-pres">
@@ -184,14 +199,15 @@
         </ul>
       </article>
       <article class="menu reveal plat">
+        <p class="ardoise" id="ardoise" hidden><small>Aujourd'hui</small><span></span></p>
         <h3>Plat du jour <small>12 h – 14 h 30</small></h3>
         <p class="plat-prix"><b>14,50 €</b><span>plat + dessert ou café</span></p>
         <ul>
-          <li><span>Mardi · Daube provençale, polenta</span></li>
-          <li><span>Mercredi · Tian de légumes, œuf mollet</span></li>
-          <li><span>Jeudi · Pissaladière et salade</span></li>
-          <li><span>Vendredi · Poisson du marché, riz de Camargue</span></li>
-          <li><span>Samedi · Poulet rôti aux herbes, pommes sautées</span></li>
+          <li data-j="2"><span>Mardi · Daube provençale, polenta</span></li>
+          <li data-j="3"><span>Mercredi · Tian de légumes, œuf mollet</span></li>
+          <li data-j="4"><span>Jeudi · Pissaladière et salade</span></li>
+          <li data-j="5"><span>Vendredi · Poisson du marché, riz de Camargue</span></li>
+          <li data-j="6"><span>Samedi · Poulet rôti aux herbes, pommes sautées</span></li>
         </ul>
       </article>
       <article class="menu reveal">
@@ -218,11 +234,11 @@
     <table class="reveal">
       <caption class="sr">Horaires d'ouverture</caption>
       <tbody>
-        <tr><th scope="row">Lundi</th><td class="ferme">Fermé</td></tr>
-        <tr><th scope="row">Mardi – Jeudi</th><td>7 h 30 – 22 h</td></tr>
-        <tr><th scope="row">Vendredi</th><td>7 h 30 – 23 h</td></tr>
-        <tr><th scope="row">Samedi</th><td>8 h – 23 h</td></tr>
-        <tr><th scope="row">Dimanche</th><td>8 h – 15 h</td></tr>
+        <tr data-j="1"><th scope="row">Lundi</th><td class="ferme">Fermé</td></tr>
+        <tr data-j="2 3 4"><th scope="row">Mardi – Jeudi</th><td>7 h 30 – 22 h</td></tr>
+        <tr data-j="5"><th scope="row">Vendredi</th><td>7 h 30 – 23 h</td></tr>
+        <tr data-j="6"><th scope="row">Samedi</th><td>8 h – 23 h</td></tr>
+        <tr data-j="0"><th scope="row">Dimanche</th><td>8 h – 15 h</td></tr>
       </tbody>
     </table>
   </div>

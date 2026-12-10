@@ -258,8 +258,9 @@ export async function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boo
   };
 
   const coarse = window.matchMedia("(pointer: coarse)").matches;
-  let scale = coarse ? 0.9 : 1;
-  const minScale = coarse ? 0.62 : 0.68;
+  let scale = 1;
+  const minScale = coarse ? 0.78 : 0.82;
+  let calm = 0;
   const fovT = Math.tan((32 * Math.PI) / 360);
   const pos = new Float32Array(N * 3);
   const size = new Float32Array(N * 3);
@@ -376,7 +377,12 @@ export async function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boo
     frames++;
     if (frames >= 40) {
       if (slow > 14 && scale > minScale) {
-        scale = Math.max(minScale, scale - 0.1);
+        scale = Math.max(minScale, scale - 0.06);
+        calm = 0;
+        resize();
+      } else if (slow < 3 && scale < 1 && ++calm >= 3) {
+        scale = Math.min(1, scale + 0.06);
+        calm = 0;
         resize();
       }
       slow = 0;

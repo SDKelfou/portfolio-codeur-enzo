@@ -10,7 +10,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Referenzen — Enzo, Webentwickler",
-      description: "NEXUS, eine von Enzo entworfene und entwickelte Windows-Software, und zwei Beispiel-Websites für Geschäfte: Café Mistral und Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS und vier Demos: Bullo und Écume Studio in 3D, Café Mistral und Atelier Lune.",
     },
     contact: {
       title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
@@ -87,8 +87,10 @@ const de: Dict = {
     },
   },
   work: {
+    ringHint: "Ziehen zum Blättern · klicken zum Öffnen",
+    ringMockup: "Entwurf",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und zwei Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und vier Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     legendLabel: "Legende der Kennzeichnungen",
     kinds: {"client": "Echter Kunde", "soft": "Eigene Software", "demo": "Demo · fiktiver Betrieb"},
     roleLabel: "Meine Rolle",

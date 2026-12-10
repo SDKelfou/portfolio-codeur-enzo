@@ -12,7 +12,7 @@ export default function PricingPage() {
   usePageMeta(t.pages.pricing.title, t.pages.pricing.description);
   return (
     <Layout>
-      <PageHero index="01" label={t.nav.pricing} title={t.offers.title} lead={t.offers.intro} pose="pillars" />
+      <PageHero index="01" label={t.nav.pricing} title={t.offers.title} lead={t.offers.intro} />
       <Offers />
       <Faq index="02" pick={[...FAQ_SETS.pricing]} />
       <Outro index="03" />

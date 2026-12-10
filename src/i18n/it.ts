@@ -10,7 +10,7 @@ const it: Dict = {
   pages: {
     work: {
       title: "Progetti — Enzo, sviluppatore web",
-      description: "NEXUS, un software per Windows ideato e sviluppato da Enzo, e due siti di esempio per attività commerciali: Café Mistral e Atelier Lune.",
+      description: "LEOS Export Consulting, NEXUS e quattro demo: Bullo ed Écume Studio in 3D, Café Mistral e Atelier Lune.",
     },
     contact: {
       title: "Contatto e preventivo gratuito — Enzo, sviluppatore web",
@@ -87,8 +87,10 @@ const it: Dict = {
     },
   },
   work: {
+    ringHint: "Trascina per sfogliare · clicca per aprire",
+    ringMockup: "Bozza",
     filterAll: "Tutti",
-    lead: "Un cliente reale, un software proprio e due demo. Ogni progetto è etichettato per quello che è.",
+    lead: "Un cliente reale, un software proprio e quattro demo. Ogni progetto è etichettato per quello che è.",
     legendLabel: "Legenda delle etichette",
     kinds: {"client": "Cliente reale", "soft": "Software proprio", "demo": "Demo · attività immaginaria"},
     roleLabel: "Il mio ruolo",
