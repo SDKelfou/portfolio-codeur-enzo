@@ -11,16 +11,20 @@ export default function Contact() {
   usePageMeta(t.pages.contact.title, t.pages.contact.description);
   return (
     <Layout>
-      <section className="pt-36 sm:pt-44">
-        <div className="wrap grid gap-8 lg:grid-cols-12">
-          <h1 className="font-display text-[clamp(3.6rem,10vw,8.5rem)] italic leading-[0.88] tracking-[-0.03em] lg:col-span-8">{t.about.title}</h1>
-          <p className="muted self-end text-lg lg:col-span-4">{t.about.text}</p>
+      <section className="tone-acid page-hero">
+        <div className="wrap">
+          <p className="hud sec-index">
+            <span>enzo.dev</span>
+            {t.nav.contact}
+          </p>
+          <h1 className="display page-title">{t.contact.title}</h1>
+          <p className="page-lead">{t.contact.text}</p>
         </div>
       </section>
-      <Offers />
-      <Prep />
       <ContactCTA />
-      <Faq />
+      <Offers index="02" onPage />
+      <Prep />
+      <Faq index="04" />
     </Layout>
   );
 }

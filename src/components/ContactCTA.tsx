@@ -87,16 +87,18 @@ export default function ContactCTA() {
   const label = "block text-sm font-bold";
 
   return (
-    <section id="contact" className="cv scroll-mt-24 py-24 sm:py-32" style={{ background: "var(--bg-2)" }} aria-labelledby="contact-heading">
+    <section id="contact" className="tone-base contact scroll-mt-20" aria-labelledby="contact-heading">
       <div className="wrap grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <h2 id="contact-heading" className="h2" data-reveal="rise">
-            {c.title}
-          </h2>
-          <p className="muted mt-6 max-w-md text-lg" data-reveal="rise" style={{ ["--i" as string]: 1 }}>
-            {c.text}
+          <p className="hud sec-index">
+            <span>01</span>
+            {t.nav.contact}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3" data-reveal="rise" style={{ ["--i" as string]: 2 }}>
+          <h2 id="contact-heading" className="contact-title">
+            {t.about.title}
+          </h2>
+          <p className="muted mt-5 max-w-md text-lg">{t.about.text}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href={`mailto:${CONTACT_EMAIL}`} className="link break-all text-lg font-bold" style={{ color: "var(--ink)" }}>
               {CONTACT_EMAIL}
             </a>
@@ -111,8 +113,8 @@ export default function ContactCTA() {
           </TLink>
         </div>
 
-        <form onSubmit={submit} noValidate className="surface p-6 sm:p-10 lg:col-span-7" style={{ boxShadow: "var(--shadow)" }}>
-          <h3 className="h3">{f.title}</h3>
+        <form onSubmit={submit} noValidate className="form-card lg:col-span-7">
+          <h3 className="form-title">{f.title}</h3>
           <p className="muted mt-2 text-[0.95rem]">{f.intro}</p>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -148,7 +150,7 @@ export default function ContactCTA() {
           </div>
 
           <label className="mt-5 flex cursor-pointer items-center gap-3 text-[0.95rem] font-semibold">
-            <input type="checkbox" checked={care} onChange={(e) => setCare(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#24222d]" />
+            <input type="checkbox" checked={care} onChange={(e) => setCare(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#0e0e10]" />
             {f.care}
           </label>
 
@@ -173,7 +175,7 @@ export default function ContactCTA() {
             </p>
           )}
 
-          <button type="submit" className="btn btn-light mt-7 w-full">
+          <button type="submit" className="btn btn-acid mt-7 w-full">
             <Mail size={18} aria-hidden="true" />
             {f.send}
           </button>

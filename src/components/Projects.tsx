@@ -1,87 +1,150 @@
+import { useEffect, useRef, useState } from "react";
 import { ArrowRightUp } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { PROJECTS } from "../lib/projects";
+import type { Project } from "../lib/projects";
 
-export default function Projects({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
+type Kind = "client" | "soft" | "demo";
+
+function kindOf(p: Project): Kind {
+  if (p.example) return "demo";
+  if (p.slug === "nexus") return "soft";
+  return "client";
+}
+
+function Media({ p, label, eager = false }: { p: Project; label: string; eager?: boolean }) {
+  return (
+    <div className="pm">
+      <div className="pm-desk">
+        <div className="pm-bar" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <span>{p.href.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+        </div>
+        <img src={p.image} alt={`${p.name}, ${label}`} width={1280} height={800} loading={eager ? "eager" : "lazy"} decoding="async" />
+      </div>
+      <img className="pm-phone" src={p.mobile} alt="" width={300} height={650} loading={eager ? "eager" : "lazy"} decoding="async" />
+    </div>
+  );
+}
+
+export default function Projects({ headingLevel = 2, full = false }: { headingLevel?: 1 | 2; full?: boolean }) {
   const { t } = useI18n();
   const w = t.work;
   const H = headingLevel === 1 ? "h1" : "h2";
+  const [active, setActive] = useState(0);
+  const [warm, setWarm] = useState(false);
+  const listRef = useRef<HTMLOListElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setWarm(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const rows = Array.from(listRef.current?.querySelectorAll<HTMLElement>("[data-row]") ?? []);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.row));
+      },
+      { rootMargin: "-45% 0px -45% 0px" }
+    );
+    rows.forEach((r) => io.observe(r));
+    return () => io.disconnect();
+  }, []);
+
+  const copyOf = (p: Project) => (p.copy === "leos" ? w.leos : p.copy === "pizza" ? { ...w.pizza, role: "", gain: "" } : w.items[p.copy]);
 
   return (
-    <section id="realisations" className="cv scroll-mt-24 py-24 sm:py-32" aria-labelledby="work-heading">
+    <section id="realisations" className="tone-inv work scroll-mt-20" aria-labelledby="work-heading">
       <div className="wrap">
-        <div className="grid gap-6 lg:grid-cols-12">
-          <H id="work-heading" className="h2 lg:col-span-7" data-reveal="rise">
-            {w.title}
-          </H>
-          <p className="muted max-w-xl self-end text-lg lg:col-span-5" data-reveal="rise" style={{ ["--i" as string]: 1 }}>
-            {w.intro}
+        <div className="sec-head">
+          <p className="hud sec-index">
+            <span>02</span>
+            {t.nav.work}
           </p>
+          <H id="work-heading" className="display sec-title">
+            {w.title}
+            <sup className="hud count">({String(PROJECTS.length).padStart(2, "0")})</sup>
+          </H>
+          <p className="sec-lead">{w.lead}</p>
+          <ul className="legend hud" aria-label={w.legendLabel}>
+            <li><i data-k="client" />{w.kinds.client}</li>
+            <li><i data-k="soft" />{w.kinds.soft}</li>
+            <li><i data-k="demo" />{w.kinds.demo}</li>
+          </ul>
         </div>
 
-        <ol className="mt-16 space-y-24 sm:mt-24 sm:space-y-32">
-          {PROJECTS.map((p, i) => {
-            const flip = i % 2 === 1;
-            const copy = p.copy === "leos" ? w.leos : p.copy === "pizza" ? w.pizza : w.items[p.copy];
-            return (
-              <li key={p.slug} className="project grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-                <a
-                  href={p.href}
-                  {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className={`block lg:col-span-7 ${flip ? "lg:order-2 lg:col-start-6" : ""}`}
-                  aria-label={`${p.name} — ${p.example ? w.visitExample : w.visit}`}
-                  tabIndex={-1}
+        <div className="work-grid">
+          <ol ref={listRef} className="work-list">
+            {PROJECTS.map((p, i) => {
+              const c = copyOf(p);
+              const k = kindOf(p);
+              return (
+                <li
+                  key={p.slug}
+                  data-row={i}
+                  data-on={active === i}
+                  className="wrow"
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
                 >
-                  <div className="device-pair" data-reveal="rise">
-                    <div className="device-desk">
-                      <div className="device-bar" aria-hidden="true">
-                        <i />
-                        <i />
-                        <i />
-                        <span>{p.href.replace(/^https?:\/\//, "").replace(/\/$/, "") || p.href}</span>
-                      </div>
-                      <img src={p.image} alt={`${p.name} — aperçu ordinateur`} width={800} height={500} decoding="async" />
-                    </div>
-                    <div className="device-phone">
-                      <img src={p.mobile} alt={`${p.name} — aperçu mobile`} width={300} height={650} decoding="async" />
-                    </div>
-                  </div>
-                </a>
-
-                <div className={`lg:col-span-5 ${flip ? "lg:order-1 lg:col-start-1" : ""}`}>
-                  <p className="meta tnum" data-reveal="rise">
-                    {String(i + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")} · {copy.type}
-                  </p>
-                  <h3 className="mt-3 font-display text-[clamp(2.6rem,5.5vw,4.5rem)] leading-[0.95] tracking-[-0.02em]" data-reveal="rise" style={{ ["--i" as string]: 1 }}>
-                    {p.name}
-                  </h3>
-                  {(p.example || p.inProgress || p.mockup) && (
-                    <p className="mt-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold" style={{ borderColor: "var(--line-strong)", color: "var(--ink-2)" }}>
-                      {p.inProgress && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--light)", boxShadow: "0 0 0 1.5px var(--ink)" }} />}
-                      {p.example ? w.example : p.mockup ? w.mockup : w.inProgress}
-                    </p>
-                  )}
-                  <p className="muted mt-5 max-w-md text-[1.0625rem]" data-reveal="rise" style={{ ["--i" as string]: 2 }}>
-                    {copy.text}
-                  </p>
-                  {p.tech.length > 0 && (
-                    <p className="meta mt-4">
-                      {w.tech} : {p.tech.join(" · ")}
-                    </p>
-                  )}
-                  <a
-                    href={p.href}
-                    {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="btn btn-line mt-7"
-                  >
-                    {p.example ? w.visitExample : w.visit}
-                    <ArrowRightUp size={16} className="go" aria-hidden="true" />
+                  <a href={p.href} {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="wrow-link" onFocus={() => setActive(i)}>
+                    <span className="hud wrow-idx">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="wrow-main">
+                      <span className="tag" data-k={k}>
+                        {w.kinds[k]}
+                        {p.inProgress ? ` · ${w.inProgress}` : ""}
+                      </span>
+                      <span className="display wrow-name">{p.name}</span>
+                      <span className="wrow-type">{c.type}</span>
+                    </span>
+                    <ArrowRightUp size={22} className="wrow-go" aria-hidden="true" />
                   </a>
+                  <div className="wrow-media">
+                    <Media p={p} label={w.preview} />
+                  </div>
+                  <dl className="wrow-facts">
+                    <div>
+                      <dt className="hud">{w.roleLabel}</dt>
+                      <dd>{c.role}</dd>
+                    </div>
+                    <div>
+                      <dt className="hud">{w.gainLabel}</dt>
+                      <dd>{c.gain}</dd>
+                    </div>
+                  </dl>
+                  {full && <p className="wrow-text">{c.text}</p>}
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="work-stage" aria-hidden="true" ref={stageRef}>
+            <div className="work-stage-in">
+              {PROJECTS.map((p, i) => (
+                <div key={p.slug} className="stage-item" data-on={active === i}>
+                  <Media p={p} label={w.preview} eager={warm} />
                 </div>
-              </li>
-            );
-          })}
-        </ol>
+              ))}
+              <p className="hud stage-cap">
+                <span>{String(active + 1).padStart(2, "0")}</span> / {String(PROJECTS.length).padStart(2, "0")} · {PROJECTS[active].name}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -1,48 +1,65 @@
-import { Lock, ArrowRight } from "@getpapillon/papicons";
+import { Lock, ArrowRight, Plus } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { STRIPE_LINKS } from "../lib/site";
 import { presetQuote } from "../lib/quoteEvents";
+import TLink from "./TLink";
 
 const FEATURED = 1;
 
-export default function Offers() {
+export default function Offers({ index = "04", onPage = false }: { index?: string; onPage?: boolean }) {
   const { t } = useI18n();
   const o = t.offers;
   const c = t.care;
 
+  const choose = (i: number) => presetQuote({ offer: i });
+
   return (
-    <section id="tarifs" className="scroll-mt-24 pt-24 sm:pt-32" aria-labelledby="pricing-heading">
+    <section id="tarifs" className="tone-base offers scroll-mt-20" aria-labelledby="pricing-heading">
       <div className="wrap">
-        <div className="grid gap-6 lg:grid-cols-12">
-          <h2 id="pricing-heading" className="h2 lg:col-span-6" data-reveal="rise">
+        <div className="sec-head">
+          <p className="hud sec-index">
+            <span>{index}</span>
+            {t.nav.pricing}
+          </p>
+          <h2 id="pricing-heading" className="display sec-title">
             {o.title}
           </h2>
-          <p className="muted self-end text-lg lg:col-span-6" data-reveal="rise" style={{ ["--i" as string]: 1 }}>
-            {o.intro}
-          </p>
+          <p className="sec-lead">{o.intro}</p>
         </div>
 
-        <ol className="mt-14 border-t" style={{ borderColor: "var(--ink)" }}>
+        <ol className="plans">
           {o.items.map((offer, i) => {
             const featured = i === FEATURED;
             const stripe = i === 0 ? STRIPE_LINKS.essentiel : "";
+            const Cta = onPage ? (
+              <button type="button" onClick={() => choose(i)} className={`btn ${featured ? "btn-acid" : "btn-line"}`}>
+                {o.cta}
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            ) : (
+              <TLink href="/contact#contact" onClick={() => choose(i)} className={`btn ${featured ? "btn-acid" : "btn-line"}`}>
+                {o.cta}
+                <ArrowRight size={16} aria-hidden="true" />
+              </TLink>
+            );
             return (
-              <li key={offer.name} className="price-row" data-featured={featured} data-reveal="rise" style={{ ["--i" as string]: i }}>
-                <div className="pr-name">
-                  <h3 className="text-[1.35rem] font-extrabold">{offer.name}</h3>
-                  {featured && <span className="pr-flag">{o.popular}</span>}
-                  <p className="muted mt-2 max-w-sm text-[0.98rem]">{offer.text}</p>
+              <li key={offer.name} className="plan" data-featured={featured} data-reveal="rise" style={{ ["--i" as string]: i }}>
+                <div className="plan-top">
+                  <h3 className="plan-name">{offer.name}</h3>
+                  {featured && <span className="hud plan-flag">{o.popular}</span>}
                 </div>
-                <p className="pr-price">
-                  {offer.price && <span className="meta block">{o.from}</span>}
-                  <span className="font-display tnum">{offer.price || o.onQuote}</span>
+                <p className="plan-price">
+                  {offer.price ? <span className="hud">{o.from}</span> : null}
+                  <span className="display tnum">{offer.price || o.onQuote}</span>
                 </p>
-                <p className="pr-feats">{offer.features.join(" · ")}</p>
-                <div className="pr-cta">
-                  <button type="button" onClick={() => presetQuote({ offer: i })} className={`btn ${featured ? "btn-light" : "btn-line"}`}>
-                    {o.cta}
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </button>
+                <p className="plan-text">{offer.text}</p>
+                <ul className="plan-feats">
+                  {offer.features.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+                <div className="plan-cta">
+                  {Cta}
                   {stripe && (
                     <a href={stripe} target="_blank" rel="noopener noreferrer" className="link mt-3 inline-flex items-center gap-1.5 text-sm font-semibold">
                       <Lock size={13} aria-hidden="true" />
@@ -55,33 +72,40 @@ export default function Offers() {
           })}
         </ol>
 
-        <p className="muted mt-8 max-w-3xl text-[0.98rem]" data-reveal="rise">
-          {o.note}
-        </p>
-      </div>
+        <details className="note">
+          <summary>
+            <span>{o.noteLabel}</span>
+            <Plus size={16} className="plus" aria-hidden="true" />
+          </summary>
+          <p>{o.note}</p>
+        </details>
 
-      <div className="care-band mt-20" data-reveal="rise">
-        <div className="wrap grid gap-8 py-14 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-5">
-            <p className="text-sm font-bold uppercase tracking-[0.1em]" style={{ color: "#fff010" }}>
-              {c.label}
-            </p>
-            <h3 className="mt-3 font-display text-[clamp(2.4rem,4.4vw,3.6rem)] leading-none">
-              {c.name}, <span className="tnum">{c.price}</span>
-              <span className="text-[0.5em]"> {c.period}</span>
+        <div className="care tone-inv" data-reveal="rise">
+          <div className="care-head">
+            <p className="hud care-label">{c.label}</p>
+            <h3 className="care-name">
+              {c.name}
+              <span className="display tnum">
+                {c.price}
+                <small>{c.period}</small>
+              </span>
             </h3>
-            <p className="mt-4 max-w-md" style={{ color: "#cfc9e2" }}>
-              {c.text}
-            </p>
+            <p className="care-text">{c.text}</p>
           </div>
-          <p className="text-[1.02rem] leading-relaxed lg:col-span-4" style={{ color: "#eeeaf8" }}>
-            {c.features.join(" · ")}
-          </p>
-          <div className="lg:col-span-3 lg:text-right">
-            <button type="button" onClick={() => presetQuote({ care: true })} className="btn btn-light">
+          <ul className="care-feats">
+            {c.features.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+          {onPage ? (
+            <button type="button" onClick={() => presetQuote({ care: true })} className="btn btn-acid">
               {c.cta}
             </button>
-          </div>
+          ) : (
+            <TLink href="/contact#contact" onClick={() => presetQuote({ care: true })} className="btn btn-acid">
+              {c.cta}
+            </TLink>
+          )}
         </div>
       </div>
     </section>

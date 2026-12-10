@@ -4,15 +4,14 @@ import { useLocation } from "wouter";
 import { useI18n } from "../i18n";
 import TLink from "./TLink";
 import ThemeSwitch from "./ThemeSwitch";
+import { lockScroll } from "../lib/motion";
 import LangSwitcher from "./LangSwitcher";
 
 export function Mark({ size = 22 }: { size?: number }) {
-
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 1.5 20.5 7l1.5 9.5L12.6 22.5 3 17.2 2 7.5Z" fill="var(--lav)" stroke="var(--ink)" strokeWidth="1.3" strokeLinejoin="round" />
-      <path d="M12.2 2.5 11 8.6l2.2 4.3-1.6 4.4.9 4.6" fill="none" stroke="var(--ink)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12.2 2.5 11 8.6l2.2 4.3-1.6 4.4.9 4.6" fill="none" stroke="#fff010" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="mark">
+      <rect x="2" y="2" width="20" height="20" rx="3" fill="var(--acid)" />
+      <path d="M7 7.5h10M7 12h7M7 16.5h10" stroke="#0e0e10" strokeWidth="2.2" strokeLinecap="square" />
     </svg>
   );
 }
@@ -34,9 +33,11 @@ export default function Nav() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.body.style.overflow = "hidden";
+    lockScroll(true);
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      lockScroll(false);
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -46,27 +47,26 @@ export default function Nav() {
   const links = [
     { href: "/projets", label: t.nav.work },
     { href: "/#methode", label: t.nav.method },
-    { href: "/contact#tarifs", label: t.nav.pricing },
+    { href: "/#tarifs", label: t.nav.pricing },
     { href: "/contact#contact", label: t.nav.contact },
   ];
 
   return (
     <>
       <header className="site-header" data-scrolled={scrolled} data-open={open}>
-        <nav className="wrap flex h-[4.5rem] items-center justify-between gap-4" aria-label={t.nav.menu}>
-          <TLink href="/" aria-label={t.nav.homeLabel} className="flex items-center gap-2.5 text-[1.05rem] font-extrabold tracking-tight no-underline" style={{ color: "var(--ink)" }}>
+        <nav className="wrap nav-row" aria-label={t.nav.menu}>
+          <TLink href="/" aria-label={t.nav.homeLabel} className="brand">
             <Mark />
-            enzo.dev
+            <span>enzo.dev</span>
           </TLink>
 
-          <ul className="hidden items-center gap-7 text-[0.95rem] font-semibold lg:flex">
+          <ul className="nav-links hud hidden lg:flex">
             {links.map((l) => (
               <li key={l.href}>
                 <TLink
                   href={l.href}
                   className="link"
                   aria-current={l.href === location ? "page" : undefined}
-                  style={{ color: "var(--ink)" }}
                 >
                   {l.label}
                 </TLink>
@@ -79,7 +79,7 @@ export default function Nav() {
               <LangSwitcher />
             </div>
             <ThemeSwitch />
-            <TLink href="/contact#contact" className="btn btn-light hidden !min-h-[2.75rem] !py-2 md:inline-flex">
+            <TLink href="/contact#contact" className="btn btn-acid btn-sm hidden md:inline-flex">
               {t.nav.cta}
             </TLink>
             <button
@@ -108,7 +108,7 @@ export default function Nav() {
             ))}
           </ul>
           <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
-            <TLink href="/contact#contact" className="btn btn-light flex-1" onClick={() => setOpen(false)}>
+            <TLink href="/contact#contact" className="btn btn-acid flex-1" onClick={() => setOpen(false)}>
               {t.nav.cta}
               <ArrowRight size={18} aria-hidden="true" />
             </TLink>

@@ -1,11 +1,11 @@
 import Layout from "../components/Layout";
 import Hero from "../components/Hero";
+import Manifesto from "../components/Manifesto";
 import Projects from "../components/Projects";
+import Method from "../components/Method";
 import Offers from "../components/Offers";
-import About from "../components/About";
-import Why from "../components/Why";
 import Faq from "../components/Faq";
-import ContactCTA from "../components/ContactCTA";
+import Outro from "../components/Outro";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 
@@ -15,12 +15,12 @@ export default function Home() {
   return (
     <Layout>
       <Hero />
+      <Manifesto />
       <Projects />
-      <Why />
+      <Method />
       <Offers />
-      <About />
-      <Faq />
-      <ContactCTA />
+      <Faq limit={5} />
+      <Outro />
     </Layout>
   );
 }

@@ -8,7 +8,7 @@ export function currentTheme(): Theme {
 
 export function applyTheme(next: Theme) {
   document.documentElement.dataset.theme = next;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#101016" : "#f8f6f0");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0c0c0e" : "#efeee9");
   try {
     window.localStorage.setItem(THEME_KEY, next);
   } catch {

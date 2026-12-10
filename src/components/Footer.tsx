@@ -4,7 +4,7 @@ import { useConsent } from "../lib/consent";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import TLink from "./TLink";
-import { Mark } from "./Nav";
+import { scrollToTop } from "../lib/motion";
 
 export default function Footer() {
   const { t } = useI18n();
@@ -12,33 +12,32 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = location !== "/" && location !== "/contact";
+  const showCta = location !== "/" && location !== "/contact" && location !== "/projets";
 
   return (
-    <footer className="relative overflow-hidden pt-20" style={{ background: "var(--bg)" }}>
+    <footer className="tone-inv site-footer">
       <div className="wrap">
         {showCta && (
-        <div className="mb-20 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-display text-[clamp(3.5rem,11vw,9rem)] italic leading-[0.85] tracking-[-0.03em]">{t.endCta.text}</p>
-            <TLink href="/contact#contact" className="btn btn-light mt-8">
-              {t.endCta.button}
-            </TLink>
+          <div className="foot-cta">
+            <p className="display foot-cta-title">{t.endCta.text}</p>
+            <div className="foot-cta-row">
+              <TLink href="/contact#contact" className="btn btn-acid">
+                {t.endCta.button}
+              </TLink>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link break-all font-bold">
+                {CONTACT_EMAIL}
+              </a>
+            </div>
           </div>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="link break-all text-lg font-bold" style={{ color: "var(--ink)" }}>
-            {CONTACT_EMAIL}
-          </a>
-        </div>
         )}
-
-        <div className="flex flex-col gap-6 border-t py-8 text-sm sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: "var(--line)" }}>
-          <div className="flex items-center gap-3">
-            <Mark size={20} />
-            <p style={{ color: "var(--ink-2)" }}>
-              © {new Date().getFullYear()} enzo.dev — {f.tagline} {f.made}
-            </p>
-          </div>
-          <nav aria-label={f.legal} className="flex flex-wrap gap-x-5 gap-y-2" style={{ color: "var(--ink-2)" }}>
+        <p className="wordmark" aria-hidden="true">
+          enzo.dev
+        </p>
+        <div className="foot-bar">
+          <p className="hud">
+            © {new Date().getFullYear()} enzo.dev · {f.tagline} {f.made}
+          </p>
+          <nav aria-label={f.legal} className="foot-links hud">
             <TLink href="/mentions-legales" className="link">
               {f.legal}
             </TLink>
@@ -51,7 +50,7 @@ export default function Footer() {
             <button type="button" onClick={openBanner} className="link cursor-pointer">
               {f.cookies}
             </button>
-            <a href="#top" className="link inline-flex items-center gap-1" onClick={(e) => (e.preventDefault(), window.scrollTo({ top: 0, behavior: "smooth" }))}>
+            <a href="#top" className="link inline-flex items-center gap-1" onClick={(e) => (e.preventDefault(), scrollToTop())}>
               {f.top}
               <ArrowUp size={14} aria-hidden="true" />
             </a>

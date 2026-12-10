@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
 import { useLocation, useRouter } from "wouter";
 import { withPageTransition } from "../lib/pageTransition";
+import { jumpToTop, scrollToEl, scrollToTop } from "../lib/motion";
 
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
 
@@ -18,8 +19,9 @@ export default function TLink({ href, onClick, ...rest }: Props) {
 
     const samePage = !absolute && (path || "/") === location;
     if (samePage) {
-      if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      else window.scrollTo({ top: 0, behavior: "smooth" });
+      const el = hash ? document.getElementById(hash) : null;
+      if (el) scrollToEl(el, true);
+      else if (!hash) scrollToTop();
       if (hash) history.replaceState(null, "", `#${hash}`);
       return;
     }
@@ -28,8 +30,8 @@ export default function TLink({ href, onClick, ...rest }: Props) {
       () => navigate(href),
       () => {
         const el = hash ? document.getElementById(hash) : null;
-        if (el) el.scrollIntoView({ block: "start" });
-        else window.scrollTo(0, 0);
+        if (el) scrollToEl(el, false);
+        else jumpToTop();
       }
     );
   };

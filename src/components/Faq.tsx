@@ -1,24 +1,38 @@
-import { Plus } from "@getpapillon/papicons";
+import { Plus, ArrowRight } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
+import TLink from "./TLink";
 
-export default function Faq() {
+export default function Faq({ index = "05", limit }: { index?: string; limit?: number }) {
   const { t } = useI18n();
+  const items = limit ? t.faq.items.slice(0, limit) : t.faq.items;
   return (
-    <section id="faq" className="cv scroll-mt-24 py-24 sm:py-32" aria-labelledby="faq-heading">
-      <div className="wrap grid gap-10 lg:grid-cols-12">
-        <h2 id="faq-heading" className="h2 lg:col-span-4" data-reveal="rise">
-          {t.faq.title}
-        </h2>
-        <div className="lg:col-span-8">
-          {t.faq.items.map((item) => (
-            <details key={item.q} className="faq-item border-t" style={{ borderColor: "var(--line-strong)" }}>
-              <summary className="flex items-center justify-between gap-6 py-6 text-[1.1rem] font-bold">
-                {item.q}
-                <Plus size={18} className="plus shrink-0" aria-hidden="true" />
+    <section id="faq" className="tone-base faq scroll-mt-20" aria-labelledby="faq-heading">
+      <div className="wrap faq-grid">
+        <div className="sec-head">
+          <p className="hud sec-index">
+            <span>{index}</span>
+            {t.nav.faq}
+          </p>
+          <h2 id="faq-heading" className="display sec-title">
+            {t.faq.title}
+          </h2>
+        </div>
+        <div className="faq-list">
+          {items.map((item) => (
+            <details key={item.q} className="faq-item">
+              <summary>
+                <span>{item.q}</span>
+                <Plus size={18} className="plus" aria-hidden="true" />
               </summary>
-              <p className="muted max-w-2xl pb-7 text-[1.0625rem]">{item.a}</p>
+              <p>{item.a}</p>
             </details>
           ))}
+          {limit && limit < t.faq.items.length && (
+            <TLink href="/contact#faq" className="link faq-more">
+              {t.faq.all}
+              <ArrowRight size={16} aria-hidden="true" />
+            </TLink>
+          )}
         </div>
       </div>
     </section>
