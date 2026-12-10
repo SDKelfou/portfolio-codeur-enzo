@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight, ArrowDown } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { useScene } from "../lib/useScene";
@@ -10,7 +10,19 @@ export default function Hero() {
   const secRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  const pctRef = useRef<HTMLSpanElement>(null);
   useScene(secRef, canvasRef, "site");
+
+  useEffect(() => {
+    const sec = secRef.current;
+    if (!sec) return;
+    const on = (e: Event) => {
+      const v = Math.round((e as CustomEvent<number>).detail * 100);
+      if (pctRef.current) pctRef.current.textContent = String(v).padStart(3, "0");
+    };
+    sec.addEventListener("progress", on);
+    return () => sec.removeEventListener("progress", on);
+  }, []);
 
   return (
     <section ref={secRef} className="hero" aria-labelledby="hero-heading">
@@ -41,6 +53,12 @@ export default function Hero() {
         <div className="wrap hero-hud" aria-hidden="true">
           <span className="hud cap cap-a">{h.scene[0]}</span>
           <span className="hud cap cap-b">{h.scene[1]}</span>
+          <span className="hud hero-build">
+            <span className="hero-bar">
+              <i />
+            </span>
+            <span ref={pctRef}>000</span>% · {h.building}
+          </span>
           <span className="hud hero-scroll">
             {h.scrollHint}
             <ArrowDown size={14} />

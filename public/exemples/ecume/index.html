@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écume Studio · T-shirt Horizon, coton bio</title>
+<meta name="description" content="Écume Studio, vêtements en coton bio dessinés au bord de la mer. Marque fictive, site d'exemple réalisé par enzo.dev.">
+<meta name="theme-color" content="#0c0e13">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="tee.js" defer></script>
+</head>
+<body>
+<p class="demo">Marque fictive · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+
+<header class="top">
+  <a class="logo" href="#haut" aria-label="Écume Studio, accueil">Écume<span>studio</span></a>
+  <nav aria-label="Navigation">
+    <a href="#piece">La pièce</a>
+    <a href="#collection">Collection</a>
+    <a href="#tailles">Tailles</a>
+  </nav>
+  <a class="bag" href="#acheter">Panier (0)</a>
+</header>
+
+<main id="haut">
+  <section class="hero" aria-labelledby="titre">
+    <p class="mega" aria-hidden="true">HORIZON</p>
+    <div class="hero-left">
+      <p class="tag">Collection 01 · Horizon</p>
+      <h1 id="titre">Le t-shirt qu'on garde dix ans.</h1>
+      <p class="lead">Coton bio épais, coupe ample, imprimé à la main. Dessiné au bord de la mer, porté partout.</p>
+    </div>
+
+    <div class="stage">
+      <canvas id="tee" aria-label="T-shirt Horizon en 3D, faites-le tourner" role="img"></canvas>
+      <p class="hint" aria-hidden="true">Glissez pour faire tourner</p>
+    </div>
+
+    <form class="buy" id="acheter" aria-label="Acheter le t-shirt Horizon">
+      <p class="buy-name">T-shirt Horizon</p>
+      <p class="buy-price">45 €<small>TTC · coton bio</small></p>
+      <fieldset>
+        <legend>Couleur : <span id="color-name">Écume</span></legend>
+        <div class="swatches">
+          <button type="button" data-color="ecume" aria-pressed="true" aria-label="Écume" style="--c:#efeae0"></button>
+          <button type="button" data-color="sable" aria-pressed="false" aria-label="Sable" style="--c:#d6bf98"></button>
+          <button type="button" data-color="algue" aria-pressed="false" aria-label="Algue" style="--c:#5d6b4c"></button>
+          <button type="button" data-color="encre" aria-pressed="false" aria-label="Encre" style="--c:#1f2638"></button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Taille</legend>
+        <div class="sizes">
+          <label><input type="radio" name="t" value="XS"><span>XS</span></label>
+          <label><input type="radio" name="t" value="S"><span>S</span></label>
+          <label><input type="radio" name="t" value="M" checked><span>M</span></label>
+          <label><input type="radio" name="t" value="L"><span>L</span></label>
+          <label><input type="radio" name="t" value="XL"><span>XL</span></label>
+        </div>
+      </fieldset>
+      <button type="submit" class="cta">Ajouter au panier</button>
+      <p class="note" id="note" hidden>Site d'exemple : le panier n'est pas actif.</p>
+      <p class="ship">Livraison offerte dès 80 € · retours 30 jours</p>
+    </form>
+  </section>
+
+  <section id="piece" class="piece" aria-labelledby="t-piece">
+    <h2 id="t-piece">Une pièce,<br>pensée en détail.</h2>
+    <ol class="specs">
+      <li><span>01</span><strong>Coton bio 240 g/m²</strong><p>Un jersey épais qui tient sa forme lavage après lavage.</p></li>
+      <li><span>02</span><strong>Coupe ample</strong><p>Épaules tombantes, manches mi-longues, longueur juste.</p></li>
+      <li><span>03</span><strong>Imprimé à la main</strong><p>Sérigraphie à l'encre à l'eau, en petites séries numérotées.</p></li>
+      <li><span>04</span><strong>Col côtelé renforcé</strong><p>Il ne se déforme pas, même après des années.</p></li>
+    </ol>
+  </section>
+
+  <section id="collection" class="collection" aria-labelledby="t-coll">
+    <div class="coll-head">
+      <h2 id="t-coll">Collection 01</h2>
+      <p>Une pièce, quatre coloris, une seule série numérotée. Cliquez pour l'essayer en 3D.</p>
+    </div>
+    <ul class="grid">
+      <li><a class="pick" href="#haut" data-pick-color="ecume"><div class="card" style="--c:#efeae0"><img data-snap="ecume" alt="T-shirt Horizon, coloris Écume, rendu 3D" width="600" height="750"></div><p><strong>T-shirt Horizon · Écume</strong><span>45 €</span></p></a></li>
+      <li><a class="pick" href="#haut" data-pick-color="encre"><div class="card" style="--c:#1f2638"><img data-snap="encre" alt="T-shirt Horizon, coloris Encre, rendu 3D" width="600" height="750"></div><p><strong>T-shirt Horizon · Encre</strong><span>45 €</span></p></a></li>
+      <li><a class="pick" href="#haut" data-pick-color="sable"><div class="card" style="--c:#d6bf98"><img data-snap="sable" alt="T-shirt Horizon, coloris Sable, rendu 3D" width="600" height="750"></div><p><strong>T-shirt Horizon · Sable</strong><span>45 €</span></p></a></li>
+      <li><a class="pick" href="#haut" data-pick-color="algue"><div class="card" style="--c:#5d6b4c"><img data-snap="algue" alt="T-shirt Horizon, coloris Algue, rendu 3D" width="600" height="750"></div><p><strong>T-shirt Horizon · Algue</strong><span>45 €</span></p></a></li>
+    </ul>
+  </section>
+
+  <section id="tailles" class="sizes-sec" aria-labelledby="t-tailles">
+    <h2 id="t-tailles">Guide des tailles</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Taille</th><th scope="col">Largeur</th><th scope="col">Longueur</th><th scope="col">Conseil</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">XS</th><td>50 cm</td><td>68 cm</td><td>Ajusté</td></tr>
+          <tr><th scope="row">S</th><td>53 cm</td><td>70 cm</td><td>Classique</td></tr>
+          <tr><th scope="row">M</th><td>56 cm</td><td>72 cm</td><td>Le plus porté</td></tr>
+          <tr><th scope="row">L</th><td>59 cm</td><td>74 cm</td><td>Ample</td></tr>
+          <tr><th scope="row">XL</th><td>62 cm</td><td>76 cm</td><td>Très ample</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint-size">Entre deux tailles ? Prenez la plus petite : la coupe est déjà ample.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="logo">Écume<span>studio</span></p>
+  <p>Atelier-boutique · 18 rue des Embruns · 13000 Valmont-sur-Mer<br>Du mercredi au samedi, 11 h – 19 h</p>
+  <p class="small">Marque et adresse fictives. Site d'exemple conçu et codé par <a href="/">enzo.dev</a>.</p>
+</footer>
+</body>
+</html>

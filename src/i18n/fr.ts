@@ -55,6 +55,7 @@ const fr = {
     title: "Des sites web qui vous amènent des clients.",
     sub: "Pour les commerçants, artisans et indépendants. Je conçois, je code et je mets en ligne votre site, de A à Z.",
     scene: ["Des idées en vrac…", "…rangées en un site clair."],
+    building: "Construction du site",
     scrollHint: "Défiler",
     lead: "Je conçois et code des sites rapides, sur mesure et bien référencés pour les commerces, artisans et indépendants. De l'idée à la mise en ligne, je m'occupe de tout.",
     price: "À partir de 799 € · prêt en 1 à 3 semaines",
@@ -125,9 +126,21 @@ const fr = {
       },
       {
         type: "Site vitrine · salon de coiffure",
-        text: "Un salon de coiffure imaginaire, à l'ambiance douce et élégante : tarifs clairs, accès simple, prise de rendez-vous par téléphone.",
+        text: "Un salon de coiffure imaginaire, à l'ambiance douce et élégante : tarifs clairs, accès simple et réservation en ligne en trois clics.",
         role: "Direction artistique et code",
-        gain: "Tarifs clairs et prise de rendez-vous par téléphone en un geste.",
+        gain: "Prestation, jour, heure : le rendez-vous se prend en trois clics.",
+      },
+      {
+        type: "E-commerce · boisson · 3D",
+        text: "Une marque de soda imaginaire avec une canette en 3D temps réel : elle tourne, change de saveur au défilement et ruisselle de condensation.",
+        role: "Direction artistique, 3D WebGL et code",
+        gain: "Le produit en 3D au centre de la page donne envie de l'acheter.",
+      },
+      {
+        type: "E-commerce · vêtement · 3D",
+        text: "Une marque de vêtements imaginaire : un t-shirt en 3D porté par un mannequin invisible, qu'on fait tourner et qu'on change de couleur.",
+        role: "Direction artistique, 3D WebGL et code",
+        gain: "Voir la pièce sous tous les angles, dans chaque couleur, avant d'acheter.",
       },
     ],
   },
@@ -281,6 +294,33 @@ const fr = {
         a: "Oui. Avec la formule Sérénité, le nom de domaine est enregistré à votre nom : il vous appartient légalement. Je m'occupe uniquement de la partie technique (hébergement, sécurité, mises à jour).",
       },
     ],
+  },
+  mockups: {
+    "link": "Les maquettes",
+    "title": "Avant de coder, je vous montre.",
+    "intro": "Pour chaque projet, je prépare des maquettes : votre site sur ordinateur, tablette et téléphone. Vous regardez, vous commentez, on ajuste. Je ne code qu'une fois que vous avez validé.",
+    "items": [
+      [
+        "Avant",
+        "Le site d'origine, pour partir de l'existant."
+      ],
+      [
+        "Nouveau site",
+        "La version proposée : même identité, parcours plus clair."
+      ],
+      [
+        "Mode sombre",
+        "Chaque écran vérifié en clair et en sombre."
+      ],
+      [
+        "6 langues",
+        "Les versions traduites et les mentions légales, avant la mise en ligne."
+      ]
+    ],
+    "note": "Maquettes réelles préparées pour LEOS Export Consulting.",
+    "offer": "Pour votre projet, je prépare le même type de maquette, sous tous les angles, avant d'écrire une ligne de code.",
+    "cta": "Demander une maquette",
+    "alt": "Maquette LEOS Export Consulting"
   },
   prep: {
     "title": "Ce qu'il me faut pour créer votre site",

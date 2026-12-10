@@ -8,7 +8,11 @@ const DIST = path.resolve("dist");
 const ROUTES = ["/", "/projets", "/methode", "/tarifs", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
-const template = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+const fontFile = fs.readdirSync(path.join(DIST, "assets")).find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
+const template = fs
+  .readFileSync(path.join(DIST, "index.html"), "utf8")
+  .replace("<!--head-extra-->", `${fontFile ? `<link rel="preload" href="/assets/${fontFile}" as="font" type="font/woff2" crossorigin />
+    ` : ""}<!--head-extra-->`);
 
 const inline = template.match(/<script>([\s\S]*?)<\/script>/);
 const hash = inline ? `'sha256-${crypto.createHash("sha256").update(inline[1]).digest("base64")}'` : "";
@@ -107,7 +111,7 @@ for (const { code } of LANGS) {
 
 fs.writeFileSync(path.join(DIST, "404.html"), page("fr", "/404", render("/__introuvable"), { noindex: true }));
 
-const examples = ["/exemples/cafe-mistral/", "/exemples/atelier-lune/"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);
+const examples = ["/exemples/bullo/", "/exemples/ecume/", "/exemples/cafe-mistral/", "/exemples/atelier-lune/"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);
 fs.writeFileSync(
   path.join(DIST, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...sitemap, ...examples].join("\n")}\n</urlset>\n`
@@ -135,6 +139,8 @@ ${fr.offers.note}
 - NEXUS — ${fr.work.items[0].text} (https://nexus-multitools.nexus-multitools.workers.dev/)
 - Café Mistral — ${fr.work.items[1].text} (${SITE}/exemples/cafe-mistral/)
 - Atelier Lune — ${fr.work.items[2].text} (${SITE}/exemples/atelier-lune/)
+- Bullo — ${fr.work.items[3].text} (${SITE}/exemples/bullo/)
+- Écume Studio — ${fr.work.items[4].text} (${SITE}/exemples/ecume/)
 
 ## Contact
 - E-mail: ${EMAIL}

@@ -27,7 +27,7 @@ address { font-style: normal; }
 em { font-style: italic; color: var(--or); }
 :focus-visible { outline: 2px solid var(--or); outline-offset: 4px; border-radius: 4px; }
 
-.top { position: absolute; z-index: 20; inset: 0 0 auto 0; display: flex; align-items: center; gap: 24px; padding: 16px var(--gut); }
+.top { position: fixed; top: 30px; transition: background .4s, padding .4s, box-shadow .4s; z-index: 20; left: 0; right: 0; display: flex; align-items: center; gap: 24px; padding: 16px var(--gut); }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--serif); font-size: 1.25rem; letter-spacing: .08em; }
 .top nav { margin-left: auto; display: flex; gap: 32px; }
 .top nav a { text-decoration: none; font-size: .9rem; letter-spacing: .14em; text-transform: uppercase; padding: 6px 0; background: linear-gradient(var(--or), var(--or)) 0 100% / 0 1px no-repeat; transition: background-size .3s; }
@@ -177,3 +177,53 @@ address { font-family: var(--serif); font-size: clamp(1.25rem, 1.9vw, 1.7rem); l
 }
 
 @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } }
+
+.top.stuck { background: rgba(11, 19, 48, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); padding-top: 10px; padding-bottom: 10px; box-shadow: 0 1px 0 rgba(243, 234, 216, .1); }
+.rating { color: rgba(243, 234, 216, .75); letter-spacing: .04em; }
+
+.booking { max-width: 980px; margin: clamp(36px, 5vw, 64px) auto 0; padding: clamp(22px, 3vw, 44px); border: 1px solid rgba(243, 234, 216, .2); border-radius: 32px; background: rgba(11, 19, 48, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-align: left; display: grid; gap: 30px; }
+.booking fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.booking legend { display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-size: 1.35rem; margin-bottom: 14px; padding: 0; }
+.booking legend span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--or); color: var(--or); font-family: var(--sans); font-size: .85rem; }
+.chips, .days, .slots { display: flex; flex-wrap: wrap; gap: 10px; }
+.days { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.booking label { position: relative; }
+.booking input { position: absolute; opacity: 0; pointer-events: none; }
+.booking label > span, .day, .slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; padding: 10px 18px; border: 1px solid rgba(243, 234, 216, .28); border-radius: 18px; cursor: pointer; transition: background .25s, color .25s, border-color .25s, transform .25s; font: inherit; color: inherit; background: transparent; }
+.booking label > span small { font-size: .8rem; opacity: .7; }
+.booking label > span:hover, .day:hover, .slot:hover:not(:disabled) { border-color: var(--creme); transform: translateY(-2px); }
+.booking input:checked + span, .day[aria-pressed="true"], .slot[aria-pressed="true"] { background: var(--creme); color: var(--nuit); border-color: var(--creme); }
+.booking input:focus-visible + span { outline: 2px solid var(--or); outline-offset: 3px; }
+.day { min-width: 74px; flex: none; }
+.day b { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1; }
+.day small { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+.slot { min-width: 84px; }
+.slot:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
+.recap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid rgba(243, 234, 216, .18); }
+.recap p { font-family: var(--serif); font-size: 1.2rem; }
+.recap .call:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.demo-note { color: var(--or); }
+.or-call { margin-top: 28px; color: rgba(243, 234, 216, .8); }
+.or-call a { color: var(--creme); font-family: var(--serif); font-size: 1.2rem; }
+
+.demo-bar { position: fixed; z-index: 30; inset: 0 0 auto 0; height: 30px; display: flex; align-items: center; justify-content: center; gap: .3em; margin: 0; background: var(--or); color: var(--nuit); font-size: .8rem; font-weight: 600; letter-spacing: .04em; }
+.demo-bar a { color: var(--nuit); }
+#sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.hero { padding-top: 118px; }
+.lune { will-change: transform; }
+.lune .ombre { transform: translateX(var(--ph, 640px)); }
+.hero::after { content: ""; position: absolute; z-index: 1; right: 8%; top: 18%; width: 46vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(243, 234, 216, .2), transparent 62%); animation: souffle 6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes souffle { from { opacity: .55; transform: scale(.96); } to { opacity: 1; transform: scale(1.06); } }
+.clouds { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.clouds i { position: absolute; height: 70px; border-radius: 50%; background: rgba(169, 183, 230, .14); filter: blur(18px); animation: nuage linear infinite; }
+.clouds i:nth-child(1) { top: 34%; width: 520px; animation-duration: 70s; animation-delay: -20s; }
+.clouds i:nth-child(2) { top: 58%; width: 380px; height: 50px; animation-duration: 95s; animation-delay: -60s; background: rgba(243, 234, 216, .08); }
+.clouds i:nth-child(3) { top: 22%; width: 300px; height: 40px; animation-duration: 120s; animation-delay: -5s; }
+@keyframes nuage { from { transform: translateX(-40vw); } to { transform: translateX(140vw); } }
+.title .w { display: inline-block; animation: titre 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+.title em.w { animation-delay: .35s; }
+@keyframes titre { from { opacity: 0; transform: translateY(.5em) rotate(4deg); filter: blur(12px); letter-spacing: .2em; } to { opacity: 1; transform: none; filter: none; } }
+.hero h1 em { background: linear-gradient(100deg, var(--or) 20%, #fff6dc 45%, var(--or) 70%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: titre 1.4s cubic-bezier(.2, .8, .2, 1) .35s both, reflet 5s ease-in-out 2s infinite; }
+@keyframes reflet { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (max-width: 480px) { .demo-bar { font-size: .7rem; } .hero { padding-top: 104px; } }
+@media (prefers-reduced-motion: reduce) { .clouds { display: none; } }

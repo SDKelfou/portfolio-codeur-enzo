@@ -202,11 +202,14 @@ export interface Scene {
   destroy(): void;
 }
 
-export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean; pose?: Pose }): Scene | null {
+export async function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean; pose?: Pose }): Promise<Scene | null> {
   const pose: Pose = opts.pose ?? "site";
   const lay = pose === "site" ? null : LAYOUTS[pose];
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl) return null;
+  const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+  const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
+  if (/swiftshader|llvmpipe|software|basic render/i.test(renderer)) return null;
 
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)!;
@@ -218,6 +221,14 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean; 
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
   gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
   gl.linkProgram(prog);
+  const par = gl.getExtension("KHR_parallel_shader_compile");
+  if (par) {
+    const t0 = performance.now();
+    while (!gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) {
+      await new Promise((r) => setTimeout(r, 50));
+      if (performance.now() - t0 > 20000 || gl.isContextLost()) return null;
+    }
+  }
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
 

@@ -23,7 +23,7 @@ function Media({ p, label, eager = false }: { p: Project; label: string; eager?:
           <i />
           <span>{p.href.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
         </div>
-        <img src={p.image} alt={`${p.name}, ${label}`} width={1280} height={800} loading={eager ? "eager" : "lazy"} decoding="async" />
+        <img src={p.image} srcSet={`${p.image.replace("-hd.webp", ".webp")} 800w, ${p.image} 1280w`} sizes="(min-width: 1024px) 46vw, 92vw" alt={`${p.name}, ${label}`} width={1280} height={800} loading={eager ? "eager" : "lazy"} decoding="async" />
       </div>
       <img className="pm-phone" src={p.mobile} alt="" width={300} height={650} loading={eager ? "eager" : "lazy"} decoding="async" />
     </div>
@@ -47,7 +47,7 @@ export default function Projects({ page = false, index = "02" }: { page?: boolea
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
+        if (e.isIntersecting && window.matchMedia("(min-width: 1024px)").matches) {
           setWarm(true);
           io.disconnect();
         }

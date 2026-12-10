@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bullo · Soda pétillant aux vrais fruits</title>
+<meta name="description" content="Bullo, soda pétillant aux vrais fruits, peu sucré, brassé dans la Drôme. Marque fictive, site d'exemple réalisé par enzo.dev.">
+<meta name="theme-color" content="#170905">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="can.js" defer></script>
+<script src="shop.js" defer></script>
+</head>
+<body data-flavor="peche">
+<p class="demo">Marque fictive · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+
+<header class="top">
+  <a class="logo" href="#haut" aria-label="Bullo, accueil">bullo<span>.</span></a>
+  <nav aria-label="Navigation">
+    <a href="#saveurs">Saveurs</a>
+    <a href="#dedans">Dedans</a>
+    <a href="#commander">Commander</a>
+  </nav>
+</header>
+
+<canvas id="can" aria-hidden="true"></canvas>
+<canvas id="fizz" aria-hidden="true"></canvas>
+
+<main id="haut">
+  <section class="hero" data-can="0.42,-0.02,1.05" data-can-m="0,-0.42,0.72">
+    <p class="giant" aria-hidden="true">BULLO</p>
+    <div class="hero-text">
+      <p class="kicker">Soda pétillant · Drôme</p>
+      <h1>Le soda qui pétille <em>vraiment.</em></h1>
+      <p class="lead">Trois recettes aux vrais fruits, peu sucrées, brassées en petites séries.</p>
+      <div class="picker" role="group" aria-label="Choisir une saveur">
+        <button type="button" data-pick="peche" aria-pressed="true"><i></i>Pêche · Romarin</button>
+        <button type="button" data-pick="yuzu" aria-pressed="false"><i></i>Yuzu · Gingembre</button>
+        <button type="button" data-pick="cerise" aria-pressed="false"><i></i>Cerise · Hibiscus</button>
+      </div>
+      <a class="btn" href="#commander">Commander un pack</a>
+    </div>
+    <p class="scroll" aria-hidden="true">Faites défiler</p>
+  </section>
+
+  <div class="band" aria-hidden="true"><p id="band">PÉTILLE VRAIMENT <i></i> VRAIS FRUITS <i></i> BRASSÉ DANS LA DRÔME <i></i> MOINS DE 5 G DE SUCRE <i></i> PÉTILLE VRAIMENT <i></i> VRAIS FRUITS <i></i> BRASSÉ DANS LA DRÔME <i></i> MOINS DE 5 G DE SUCRE <i></i></p></div>
+
+  <section id="saveurs" class="flavors" aria-labelledby="t-saveurs">
+    <h2 id="t-saveurs" class="sr">Les saveurs</h2>
+    <article class="flavor" data-flavor="peche" data-can="-0.45,0,0.95" data-can-m="0.55,0.42,0.5">
+      <p class="num">01</p>
+      <h3>Pêche<br>Romarin</h3>
+      <p>La pêche blanche bien mûre, relevée d'une pointe de romarin frais. Douce, florale, désaltérante.</p>
+      <ul class="notes"><li>Fruitée</li><li>Herbacée</li><li>4,2 g de sucre / 100 ml</li></ul>
+    </article>
+    <article class="flavor right" data-flavor="yuzu" data-can="0.45,0,0.95" data-can-m="0.55,0.42,0.5">
+      <p class="num">02</p>
+      <h3>Yuzu<br>Gingembre</h3>
+      <p>L'acidité vive du yuzu, la chaleur du gingembre frais. Le réveil en canette.</p>
+      <ul class="notes"><li>Acidulée</li><li>Épicée</li><li>3,8 g de sucre / 100 ml</li></ul>
+    </article>
+    <article class="flavor" data-flavor="cerise" data-can="-0.45,0,0.95" data-can-m="0.55,0.42,0.5">
+      <p class="num">03</p>
+      <h3>Cerise<br>Hibiscus</h3>
+      <p>Cerise noire et infusion d'hibiscus : une couleur profonde, un goût franc, une finale légèrement acidulée.</p>
+      <ul class="notes"><li>Intense</li><li>Florale</li><li>4,6 g de sucre / 100 ml</li></ul>
+    </article>
+  </section>
+
+  <section id="dedans" class="inside" aria-labelledby="t-dedans" data-can="0.6,0.05,0.85" data-can-m="0.62,0.6,0.42">
+    <h2 id="t-dedans">Ce qu'il y a dedans.<br><span>Et rien d'autre.</span></h2>
+    <ul class="facts">
+      <li><strong>Vrais fruits</strong><span>Jus et infusions de fruits entiers, aucun arôme de synthèse.</span></li>
+      <li><strong>Moins de 5 g</strong><span>de sucre pour 100 ml, deux fois moins qu'un soda classique.</span></li>
+      <li><strong>Zéro édulcorant</strong><span>Pas d'aspartame, pas de stévia : juste le goût du fruit.</span></li>
+      <li><strong>100 % recyclable</strong><span>Canette en aluminium, recyclable à l'infini.</span></li>
+    </ul>
+  </section>
+
+  <section id="gamme" class="range" aria-labelledby="t-gamme" data-can="0,1.5,0.02" data-can-m="0,1.5,0.02">
+    <div class="range-head">
+      <p class="kicker">La gamme</p>
+      <h2 id="t-gamme">Trois canettes.<br><span>Choisissez votre camp.</span></h2>
+    </div>
+    <ul class="cans">
+      <li data-f="peche"><div class="mini" aria-hidden="true"><i></i></div><strong>Pêche · Romarin</strong><span>Douce et florale</span></li>
+      <li data-f="yuzu"><div class="mini" aria-hidden="true"><i></i></div><strong>Yuzu · Gingembre</strong><span>Vive et épicée</span></li>
+      <li data-f="cerise"><div class="mini" aria-hidden="true"><i></i></div><strong>Cerise · Hibiscus</strong><span>Intense et profonde</span></li>
+    </ul>
+  </section>
+
+  <section id="commander" class="order" aria-labelledby="t-commander" data-can="0.42,0.02,0.85" data-can-m="0,-0.62,0.5">
+    <form class="order-card" id="pack" aria-label="Composer son pack">
+      <p class="kicker">Composez votre pack</p>
+      <h2 id="t-commander">12 canettes,<br>à votre goût.</h2>
+      <div class="pack" id="pack-grid" aria-hidden="true"></div>
+      <div class="steppers">
+        <div class="stepper" data-f="peche"><span><i></i>Pêche · Romarin</span><button type="button" data-d="-1" aria-label="Retirer une Pêche Romarin">−</button><output>4</output><button type="button" data-d="1" aria-label="Ajouter une Pêche Romarin">+</button></div>
+        <div class="stepper" data-f="yuzu"><span><i></i>Yuzu · Gingembre</span><button type="button" data-d="-1" aria-label="Retirer un Yuzu Gingembre">−</button><output>4</output><button type="button" data-d="1" aria-label="Ajouter un Yuzu Gingembre">+</button></div>
+        <div class="stepper" data-f="cerise"><span><i></i>Cerise · Hibiscus</span><button type="button" data-d="-1" aria-label="Retirer une Cerise Hibiscus">−</button><output>4</output><button type="button" data-d="1" aria-label="Ajouter une Cerise Hibiscus">+</button></div>
+      </div>
+      <p class="count" id="pack-count" aria-live="polite">12 / 12 canettes</p>
+      <p class="price"><strong>29 €</strong> livraison offerte dès 2 packs</p>
+      <button type="submit" class="btn" id="buy">Ajouter au panier</button>
+      <p class="note" id="buy-note" hidden>Site d'exemple : la commande n'est pas active.</p>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="logo">bullo<span>.</span></p>
+  <p>Brasserie Bullo · 7 chemin des Sources · 26000 Valmont<br>Du mardi au samedi, 10 h – 18 h</p>
+  <p class="small">Marque et adresse fictives. Site d'exemple conçu et codé par <a href="/">enzo.dev</a>. À consommer bien frais.</p>
+</footer>
+</body>
+</html>

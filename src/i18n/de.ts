@@ -57,6 +57,7 @@ const de: Dict = {
     title: "Websites, die Ihnen Kunden bringen.",
     sub: "Für Geschäfte, Handwerker und Selbstständige. Ich gestalte, programmiere und veröffentliche Ihre Website, von A bis Z.",
     scene: ["Lose Ideen…", "…geordnet zu einer klaren Website."],
+    building: "Website im Aufbau",
     scrollHint: "Scrollen",
     lead: "Ich entwerfe und programmiere schnelle, maßgeschneiderte und gut auffindbare Websites für Geschäfte, Handwerker und Selbstständige. Von der Idee bis zum Livegang kümmere ich mich um alles.",
     price: "Ab 799 € · fertig in 1 bis 3 Wochen",
@@ -118,10 +119,22 @@ const de: Dict = {
         gain: "Karte, Öffnungszeiten und Anruf-Button sofort sichtbar.",
       },
       {
-        type: "Präsentationsseite · Friseursalon",
-        text: "Ein erfundener Friseursalon mit sanfter, eleganter Atmosphäre: klare Preise, einfache Anfahrt, Terminvereinbarung per Telefon.",
+        type: "Website · Friseursalon",
+        text: "Ein erfundener Friseursalon mit sanfter, eleganter Atmosphäre: klare Preise, einfache Anfahrt und Online-Buchung in drei Klicks.",
         role: "Art Direction und Code",
-        gain: "Klare Preise und Terminbuchung per Telefon mit einem Tipp.",
+        gain: "Leistung, Tag, Uhrzeit: der Termin ist in drei Klicks gebucht.",
+      },
+      {
+        type: "E-Commerce · Getränk · 3D",
+        text: "Eine erfundene Limonadenmarke mit einer Echtzeit-3D-Dose: Sie dreht sich, wechselt beim Scrollen die Sorte und ist mit Kondenswasser bedeckt.",
+        role: "Art Direction, WebGL-3D und Code",
+        gain: "Das Produkt in 3D im Zentrum der Seite macht Lust auf den Kauf.",
+      },
+      {
+        type: "E-Commerce · Mode · 3D",
+        text: "Eine erfundene Modemarke: ein 3D-T-Shirt an einer unsichtbaren Puppe, das man drehen und umfärben kann.",
+        role: "Art Direction, WebGL-3D und Code",
+        gain: "Das Teil vor dem Kauf aus jedem Winkel und in jeder Farbe sehen.",
       },
     ],
   },
@@ -275,6 +288,33 @@ const de: Dict = {
         a: "Ja. Mit dem Sorglos-Paket wird die Domain auf Ihren Namen registriert: Sie gehört Ihnen rechtlich. Ich kümmere mich nur um die Technik (Hosting, Sicherheit, Updates).",
       },
     ],
+  },
+  mockups: {
+    "link": "Die Entwürfe",
+    "title": "Bevor ich programmiere, zeige ich es Ihnen.",
+    "intro": "Für jedes Projekt erstelle ich Entwürfe: Ihre Website auf Computer, Tablet und Smartphone. Sie schauen, kommentieren, wir passen an. Programmiert wird erst nach Ihrer Freigabe.",
+    "items": [
+      [
+        "Vorher",
+        "Die ursprüngliche Website als Ausgangspunkt."
+      ],
+      [
+        "Neue Website",
+        "Die vorgeschlagene Version: gleiche Identität, klarerer Weg."
+      ],
+      [
+        "Dunkelmodus",
+        "Jeder Bildschirm hell und dunkel geprüft."
+      ],
+      [
+        "6 Sprachen",
+        "Die übersetzten Versionen und das Impressum vor dem Start."
+      ]
+    ],
+    "note": "Echte Entwürfe für LEOS Export Consulting.",
+    "offer": "Für Ihr Projekt erstelle ich denselben Entwurf aus allen Blickwinkeln, bevor eine Zeile Code entsteht.",
+    "cta": "Entwurf anfragen",
+    "alt": "Entwurf LEOS Export Consulting"
   },
   prep: {
     title: "Was ich für die Erstellung Ihrer Website brauche",

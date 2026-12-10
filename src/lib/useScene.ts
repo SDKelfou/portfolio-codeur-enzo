@@ -3,6 +3,8 @@ import type { RefObject } from "react";
 import { trackScroll } from "./motion";
 import type { Pose, Scene } from "./scene";
 
+let interacted = false;
+
 export function useScene(secRef: RefObject<HTMLElement | null>, canvasRef: RefObject<HTMLCanvasElement | null>, pose: Pose) {
   useEffect(() => {
     const sec = secRef.current;
@@ -37,9 +39,14 @@ export function useScene(secRef: RefObject<HTMLElement | null>, canvasRef: RefOb
     window.addEventListener("enzo:theme", onTheme);
 
     const boot = () =>
-      import("./scene").then((m) => {
+      import("./scene").then(async (m) => {
         if (dead) return;
-        scene = m.mountScene(canvas, { reduced, pose });
+        const made = await m.mountScene(canvas, { reduced, pose });
+        if (dead) {
+          made?.destroy();
+          return;
+        }
+        scene = made;
         if (!scene) {
           sec.classList.add("no-gl");
           return;
@@ -50,12 +57,21 @@ export function useScene(secRef: RefObject<HTMLElement | null>, canvasRef: RefOb
           window.setTimeout(() => scene?.setProgress(1), 120);
         }
       });
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    const idle = w.requestIdleCallback ? w.requestIdleCallback(boot, { timeout: pinned ? 1500 : 600 }) : window.setTimeout(boot, 120);
+    let booted = false;
+    const kick = () => {
+      if (booted) return;
+      booted = true;
+      interacted = true;
+      EVENTS.forEach((n) => window.removeEventListener(n, kick));
+      boot();
+    };
+    const EVENTS = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"];
+    if (interacted) kick();
+    else EVENTS.forEach((n) => window.addEventListener(n, kick, { passive: true, once: true }));
 
     return () => {
       dead = true;
-      if (!w.requestIdleCallback) window.clearTimeout(idle);
+      EVENTS.forEach((n) => window.removeEventListener(n, kick));
       sec.removeEventListener("progress", onProgress);
       untrack();
       window.removeEventListener("pointermove", onMove);

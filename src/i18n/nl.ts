@@ -57,6 +57,7 @@ const nl: Dict = {
     title: "Websites die u klanten opleveren.",
     sub: "Voor winkels, vakmensen en zelfstandigen. Ik ontwerp, programmeer en lanceer uw website, van A tot Z.",
     scene: ["Losse ideeën…", "…geordend tot een heldere website."],
+    building: "Website in opbouw",
     scrollHint: "Scrollen",
     lead: "Ik ontwerp en programmeer snelle, maatwerk en goed vindbare websites voor winkels, ambachtslieden en zelfstandigen. Van idee tot livegang regel ik alles.",
     price: "Vanaf 799 € · klaar in 1 tot 3 weken",
@@ -118,10 +119,22 @@ const nl: Dict = {
         gain: "Kaart, openingstijden en belknop meteen zichtbaar.",
       },
       {
-        type: "Showcasewebsite · kapsalon",
-        text: "Een denkbeeldige kapsalon met een zachte, elegante sfeer: duidelijke prijzen, eenvoudige route, afspraak maken per telefoon.",
+        type: "Website · kapsalon",
+        text: "Een verzonnen kapsalon met een zachte, elegante sfeer: duidelijke prijzen, makkelijke route en online boeken in drie klikken.",
         role: "Art direction en code",
-        gain: "Heldere prijzen en met één tik telefonisch een afspraak.",
+        gain: "Behandeling, dag, tijd: de afspraak staat in drie klikken.",
+      },
+      {
+        type: "E-commerce · drank · 3D",
+        text: "Een verzonnen frisdrankmerk met een realtime 3D-blikje: het draait, wisselt van smaak tijdens het scrollen en is bedekt met condens.",
+        role: "Art direction, WebGL-3D en code",
+        gain: "Het product in 3D in het hart van de pagina maakt dat mensen het willen.",
+      },
+      {
+        type: "E-commerce · kleding · 3D",
+        text: "Een verzonnen kledingmerk: een 3D-T-shirt gedragen door een onzichtbare paspop, dat je kunt draaien en van kleur kunt veranderen.",
+        role: "Art direction, WebGL-3D en code",
+        gain: "Het stuk van alle kanten en in elke kleur zien voor je koopt.",
       },
     ],
   },
@@ -275,6 +288,33 @@ const nl: Dict = {
         a: "Ja. Met het Zorgeloos-pakket wordt de domeinnaam op uw naam geregistreerd: die is juridisch van u. Ik regel alleen de technische kant (hosting, beveiliging, updates).",
       },
     ],
+  },
+  mockups: {
+    "link": "De ontwerpen",
+    "title": "Voor ik code, laat ik het zien.",
+    "intro": "Voor elk project maak ik ontwerpen: uw site op computer, tablet en telefoon. U kijkt, geeft commentaar, we passen aan. Ik code pas als u akkoord bent.",
+    "items": [
+      [
+        "Voorheen",
+        "De oorspronkelijke site, om van het bestaande te vertrekken."
+      ],
+      [
+        "Nieuwe site",
+        "De voorgestelde versie: zelfde identiteit, duidelijker pad."
+      ],
+      [
+        "Donkere modus",
+        "Elk scherm gecontroleerd in licht en donker."
+      ],
+      [
+        "6 talen",
+        "De vertaalde versies en de wettelijke vermeldingen, voor de lancering."
+      ]
+    ],
+    "note": "Echte ontwerpen gemaakt voor LEOS Export Consulting.",
+    "offer": "Voor uw project maak ik hetzelfde soort ontwerp, vanuit elke hoek, voor ik één regel code schrijf.",
+    "cta": "Ontwerp aanvragen",
+    "alt": "Ontwerp LEOS Export Consulting"
   },
   prep: {
     title: "Wat ik nodig heb om uw website te maken",

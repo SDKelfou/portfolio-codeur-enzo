@@ -57,6 +57,7 @@ const pt: Dict = {
     title: "Sites que lhe trazem clientes.",
     sub: "Para comércios, artesãos e independentes. Desenho, programo e publico o seu site, do início ao fim.",
     scene: ["Ideias soltas…", "…arrumadas num site claro."],
+    building: "A construir o site",
     scrollHint: "Deslizar",
     lead: "Crio e programo sites rápidos, à medida e bem posicionados para comércios, artesãos e independentes. Da ideia à publicação, trato de tudo.",
     price: "Desde 799 € · pronto em 1 a 3 semanas",
@@ -118,10 +119,22 @@ const pt: Dict = {
         gain: "Menu, horários e botão de chamada visíveis logo à entrada.",
       },
       {
-        type: "Site de apresentação · cabeleireiro",
-        text: "Um salão de cabeleireiro imaginário, com um ambiente suave e elegante: preços claros, acesso simples, marcação por telefone.",
+        type: "Site institucional · cabeleireiro",
+        text: "Um salão de cabeleireiro imaginário, com ambiente suave e elegante: preços claros, acesso simples e marcação online em três cliques.",
         role: "Direção de arte e código",
-        gain: "Preços claros e marcação por telefone com um toque.",
+        gain: "Serviço, dia, hora: a marcação faz-se em três cliques.",
+      },
+      {
+        type: "E-commerce · bebida · 3D",
+        text: "Uma marca de refrigerante imaginária com uma lata 3D em tempo real: roda, muda de sabor ao fazer scroll e cobre-se de condensação.",
+        role: "Direção de arte, 3D WebGL e código",
+        gain: "O produto em 3D no centro da página dá vontade de comprar.",
+      },
+      {
+        type: "E-commerce · roupa · 3D",
+        text: "Uma marca de roupa imaginária: uma t-shirt 3D vestida por um manequim invisível, que se pode rodar e mudar de cor.",
+        role: "Direção de arte, 3D WebGL e código",
+        gain: "Ver a peça de todos os ângulos, em cada cor, antes de comprar.",
       },
     ],
   },
@@ -275,6 +288,33 @@ const pt: Dict = {
         a: "Sim. Com o Plano Tranquilidade, o domínio é registado em seu nome: pertence-lhe legalmente. Trato apenas da parte técnica (alojamento, segurança, atualizações).",
       },
     ],
+  },
+  mockups: {
+    "link": "As maquetes",
+    "title": "Antes de programar, mostro-lhe.",
+    "intro": "Para cada projeto preparo maquetes: o seu site em computador, tablet e telemóvel. Vê, comenta e ajustamos. Só programo depois da sua aprovação.",
+    "items": [
+      [
+        "Antes",
+        "O site original, para partir do que existe."
+      ],
+      [
+        "Novo site",
+        "A versão proposta: mesma identidade, percurso mais claro."
+      ],
+      [
+        "Modo escuro",
+        "Cada ecrã verificado em claro e em escuro."
+      ],
+      [
+        "6 línguas",
+        "As versões traduzidas e os avisos legais, antes de publicar."
+      ]
+    ],
+    "note": "Maquetes reais preparadas para a LEOS Export Consulting.",
+    "offer": "Para o seu projeto preparo o mesmo tipo de maquete, de todos os ângulos, antes de escrever uma linha de código.",
+    "cta": "Pedir uma maquete",
+    "alt": "Maquete LEOS Export Consulting"
   },
   prep: {
     title: "O que preciso para criar o seu site",

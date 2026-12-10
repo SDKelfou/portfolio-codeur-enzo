@@ -57,6 +57,7 @@ const en: Dict = {
     title: "Websites that bring you customers.",
     sub: "For shops, craftspeople and freelancers. I design, code and launch your website, from start to finish.",
     scene: ["Scattered ideas…", "…sorted into a clear website."],
+    building: "Building the site",
     scrollHint: "Scroll",
     lead: "I design and code fast, custom, search-friendly websites for shops, craftspeople and the self-employed. From the first idea to going live, I take care of everything.",
     price: "From 799 € · ready in 1 to 3 weeks",
@@ -118,10 +119,22 @@ const en: Dict = {
         gain: "Menu, opening hours and call button visible right away.",
       },
       {
-        type: "Showcase website · hair salon",
-        text: "An imaginary hair salon with a soft, elegant feel: clear prices, easy directions, appointments booked by phone.",
+        type: "Showcase site · hair salon",
+        text: "An imaginary hair salon with a soft, elegant feel: clear prices, easy directions and online booking in three clicks.",
         role: "Art direction and code",
-        gain: "Clear prices and one-tap phone booking.",
+        gain: "Service, day, time: booking takes three clicks.",
+      },
+      {
+        type: "E-commerce · drinks · 3D",
+        text: "An imaginary soda brand with a real-time 3D can: it spins, changes flavour as you scroll and drips with condensation.",
+        role: "Art direction, WebGL 3D and code",
+        gain: "The product in 3D at the heart of the page makes people want it.",
+      },
+      {
+        type: "E-commerce · clothing · 3D",
+        text: "An imaginary clothing brand: a 3D t-shirt worn by an invisible mannequin, that you can spin and recolour.",
+        role: "Art direction, WebGL 3D and code",
+        gain: "See the piece from every angle, in every colour, before buying.",
       },
     ],
   },
@@ -275,6 +288,33 @@ const en: Dict = {
         a: "Yes. With the Peace of Mind plan, the domain name is registered in your name: it legally belongs to you. I only take care of the technical side (hosting, security, updates).",
       },
     ],
+  },
+  mockups: {
+    "link": "Mockups",
+    "title": "Before I code, I show you.",
+    "intro": "For every project I prepare mockups: your site on desktop, tablet and phone. You look, you comment, we adjust. I only start coding once you have approved.",
+    "items": [
+      [
+        "Before",
+        "The original site, to start from what exists."
+      ],
+      [
+        "New site",
+        "The proposed version: same identity, clearer journey."
+      ],
+      [
+        "Dark mode",
+        "Every screen checked in light and dark."
+      ],
+      [
+        "6 languages",
+        "The translated versions and legal notices, before going live."
+      ]
+    ],
+    "note": "Real mockups prepared for LEOS Export Consulting.",
+    "offer": "For your project, I prepare the same kind of mockup, from every angle, before writing a line of code.",
+    "cta": "Ask for a mockup",
+    "alt": "LEOS Export Consulting mockup"
   },
   prep: {
     title: "What I need to build your website",

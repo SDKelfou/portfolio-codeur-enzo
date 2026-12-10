@@ -57,6 +57,7 @@ const es: Dict = {
     title: "Webs que le traen clientes.",
     sub: "Para comercios, artesanos e independientes. Diseño, programo y publico su web, de principio a fin.",
     scene: ["Ideas sueltas…", "…ordenadas en una web clara."],
+    building: "Construyendo la web",
     scrollHint: "Desplazar",
     lead: "Diseño y programo webs rápidas, a medida y bien posicionadas para comercios, artesanos y autónomos. Desde la idea hasta la publicación, me ocupo de todo.",
     price: "Desde 799 € · lista en 1 a 3 semanas",
@@ -119,9 +120,21 @@ const es: Dict = {
       },
       {
         type: "Web corporativa · peluquería",
-        text: "Una peluquería imaginaria, de ambiente suave y elegante: precios claros, acceso sencillo y cita por teléfono.",
+        text: "Una peluquería imaginaria, de ambiente suave y elegante: precios claros, acceso sencillo y reserva online en tres clics.",
         role: "Dirección de arte y código",
-        gain: "Precios claros y cita por teléfono con un toque.",
+        gain: "Servicio, día, hora: la cita se reserva en tres clics.",
+      },
+      {
+        type: "E-commerce · bebida · 3D",
+        text: "Una marca de refresco imaginaria con una lata en 3D en tiempo real: gira, cambia de sabor al hacer scroll y se cubre de condensación.",
+        role: "Dirección de arte, 3D WebGL y código",
+        gain: "El producto en 3D en el centro de la página da ganas de comprarlo.",
+      },
+      {
+        type: "E-commerce · ropa · 3D",
+        text: "Una marca de ropa imaginaria: una camiseta en 3D llevada por un maniquí invisible, que se puede girar y cambiar de color.",
+        role: "Dirección de arte, 3D WebGL y código",
+        gain: "Ver la prenda desde todos los ángulos y en cada color antes de comprar.",
       },
     ],
   },
@@ -275,6 +288,33 @@ const es: Dict = {
         a: "Sí. Con el plan Tranquilidad, el dominio se registra a su nombre: le pertenece legalmente. Yo solo me ocupo de la parte técnica (hosting, seguridad, actualizaciones).",
       },
     ],
+  },
+  mockups: {
+    "link": "Las maquetas",
+    "title": "Antes de programar, se lo enseño.",
+    "intro": "Para cada proyecto preparo maquetas: su web en ordenador, tableta y móvil. Usted mira, comenta y ajustamos. Solo programo cuando usted ha dado el visto bueno.",
+    "items": [
+      [
+        "Antes",
+        "La web original, para partir de lo que existe."
+      ],
+      [
+        "Nueva web",
+        "La versión propuesta: misma identidad, recorrido más claro."
+      ],
+      [
+        "Modo oscuro",
+        "Cada pantalla revisada en claro y en oscuro."
+      ],
+      [
+        "6 idiomas",
+        "Las versiones traducidas y el aviso legal, antes de publicar."
+      ]
+    ],
+    "note": "Maquetas reales preparadas para LEOS Export Consulting.",
+    "offer": "Para su proyecto preparo el mismo tipo de maqueta, desde todos los ángulos, antes de escribir una línea de código.",
+    "cta": "Pedir una maqueta",
+    "alt": "Maqueta de LEOS Export Consulting"
   },
   prep: {
     title: "Lo que necesito para crear su sitio web",

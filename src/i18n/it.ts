@@ -57,6 +57,7 @@ const it: Dict = {
     title: "Siti web che le portano clienti.",
     sub: "Per negozi, artigiani e professionisti. Progetto, programmo e pubblico il suo sito, dall'inizio alla fine.",
     scene: ["Idee sparse…", "…ordinate in un sito chiaro."],
+    building: "Costruzione del sito",
     scrollHint: "Scorri",
     lead: "Progetto e programmo siti veloci, su misura e ben posizionati per negozi, artigiani e professionisti. Dall'idea alla messa online, mi occupo di tutto.",
     price: "Da 799 € · pronto in 1-3 settimane",
@@ -118,10 +119,22 @@ const it: Dict = {
         gain: "Menù, orari e pulsante di chiamata visibili subito.",
       },
       {
-        type: "Sito vetrina · salone di parrucchiere",
-        text: "Un salone di parrucchiere immaginario, dall'atmosfera morbida ed elegante: prezzi chiari, accesso semplice, appuntamenti per telefono.",
+        type: "Sito vetrina · parrucchiere",
+        text: "Un salone di parrucchiere immaginario, dall'atmosfera morbida ed elegante: prezzi chiari, accesso semplice e prenotazione online in tre clic.",
         role: "Direzione artistica e codice",
-        gain: "Prezzi chiari e appuntamento al telefono con un tocco.",
+        gain: "Servizio, giorno, ora: l'appuntamento si prende in tre clic.",
+      },
+      {
+        type: "E-commerce · bevanda · 3D",
+        text: "Un marchio di bibite immaginario con una lattina 3D in tempo reale: ruota, cambia gusto allo scroll e si copre di condensa.",
+        role: "Direzione artistica, 3D WebGL e codice",
+        gain: "Il prodotto in 3D al centro della pagina fa venire voglia di comprarlo.",
+      },
+      {
+        type: "E-commerce · abbigliamento · 3D",
+        text: "Un marchio di abbigliamento immaginario: una t-shirt 3D indossata da un manichino invisibile, da far girare e cambiare colore.",
+        role: "Direzione artistica, 3D WebGL e codice",
+        gain: "Vedere il capo da ogni angolo e in ogni colore prima di comprare.",
       },
     ],
   },
@@ -275,6 +288,33 @@ const it: Dict = {
         a: "Sì. Con il Pacchetto Serenità, il nome a dominio è registrato a suo nome: le appartiene legalmente. Mi occupo soltanto della parte tecnica (hosting, sicurezza, aggiornamenti).",
       },
     ],
+  },
+  mockups: {
+    "link": "I mockup",
+    "title": "Prima di programmare, te lo mostro.",
+    "intro": "Per ogni progetto preparo dei mockup: il sito su computer, tablet e telefono. Guardi, commenti, aggiustiamo. Programmo solo dopo la tua approvazione.",
+    "items": [
+      [
+        "Prima",
+        "Il sito originale, per partire da ciò che esiste."
+      ],
+      [
+        "Nuovo sito",
+        "La versione proposta: stessa identità, percorso più chiaro."
+      ],
+      [
+        "Modalità scura",
+        "Ogni schermata verificata in chiaro e in scuro."
+      ],
+      [
+        "6 lingue",
+        "Le versioni tradotte e le note legali, prima della pubblicazione."
+      ]
+    ],
+    "note": "Mockup reali preparati per LEOS Export Consulting.",
+    "offer": "Per il tuo progetto preparo lo stesso tipo di mockup, da ogni angolazione, prima di scrivere una riga di codice.",
+    "cta": "Chiedi un mockup",
+    "alt": "Mockup LEOS Export Consulting"
   },
   prep: {
     title: "Cosa mi serve per creare il suo sito",
