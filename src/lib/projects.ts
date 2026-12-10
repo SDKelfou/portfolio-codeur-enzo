@@ -40,6 +40,17 @@ export const PROJECTS: Project[] = [
     tech: [],
   },
   {
+    slug: "tapage",
+    name: "Tapage",
+    href: "/exemples/tapage/",
+    external: false,
+    example: true,
+    copy: 12,
+    image: "/projets/tapage-hd.webp",
+    mobile: "/projets/tapage-m.webp",
+    tech: ["HTML", "CSS", "JS"],
+  },
+  {
     slug: "montre-rose",
     name: "Aurèle",
     href: "/exemples/montre-rose/",

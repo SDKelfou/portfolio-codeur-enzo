@@ -1,0 +1,43 @@
+---
+tags: [projet]
+projet: enzo.dev
+maj: 2026-12-24
+---
+# enzo.dev, le portfolio
+
+## C'est quoi
+Le site de l'activité de création de sites web d'Enzo. Il présente les offres, les tarifs, la méthode et les réalisations, en sept langues. Les démos sont des marques inventées, signalées comme telles.
+
+## Comment c'est fait
+Vite, React 19, TypeScript, Tailwind 4, wouter, icônes Papicons. Chaque page est générée en HTML au moment du build. Les démos sont des sites à part, en HTML, CSS et JavaScript, sans dépendre de React. Hébergement sur Vercel.
+
+## Le lancer
+`npm install`, puis `npm run dev`. Pour la version finale : `npm run build`, puis `node scripts/serve.mjs`.
+
+## Fichiers importants
+- `src/pages/` : les pages du portfolio
+- `src/lib/projects.ts` : la liste des réalisations, dans l'ordre d'affichage
+- `src/i18n/` : les textes dans les sept langues
+- `scripts/prerender.mjs` : génération des pages, du plan du site et de `llms.txt`
+- `public/exemples/` : les démos, un dossier par site
+- `public/projets/` : les captures affichées dans les réalisations
+- `PRODUCT.md` : le positionnement et les règles du site
+
+## Où ça en est
+Douze démos. La dernière est Tapage (24 décembre 2026), une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
+Mise en ligne de Tapage : à vérifier.
+
+## Notes à créer dans un coffre
+- Les offres et les tarifs
+- Les démos, une note par marque inventée
+- La boutique Tapage
+- Les langues du site
+- La mise en ligne
+
+## Pour une IA : en faire un coffre Obsidian complet
+1. Lis cette fiche, puis `PRODUCT.md`, puis les fichiers importants listés plus haut.
+2. Crée un dossier au nom du projet, avec une note d'accueil qui reprend « C'est quoi ».
+3. Crée une note par élément de « Notes à créer », courte, avec des liens `[[...]]` vers les autres.
+4. Mets ce qui reste à faire en cases `- [ ]`, avec une date si elle est connue.
+5. N'invente rien : ce qui n'est pas vérifié se note « à vérifier ».
+6. Ne copie jamais de mot de passe, de clé, de jeton, de fichier `.env` ni de donnée personnelle.

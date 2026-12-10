@@ -10,7 +10,7 @@ const en: Dict = {
   pages: {
     work: {
       title: "Work — Enzo, web developer",
-      description: "LEOS Export Consulting, NEXUS, and eleven demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil and Dix œuvres rouges.",
+      description: "LEOS Export Consulting, NEXUS, and twelve demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges and Tapage.",
     },
     contact: {
       title: "Contact and free quote — Enzo, web developer",
@@ -90,7 +90,7 @@ const en: Dict = {
     ringHint: "Drag to browse · click to open",
     ringMockup: "Mockup",
     filterAll: "All",
-    lead: "One real client, one in-house software and eleven demos. Every project is labelled for what it is.",
+    lead: "One real client, one in-house software and twelve demos. Every project is labelled for what it is.",
     legendLabel: "Label legend",
     kinds: {"client": "Real client", "soft": "In-house software", "demo": "Demo · fictional business"},
     roleLabel: "My role",
@@ -179,6 +179,12 @@ const en: Dict = {
         text: "Climbing gym: a climber goes up the wall as you scroll down, live altimeter, a wall whose routes light up for your level, clear prices and lessons.",
         role: "Animated illustration, design, code",
         gain: "In ten seconds you know which route suits you and what the first session costs.",
+      },
+      {
+        type: "E-commerce · catalogue · furniture",
+        text: "Colourful furniture and homeware shop: 81 products in seven departments, colour and price filters, instant search, product pages, favourites and cart.",
+        role: "Art direction, catalogue, design, code",
+        gain: "Shoppers quickly find what they like and fill the cart without leaving the page.",
       },
     ],
   },

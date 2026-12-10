@@ -1,0 +1,92 @@
+# Crédits photos
+
+Photos Unsplash, licence Unsplash (usage gratuit, y compris commercial).
+
+- Rabie Madaci : https://unsplash.com/photos/orange-plastic-armchair-4iwG8QD17AE
+- Oscar Yap : https://unsplash.com/photos/a-group-of-three-chairs-sitting-next-to-each-other-zPkyHp1-m0s
+- Ranurte : https://unsplash.com/photos/white-and-brown-chair-beside-blue-wall-XhyYZmnCDXk
+- Pascal Bullan : https://unsplash.com/photos/a-wooden-chair-sitting-in-front-of-a-painting-Z0FTpDX0yiM
+- Jon Tyson : https://unsplash.com/photos/vacant-pink-armless-chair-near-green-wall-FDDj0xYVc24
+- Virender Singh : https://unsplash.com/photos/a-blue-chair-and-a-yellow-lamp-in-a-white-room-hE0nmTffKtM
+- Kam Idris : https://unsplash.com/photos/brown-wooden-framed-yellow-padded-chair-_HqHX3LBN18
+- Eugenia Pan'kiv : https://unsplash.com/photos/white-padded-armchair-with-black-wooden-frame-1JJJIHh7-Mk
+- Laura Chouette : https://unsplash.com/photos/a-yellow-chair-with-a-pillow-on-top-of-it-HUnrPHgMHsA
+- Samuel Regan-Asante : https://unsplash.com/photos/red-and-black-chair-beside-green-wall-kyB2m75M6-M
+- Urban Vintage : https://unsplash.com/photos/a-couple-of-chairs-sitting-next-to-each-other-jWK-1PJMFeM
+- Sébastien Lavalaye : https://unsplash.com/photos/two-colorful-chairs-sit-against-a-white-wall-jAYDj_NlLVw
+- ObjectType RAW : https://unsplash.com/photos/a-modern-blue-chair-sits-against-a-neutral-background-pU3LNGfaeAc
+- YU Carla : https://unsplash.com/photos/a-wooden-chair-on-a-yellow-background-Or3zn5zbgzE
+- Fujiphilm : https://unsplash.com/photos/a-green-armchair-sits-in-a-colorful-room-with-artwork-jEUnzt9DvgM
+- Ruslan Bardash : https://unsplash.com/photos/beige-wooden-bar-stool-4kTbAMRAHtQ
+- Rei Yamazaki : https://unsplash.com/photos/a-wooden-stool-sitting-on-top-of-a-white-floor-i5XfpsUjzjA
+- Phillip Goldsberry : https://unsplash.com/photos/green-fabric-sofa-fZuleEfeA1Q
+- Peyton Rajewski : https://unsplash.com/photos/a-living-room-with-a-blue-couch-and-a-rug-mfWUQfMTqe8
+- Spacejoy : https://unsplash.com/photos/green-and-white-throw-pillows-on-green-sofa-ml2RSaDME-k
+- Spacejoy : https://unsplash.com/photos/green-and-purple-flower-in-blue-ceramic-vase-on-brown-wooden-table-fCfzthk-1mU
+- Spacejoy : https://unsplash.com/photos/green-sofa-chair-near-brown-wooden-table-ucCsSBzYBQQ
+- Pebri Ramadhan Mas : https://unsplash.com/photos/light-blue-sofa-with-wood-arms-zLrsl3REtxg
+- Bence Balla-Schottner : https://unsplash.com/photos/yellow-fabric-sofa-vFwjD8JLP4M
+- Christelle BOURGEOIS : https://unsplash.com/photos/yellow-fabric-sofa-with-throw-pillow--xOHLRUW4k8
+- Oluwafunto Akintoye : https://unsplash.com/photos/a-black-sofa-with-wooden-legs-against-a-white-wall-bAFeDXWXL90
+- Clay Banks : https://unsplash.com/photos/a-blue-couch-sitting-in-a-living-room-next-to-two-windows-nL2CbhdingE
+- Spacejoy : https://unsplash.com/photos/orange-and-black-sofa-with-throw-pillows-q3Qd86sfaoU
+- Juan Domenech : https://unsplash.com/photos/a-living-room-with-a-round-mirror-on-the-wall-Kbco8dW3fhQ
+- Emilio Garcia : https://unsplash.com/photos/orange-and-black-floor-lamp-_bzFLkJyY6o
+- Emilio Garcia : https://unsplash.com/photos/black-laptop-computer-on-brown-wooden-table-1HcK5xQoUKQ
+- Oscar Ivan Esquivel Arteaga : https://unsplash.com/photos/red-and-silver-table-lamp-at5-1nW3UCY
+- Annie Spratt : https://unsplash.com/photos/silver-and-white-desk-lamp-CpF8oOfwuoY
+- Aashish Chandra : https://unsplash.com/photos/a-desk-lamp-sitting-on-top-of-a-black-block-LoD801xyx2A
+- ObjectType RAW : https://unsplash.com/photos/a-modern-yellow-desk-lamp-on-a-yellow-background-MSUXmdgq8nc
+- Bryony Elena : https://unsplash.com/photos/green-and-silver-table-lamp-iJBGra9s66o
+- Mykyta Kravčenko : https://unsplash.com/photos/a-persons-hand-on-a-table-next-to-a-lamp-bWG6vNg2xJM
+- Jean-Philippe Delberghe : https://unsplash.com/photos/turned-on-pendant-lamps-Ry9WBo3qmoc
+- Pierre Châtel-Innocenti : https://unsplash.com/photos/white-pendant-lamp-pxoZSTdAzeU
+- Sarmad Hashmi : https://unsplash.com/photos/black-pendant-lamp-turned-on-in-room-3tbEf5O8XXA
+- Md Abu Rayhan : https://unsplash.com/photos/black-pendant-lamp-turned-on-in-room-AlftzmtmIvo
+- Natalia Y. : https://unsplash.com/photos/three-black-pendant-lamps-R-qWnGTaAyU
+- ObjectType RAW : https://unsplash.com/photos/an-orange-cube-shaped-side-table-is-shown-L7_U32YYN24
+- Suryakant Prajapati : https://unsplash.com/photos/a-rustic-wooden-coffee-table-with-books-and-vase-6OCmgz7n4fM
+- Mustafa Fatemi : https://unsplash.com/photos/a-chair-and-a-table-in-a-room-6i4NCnME0VI
+- Aleksandra Dementeva : https://unsplash.com/photos/orange-dahlia-in-vase-on-side-table-with-armchair-xdbSW4CiTgM
+- Caroline Badran : https://unsplash.com/photos/modern-coffee-table-with-books-and-decor-dRO4B7C3PbM
+- Nigel Hoare : https://unsplash.com/photos/a-group-of-vases-sitting-on-top-of-a-table-5w9g3iCGSbY
+- Jocelyn Morales : https://unsplash.com/photos/a-white-vase-sitting-on-top-of-a-table-giRMqme_f-Q
+- Ionela Mat : https://unsplash.com/photos/a-group-of-vases-sitting-on-top-of-a-wooden-tray-GA8xea4IJGI
+- 五玄土 ORIENTO : https://unsplash.com/photos/red-and-blue-ceramic-jars-x0XIS-iPM4o
+- Kasia Derenda : https://unsplash.com/photos/a-yellow-flower-is-in-a-yellow-vase-Vni7NqMXkg8
+- Eili Soon : https://unsplash.com/photos/magenta-fluted-glass-vase-DNX54cvNZfU
+- Serafima Lazarenko : https://unsplash.com/photos/white-flowers-in-pink-glass-vase-z1mVmlddM1U
+- Serafima Lazarenko : https://unsplash.com/photos/clear-glass-container-on-white-table-4xwNFUAC8Xo
+- Cuong Duyen Ceramics : https://unsplash.com/photos/a-blue-and-pink-vase-sitting-on-top-of-a-table-Ws5AZo4Jpo8
+- Jasbir Virdi : https://unsplash.com/photos/a-colorful-vase-holds-pink-flowers-against-a-green-background-jxdy5lSj6vA
+- Di_An_h : https://unsplash.com/photos/round-grey-wall-clock-CjCT-R7wrZ8
+- Joshua Hoehne : https://unsplash.com/photos/brown-and-white-analog-wall-clock-eLPTV0dKn-k
+- Badhon Ebrahim : https://unsplash.com/photos/round-green-clock-at-220-pGkWBvEq_64
+- Shuang Yin : https://unsplash.com/photos/six-colorful-ceramic-cups-and-saucers-on-a-table-r5dQM4UGxIs
+- Shuang Yin : https://unsplash.com/photos/five-colorful-gradient-mugs-on-a-white-table-outdoors-fpBoAYE8jfs
+- Shuang Yin : https://unsplash.com/photos/five-colorful-ceramic-mugs-lined-on-a-rustic-surface-AWkIgsz1-ls
+- Shuang Yin : https://unsplash.com/photos/six-colorful-ceramic-cups-and-saucers-on-a-white-table-zotsvPhK_EI
+- Meg MacDonald : https://unsplash.com/photos/three-different-colored-glass-vases-sitting-next-to-each-other-uuR7XkXSUZ0
+- Meg MacDonald : https://unsplash.com/photos/a-group-of-three-glass-vases-sitting-next-to-each-other-cpMC_do0jgo
+- Meg MacDonald : https://unsplash.com/photos/three-different-colored-glasses-sitting-next-to-each-other-8PVY5EGh0Ow
+- Meg MacDonald : https://unsplash.com/photos/three-different-colored-glass-vases-sitting-next-to-each-other-vhcL6s7uHvA
+- Timo C. Dinger : https://unsplash.com/photos/purple-round-plate-on-brown-wooden-table-DjOco3qncig
+- Zoshua Colah : https://unsplash.com/photos/a-group-of-three-plates-sitting-on-top-of-a-counter-TAAJRcaVuYk
+- Elika Aghajani : https://unsplash.com/photos/three-different-colored-cups-sitting-next-to-each-other-cgpv_xPDXJU
+- Boglárka Salamon : https://unsplash.com/photos/three-different-colored-glasses-and-a-straw-on-a-white-surface-URo_Qv13gCk
+- Rauf Alvi : https://unsplash.com/photos/a-teapot-and-a-teapot-with-a-bird-painted-on-it-ki9hBSNe9ws
+- Raymond Petrik : https://unsplash.com/photos/a-ceramic-mug-with-vibrant-hand-painted-abstract-patterns-SA7V_tJXvAY
+- Sue Winston : https://unsplash.com/photos/two-colorful-glasses-sit-on-newspaper-4ekxZeLzIfM
+- laura adai : https://unsplash.com/photos/a-pair-of-colorful-pillows-sitting-next-to-a-white-wall-R_yKUHWjsX4
+- Awesome Sauce Creative : https://unsplash.com/photos/white-red-and-black-striped-throw-pillow-j1-jgAUUjQk
+- Awesome Sauce Creative : https://unsplash.com/photos/stack-of-four-pillows-k-gZDXYjhNc
+- Sven Brandsma : https://unsplash.com/photos/yellow-throw-pillow-x-bysAtCVBE
+- Kelly Sikkema : https://unsplash.com/photos/three-gray-green-and-white-scarf-on-top-of-table-CNjfgzoY8JU
+- Rugs Forever : https://unsplash.com/photos/a-colorful-circular-rug-with-a-fringe-XHAcarASJJE
+- MKMHomes Craft : https://unsplash.com/photos/colorful-braided-rug-with-circular-border-on-edge-XmR9coMtICk
+- Sina Saadatmand : https://unsplash.com/photos/person-in-blue-denim-jeans-standing-on-white-blue-and-red-area-rug-gB9hryu1q40
+- Jonathan Borba : https://unsplash.com/photos/rust-velvet-and-white-embroidered-pillows-on-a-white-sofa-vI3N350XlMI
+- Trishaan Bairwa : https://unsplash.com/photos/a-clock-casts-a-shadow-in-golden-light-6WMY_oSgXPc
+- Anne Nygård : https://unsplash.com/photos/four-assorted-color-pendant-lamps-turned-on-yld7ujjPRF8
+- César Couto : https://unsplash.com/photos/round-brown-wooden-top-and-black-base-chair-on-yellow-background-OB2F6CsMva8
+- Braden Collum : https://unsplash.com/photos/brown-wooden-table-with-chairs-vanw5CHUOE8
