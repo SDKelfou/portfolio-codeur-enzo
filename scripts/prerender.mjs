@@ -141,7 +141,7 @@ for (const dir of fs.readdirSync(EXEMPLES)) {
   }
 }
 
-const examples = ["/exemples/bullo/", "/exemples/ecume/", "/exemples/cafe-mistral/", "/exemples/atelier-lune/", "/exemples/calanque/", "/exemples/boucherie-ferrand/", "/exemples/soleiade/", "/exemples/montre-rose/", "/exemples/escalade/", "/exemples/radio/", "/exemples/oeuvres-rouges/", "/exemples/longjour/", "/exemples/zia-fulmine/", "/exemples/zia-fulmine/commander", "/exemples/zia-fulmine/reserver", "/exemples/tapage/", "/exemples/tapage/catalogue"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);
+const examples = ["/exemples/bullo/", "/exemples/ecume/", "/exemples/cafe-mistral/", "/exemples/cafe-mistral/carte", "/exemples/atelier-lune/", "/exemples/atelier-lune/rendez-vous", "/exemples/calanque/", "/exemples/boucherie-ferrand/", "/exemples/boucherie-ferrand/commander", "/exemples/soleiade/", "/exemples/soleiade/marche", "/exemples/montre-rose/", "/exemples/escalade/", "/exemples/escalade/reserver", "/exemples/radio/", "/exemples/radio/semaine", "/exemples/oeuvres-rouges/", "/exemples/oeuvres-rouges/billets", "/exemples/longjour/", "/exemples/tapage/", "/exemples/tapage/catalogue"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);
 fs.writeFileSync(
   path.join(DIST, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...sitemap, ...examples].join("\n")}\n</urlset>\n`
@@ -180,7 +180,6 @@ ${fr.offers.note}
 - Dix œuvres rouges — ${fr.work.items[10].text} (${SITE}/exemples/oeuvres-rouges/)
 - Tapage — ${fr.work.items[12].text} (${SITE}/exemples/tapage/)
 - Longjour — ${fr.work.items[13].text} (${SITE}/exemples/longjour/)
-- Zia Fulmine — ${fr.work.items[14].text} (${SITE}/exemples/zia-fulmine/)
 
 ## Contact
 - E-mail: ${EMAIL}

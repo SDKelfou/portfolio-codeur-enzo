@@ -10,7 +10,7 @@ const it: Dict = {
   pages: {
     work: {
       title: "Progetti — Enzo, sviluppatore web",
-      description: "LEOS Export Consulting, NEXUS e quattordici demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour e Zia Fulmine.",
+      description: "LEOS Export Consulting, NEXUS e tredici demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage e Longjour.",
     },
     contact: {
       title: "Contatto e preventivo gratuito — Enzo, sviluppatore web",
@@ -90,7 +90,7 @@ const it: Dict = {
     ringHint: "Trascina per sfogliare · clicca per aprire",
     ringMockup: "Bozza",
     filterAll: "Tutti",
-    lead: "Un cliente reale, un software proprio e quattordici demo. Ogni progetto è etichettato per quello che è.",
+    lead: "Un cliente reale, un software proprio e tredici demo. Ogni progetto è etichettato per quello che è.",
     legendLabel: "Legenda delle etichette",
     kinds: {"client": "Cliente reale", "soft": "Software proprio", "demo": "Demo · attività immaginaria"},
     roleLabel: "Il mio ruolo",
@@ -116,13 +116,13 @@ const it: Dict = {
       },
       {
         type: "Sito vetrina · caffè-bar",
-        text: "Un caffè-bar di paese immaginario: menu, orari e pulsante di chiamata visibili fin dall'apertura. Da visitare come farebbe un cliente.",
+        text: "Un caffè-bar di paese immaginario: la pagina cambia con l'ora, caffè al mattino, piatto del giorno a mezzogiorno, aperitivo la sera. Menù completo e prenotazione di un tavolo in terrazza.",
         role: "Direzione artistica e codice",
         gain: "Menù, orari e pulsante di chiamata visibili subito.",
       },
       {
         type: "Sito vetrina · parrucchiere",
-        text: "Un salone di parrucchiere immaginario, dall'atmosfera morbida ed elegante: prezzi chiari, accesso semplice e prenotazione online in tre clic.",
+        text: "Un salone di parrucchiere immaginario: una grande eclissi in apertura, prezzi leggibili a colpo d'occhio e una prenotazione in cui la luna si riempie a ogni passo.",
         role: "Direzione artistica e codice",
         gain: "Servizio, giorno, ora: l'appuntamento si prende in tre clic.",
       },
@@ -140,13 +140,13 @@ const it: Dict = {
       },
       {
         type: "Sito vetrina · macelleria",
-        text: "Macelleria di paese: tagli del manzo disegnati col gesso, ogni taglio spiegato, e cassetta del weekend da comporre online con scontrino e orario di ritiro.",
+        text: "Macelleria di paese: il banco in foto, i tagli del manzo disegnati a gesso con un'idea di piatto per ognuno, e ordine online con scontrino e orario di ritiro.",
         role: "Direzione artistica, illustrazione, codice",
         gain: "I clienti scelgono il taglio e prenotano la cassetta senza telefonare.",
       },
       {
         type: "Sito vetrina · fruttivendolo",
-        text: "Fruttivendolo di quartiere: frutta illustrata che segue il mouse, calendario di stagione mese per mese, produttori al chilometro e cassette della settimana.",
+        text: "Fruttivendolo di quartiere: grandi foto di mercato, cosa è di stagione mese per mese, i produttori con i chilometri e un negozio che avvisa quando un prodotto è fuori stagione.",
         role: "Illustrazione, design, codice",
         gain: "Si vede cosa è di stagione e si prenota la cassetta in due clic.",
       },
@@ -164,19 +164,19 @@ const it: Dict = {
       },
       {
         type: "Radio locale",
-        text: "Radio associativa: vero suono generato nel browser, una manopola da girare tra le stazioni, equalizzatore animato e palinsesto del giorno in diretta.",
+        text: "Radio associativa: un vero suono generato nel browser, un ago da far scorrere da una stazione all'altra e una pagina il cui cielo passa dal mattino alla notte con il palinsesto.",
         role: "Sintesi audio, design, codice",
         gain: "Ascolti prima di leggere e sai cosa va in onda adesso.",
       },
       {
         type: "Galleria · mostra",
-        text: "Mostra immaginaria di dieci quadri rossi di pubblico dominio: impaginazione editoriale e la quota di rosso di ogni opera misurata pixel per pixel.",
+        text: "Una mostra immaginaria di dieci quadri di pubblico dominio: si cammina lungo la parete come al museo, si guarda con la lente, si confrontano le dimensioni reali e si sceglie l'immagine del biglietto.",
         role: "Direzione artistica, impaginazione, codice",
         gain: "Una mostra che invoglia a prenotare, con la fonte di ogni immagine citata.",
       },
       {
         type: "Palestra di arrampicata",
-        text: "Palestra di arrampicata: uno scalatore sale la parete mentre scorri, altimetro in diretta, una parete le cui vie si accendono in base al livello, prezzi e corsi chiari.",
+        text: "Palestra di arrampicata: una corda scende lungo la pagina di presa in presa, una parete le cui vie si accendono al tocco, prezzi in grande e una prova da prenotare online.",
         role: "Illustrazione animata, design, codice",
         gain: "In dieci secondi sai quale via fa per te e quanto costa la prima sessione.",
       },
@@ -191,12 +191,6 @@ const it: Dict = {
         text: "Un'agenzia di viaggi vista dal finestrino: all'apertura scorre un'intera giornata, poi sei destinazioni in vero 3D da sorvolare liberamente, con il mouse o con il dito.",
         role: "Motore 3D, design, codice",
         gain: "Si visita il luogo prima di prenotare, e il prezzo segue la città e il mese scelti.",
-      },
-      {
-        type: "Ristorante · ordini · prenotazioni",
-        text: "Pizzeria immaginaria: una pizza in 3D che si prepara scorrendo la pagina, un menù personalizzabile, un laboratorio per inventare la propria, ordini da asporto e scelta del tavolo sulla pianta.",
-        role: "Motore 3D, design, codice",
-        gain: "Il cliente ordina e sceglie il tavolo da solo, senza commissioni a una piattaforma.",
       },
     ],
   },

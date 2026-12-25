@@ -2,255 +2,83 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atelier Lune · Salon de coiffure à Valmont</title>
-<meta name="description" content="Atelier Lune, salon de coiffure doux et moderne à Valmont : coupes, couleurs, soins. Commerce fictif, site d'exemple.">
-<meta name="theme-color" content="#0b1330">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier Lune, salon de coiffure à Valmont</title>
+<meta name="description" content="Atelier Lune, salon de coiffure à Valmont : coupes, couleurs, soins, prix affichés et rendez-vous en ligne. Salon fictif, site d'exemple.">
+<meta name="theme-color" content="#0c1229">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/bodoni-moda-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="photos/lune.webp" media="(min-width:761px)">
+<link rel="stylesheet" href="../commun/base.css">
 <link rel="stylesheet" href="style.css">
+<script src="../commun/base.js" defer></script>
 <script src="lune.js" defer></script>
 </head>
-<body>
-<p class="demo-bar">Commerce fictif · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
-
-<header class="top">
-  <a class="brand" href="#haut" aria-label="Atelier Lune, accueil">
-    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M22 4a13 13 0 1 0 6 20A11 11 0 0 1 22 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-    <span>Atelier Lune</span>
-  </a>
-  <nav aria-label="Navigation">
-    <a href="#salon">Le salon</a>
-    <a href="#tarifs">Tarifs</a>
-    <a href="#horaires">Horaires</a>
-    <a href="#acces">Accès</a>
-    <a href="#rdv">Rendez-vous</a>
-  </nav>
-  <a class="call call-small" href="tel:+33465714807">Appeler</a>
+<body data-horaires="{&quot;0&quot;: [], &quot;1&quot;: [], &quot;2&quot;: [[9, 18.5]], &quot;3&quot;: [[9, 18.5]], &quot;4&quot;: [[9, 20]], &quot;5&quot;: [[9, 19]], &quot;6&quot;: [[8.5, 17]]}">
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="i-phone" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3.857c1.82 0 3.217.18 4.223.389 1.313.272 2.214 1.337 2.405 2.665.189 1.313.372 3.276.372 5.946s-.183 4.633-.372 5.947c-.19 1.327-1.092 2.393-2.405 2.665-1.005.207-2.403.388-4.223.388s-3.217-.18-4.223-.389c-1.313-.271-2.214-1.337-2.405-2.665C5.183 17.49 5 15.528 5 12.858s.183-4.633.372-5.946c.19-1.328 1.092-2.393 2.405-2.665 1.006-.208 2.403-.389 4.223-.389m0 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0-10c-.713 0-1.275.017-1.695.037C9.668 5.925 9 6.22 9 6.857s.668.932 1.305.963c.42.02.982.037 1.695.037s1.275-.016 1.695-.037C14.332 7.79 15 7.494 15 6.857s-.668-.932-1.305-.963c-.42-.02-.982-.037-1.695-.037" clip-rule="evenodd"></path></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M3 6.125C3 4.399 4.4 3 6.125 3h11.75C19.601 3 21 4.4 21 6.125 21 7.161 20.16 8 19.125 8H4.875A1.875 1.875 0 0 1 3 6.125M18.174 10.005a3 3 0 0 1 2.821 2.821c.003.048.002.101.002.174H17a4 4 0 0 0-4 4v3.99c-.373.009-.804.01-1.313.01h-2.4c-2.133 0-3.2 0-4.022-.396a4 4 0 0 1-1.869-1.869C3 17.913 3 16.846 3 14.714c0-1.6 0-2.399.297-3.016a3 3 0 0 1 1.401-1.401C5.315 10 6.115 10 7.714 10h10.065c.205 0 .308 0 .395.005"></path><path d="M17 15h3.64c-.181.397-.426.766-.73 1.089-.04.042-.083.084-.168.169l-2.4 2.4c-1.087 1.087-1.665 1.66-2.342 1.978V17a2 2 0 0 1 1.796-1.99z"></path></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M18.953 3.992a2.05 2.05 0 0 1 1.496.447c.428.342.705.834.764 1.36a1.9 1.9 0 0 1-.451 1.45l-.5.585-8.991 10.519-.5.585c-.251.292-.614.474-1.003.511a1.5 1.5 0 0 1-.745-.118 1.4 1.4 0 0 1-.484-.27l-.258-.222-4.637-4.002-.258-.223a1.79 1.79 0 0 1-.639-1.362c0-.53.236-1.063.639-1.466s.936-.638 1.466-.637c.53-.001 1.015.234 1.362.637l.223.258 3.077 3.566 7.664-10.244.46-.615a1.9 1.9 0 0 1 1.315-.759"></path></symbol></svg>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<p class="demo">Salon fictif, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+<header class="tete">
+  <a class="logo" href="./" aria-label="Atelier Lune, accueil"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M22 4a13 13 0 1 0 6 20A11 11 0 0 1 22 4z" fill="currentColor"/></svg>Atelier Lune</a>
+  <nav aria-label="Navigation"><a href="./#prestations">Prestations</a><a href="./#coiffures">Coiffures</a><a href="./#equipe">L'équipe</a><a href="./#venir">Venir</a><a href="rendez-vous.html">Rendez-vous</a></nav>
+  <a class="btn btn-tete" href="rendez-vous.html">Prendre rendez-vous</a>
+  <button type="button" class="bouton-menu" data-ouvre="menu" aria-haspopup="dialog"><i class="barres" aria-hidden="true"></i><span>Menu</span></button>
 </header>
-
-<main id="haut">
-<section class="hero" aria-labelledby="titre">
-  <canvas id="sky" aria-hidden="true"></canvas>
-  <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
-
-  <div class="hero-text">
-    <p class="eyebrow rise" style="--i:0">Salon de coiffure · Valmont</p>
-    <h1 id="titre" class="title" aria-label="Atelier Lune"><span class="w" aria-hidden="true">Atelier</span> <em class="w" aria-hidden="true">Lune</em></h1>
-    <p class="lead rise" style="--i:2">Coupes, couleurs et soins, dans un salon calme où l'on prend le temps.</p>
-    <p class="rating rise" style="--i:3">Sur rendez-vous · du mardi au samedi · deux fauteuils</p>
-    <div class="actions rise" style="--i:4">
-      <a class="call" href="tel:+33465714807">Appeler le 04 65 71 48 07</a>
-      <a class="ghost" href="#rdv">Réserver en ligne</a>
-    </div>
+<main id="contenu">
+<section class="hero">
+  <div class="hero-texte">
+    <h1>Une heure <em>rien que pour vous.</em></h1>
+    <p>Coupes, couleurs et soins dans un salon calme, où la même personne s'occupe de vous du début à la fin.</p>
+    <p class="hero-actions"><a class="btn" href="rendez-vous.html">Prendre rendez-vous</a><a class="lien" href="#prestations">Voir les prix</a></p>
+    <p class="statut" data-statut></p>
   </div>
-
-  <svg class="lune" viewBox="0 0 800 760" role="img" aria-label="Une grande lune pleine, avec deux profils coiffés dessinés au trait">
-    <defs>
-      <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#f3ead8" stop-opacity=".22"/><stop offset="1" stop-color="#f3ead8" stop-opacity="0"/></radialGradient>
-      <radialGradient id="disque" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#fbf5e6"/><stop offset=".7" stop-color="#f3ead8"/><stop offset="1" stop-color="#e2d6bb"/></radialGradient>
-      <clipPath id="decoupe"><circle cx="400" cy="380" r="300"/></clipPath>
-
-      <g id="visage" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path pathLength="1" d="M172 112C182 134 184 152 181 166C181 176 186 188 196 206C199 213 192 217 184 217C184 222 186 226 184 230C190 232 190 238 184 240C188 243 188 248 183 249C184 256 182 262 176 268C168 276 156 278 146 272L148 296C150 322 168 344 196 362L246 400"/>
-        <path pathLength="1" d="M100 250C96 290 94 330 80 400"/>
-        <path pathLength="1" d="M157 171q8-6 17 0M156 157q12-7 26-2"/>
-        <path pathLength="1" d="M126 192c-9 0-11 14-5 24c4 6 11 6 13 0"/>
-      </g>
-    </defs>
-
-    <circle cx="400" cy="380" r="372" fill="url(#halo)"/>
-    <circle cx="400" cy="380" r="300" fill="url(#disque)"/>
-    <g clip-path="url(#decoupe)" fill="#cfc2a3" opacity=".35">
-      <circle cx="560" cy="200" r="38"/><circle cx="610" cy="300" r="20"/><circle cx="250" cy="150" r="24"/><circle cx="520" cy="560" r="46"/><circle cx="640" cy="470" r="16"/><circle cx="210" cy="520" r="30"/>
-    </g>
-
-    <g clip-path="url(#decoupe)"><circle class="ombre" cx="400" cy="380" r="304" fill="#0b1330" opacity=".88"/></g>
-    <g clip-path="url(#decoupe)" class="traits" stroke="#0e1a45" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g transform="translate(168 236) scale(.82)">
-        <use href="#visage"/>
-        <g class="cheveux">
-          <path pathLength="1" d="M172 112C150 82 98 78 76 116C56 150 66 200 56 246C50 280 70 310 62 340C58 360 70 372 84 372"/>
-          <path pathLength="1" d="M152 96C112 100 92 140 98 190C102 230 84 262 92 300C96 322 88 336 76 344"/>
-          <path pathLength="1" d="M132 90C100 112 112 150 108 180C106 206 118 224 112 244"/>
-          <path pathLength="1" d="M172 112C160 100 144 98 130 104"/>
-        </g>
-      </g>
-      <g transform="translate(646 176) scale(-.86 .86)">
-        <use href="#visage"/>
-        <g class="cheveux">
-          <path pathLength="1" d="M172 112C156 84 112 76 88 100C66 124 72 176 98 214"/>
-          <path pathLength="1" d="M150 92C120 96 100 120 104 160"/>
-          <path pathLength="1" d="M172 112C150 100 128 108 112 128"/>
-          <path pathLength="1" d="M70 62C84 44 110 44 122 62C132 80 118 98 96 96C74 94 62 78 70 62z"/>
-          <path pathLength="1" d="M82 66C94 58 108 62 112 74M80 80C92 74 104 78 106 88"/>
-        </g>
-      </g>
-    </g>
-  </svg>
+  <div class="astre" data-astre><picture><source media="(max-width:760px)" srcset="photos/lune-m.webp"><img src="photos/lune.webp" alt="Une cliente au bac, les cheveux rincés à l'eau tiède" width="1200" height="1200" fetchpriority="high"></picture><i aria-hidden="true"></i></div>
 </section>
-
-<section class="sec" id="salon" aria-labelledby="t-salon">
-  <div class="wrap two">
-    <div class="reveal">
-      <p class="kicker">Le salon</p>
-      <h2 id="t-salon">Un salon qui prend <em>son temps.</em></h2>
-    </div>
-    <div class="reveal">
-      <p class="big">À l'Atelier Lune, chaque rendez-vous commence par une conversation, pas par un coup de ciseaux.</p>
-      <p>On regarde votre chevelure, votre quotidien, vos envies. Ensuite seulement, on coupe, on colore, on soigne, avec des gestes lents et des produits doux pour le cuir chevelu. Un salon à taille humaine, deux fauteuils, une ambiance calme.</p>
-    </div>
-  </div>
-  <ul class="wrap trio">
-    <li class="reveal">
-      <svg class="icone" viewBox="0 0 64 64" aria-hidden="true"><g class="trace" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M14 50L44 14M14 14l30 36"/><circle pathLength="1" cx="12" cy="54" r="6"/><circle pathLength="1" cx="12" cy="10" r="6"/></g></svg>
-      <h3>Coupe sur mesure</h3><p>Pensée pour votre visage, vos épis, votre façon de vous coiffer.</p>
-    </li>
-    <li class="reveal">
-      <svg class="icone" viewBox="0 0 64 64" aria-hidden="true"><g class="trace" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M10 22h44v10H10z"/><path pathLength="1" d="M14 32v14M20 32v14M26 32v14M32 32v14M38 32v14M44 32v14M50 32v14"/></g></svg>
-      <h3>Couleurs douces</h3><p>Des nuances lumineuses qui poussent bien, sans effet de racine.</p>
-    </li>
-    <li class="reveal">
-      <svg class="icone" viewBox="0 0 64 64" aria-hidden="true"><g class="trace" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M32 8C20 24 14 32 14 42a18 18 0 0 0 36 0C50 32 44 24 32 8z"/><path pathLength="1" d="M24 44a8 8 0 0 0 8 8"/></g></svg>
-      <h3>Soins profonds</h3><p>Un massage du cuir chevelu et un soin adapté à chaque besoin.</p>
-    </li>
+<section class="presta" id="prestations" aria-labelledby="t-p">
+  <div class="presta-astre" aria-hidden="true"><img data-p="coupe" class=on src="photos/coupe.webp" alt="" width="1000" height="1250" loading="lazy"><img data-p="homme" src="photos/homme.webp" alt="" width="800" height="1000" loading="lazy"><img data-p="brushing" src="photos/brushing.webp" alt="" width="800" height="800" loading="lazy"><img data-p="chignon" src="photos/chignon.webp" alt="" width="800" height="1000" loading="lazy"><img data-p="long" src="photos/long.webp" alt="" width="800" height="1000" loading="lazy"><img data-p="rose" src="photos/rose.webp" alt="" width="800" height="1000" loading="lazy"><img data-p="lavande" src="photos/lavande.webp" alt="" width="800" height="1000" loading="lazy"><img data-p="bac" src="photos/bac.webp" alt="" width="1200" height="900" loading="lazy"><img data-p="lune" src="photos/lune.webp" alt="" width="1200" height="1200" loading="lazy"></div>
+  <div class="presta-liste"><h2 id="t-p">Les prix, <em>sans surprise</em></h2><p class="chapo">Touchez une prestation pour choisir votre créneau.</p><div class="famille"><h3>Coupes</h3><ul><li><a href="rendez-vous.html?p=coupe-femme" data-photo="coupe"><b>Coupe femme</b><span>Shampoing, coupe, coiffage</span><small>45 min</small><strong>38 €</strong></a></li><li><a href="rendez-vous.html?p=coupe-homme" data-photo="homme"><b>Coupe homme</b><span>Tondeuse ou ciseaux</span><small>30 min</small><strong>26 €</strong></a></li><li><a href="rendez-vous.html?p=coupe-enfant" data-photo="coupe"><b>Coupe enfant</b><span>Jusqu'à 12 ans</span><small>30 min</small><strong>18 €</strong></a></li><li><a href="rendez-vous.html?p=brushing" data-photo="brushing"><b>Brushing</b><span>Lisse, souple ou bouclé</span><small>30 min</small><strong>22 €</strong></a></li><li><a href="rendez-vous.html?p=chignon" data-photo="chignon"><b>Chignon</b><span>Mariage, fête, ou juste envie</span><small>1 h</small><strong>45 €</strong></a></li></ul></div><div class="famille"><h3>Couleurs</h3><ul><li><a href="rendez-vous.html?p=racines" data-photo="long"><b>Couleur racines</b><span>Jusqu'à 3 cm de repousse</span><small>1 h</small><strong>48 €</strong></a></li><li><a href="rendez-vous.html?p=couleur" data-photo="rose"><b>Couleur complète</b><span>Des racines aux pointes</span><small>1 h 30</small><strong>62 €</strong></a></li><li><a href="rendez-vous.html?p=balayage" data-photo="lavande"><b>Balayage</b><span>Éclairci à main levée, patine comprise</span><small>2 h</small><strong>89 €</strong></a></li></ul></div><div class="famille"><h3>Soins</h3><ul><li><a href="rendez-vous.html?p=soin" data-photo="bac"><b>Soin profond</b><span>Masque et vapeur tiède</span><small>30 min</small><strong>18 €</strong></a></li><li><a href="rendez-vous.html?p=pleine-lune" data-photo="lune"><b>Pleine Lune</b><span>Coupe, soin, massage et brushing</span><small>1 h 15</small><strong>69 €</strong></a></li></ul></div></div>
+</section>
+<section class="galerie" id="coiffures" aria-labelledby="t-c">
+  <div class="galerie-tete" data-vient><h2 id="t-c">Longs, bouclés <em>ou lavande</em></h2><p>On part de vos cheveux tels qu'ils sont, puis on discute.</p></div>
+  <ul tabindex="0" aria-label="Coiffures réalisées, à faire défiler">
+    <li data-vient><img src="photos/long.webp" alt="Longs cheveux châtains ondulés, vus de dos" width="800" height="1000" loading="lazy"><p>Long dégradé<span>Coupe et brushing</span></p></li>
+    <li data-vient style="--i:1"><img src="photos/boucles.webp" alt="Femme aux boucles noires volumineuses" width="800" height="1000" loading="lazy"><p>Boucles naturelles<span>Coupe sur cheveux secs</span></p></li>
+    <li data-vient style="--i:2"><img src="photos/chignon.webp" alt="Chignon torsadé en cours de réalisation" width="800" height="1000" loading="lazy"><p>Chignon torsadé<span>Une heure, essai compris</span></p></li>
+    <li data-vient style="--i:3"><img src="photos/lavande.webp" alt="Très longs cheveux lavande ondulés" width="800" height="1000" loading="lazy"><p>Lavande<span>Balayage et patine</span></p></li>
+    <li data-vient><img src="photos/rose.webp" alt="Cheveux rose vif en mouvement" width="800" height="1000" loading="lazy"><p>Rose corail<span>Couleur complète</span></p></li>
+    <li data-vient><img src="photos/homme.webp" alt="Homme coiffé au sèche-cheveux" width="800" height="1000" loading="lazy"><p>Court structuré<span>Coupe homme</span></p></li>
   </ul>
 </section>
-
-<section class="sec creme" id="tarifs" aria-labelledby="t-tarifs">
-  <div class="wrap">
-    <div class="reveal head">
-      <p class="kicker">Prestations et tarifs</p>
-      <h2 id="t-tarifs">Des prix affichés, <em>sans surprise.</em></h2>
-    </div>
-    <div class="cols">
-      <article class="liste reveal">
-        <h3>Coupes</h3>
-        <ul>
-          <li><span>Coupe femme, shampoing et coiffage</span><i></i><b>38 €</b></li>
-          <li><span>Coupe homme</span><i></i><b>26 €</b></li>
-          <li><span>Coupe enfant, moins de 12 ans</span><i></i><b>18 €</b></li>
-          <li><span>Brushing</span><i></i><b>22 €</b></li>
-          <li><span>Chignon, coiffure d'occasion</span><i></i><b>dès 45 €</b></li>
-        </ul>
-      </article>
-      <article class="liste reveal">
-        <h3>Couleurs</h3>
-        <ul>
-          <li><span>Couleur racines</span><i></i><b>48 €</b></li>
-          <li><span>Couleur complète</span><i></i><b>62 €</b></li>
-          <li><span>Mèches ou balayage</span><i></i><b>dès 89 €</b></li>
-          <li><span>Patine, reflets</span><i></i><b>25 €</b></li>
-        </ul>
-      </article>
-      <article class="liste reveal">
-        <h3>Soins</h3>
-        <ul>
-          <li><span>Soin profond</span><i></i><b>18 €</b></li>
-          <li><span>Massage du cuir chevelu, 15 min</span><i></i><b>15 €</b></li>
-          <li><span>Soin réparateur à la kératine</span><i></i><b>29 €</b></li>
-          <li class="lune-li"><span>Formule Pleine Lune : coupe, soin, brushing</span><i></i><b>69 €</b></li>
-        </ul>
-      </article>
-    </div>
-  </div>
+<section class="equipe" id="equipe" aria-labelledby="t-e">
+  <figure data-vient><img src="photos/equipe.webp" alt="Les trois coiffeuses du salon, brosses et ciseaux à la main" width="1500" height="1100" loading="lazy"></figure>
+  <div data-vient><h2 id="t-e">Inès, Margaux <em>et Lou</em></h2>
+  <p>Chacune a sa spécialité. Si l'une d'elles vous a bien coiffé, demandez-la en prenant votre rendez-vous.</p>
+  <dl><div><dt>Inès</dt><dd>Couleurs et balayages</dd></div><div><dt>Margaux</dt><dd>Boucles et cheveux longs</dd></div><div><dt>Lou</dt><dd>Coupes courtes et chignons</dd></div></dl></div>
 </section>
-
-<section class="sec" id="horaires" aria-labelledby="t-hor">
-  <div class="wrap">
-    <div class="reveal head">
-      <p class="kicker">Horaires</p>
-      <h2 id="t-hor">Du mardi au samedi, <em>la lune se remplit.</em></h2>
-    </div>
-    <ul class="jours">
-      <li class="reveal"><svg class="phase" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f3ead8"/><circle cx="28" cy="20" r="18" fill="#16225a"/></svg><h3>Mardi</h3><p>9 h – 18 h 30</p></li>
-      <li class="reveal"><svg class="phase" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f3ead8"/><circle cx="36" cy="20" r="18" fill="#16225a"/></svg><h3>Mercredi</h3><p>9 h – 18 h 30</p></li>
-      <li class="reveal"><svg class="phase" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f3ead8"/><circle cx="44" cy="20" r="18" fill="#16225a"/></svg><h3>Jeudi</h3><p>9 h – 20 h</p></li>
-      <li class="reveal"><svg class="phase" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f3ead8"/><circle cx="52" cy="20" r="18" fill="#16225a"/></svg><h3>Vendredi</h3><p>9 h – 19 h</p></li>
-      <li class="reveal"><svg class="phase" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f3ead8"/></svg><h3>Samedi</h3><p>8 h 30 – 17 h</p></li>
-    </ul>
-    <p class="reveal note">Fermé le dimanche et le lundi. Rendez-vous conseillé, mais on garde toujours un créneau pour les urgences de dernière minute.</p>
-  </div>
-</section>
-
-<section class="sec creme" id="acces" aria-labelledby="t-acces">
-  <div class="wrap two">
-    <svg class="plan reveal" viewBox="0 0 520 380" role="img" aria-label="Plan au trait : le salon est rue des Lavandières, à deux pas de la place du Marché, à Valmont">
-      <rect x="1.5" y="1.5" width="517" height="377" rx="22" fill="#0b1330"/>
-      <g class="trace" fill="none" stroke="#f3ead8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
-        <path pathLength="1" d="M-10 110C120 120 200 90 330 130S470 150 530 130"/>
-        <path pathLength="1" d="M-10 130C120 140 200 110 322 150S470 170 530 150"/>
-        <path pathLength="1" d="M150 -10C160 90 130 200 150 390"/>
-        <path pathLength="1" d="M170 -10C180 90 150 200 170 390"/>
-        <path pathLength="1" d="M360 -10C350 120 380 250 360 390"/>
-        <path pathLength="1" d="M380 -10C370 120 400 250 380 390"/>
-        <path pathLength="1" d="M-10 290C150 280 330 300 530 280"/>
-        <path pathLength="1" d="M-10 310C150 300 330 320 530 300"/>
-        <circle pathLength="1" cx="262" cy="214" r="38"/>
-        <circle pathLength="1" cx="262" cy="214" r="26" stroke-dasharray="2 6"/>
-      </g>
-      <text x="262" y="219" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#f3ead8">place du Marché</text>
-      <g class="pin"><path d="M320 66c-12 0-20 8-20 18 0 14 20 30 20 30s20-16 20-30c0-10-8-18-20-18z" fill="#f3ead8"/><path d="M324 76a10 10 0 1 0 4 14 8 8 0 0 1-4-14z" fill="#0b1330"/></g>
-      <text x="40" y="100" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#f3ead8" opacity=".9">rue des Lavandières</text>
-    </svg>
-    <div class="reveal">
-      <p class="kicker">Accès</p>
-      <h2 id="t-acces">À deux pas de <em>la place du Marché.</em></h2>
-      <address>
-        <strong>Atelier Lune</strong><br>
-        14 rue des Lavandières<br>
-        Valmont
-      </address>
-      <ul class="infos">
-        <li>Parking gratuit place du Marché, 2 minutes à pied.</li>
-        <li>Salon de plain-pied, accessible en fauteuil.</li>
-        <li>Arrêt de bus « Marché » à 100 m.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="sec contact" id="rdv" aria-labelledby="t-contact">
-  <div class="wrap">
-    <div class="reveal center">
-      <p class="kicker">Rendez-vous</p>
-      <h2 id="t-contact">Réservez votre <em>moment.</em></h2>
-      <p class="big">Choisissez une prestation, un jour, une heure. C'est tout.</p>
-    </div>
-    <form class="booking reveal" id="booking" aria-label="Prendre rendez-vous">
-      <fieldset>
-        <legend><span>1</span> Prestation</legend>
-        <div class="chips" id="services">
-          <label><input type="radio" name="service" value="Coupe femme" data-min="45" checked><span>Coupe femme<small>45 min · 38 €</small></span></label>
-          <label><input type="radio" name="service" value="Coupe homme" data-min="30"><span>Coupe homme<small>30 min · 26 €</small></span></label>
-          <label><input type="radio" name="service" value="Couleur complète" data-min="90"><span>Couleur complète<small>1 h 30 · 62 €</small></span></label>
-          <label><input type="radio" name="service" value="Formule Pleine Lune" data-min="75"><span>Pleine Lune<small>1 h 15 · 69 €</small></span></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend><span>2</span> Jour</legend>
-        <div class="days" id="days"></div>
-      </fieldset>
-      <fieldset>
-        <legend><span>3</span> Heure</legend>
-        <div class="slots" id="slots"></div>
-      </fieldset>
-      <div class="recap">
-        <p id="recap" aria-live="polite">Choisissez un créneau.</p>
-        <button type="submit" class="call" id="confirm" disabled>Confirmer</button>
-      </div>
-      <p class="demo-note" id="done" hidden>Site d'exemple : aucune réservation n'est envoyée.</p>
-    </form>
-    <p class="reveal center or-call">Vous préférez parler à quelqu'un ? <a href="tel:+33465714807">04 65 71 48 07</a></p>
-  </div>
+<section class="venir" id="venir" aria-labelledby="t-v">
+  <picture class="venir-fond"><source media="(max-width:760px)" srcset="photos/salon-m.webp"><img src="photos/salon.webp" alt="Le salon : murs bleu nuit, trois miroirs ronds et sol clair" width="1260" height="1200" loading="lazy"></picture>
+  <div class="venir-carte" data-vient><h2 id="t-v">Trois miroirs, <em>rue des Lavandières</em></h2>
+  <dl class="horaires"><div data-jour="2 3"><dt>Mardi, mercredi</dt><dd>9 h à 18 h 30</dd></div><div data-jour="4"><dt>Jeudi</dt><dd>9 h à 20 h</dd></div><div data-jour="5"><dt>Vendredi</dt><dd>9 h à 19 h</dd></div><div data-jour="6"><dt>Samedi</dt><dd>8 h 30 à 17 h</dd></div><div data-jour="0 1"><dt>Dimanche, lundi</dt><dd>Fermé</dd></div></dl>
+  <p>14 rue des Lavandières, Valmont. Parking gratuit place du Marché, à deux minutes. Salon de plain-pied.</p>
+  <p class="hero-actions"><a class="btn" href="rendez-vous.html">Prendre rendez-vous</a><a class="lien" href="tel:0465714807">04 65 71 48 07</a></p></div>
 </section>
 </main>
-
-<footer class="foot">
-  <div class="wrap foot-in">
-    <p><strong>Commerce fictif, site d'exemple réalisé par Enzo.</strong> Valmont est une ville imaginaire, le numéro appartient à une plage réservée à la fiction.</p>
-    <a href="/projets">← Retour au portfolio d'Enzo</a>
+<footer class="pied">
+  <div class="pied-appel">
+    <h2>Un site comme <span class=nc>celui-ci</span> pour votre salon&nbsp;?</h2>
+    <p>Ce site est un exemple. Le vôtre aura vos photos, vos prix et vos mots.</p>
+    <p class="pied-liens"><a class="btn" href="/contact">Demander un devis gratuit</a><a class="lien" href="/tarifs">Voir les tarifs</a></p>
   </div>
+  <div class="pied-bas"><p>Atelier Lune, 14 rue des Lavandières, Valmont. <a href="tel:0465714807">04 65 71 48 07</a></p>
+  <p>Lieu, équipe et prix inventés. Le numéro est réservé à la fiction. Photos <a href="https://unsplash.com" rel="noopener">Unsplash</a>. <a href="/projets">Retour aux projets</a></p></div>
 </footer>
-
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-tete"><a class="logo" href="./"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M22 4a13 13 0 1 0 6 20A11 11 0 0 1 22 4z" fill="currentColor"/></svg>Atelier Lune</a><button type="button" class="bouton-menu" data-ferme autofocus><i class="barres" aria-hidden="true"></i><span>Fermer</span></button></div>
+  <nav aria-label="Menu"><a href="./#prestations" style="--i:0">Prestations</a><a href="./#coiffures" style="--i:1">Coiffures</a><a href="./#equipe" style="--i:2">L'équipe</a><a href="./#venir" style="--i:3">Venir</a><a href="rendez-vous.html" style="--i:4">Rendez-vous</a></nav>
+  <p class="menu-bas"><a href="tel:0465714807">04 65 71 48 07</a><span>14 rue des Lavandières, Valmont</span></p>
+</dialog>
+<div class="barre-mobile"><a href="tel:0465714807"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Appeler</a><a class="btn" href="rendez-vous.html">Rendez-vous</a></div>
+<p class="sr" role="status" data-annonce></p>
 </body>
 </html>

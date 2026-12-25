@@ -8,7 +8,7 @@ const fr = {
   pages: {
     work: {
       title: "Réalisations — Enzo, développeur web",
-      description: "LEOS Export Consulting, NEXUS, et quatorze démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour et Zia Fulmine.",
+      description: "LEOS Export Consulting, NEXUS, et treize démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage et Longjour.",
     },
     contact: {
       title: "Contact et devis gratuit — Enzo, développeur web",
@@ -96,7 +96,7 @@ const fr = {
     ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
     ringMockup: "Maquette",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et quatorze démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et treize démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",
     kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},
     roleLabel: "Mon rôle",
@@ -122,13 +122,13 @@ const fr = {
       },
       {
         type: "Site vitrine · café-bar",
-        text: "Un café-bar de village imaginaire : carte, horaires et bouton d'appel visibles dès l'ouverture. À visiter comme le ferait un client.",
+        text: "Un café-bar de village imaginaire : la page change avec l'heure, café le matin, plat du jour à midi, apéro le soir. Carte complète et réservation d'une table en terrasse.",
         role: "Direction artistique et code",
         gain: "Carte, horaires et bouton d'appel visibles dès l'ouverture.",
       },
       {
         type: "Site vitrine · salon de coiffure",
-        text: "Un salon de coiffure imaginaire, à l'ambiance douce et élégante : tarifs clairs, accès simple et réservation en ligne en trois clics.",
+        text: "Un salon de coiffure imaginaire : une grande ouverture en éclipse, les prix lisibles d'un coup d'œil, et un rendez-vous où la lune se remplit à chaque étape.",
         role: "Direction artistique et code",
         gain: "Prestation, jour, heure : le rendez-vous se prend en trois clics.",
       },
@@ -146,13 +146,13 @@ const fr = {
       },
       {
         type: "Site vitrine · boucherie",
-        text: "Boucherie de village : découpe du bœuf dessinée à la craie, chaque morceau expliqué, et colis du week-end à composer en ligne avec ticket et créneau de retrait.",
+        text: "Boucherie de village : l'étal en photo, la découpe du bœuf dessinée à la craie avec une idée de plat pour chaque morceau, et une commande en ligne avec ticket et heure de retrait.",
         role: "Direction artistique, illustration, code",
         gain: "Les clients choisissent leur morceau et réservent leur colis sans téléphoner.",
       },
       {
         type: "Site vitrine · primeur",
-        text: "Primeur de quartier : fruits illustrés qui bougent à la souris, calendrier de saison mois par mois, producteurs au kilomètre près et paniers de la semaine.",
+        text: "Primeur de quartier : de grandes photos de marché, ce qui est de saison mois par mois, les producteurs au kilomètre près et une boutique qui prévient quand un produit n'est plus de saison.",
         role: "Illustration, design, code",
         gain: "On voit ce qui est de saison et on réserve son panier en deux clics.",
       },
@@ -170,19 +170,19 @@ const fr = {
       },
       {
         type: "Radio locale",
-        text: "Radio associative : un vrai son généré dans le navigateur, un bouton qu'on tourne d'une station à l'autre, égaliseur animé et grille du jour qui suit l'heure.",
+        text: "Radio associative : un vrai son généré dans le navigateur, une aiguille à faire glisser d'une station à l'autre, et une page dont le ciel passe du matin à la nuit avec le programme.",
         role: "Synthèse audio, design, code",
         gain: "On écoute avant même de lire, et on sait ce qui passe en ce moment.",
       },
       {
         type: "Galerie · exposition",
-        text: "Exposition imaginaire de dix tableaux rouges du domaine public : mise en page éditoriale, et la part de rouge de chaque œuvre mesurée pixel par pixel en direct.",
+        text: "Exposition imaginaire de dix tableaux du domaine public : on longe le mur comme au musée, on regarde à la loupe, on compare leur vraie taille, et on choisit l'image de son billet.",
         role: "Direction artistique, mise en page, code",
         gain: "Une expo qui donne envie de réserver, avec les sources de chaque image citées.",
       },
       {
         type: "Salle d'escalade",
-        text: "Salle d'escalade : un grimpeur monte le mur pendant qu'on descend la page, altimètre en direct, un mur dont les voies s'allument selon son niveau, tarifs et cours lisibles.",
+        text: "Salle d'escalade : une corde descend la page de prise en prise, un mur dont les voies s'allument au toucher, les prix en grand et un essai à réserver en ligne.",
         role: "Illustration animée, design, code",
         gain: "On sait en dix secondes quelle voie est faite pour soi et combien coûte la première séance.",
       },
@@ -197,12 +197,6 @@ const fr = {
         text: "Agence de voyage vue du hublot : une journée entière défile à l'ouverture, puis six destinations en vraie 3D qu'on survole librement, à la souris ou au doigt.",
         role: "Moteur 3D, design, code",
         gain: "On visite l'endroit avant de réserver, et le prix suit la ville et le mois choisis.",
-      },
-      {
-        type: "Restaurant · commande · réservation",
-        text: "Pizzeria fictive : une pizza en 3D qui se prépare au fil de la page, une carte à personnaliser, un atelier pour inventer la sienne, la commande à emporter et le choix de sa table sur le plan.",
-        role: "Moteur 3D, design, code",
-        gain: "Le client commande et choisit sa table seul, sans commission versée à une plateforme.",
       },
     ],
   },

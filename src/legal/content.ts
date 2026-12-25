@@ -32,7 +32,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
         h: "Propriété intellectuelle",
         p: [
           "L'ensemble des contenus de ce site (textes, design, code, animations, logos) est protégé par le droit d'auteur. Toute reproduction, même partielle, sans autorisation écrite préalable est interdite.",
-          "Les projets « Bullo », « Écume Studio », « Calanque Piscines », « Maison Ferrand », « Soleiade », « Café Mistral », « Atelier Lune », « Aurèle », « Dévers », « Grésil », « Galerie du Quai », « Tapage », « Longjour » et « Zia Fulmine » sont des exemples fictifs réalisés pour illustrer mon savoir-faire : toute ressemblance avec des établissements existants serait fortuite.",
+          "Les projets « Bullo », « Écume Studio », « Calanque Piscines », « Maison Ferrand », « Soleiade », « Café Mistral », « Atelier Lune », « Aurèle », « Dévers », « Grésil », « Galerie du Quai », « Tapage » et « Longjour » sont des exemples fictifs réalisés pour illustrer mon savoir-faire : toute ressemblance avec des établissements existants serait fortuite.",
         ],
       },
       {
@@ -172,7 +172,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
         h: "Intellectual property",
         p: [
           "All content on this site (text, design, code, animations, logos) is protected by copyright. Any reproduction, even partial, without prior written consent is prohibited.",
-          "“Bullo”, “Écume Studio”, “Calanque Piscines”, “Maison Ferrand”, “Soleiade”, “Café Mistral”, “Atelier Lune”, “Aurèle”, “Dévers”, “Grésil”, “Galerie du Quai”, “Tapage”, “Longjour” and “Zia Fulmine” are fictional examples created to showcase my work; any resemblance to existing businesses is coincidental.",
+          "“Bullo”, “Écume Studio”, “Calanque Piscines”, “Maison Ferrand”, “Soleiade”, “Café Mistral”, “Atelier Lune”, “Aurèle”, “Dévers”, “Grésil”, “Galerie du Quai”, “Tapage” and “Longjour” are fictional examples created to showcase my work; any resemblance to existing businesses is coincidental.",
         ],
       },
       {

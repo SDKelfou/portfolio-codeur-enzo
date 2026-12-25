@@ -182,7 +182,7 @@ function mix() {
     whine.frequency.setTargetAtTime(300 + off * 2600, ctx.currentTime, 0.04);
     whineGain.gain.setTargetAtTime(best > 0.05 && best < 0.85 ? 0.025 * (1 - best) : 0, ctx.currentTime, 0.05);
   }
-  stEl.textContent = best > 0.85 ? cur.n + " · " + cur.desc : best > 0 ? "…" + cur.n.replace("Grésil ", "").toLowerCase() + "…" : "Entre deux stations";
+  stEl.textContent = best > 0.85 ? cur.n + ", " + cur.desc.toLowerCase() : best > 0 ? "…" + cur.n.replace("Grésil ", "").toLowerCase() + "…" : "Entre deux stations";
   document.body.classList.toggle("static", playing && best < 0.5);
   document.querySelectorAll(".presets [data-f]").forEach((btn) => btn.setAttribute("aria-pressed", cur && best > 0.85 && +btn.dataset.f === cur.f));
   dial.setAttribute("aria-valuetext", f.toFixed(1) + " MHz, " + (best > 0.85 ? cur.n : "entre deux stations"));
@@ -219,7 +219,11 @@ async function toggle(force) {
   if (!playing && unlock) unlock.pause();
   play.setAttribute("aria-pressed", playing);
   play.querySelector(".lbl").textContent = playing ? "Couper" : "Écouter";
-  if (playing && ctx.state !== "running") soundEl.textContent = "Le navigateur bloque le son : touchez encore une fois « Écouter ».";
+  document.body.classList.toggle("joue", playing);
+  $("mini").setAttribute("aria-pressed", playing);
+  document.querySelector("[data-mini]").textContent = playing ? "Couper Grésil" : "Écouter Grésil";
+  relancer();
+  if (playing && ctx.state !== "running") soundEl.textContent = "Le navigateur bloque le son : touchez encore une fois Écouter.";
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
   locked = ""; mix();
 }
@@ -236,35 +240,66 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && pl
 mix();
 
 const cv = $("eq"), g = cv.getContext("2d");
+let vu = true, image = 0;
 function draw(t) {
+  image = 0;
   const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(devicePixelRatio, 2);
   if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const n = w < 500 ? 18 : 32, gap = 4, bw = (w - gap * (n + 1)) / n, seg = 9, sgap = 3, rows = h / (seg + sgap);
   const live = playing && started;
   if (live) analyser.getByteFrequencyData(data);
+  const n = Math.round(w / 9), f = (+dial.value - 88) / 20;
+  g.fillStyle = "#17120a";
   for (let i = 0; i < n; i++) {
+    const x = i / n, pres = Math.exp(-Math.pow((x - f) * 5, 2));
     let v;
-    if (live) { const k = Math.floor(Math.pow(i / n, 1.7) * (data.length * 0.7)) + 1; v = Math.min(1, data[k] / 230); }
-    else v = reduce ? 0.12 : 0.08 + 0.06 * (Math.sin(t / 700 + i * 0.5) + 1);
-    const c = Math.max(1, Math.round(v * rows)), x = gap + i * (bw + gap);
-    g.globalAlpha = live ? 1 : 0.5;
-    for (let s = 0; s < c; s++) { g.fillStyle = s > rows * 0.8 ? "#ff3b2f" : "#fff010"; g.fillRect(x, h - (s + 1) * (seg + sgap), bw, seg); }
+    if (live) { const k = Math.floor(Math.pow(Math.abs(x - f), 0.8) * data.length * 0.75) + 1; v = 0.05 + Math.pow((data[k] || 0) / 255, 1.4) * (0.35 + 0.75 * pres); }
+    else v = 0.03 + pres * 0.3 * (0.55 + 0.45 * Math.sin(i * 0.9 + (reduce ? 0 : t / 420)) * Math.sin(i * 0.37 + (reduce ? 0 : t / 900)));
+    const l = Math.max(3, v * h);
+    g.beginPath(); g.roundRect(i * 9, h - l, 5, l, 2.5); g.fill();
   }
-  g.globalAlpha = 1;
-  requestAnimationFrame(draw);
+  if (vu && !(reduce && !live)) image = requestAnimationFrame(draw);
 }
-requestAnimationFrame(draw);
+const relancer = () => { if (!image) image = requestAnimationFrame(draw); };
+new IntersectionObserver(([e]) => { vu = e.isIntersecting; if (vu) relancer(); bulle(); }).observe(cv);
+let auForm = false;
+function bulle() { $("mini").classList.toggle("la", !vu && !auForm); }
+new IntersectionObserver(([e]) => { auForm = e.isIntersecting; bulle(); }, { rootMargin: "0px 0px -80px" }).observe($("form"));
+relancer();
+dial.addEventListener("input", relancer);
+$("mini").addEventListener("click", () => toggle());
 
 const shows = [...document.querySelectorAll("#shows li")];
 function hour() {
-  const d = new Date(), h = d.getHours();
-  $("clock").textContent = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const h = +new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(new Date()).replace(/\D/g, "");
   let cur = shows[shows.length - 1];
   shows.forEach((li) => { const s = +li.dataset.h; if (s !== 0 && h >= s) cur = li; });
   if (h < 6) cur = shows[shows.length - 1];
   shows.forEach((li) => li.classList.toggle("now", li === cur));
-  $("onair").textContent = "À l'antenne · " + cur.querySelector("b").textContent;
+  $("onair").textContent = cur.querySelector("h3").textContent + ", en direct";
 }
 hour(); setInterval(hour, 30000);
-$("form").addEventListener("submit", (e) => { e.preventDefault(); $("note").textContent = "Site d'exemple : le message n'a pas été envoyé."; });
+
+const CIEL = [[255, 201, 0], [255, 186, 24], [255, 160, 48], [255, 133, 71], [243, 100, 112], [96, 40, 140], [22, 14, 48]];
+let attente = 0;
+function ciel() {
+  attente = 0;
+  const y = innerHeight * 0.55;
+  let p = 0;
+  shows.forEach((li, i) => { const r = li.getBoundingClientRect(); const c = r.top + r.height / 2; if (c < y) p = i + Math.min(1, (y - c) / r.height); });
+  p = Math.min(CIEL.length - 1, p);
+  const i = Math.floor(p), k = p - i, a = CIEL[i], b = CIEL[Math.min(CIEL.length - 1, i + 1)];
+  const c = a.map((v, j) => Math.round(v + (b[j] - v) * k));
+  document.body.style.setProperty("--ciel", `rgb(${c})`);
+  document.body.classList.toggle("nuit", p > 4.42);
+}
+addEventListener("scroll", () => { if (!attente) attente = requestAnimationFrame(ciel); }, { passive: true });
+addEventListener("resize", ciel);
+ciel();
+document.querySelectorAll("#capter [data-f]").forEach((b) => b.addEventListener("click", () => { if (!playing) toggle(true); }));
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!Base.verifier(e.target)) return;
+  $("note").textContent = `Merci ${$("prenom").value.trim()}. Ceci est une démonstration : le message n'est pas envoyé.`;
+  e.target.reset();
+});

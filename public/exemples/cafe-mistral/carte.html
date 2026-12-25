@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La carte, Café Mistral</title>
+<meta name="description" content="Petits-déjeuners, plat du jour, planches et verres : la carte complète et ses prix. Café fictif, site d'exemple.">
+<meta name="theme-color" content="#ffd766">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../commun/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../commun/base.js" defer></script>
+<script src="mistral.js" defer></script>
+</head>
+<body data-horaires="{&quot;0&quot;: [[8, 15]], &quot;1&quot;: [], &quot;2&quot;: [[7.5, 22]], &quot;3&quot;: [[7.5, 22]], &quot;4&quot;: [[7.5, 22]], &quot;5&quot;: [[7.5, 23]], &quot;6&quot;: [[8, 23]]}">
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="i-phone" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3.857c1.82 0 3.217.18 4.223.389 1.313.272 2.214 1.337 2.405 2.665.189 1.313.372 3.276.372 5.946s-.183 4.633-.372 5.947c-.19 1.327-1.092 2.393-2.405 2.665-1.005.207-2.403.388-4.223.388s-3.217-.18-4.223-.389c-1.313-.271-2.214-1.337-2.405-2.665C5.183 17.49 5 15.528 5 12.858s.183-4.633.372-5.946c.19-1.328 1.092-2.393 2.405-2.665 1.006-.208 2.403-.389 4.223-.389m0 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0-10c-.713 0-1.275.017-1.695.037C9.668 5.925 9 6.22 9 6.857s.668.932 1.305.963c.42.02.982.037 1.695.037s1.275-.016 1.695-.037C14.332 7.79 15 7.494 15 6.857s-.668-.932-1.305-.963c-.42-.02-.982-.037-1.695-.037" clip-rule="evenodd"></path></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M18.953 3.992a2.05 2.05 0 0 1 1.496.447c.428.342.705.834.764 1.36a1.9 1.9 0 0 1-.451 1.45l-.5.585-8.991 10.519-.5.585c-.251.292-.614.474-1.003.511a1.5 1.5 0 0 1-.745-.118 1.4 1.4 0 0 1-.484-.27l-.258-.222-4.637-4.002-.258-.223a1.79 1.79 0 0 1-.639-1.362c0-.53.236-1.063.639-1.466s.936-.638 1.466-.637c.53-.001 1.015.234 1.362.637l.223.258 3.077 3.566 7.664-10.244.46-.615a1.9 1.9 0 0 1 1.315-.759"></path></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M3 6.125C3 4.399 4.4 3 6.125 3h11.75C19.601 3 21 4.4 21 6.125 21 7.161 20.16 8 19.125 8H4.875A1.875 1.875 0 0 1 3 6.125M18.174 10.005a3 3 0 0 1 2.821 2.821c.003.048.002.101.002.174H17a4 4 0 0 0-4 4v3.99c-.373.009-.804.01-1.313.01h-2.4c-2.133 0-3.2 0-4.022-.396a4 4 0 0 1-1.869-1.869C3 17.913 3 16.846 3 14.714c0-1.6 0-2.399.297-3.016a3 3 0 0 1 1.401-1.401C5.315 10 6.115 10 7.714 10h10.065c.205 0 .308 0 .395.005"></path><path d="M17 15h3.64c-.181.397-.426.766-.73 1.089-.04.042-.083.084-.168.169l-2.4 2.4c-1.087 1.087-1.665 1.66-2.342 1.978V17a2 2 0 0 1 1.796-1.99z"></path></symbol></svg>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<p class="demo">Café fictif, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+<header class="tete">
+  <a class="logo" href="./" aria-label="Café Mistral, accueil">Café Mistral</a>
+  <nav aria-label="Navigation"><a href="carte.html" aria-current=page>La carte</a><a href="./#ardoise">Plat du jour</a><a href="./#terrasse">La terrasse</a><a href="./#reserver">Réserver</a></nav>
+  <a class="btn btn-tete" href="./#reserver">Réserver une table</a>
+  <button type="button" class="bouton-menu" data-ouvre="menu" aria-haspopup="dialog"><i class="barres" aria-hidden="true"></i><span>Menu</span></button>
+</header>
+<main id="contenu">
+<div class="carte-tete"><h1>La carte</h1><nav aria-label="Dans la carte"><a href="#matin">Matin</a><a href="#midi">Midi</a><a href="#apero">Apéro</a></nav></div><section class="carte-bloc c-matin" id="matin" aria-labelledby="c-matin"><div class="carte-photo"><img src="photos/creme.webp" alt="Lait versé dans un café crème" width="800" height="1000" loading="lazy"></div><div><div class="carte-titre"><h2 id="c-matin">Le matin</h2><p>De l'ouverture à 11 h</p></div><div class="carte-cols"><div><h3>Tasses</h3><ul><li><span>Expresso</span><b>1,80 €</b></li><li><span>Café crème, noisette</span><b>2,60 €</b></li><li><span>Chocolat maison<small>Fondu dans du lait entier</small></span><b>3,50 €</b></li><li><span>Thé, verveine du jardin</span><b>3 €</b></li></ul></div><div><h3>À manger</h3><ul><li><span>Croissant, pain au chocolat</span><b>1,70 €</b></li><li><span>Tartine, beurre, confiture<small>Pain au levain</small></span><b>4,50 €</b></li><li><span>Œufs brouillés<small>Trois œufs, ciboulette</small></span><b>7 €</b></li><li><span>Formule du matin<small>Boisson chaude, jus pressé, viennoiserie</small></span><b>9,90 €</b></li></ul></div></div></div></section><section class="carte-bloc c-midi" id="midi" aria-labelledby="c-midi"><div class="carte-photo"><img src="photos/plats.webp" alt="Assiettes de viande et de légumes vues de dessus" width="1200" height="900" loading="lazy"></div><div><div class="carte-titre"><h2 id="c-midi">À midi</h2><p>De 12 h à 14 h 30</p></div><div class="carte-cols"><div><h3>Plats</h3><ul><li><span>Plat du jour<small>Annoncé sur l'ardoise</small></span><b>14,50 €</b></li><li><span>Salade paysanne<small>Lardons, œuf, croûtons, noix</small></span><b>13 €</b></li><li><span>Omelette, frites, salade<small>Nature, fromage ou herbes</small></span><b>12 €</b></li><li><span>Assiette végétarienne<small>Légumes de saison, céréales, œuf</small></span><b>13 €</b></li></ul></div><div><h3>Desserts</h3><ul><li><span>Tarte du jour</span><b>6 €</b></li><li><span>Mousse au chocolat<small>À la bonne franquette</small></span><b>5,50 €</b></li><li><span>Faisselle, miel de lavande</span><b>5 €</b></li><li><span>Café gourmand</span><b>7,50 €</b></li></ul></div></div></div></section><section class="carte-bloc c-apero" id="apero" aria-labelledby="c-apero"><div class="carte-photo"><img src="photos/amis.webp" alt="Des amis attablés à la terrasse" width="1400" height="900" loading="lazy"></div><div><div class="carte-titre"><h2 id="c-apero">À l'apéro</h2><p>À partir de 17 h</p></div><div class="carte-cols"><div><h3>Verres</h3><ul><li><span>Vin rouge, blanc ou rosé<small>Le verre de 12 cl</small></span><b>4 €</b></li><li><span>Pastis<small>2 cl</small></span><b>3,80 €</b></li><li><span>Bière pression<small>25 cl</small></span><b>3,20 €</b></li><li><span>Sirop, limonade</span><b>2,80 €</b></li></ul></div><div><h3>À partager</h3><ul><li><span>Olives cassées</span><b>4 €</b></li><li><span>Tapenade, pain grillé<small>Noire ou verte</small></span><b>5 €</b></li><li><span>Panisse, aïoli<small>Dix bâtonnets</small></span><b>7 €</b></li><li><span>Planche<small>Charcuterie, fromages, olives</small></span><b>14 €</b></li></ul></div></div></div></section><p class="carte-note">Prix en euros, service compris. Allergènes : demandez-nous, la liste est au bar. L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p><p class="carte-suite"><a class="btn" href="./#reserver">Réserver une table</a></p>
+</main>
+<footer class="pied">
+  <div class="pied-appel">
+    <h2>Un site comme <span class=nc>celui-ci</span> pour votre café&nbsp;?</h2>
+    <p>Ce site est un exemple. Le vôtre aura vos photos, vos prix et vos mots.</p>
+    <p class="pied-liens"><a class="btn" href="/contact">Demander un devis gratuit</a><a class="lien" href="/tarifs">Voir les tarifs</a></p>
+  </div>
+  <div class="pied-bas"><p>Café Mistral, 12 place des Platanes, Valmont. <a href="tel:0465712031">04 65 71 20 31</a></p>
+  <p>Lieu, équipe et prix inventés. Le numéro est réservé à la fiction. Photos <a href="https://unsplash.com" rel="noopener">Unsplash</a>. <a href="/projets">Retour aux projets</a></p></div>
+</footer>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-tete"><a class="logo" href="./">Café Mistral</a><button type="button" class="bouton-menu" data-ferme autofocus><i class="barres" aria-hidden="true"></i><span>Fermer</span></button></div>
+  <nav aria-label="Menu"><a href="carte.html" style="--i:0" aria-current=page>La carte</a><a href="./#ardoise" style="--i:1">Plat du jour</a><a href="./#terrasse" style="--i:2">La terrasse</a><a href="./#reserver" style="--i:3">Réserver</a></nav>
+  <p class="menu-bas"><a href="tel:0465712031">04 65 71 20 31</a><span>12 place des Platanes, Valmont</span></p>
+</dialog>
+<div class="barre-mobile"><a href="tel:0465712031"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Appeler</a><a class="btn" href="./#reserver">Réserver</a></div>
+<p class="sr" role="status" data-annonce></p>
+</body>
+</html>

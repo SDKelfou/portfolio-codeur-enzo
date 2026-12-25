@@ -40,17 +40,6 @@ export const PROJECTS: Project[] = [
     tech: [],
   },
   {
-    slug: "zia-fulmine",
-    name: "Zia Fulmine",
-    href: "/exemples/zia-fulmine/",
-    external: false,
-    example: true,
-    copy: 14,
-    image: "/projets/zia-fulmine-hd.webp",
-    mobile: "/projets/zia-fulmine-m.webp",
-    tech: ["WebGL2", "3D", "JS"],
-  },
-  {
     slug: "longjour",
     name: "Longjour",
     href: "/exemples/longjour/",
@@ -92,7 +81,7 @@ export const PROJECTS: Project[] = [
     copy: 10,
     image: "/projets/oeuvres-rouges-hd.webp",
     mobile: "/projets/oeuvres-rouges-m.webp",
-    tech: ["HTML", "CSS", "Canvas"],
+    tech: ["HTML", "CSS", "JS"],
   },
   {
     slug: "escalade",
@@ -158,7 +147,7 @@ export const PROJECTS: Project[] = [
     copy: 5,
     image: "/projets/boucherie-ferrand-hd.webp",
     mobile: "/projets/boucherie-ferrand-m.webp",
-    tech: ["SVG", "Craie", "JS"],
+    tech: ["HTML", "SVG", "JS"],
   },
   {
     slug: "soleiade",
@@ -169,7 +158,7 @@ export const PROJECTS: Project[] = [
     copy: 6,
     image: "/projets/soleiade-hd.webp",
     mobile: "/projets/soleiade-m.webp",
-    tech: ["SVG", "Illustration", "JS"],
+    tech: ["HTML", "CSS", "JS"],
   },
   {
     slug: "cafe-mistral",

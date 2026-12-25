@@ -2,296 +2,77 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Café Mistral · Café-bar à Valmont</title>
-<meta name="description" content="Café Mistral, café-bar de village à Valmont : terrasse sous les platanes, petits-déjeuners, plat du jour et apéro. Commerce fictif, site d'exemple.">
-<meta name="theme-color" content="#f5c05a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Café Mistral, café-restaurant à Valmont</title>
+<meta name="description" content="Café Mistral à Valmont : petits-déjeuners, plat du jour, apéro en terrasse et réservation en ligne. Café fictif, site d'exemple.">
+<meta name="theme-color" content="#ffd766">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../commun/base.css">
 <link rel="stylesheet" href="style.css">
+<script src="../commun/base.js" defer></script>
 <script src="mistral.js" defer></script>
 </head>
-<body>
-<p class="demo-bar">Commerce fictif · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
-
-<header class="top">
-  <a class="brand" href="#haut" aria-label="Café Mistral, accueil">
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="#e8743b"/><g stroke="#e8743b" stroke-width="2.4" stroke-linecap="round"><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M26 6l-3 3M9 23l-3 3"/></g></svg>
-    <span>Café Mistral</span>
-  </a>
-  <nav aria-label="Navigation">
-    <a href="#presentation">Le café</a>
-    <a href="#carte">La carte</a>
-    <a href="#horaires">Horaires</a>
-    <a href="#acces">Accès</a>
-  </nav>
-  <a class="call call-small" href="tel:+33465712031">Appeler</a>
+<body data-horaires="{&quot;0&quot;: [[8, 15]], &quot;1&quot;: [], &quot;2&quot;: [[7.5, 22]], &quot;3&quot;: [[7.5, 22]], &quot;4&quot;: [[7.5, 22]], &quot;5&quot;: [[7.5, 23]], &quot;6&quot;: [[8, 23]]}">
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="i-phone" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3.857c1.82 0 3.217.18 4.223.389 1.313.272 2.214 1.337 2.405 2.665.189 1.313.372 3.276.372 5.946s-.183 4.633-.372 5.947c-.19 1.327-1.092 2.393-2.405 2.665-1.005.207-2.403.388-4.223.388s-3.217-.18-4.223-.389c-1.313-.271-2.214-1.337-2.405-2.665C5.183 17.49 5 15.528 5 12.858s.183-4.633.372-5.946c.19-1.328 1.092-2.393 2.405-2.665 1.006-.208 2.403-.389 4.223-.389m0 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0-10c-.713 0-1.275.017-1.695.037C9.668 5.925 9 6.22 9 6.857s.668.932 1.305.963c.42.02.982.037 1.695.037s1.275-.016 1.695-.037C14.332 7.79 15 7.494 15 6.857s-.668-.932-1.305-.963c-.42-.02-.982-.037-1.695-.037" clip-rule="evenodd"></path></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M18.953 3.992a2.05 2.05 0 0 1 1.496.447c.428.342.705.834.764 1.36a1.9 1.9 0 0 1-.451 1.45l-.5.585-8.991 10.519-.5.585c-.251.292-.614.474-1.003.511a1.5 1.5 0 0 1-.745-.118 1.4 1.4 0 0 1-.484-.27l-.258-.222-4.637-4.002-.258-.223a1.79 1.79 0 0 1-.639-1.362c0-.53.236-1.063.639-1.466s.936-.638 1.466-.637c.53-.001 1.015.234 1.362.637l.223.258 3.077 3.566 7.664-10.244.46-.615a1.9 1.9 0 0 1 1.315-.759"></path></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M3 6.125C3 4.399 4.4 3 6.125 3h11.75C19.601 3 21 4.4 21 6.125 21 7.161 20.16 8 19.125 8H4.875A1.875 1.875 0 0 1 3 6.125M18.174 10.005a3 3 0 0 1 2.821 2.821c.003.048.002.101.002.174H17a4 4 0 0 0-4 4v3.99c-.373.009-.804.01-1.313.01h-2.4c-2.133 0-3.2 0-4.022-.396a4 4 0 0 1-1.869-1.869C3 17.913 3 16.846 3 14.714c0-1.6 0-2.399.297-3.016a3 3 0 0 1 1.401-1.401C5.315 10 6.115 10 7.714 10h10.065c.205 0 .308 0 .395.005"></path><path d="M17 15h3.64c-.181.397-.426.766-.73 1.089-.04.042-.083.084-.168.169l-2.4 2.4c-1.087 1.087-1.665 1.66-2.342 1.978V17a2 2 0 0 1 1.796-1.99z"></path></symbol></svg>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<p class="demo">Café fictif, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+<header class="tete">
+  <a class="logo" href="./" aria-label="Café Mistral, accueil">Café Mistral</a>
+  <nav aria-label="Navigation"><a href="carte.html">La carte</a><a href="./#ardoise">Plat du jour</a><a href="./#terrasse">La terrasse</a><a href="./#reserver">Réserver</a></nav>
+  <a class="btn btn-tete" href="./#reserver">Réserver une table</a>
+  <button type="button" class="bouton-menu" data-ouvre="menu" aria-haspopup="dialog"><i class="barres" aria-hidden="true"></i><span>Menu</span></button>
 </header>
-
-<main id="haut">
-<section class="hero" aria-labelledby="titre">
-  <svg class="sun" viewBox="-300 -300 600 600" aria-hidden="true" focusable="false">
-    <g class="sun-rays" stroke="#e8743b" stroke-width="14" stroke-linecap="round">
-      <path d="M0 -250V-210M0 250V210M-250 0H-210M250 0H210"/>
-      <path d="M177 -177l-28 28M-177 177l28 -28M177 177l-28 -28M-177 -177l28 28"/>
-      <path d="M96 -231l-15 36M-96 231l15 -36M96 231l-15 -36M-96 -231l15 36M231 -96l-36 15M-231 96l36 -15M231 96l-36 -15M-231 -96l36 15"/>
-    </g>
-    <circle r="190" fill="none" stroke="#e8743b" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".7"/>
-    <circle r="160" fill="#e8743b"/>
-    <circle r="124" fill="#ee8a4a"/>
-    <circle r="82" fill="#f4a65a"/>
-  </svg>
-
-  <div class="hero-text">
-    <p class="eyebrow rise" style="--i:0">Café-bar de village · Valmont</p>
-    <h1 id="titre" class="rise" style="--i:1">Café <br>Mistral</h1>
-    <p class="lead rise" style="--i:2">Terrasse sous les platanes, petits-déjeuners, plat du jour et apéro.</p>
-    <p class="status rise" style="--i:3" id="statut"><i aria-hidden="true"></i><span>Terrasse ouverte du mardi au dimanche</span></p>
-    <div class="actions rise" style="--i:4">
-      <a class="call" href="tel:+33465712031">Appeler le 04 65 71 20 31</a>
-      <a class="ghost" href="#carte">Voir la carte</a>
-    </div>
-    <button type="button" class="moment rise" style="--i:5" id="moment" aria-pressed="false"><span>Midi</span><span>Apéro</span></button>
-  </div>
-
-  <svg class="scene" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration : la terrasse du café sous les platanes, nappes et feuilles agitées par le mistral">
-    <defs>
-      <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8913a"/><stop offset="1" stop-color="#b9702a"/></linearGradient>
-      <g id="chaise">
-        <path d="M-17 -50v52M17 -50v52" stroke="#2f2a55" stroke-width="4" stroke-linecap="round" fill="none"/>
-        <path d="M-17 -50Q-17 -84 0 -84T17 -50" fill="none" stroke="#2f2a55" stroke-width="4" stroke-linecap="round"/>
-        <rect x="-21" y="-54" width="42" height="8" rx="4" fill="#4a5aa8"/>
-      </g>
-      <g id="table">
-        <ellipse cx="0" cy="0" rx="34" ry="6" fill="#2f2a55" opacity=".25"/>
-        <path d="M0 -34V-4M-18 -2Q0 -10 18 -2" stroke="#2f2a55" stroke-width="5" stroke-linecap="round" fill="none"/>
-        <g class="cloth">
-          <path d="M-52 -68Q-56 -44 -46 -28L-36 -36L-24 -26L-12 -36L0 -25L12 -36L24 -26L36 -36L46 -28Q56 -44 52 -68Z" fill="#f7ecd2"/>
-          <path d="M-52 -68Q-56 -44 -46 -28L-36 -36L-24 -26L-12 -36L0 -25L12 -36L24 -26L36 -36L46 -28Q56 -44 52 -68Z" fill="none" stroke="#4a5aa8" stroke-width="2.5" stroke-dasharray="7 6"/>
-          <ellipse cx="0" cy="-68" rx="52" ry="10" fill="#fffaf0"/>
-          <ellipse cx="0" cy="-68" rx="52" ry="10" fill="none" stroke="#4a5aa8" stroke-width="2.5"/>
-        </g>
-        <path d="M-30 -78h14l-2 12h-10z" fill="#c65a3a"/>
-        <path d="M14 -66v-24q-5-4 0-8h8q5 4 0 8v24z" fill="#8e9be0"/>
-      </g>
-      <path id="feuille" d="M0 0C4-9 12-12 20-8C24-4 24 4 20 8C12 12 4 9 0 0Z"/>
-    </defs>
-
-    <g class="lay" data-d="0.12">
-    <path d="M0 290C180 230 330 270 520 238S900 196 1100 244S1360 236 1440 220V460H0Z" fill="#8e9be0"/>
-    <path d="M0 330C220 280 380 320 600 290S1000 270 1200 306S1380 296 1440 290V460H0Z" fill="#6f7cc6"/>
-    </g>
-
-    <g class="lay" data-d="0.3">
-      <rect x="430" y="150" width="520" height="250" fill="#f3d9a4"/>
-      <path d="M412 156L470 100H910L968 156Z" fill="#c4582f"/>
-      <path d="M440 140H940M450 124H930M462 110H918" stroke="#a8461f" stroke-width="3" opacity=".6"/>
-      <rect x="430" y="150" width="520" height="12" fill="#e2bf84"/>
-      <g fill="#fffaf0" stroke="#2f2a55" stroke-width="3">
-        <rect x="462" y="208" width="74" height="84" rx="3"/>
-        <rect x="842" y="208" width="74" height="84" rx="3"/>
-        <path d="M660 400V246a31 31 0 0 1 62 0V400z"/>
-      </g>
-      <g fill="#6f7cc6" stroke="#2f2a55" stroke-width="3">
-        <rect x="440" y="206" width="22" height="88"/><rect x="538" y="206" width="22" height="88"/>
-        <rect x="820" y="206" width="22" height="88"/><rect x="918" y="206" width="22" height="88"/>
-      </g>
-      <g stroke="#2f2a55" stroke-width="2"><path d="M499 208v84M462 250h74M879 208v84M842 250h74"/></g>
-      <path d="M452 304h476l22 30H430z" fill="#c4582f"/>
-      <path d="M452 304h31l-8 30h-45zM514 304h31l-4 30h-31zM576 304h31v30h-31zM638 304h31l4 30h-31zM700 304h31l8 30h-31zM762 304h31l12 30h-31zM824 304h31l16 30h-31zM886 304h31l22 30h-31z" fill="#f7ecd2"/>
-      <rect x="566" y="166" width="248" height="38" rx="6" fill="#2f2a55"/>
-      <text x="690" y="192" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="21" letter-spacing="4" fill="#f5c05a">CAFÉ MISTRAL</text>
-    </g>
-
-    <g class="lay" data-d="0.62">
-    <g class="arbre arbre-g">
-      <path d="M180 410C186 360 176 320 184 250L222 250C226 320 214 360 224 410Z" fill="#e8d6ac"/>
-      <path d="M190 330q10-6 8-18q10 10 4 24zM204 270q8 2 10 12q-10-2-10-12zM196 380q10-4 14 6q-10 4-14-6z" fill="#a78a5a" opacity=".75"/>
-      <g class="cime">
-        <circle cx="200" cy="170" r="96" fill="#5f7d3a"/><circle cx="120" cy="210" r="64" fill="#6f8f45"/><circle cx="290" cy="200" r="70" fill="#4f6e30"/><circle cx="210" cy="108" r="60" fill="#76964a"/><circle cx="140" cy="140" r="46" fill="#4f6e30"/><circle cx="268" cy="132" r="42" fill="#6f8f45"/>
-        <circle cx="170" cy="190" r="14" fill="#9db563" opacity=".7"/><circle cx="250" cy="170" r="10" fill="#9db563" opacity=".7"/><circle cx="130" cy="230" r="9" fill="#9db563" opacity=".7"/>
-      </g>
-    </g>
-    <g class="arbre arbre-d">
-      <path d="M1180 410C1186 360 1176 320 1184 240L1226 240C1232 320 1218 360 1230 410Z" fill="#e8d6ac"/>
-      <path d="M1190 320q10-6 8-18q10 10 4 24zM1208 262q8 2 10 12q-10-2-10-12zM1196 372q10-4 14 6q-10 4-14-6z" fill="#a78a5a" opacity=".75"/>
-      <g class="cime">
-        <circle cx="1206" cy="160" r="104" fill="#5f7d3a"/><circle cx="1120" cy="200" r="66" fill="#4f6e30"/><circle cx="1300" cy="196" r="72" fill="#6f8f45"/><circle cx="1210" cy="92" r="62" fill="#76964a"/><circle cx="1140" cy="130" r="48" fill="#6f8f45"/><circle cx="1290" cy="120" r="44" fill="#4f6e30"/>
-        <circle cx="1170" cy="180" r="14" fill="#9db563" opacity=".7"/><circle cx="1260" cy="160" r="10" fill="#9db563" opacity=".7"/>
-      </g>
-    </g>
-
-    </g>
-
-    <g class="lay guirlande" data-d="0.62">
-      <path d="M250 215Q700 330 1170 205" fill="none" stroke="#2f2a55" stroke-width="2.5"/>
-      <g class="ampoules"><circle cx="295" cy="233" r="6" style="--k:0"/><circle cx="340" cy="243" r="6" style="--k:1"/><circle cx="385" cy="251" r="6" style="--k:2"/><circle cx="431" cy="258" r="6" style="--k:3"/><circle cx="476" cy="265" r="6" style="--k:0"/><circle cx="522" cy="269" r="6" style="--k:1"/><circle cx="567" cy="273" r="6" style="--k:2"/><circle cx="613" cy="276" r="6" style="--k:3"/><circle cx="659" cy="277" r="6" style="--k:0"/><circle cx="705" cy="277" r="6" style="--k:1"/><circle cx="751" cy="276" r="6" style="--k:2"/><circle cx="797" cy="274" r="6" style="--k:3"/><circle cx="843" cy="270" r="6" style="--k:0"/><circle cx="890" cy="265" r="6" style="--k:1"/><circle cx="936" cy="259" r="6" style="--k:2"/><circle cx="983" cy="252" r="6" style="--k:3"/><circle cx="1029" cy="244" r="6" style="--k:0"/><circle cx="1076" cy="235" r="6" style="--k:1"/><circle cx="1123" cy="224" r="6" style="--k:2"/></g>
-    </g>
-
-    <g class="lay" data-d="1">
-    <rect x="-80" y="396" width="1600" height="64" fill="url(#sol)"/>
-    <path d="M-80 412h1600M-80 430h1600M-80 448h1600" stroke="#a8601f" stroke-width="2" opacity=".35"/>
-
-    <use href="#chaise" x="290" y="414"/>
-    <use href="#table" x="370" y="414"/>
-    <use href="#chaise" x="450" y="414"/>
-    <use href="#chaise" x="494" y="414"/>
-    <use href="#table" x="574" y="414"/>
-    <use href="#chaise" x="780" y="414"/>
-    <use href="#table" x="860" y="414"/>
-    <use href="#chaise" x="940" y="414"/>
-    <use href="#chaise" x="986" y="414"/>
-    <use href="#table" x="1066" y="414"/>
-    <use href="#chaise" x="1146" y="414"/>
-    <g transform="translate(700 452) scale(1.3)"><use href="#table"/></g>
-    </g>
-
-    <g fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" opacity=".85">
-      <path class="rafale" style="--d:0s" d="M1440 120C1250 100 1100 150 900 120S640 90 520 118c-30 8-34 36-8 34"/>
-      <path class="rafale" style="--d:1.6s" d="M1440 230C1300 214 1160 250 1000 226S760 206 700 228c-24 10-22 32 0 30"/>
-      <path class="rafale" style="--d:3.1s" d="M1440 330C1330 318 1220 346 1100 330S900 320 860 338c-18 8-14 26 4 24"/>
-    </g>
-
-    <g class="feuilles">
-      <use class="f" href="#feuille" fill="#c65a3a" style="--y:60px;--y2:300px;--t:9s;--d:0s"/>
-      <use class="f" href="#feuille" fill="#6f8f45" style="--y:140px;--y2:380px;--t:12s;--d:2s"/>
-      <use class="f" href="#feuille" fill="#e8a43a" style="--y:200px;--y2:360px;--t:10s;--d:4.5s"/>
-      <use class="f" href="#feuille" fill="#c65a3a" style="--y:90px;--y2:340px;--t:13s;--d:6s"/>
-      <use class="f" href="#feuille" fill="#4f6e30" style="--y:250px;--y2:400px;--t:8s;--d:1s"/>
-      <use class="f" href="#feuille" fill="#e8a43a" style="--y:30px;--y2:260px;--t:14s;--d:7.5s"/>
-    </g>
-  </svg>
-  <p class="vent" aria-hidden="true">Bougez la souris : le mistral se lève</p>
-</section>
-
-<section class="sec" id="presentation" aria-labelledby="t-pres">
-  <div class="wrap two">
-    <div class="reveal">
-      <p class="kicker">Le café</p>
-      <h2 id="t-pres">À l'ombre des platanes, quand le mistral souffle.</h2>
-    </div>
-    <div class="reveal">
-      <p class="big">Au Café Mistral, on pose le journal sur la nappe à carreaux, on commande un crème et on regarde la place de Valmont se réveiller.</p>
-      <p>Le matin, tartines et viennoiseries. À midi, un plat du jour cuisiné le matin même. Dès 17 h, l'apéro s'installe sous les arbres, avec une planche à partager et un verre de rosé bien frais.</p>
-    </div>
-  </div>
-  <ul class="wrap trio">
-    <li class="reveal"><span class="pic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 28h26v6a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8zM34 30h4a4 4 0 0 1 0 8h-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 22c0-4 4-4 4-8M24 22c0-4 4-4 4-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><h3>Petits-déjeuners</h3><p>Dès 7 h 30, café, jus pressé et tartines.</p></li>
-    <li class="reveal"><span class="pic" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="30" cy="26" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="26" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M6 8v14M10 8v14M14 8v14M6 22h8M10 22v18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Plat du jour</h3><p>Cuisine de saison, du mardi au samedi midi.</p></li>
-    <li class="reveal"><span class="pic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 8h28L24 28zM24 28v12M15 40h18M13 14h22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Apéro</h3><p>Rosé, pastis et planches, dès 17 h.</p></li>
-  </ul>
-</section>
-
-<section class="sec carte" id="carte" aria-labelledby="t-carte">
-  <div class="wrap">
-    <div class="reveal head">
-      <p class="kicker">La carte</p>
-      <h2 id="t-carte">Simple, de saison, à prix de village.</h2>
-    </div>
-    <div class="cols">
-      <article class="menu reveal">
-        <h3>Petit-déjeuner <small>7 h 30 – 11 h</small></h3>
-        <ul>
-          <li><span>Café crème ou noisette</span><i></i><b>2,60 €</b></li>
-          <li><span>Chocolat chaud maison</span><i></i><b>3,50 €</b></li>
-          <li><span>Tartine beurre et confiture</span><i></i><b>4,50 €</b></li>
-          <li><span>Croissant ou pain au chocolat</span><i></i><b>1,70 €</b></li>
-          <li class="best"><span>Formule Mistral : boisson chaude, jus pressé, viennoiserie</span><i></i><b>9,90 €</b></li>
-        </ul>
-      </article>
-      <article class="menu reveal plat">
-        <p class="ardoise" id="ardoise" hidden><small>Aujourd'hui</small><span></span></p>
-        <h3>Plat du jour <small>12 h – 14 h 30</small></h3>
-        <p class="plat-prix"><b>14,50 €</b><span>plat + dessert ou café</span></p>
-        <ul>
-          <li data-j="2"><span>Mardi · Daube provençale, polenta</span></li>
-          <li data-j="3"><span>Mercredi · Tian de légumes, œuf mollet</span></li>
-          <li data-j="4"><span>Jeudi · Pissaladière et salade</span></li>
-          <li data-j="5"><span>Vendredi · Poisson du marché, riz de Camargue</span></li>
-          <li data-j="6"><span>Samedi · Poulet rôti aux herbes, pommes sautées</span></li>
-        </ul>
-      </article>
-      <article class="menu reveal">
-        <h3>Apéro <small>dès 17 h</small></h3>
-        <ul>
-          <li><span>Pastis, 2 cl</span><i></i><b>3,80 €</b></li>
-          <li><span>Rosé de Provence, verre</span><i></i><b>4,00 €</b></li>
-          <li><span>Pression, demi</span><i></i><b>3,20 €</b></li>
-          <li><span>Tapenade et pain grillé</span><i></i><b>5,00 €</b></li>
-          <li class="best"><span>Planche à partager : charcuterie, fromages, olives</span><i></i><b>14,00 €</b></li>
-        </ul>
-      </article>
-    </div>
+<main id="contenu">
+<section class="hero" aria-label="Le café au fil de la journée">
+  <i class="soleil" aria-hidden="true"></i>
+  <div class="hero-photos"><img data-m="matin" src="photos/croissants.webp" alt="" width="1000" height="1000"><img data-m="midi" src="photos/plats.webp" alt="" width="1200" height="900"><img data-m="apero" src="photos/rose.webp" alt="" width="1000" height="1000"></div>
+  <div class="hero-texte">
+    <h1 class="sr">Café Mistral, café-restaurant à Valmont</h1>
+    <div class="moments" role="group" aria-label="Moment de la journée"><button type="button" data-moment="matin" aria-pressed="false">Le matin</button><button type="button" data-moment="midi" aria-pressed="false">À midi</button><button type="button" data-moment="apero" aria-pressed="false">À l'apéro</button></div>
+    <div class="moment" data-m="matin"><h2>Un crème, un croissant, et la place qui se réveille.</h2><ul><li><span>Café crème</span><b>2,60 €</b></li><li><span>Croissant pur beurre</span><b>1,70 €</b></li><li><span>Tartine, beurre, confiture</span><b>4,50 €</b></li><li><span>Formule du matin</span><b>9,90 €</b></li></ul></div><div class="moment" data-m="midi"><h2>Le plat du jour, cuisiné ce matin.</h2><ul><li><span>Plat du jour</span><b>14,50 €</b></li><li><span>Avec dessert ou café</span><b>17,50 €</b></li><li><span>Salade paysanne</span><b>13 €</b></li><li><span>Tarte du jour</span><b>6 €</b></li></ul></div><div class="moment" data-m="apero"><h2>Un verre, des olives, et tout le temps.</h2><ul><li><span>Verre de rouge du coin</span><b>4 €</b></li><li><span>Pastis</span><b>3,80 €</b></li><li><span>Tapenade, pain grillé</span><b>5 €</b></li><li><span>Planche à partager</span><b>14 €</b></li></ul></div>
+    <p class="actions"><a class="btn" href="#reserver">Réserver une table</a><a class="lien" href="carte.html">Toute la carte</a></p>
+    <p class="statut" data-statut></p>
   </div>
 </section>
-
-<section class="sec horaires" id="horaires" aria-labelledby="t-hor">
-  <div class="wrap two">
-    <div class="reveal">
-      <p class="kicker">Horaires</p>
-      <h2 id="t-hor">Ouvert tous les jours, sauf le lundi.</h2>
-      <p class="big">La terrasse ouvre dès que le soleil est là. Les jours de grand mistral, on garde les nappes bien accrochées.</p>
-    </div>
-    <table class="reveal">
-      <caption class="sr">Horaires d'ouverture</caption>
-      <tbody>
-        <tr data-j="1"><th scope="row">Lundi</th><td class="ferme">Fermé</td></tr>
-        <tr data-j="2 3 4"><th scope="row">Mardi – Jeudi</th><td>7 h 30 – 22 h</td></tr>
-        <tr data-j="5"><th scope="row">Vendredi</th><td>7 h 30 – 23 h</td></tr>
-        <tr data-j="6"><th scope="row">Samedi</th><td>8 h – 23 h</td></tr>
-        <tr data-j="0"><th scope="row">Dimanche</th><td>8 h – 15 h</td></tr>
-      </tbody>
-    </table>
-  </div>
+<section class="ardoise" id="ardoise" aria-labelledby="t-a">
+  <figure data-vient><img src="photos/poisson.webp" alt="Filet de poisson rôti sur un lit de verdure" width="1000" height="1250" loading="lazy"></figure>
+  <div data-vient><h2 id="t-a">Un plat par jour, pas deux</h2><p>Quand il n'y en a plus, il n'y en a plus. 14,50 €, servi de 12 h à 14 h 30.</p>
+  <ol><li data-jour="2"><b>Mardi</b><span>Daube provençale, polenta</span></li><li data-jour="3"><b>Mercredi</b><span>Tian de légumes, œuf mollet</span></li><li data-jour="4"><b>Jeudi</b><span>Pissaladière et salade</span></li><li data-jour="5"><b>Vendredi</b><span>Poisson du marché, verdure</span></li><li data-jour="6"><b>Samedi</b><span>Poulet rôti, pommes sautées</span></li><li data-jour="0"><b>Dimanche</b><span>Brunch jusqu'à 14 h</span></li></ol></div>
 </section>
-
-<section class="sec acces" id="acces" aria-labelledby="t-acces">
-  <div class="wrap two">
-    <svg class="plan reveal" viewBox="0 0 520 380" role="img" aria-label="Plan dessiné à la main : le café donne sur la place des Platanes, à Valmont">
-      <rect width="520" height="380" rx="22" fill="#f4a65a"/>
-      <g fill="none" stroke="#f7ecd2" stroke-width="22" stroke-linecap="round">
-        <path d="M-10 120L200 140L330 90L530 110"/><path d="M120 -10L150 160L130 390"/><path d="M360 -10L330 120L380 250L350 390"/><path d="M-10 290L250 270L530 300"/>
-      </g>
-      <rect x="196" y="150" width="140" height="104" rx="12" fill="#6f8f45"/>
-      <g fill="#4f6e30"><circle cx="226" cy="180" r="12"/><circle cx="270" cy="174" r="12"/><circle cx="312" cy="184" r="12"/><circle cx="240" cy="224" r="12"/><circle cx="296" cy="226" r="12"/></g>
-      <text x="266" y="208" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#f7ecd2" letter-spacing="1">PLACE DES PLATANES</text>
-      <g class="pin"><path d="M266 90c-14 0-24 10-24 22 0 16 24 36 24 36s24-20 24-36c0-12-10-22-24-22z" fill="#c4582f" stroke="#fffaf0" stroke-width="3"/><circle cx="266" cy="112" r="8" fill="#fffaf0"/></g>
-      <g fill="#2f2a55" font-family="Georgia, serif" font-size="12" font-weight="700"><text x="30" y="106">Rue du Marché</text><text x="370" y="326">Chemin des Lavandes</text></g>
-    </svg>
-    <div class="reveal">
-      <p class="kicker">Accès</p>
-      <h2 id="t-acces">Sur la place, face à la fontaine.</h2>
-      <address>
-        <strong>Café Mistral</strong><br>
-        12 place des Platanes<br>
-        Valmont
-      </address>
-      <ul class="infos">
-        <li>Parking gratuit à 50 m, place de la Fontaine.</li>
-        <li>Terrasse de plain-pied, accessible en fauteuil.</li>
-        <li>Chiens bienvenus, un bol d'eau les attend.</li>
-      </ul>
-    </div>
-  </div>
+<section class="terrasse" id="terrasse" aria-labelledby="t-t">
+  <picture><source media="(max-width:760px)" srcset="photos/terrasse-m.webp"><img src="photos/terrasse.webp" alt="La terrasse couverte, ses plantes et ses tables en bois" width="1600" height="1100" loading="lazy"></picture>
+  <div class="terrasse-texte"><h2 id="t-t">Quarante places à l'ombre</h2><p>Et si le mistral s'en mêle, la salle vous attend juste derrière.</p></div>
 </section>
-
-<section class="sec contact" id="contact" aria-labelledby="t-contact">
-  <div class="wrap center">
-    <div class="reveal">
-      <p class="kicker">Contact</p>
-      <h2 id="t-contact">Une table ? Un coup de fil suffit.</h2>
-      <p class="big">On répond de 7 h 30 jusqu'à la fermeture. Pas de formulaire, pas d'attente : on décroche.</p>
-      <a class="call call-xl" href="tel:+33465712031">04 65 71 20 31</a>
-    </div>
-  </div>
+<section class="reserver" id="reserver" aria-labelledby="t-r">
+  <div><h2 id="t-r">On vous garde une table&nbsp;?</h2><p>12 place des Platanes, à Valmont, face à la fontaine. Les chiens sont les bienvenus, un bol d'eau les attend.</p>
+  <dl class="horaires"><div data-jour="2 3 4"><dt>Mardi à jeudi</dt><dd>7 h 30 à 22 h</dd></div><div data-jour="5"><dt>Vendredi</dt><dd>7 h 30 à 23 h</dd></div><div data-jour="6"><dt>Samedi</dt><dd>8 h à 23 h</dd></div><div data-jour="0"><dt>Dimanche</dt><dd>8 h à 15 h</dd></div><div data-jour="1"><dt>Lundi</dt><dd>Fermé</dd></div></dl></div>
+  <form data-table novalidate>
+    <fieldset><legend>Combien serez-vous&nbsp;?</legend><div class="pastilles" data-combien><label><input type="radio" name="n" value="1"><span>1</span></label><label><input type="radio" name="n" value="2" checked><span>2</span></label><label><input type="radio" name="n" value="3"><span>3</span></label><label><input type="radio" name="n" value="4"><span>4</span></label><label><input type="radio" name="n" value="5"><span>5</span></label><label><input type="radio" name="n" value="6"><span>6</span></label><label><input type="radio" name="n" value="7"><span>7</span></label><label><input type="radio" name="n" value="8"><span>8</span></label></div></fieldset>
+    <div class="champs"><p><label for="jour">Quel jour&nbsp;?</label><select id="jour" data-jours></select></p><p><label for="heure">À quelle heure&nbsp;?</label><select id="heure" data-heures></select></p>
+    <p><label for="nom">Votre nom</label><input id="nom" autocomplete="name" data-regle="nom" data-erreur="Il nous faut un nom." aria-describedby="e-nom"><span class="erreur" id="e-nom"></span></p>
+    <p><label for="tel">Votre téléphone</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" data-regle="tel" data-erreur="Dix chiffres, comme 06 12 34 56 78." aria-describedby="e-tel"><span class="erreur" id="e-tel"></span></p></div>
+    <button class="btn">Réserver</button><p class="petit">Plus de huit&nbsp;? Appelez-nous au <a href="tel:0465712031">04 65 71 20 31</a>.</p>
+  </form>
 </section>
 </main>
-
-<footer class="foot">
-  <div class="wrap foot-in">
-    <p><strong>Commerce fictif, site d'exemple réalisé par Enzo.</strong> Valmont est une ville imaginaire, le numéro appartient à une plage réservée à la fiction.</p>
-    <a href="/projets">← Retour au portfolio d'Enzo</a>
+<footer class="pied">
+  <div class="pied-appel">
+    <h2>Un site comme <span class=nc>celui-ci</span> pour votre café&nbsp;?</h2>
+    <p>Ce site est un exemple. Le vôtre aura vos photos, vos prix et vos mots.</p>
+    <p class="pied-liens"><a class="btn" href="/contact">Demander un devis gratuit</a><a class="lien" href="/tarifs">Voir les tarifs</a></p>
   </div>
+  <div class="pied-bas"><p>Café Mistral, 12 place des Platanes, Valmont. <a href="tel:0465712031">04 65 71 20 31</a></p>
+  <p>Lieu, équipe et prix inventés. Le numéro est réservé à la fiction. Photos <a href="https://unsplash.com" rel="noopener">Unsplash</a>. <a href="/projets">Retour aux projets</a></p></div>
 </footer>
-
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-tete"><a class="logo" href="./">Café Mistral</a><button type="button" class="bouton-menu" data-ferme autofocus><i class="barres" aria-hidden="true"></i><span>Fermer</span></button></div>
+  <nav aria-label="Menu"><a href="carte.html" style="--i:0">La carte</a><a href="./#ardoise" style="--i:1">Plat du jour</a><a href="./#terrasse" style="--i:2">La terrasse</a><a href="./#reserver" style="--i:3">Réserver</a></nav>
+  <p class="menu-bas"><a href="tel:0465712031">04 65 71 20 31</a><span>12 place des Platanes, Valmont</span></p>
+</dialog>
+<dialog class="fenetre" id="merci" aria-labelledby="t-m"><h2 id="t-m">Table réservée</h2><p data-merci></p><p class="petit">Ceci est une démonstration : aucune réservation n'est envoyée.</p><p class="actions"><button type="button" class="btn" data-ferme>Fermer</button></p></dialog>
+<div class="barre-mobile"><a href="tel:0465712031"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Appeler</a><a class="btn" href="./#reserver">Réserver</a></div>
+<p class="sr" role="status" data-annonce></p>
 </body>
 </html>

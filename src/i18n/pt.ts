@@ -10,7 +10,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Trabalhos — Enzo, programador web",
-      description: "LEOS Export Consulting, NEXUS e catorze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour e Zia Fulmine.",
+      description: "LEOS Export Consulting, NEXUS e treze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage e Longjour.",
     },
     contact: {
       title: "Contacto e orçamento gratuito — Enzo, programador web",
@@ -90,7 +90,7 @@ const pt: Dict = {
     ringHint: "Arraste para explorar · clique para abrir",
     ringMockup: "Maquete",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e catorze demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e treze demos. Cada projeto está identificado pelo que é.",
     legendLabel: "Legenda das etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software próprio", "demo": "Demo · negócio fictício"},
     roleLabel: "O meu papel",
@@ -116,13 +116,13 @@ const pt: Dict = {
       },
       {
         type: "Site de apresentação · café-bar",
-        text: "Um café-bar de aldeia imaginário: ementa, horários e botão de chamada visíveis logo à abertura. Para visitar como faria um cliente.",
+        text: "Um café-bar de aldeia imaginário: a página muda com a hora, café de manhã, prato do dia ao almoço, aperitivo ao fim do dia. Carta completa e reserva de mesa na esplanada.",
         role: "Direção de arte e código",
         gain: "Menu, horários e botão de chamada visíveis logo à entrada.",
       },
       {
         type: "Site institucional · cabeleireiro",
-        text: "Um salão de cabeleireiro imaginário, com ambiente suave e elegante: preços claros, acesso simples e marcação online em três cliques.",
+        text: "Um salão de cabeleireiro imaginário: um grande eclipse na abertura, preços legíveis num relance e uma marcação em que a lua se enche a cada passo.",
         role: "Direção de arte e código",
         gain: "Serviço, dia, hora: a marcação faz-se em três cliques.",
       },
@@ -140,13 +140,13 @@ const pt: Dict = {
       },
       {
         type: "Site institucional · talho",
-        text: "Talho de aldeia: cortes da vitela desenhados a giz, cada peça explicada, e cabaz de fim de semana para montar online com talão e horário de levantamento.",
+        text: "Talho de aldeia: o balcão em fotografia, os cortes de vaca desenhados a giz com uma ideia de prato para cada peça, e encomenda online com talão e hora de levantamento.",
         role: "Direção de arte, ilustração, código",
         gain: "Os clientes escolhem a peça e reservam o cabaz sem telefonar.",
       },
       {
         type: "Site institucional · frutaria",
-        text: "Frutaria de bairro: frutas ilustradas que seguem o rato, calendário da época mês a mês, produtores ao quilómetro e cabazes da semana.",
+        text: "Frutaria de bairro: grandes fotografias de mercado, o que é da época mês a mês, os produtores com os quilómetros e uma loja que avisa quando um produto está fora de época.",
         role: "Ilustração, design, código",
         gain: "Vê-se o que é da época e reserva-se o cabaz em dois cliques.",
       },
@@ -164,19 +164,19 @@ const pt: Dict = {
       },
       {
         type: "Rádio local",
-        text: "Rádio associativa: som real gerado no navegador, um botão que se roda de estação em estação, equalizador animado e grelha do dia em direto.",
+        text: "Rádio associativa: som verdadeiro gerado no navegador, uma agulha que se desliza de estação em estação e uma página cujo céu passa da manhã à noite com a programação.",
         role: "Síntese de áudio, design, código",
         gain: "Ouve-se antes de ler, e sabe-se o que está a dar agora.",
       },
       {
         type: "Galeria · exposição",
-        text: "Exposição imaginária de dez quadros vermelhos do domínio público: paginação editorial e a parte de vermelho de cada obra medida píxel a píxel.",
+        text: "Uma exposição imaginária de dez quadros do domínio público: percorre-se a parede como num museu, vê-se à lupa, compara-se o tamanho real e escolhe-se a imagem do bilhete.",
         role: "Direção de arte, paginação, código",
         gain: "Uma exposição que dá vontade de reservar, com a fonte de cada imagem citada.",
       },
       {
         type: "Ginásio de escalada",
-        text: "Ginásio de escalada: um escalador sobe a parede enquanto se desce a página, altímetro ao vivo, uma parede cujas vias se acendem conforme o nível, preços e aulas claros.",
+        text: "Ginásio de escalada: uma corda desce a página de presa em presa, uma parede cujas vias se acendem ao toque, preços em grande e uma sessão experimental para reservar online.",
         role: "Ilustração animada, design, código",
         gain: "Em dez segundos sabe-se que via serve e quanto custa a primeira sessão.",
       },
@@ -191,12 +191,6 @@ const pt: Dict = {
         text: "Uma agência de viagens vista da janela do avião: um dia inteiro passa na abertura, e depois seis destinos em 3D real para sobrevoar livremente, com o rato ou com o dedo.",
         role: "Motor 3D, design, código",
         gain: "Visita-se o lugar antes de reservar, e o preço acompanha a cidade e o mês escolhidos.",
-      },
-      {
-        type: "Restaurante · encomendas · reservas",
-        text: "Pizzaria fictícia: uma pizza em 3D que se prepara ao percorrer a página, uma ementa personalizável, uma oficina para inventar a sua, encomendas para levar e escolha da mesa na planta.",
-        role: "Motor 3D, design, código",
-        gain: "O cliente encomenda e escolhe a mesa sozinho, sem comissão paga a uma plataforma.",
       },
     ],
   },

@@ -10,7 +10,7 @@ const en: Dict = {
   pages: {
     work: {
       title: "Work — Enzo, web developer",
-      description: "LEOS Export Consulting, NEXUS, and fourteen demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour and Zia Fulmine.",
+      description: "LEOS Export Consulting, NEXUS, and thirteen demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage and Longjour.",
     },
     contact: {
       title: "Contact and free quote — Enzo, web developer",
@@ -90,7 +90,7 @@ const en: Dict = {
     ringHint: "Drag to browse · click to open",
     ringMockup: "Mockup",
     filterAll: "All",
-    lead: "One real client, one in-house software and fourteen demos. Every project is labelled for what it is.",
+    lead: "One real client, one in-house software and thirteen demos. Every project is labelled for what it is.",
     legendLabel: "Label legend",
     kinds: {"client": "Real client", "soft": "In-house software", "demo": "Demo · fictional business"},
     roleLabel: "My role",
@@ -116,13 +116,13 @@ const en: Dict = {
       },
       {
         type: "Showcase website · café-bar",
-        text: "An imaginary village café-bar: menu, opening hours and a call button visible as soon as the page opens. Visit it the way a customer would.",
+        text: "An imaginary village café-bar: the page changes with the time of day, coffee in the morning, today's special at noon, drinks in the evening. Full menu and terrace table booking.",
         role: "Art direction and code",
         gain: "Menu, opening hours and call button visible right away.",
       },
       {
         type: "Showcase site · hair salon",
-        text: "An imaginary hair salon with a soft, elegant feel: clear prices, easy directions and online booking in three clicks.",
+        text: "An imaginary hair salon: a sweeping eclipse as the page opens, prices readable at a glance, and a booking where the moon fills up at every step.",
         role: "Art direction and code",
         gain: "Service, day, time: booking takes three clicks.",
       },
@@ -140,13 +140,13 @@ const en: Dict = {
       },
       {
         type: "Showcase site · butcher",
-        text: "Village butcher: a chalk-drawn beef cut chart with every cut explained, and a weekend box to build online with receipt and pickup slot.",
+        text: "Village butcher: the counter in photos, a chalk-drawn beef chart with a dish idea for every cut, and online ordering with a receipt and pickup time.",
         role: "Art direction, illustration, code",
         gain: "Customers pick their cut and book their box without calling.",
       },
       {
         type: "Showcase site · greengrocer",
-        text: "Neighbourhood greengrocer: illustrated fruit that follows the mouse, a month-by-month seasonal calendar, growers listed by distance and weekly baskets.",
+        text: "Neighbourhood greengrocer: large market photos, what's in season month by month, growers listed by distance, and a shop that tells you when something is out of season.",
         role: "Illustration, design, code",
         gain: "You see what's in season and book a basket in two clicks.",
       },
@@ -164,19 +164,19 @@ const en: Dict = {
       },
       {
         type: "Local radio",
-        text: "Community radio: real sound generated in the browser, a dial you turn from station to station, animated equaliser and a live daily schedule.",
+        text: "Community radio: real sound generated in the browser, a needle you slide from station to station, and a page whose sky goes from morning to night with the schedule.",
         role: "Audio synthesis, design, code",
         gain: "You listen before you read, and you know what's on right now.",
       },
       {
         type: "Gallery · exhibition",
-        text: "An imaginary show of ten public-domain red paintings: editorial layout, with each work's share of red measured pixel by pixel, live.",
+        text: "An imaginary show of ten public-domain paintings: you walk along the wall as in a museum, look through a magnifier, compare their true sizes and choose the picture on your ticket.",
         role: "Art direction, layout, code",
         gain: "An exhibition that makes you want to book, with every image source credited.",
       },
       {
         type: "Climbing gym",
-        text: "Climbing gym: a climber goes up the wall as you scroll down, live altimeter, a wall whose routes light up for your level, clear prices and lessons.",
+        text: "Climbing gym: a rope runs down the page from hold to hold, a wall whose routes light up when touched, prices in large type and a trial session to book online.",
         role: "Animated illustration, design, code",
         gain: "In ten seconds you know which route suits you and what the first session costs.",
       },
@@ -191,12 +191,6 @@ const en: Dict = {
         text: "A travel agency seen from the window seat: a whole day flies by as the page opens, then six destinations in real 3D you can fly over freely, by mouse or by touch.",
         role: "3D engine, design, code",
         gain: "You visit the place before booking, and the price follows the city and month you pick.",
-      },
-      {
-        type: "Restaurant · ordering · booking",
-        text: "Fictional pizzeria: a 3D pizza that makes itself as you scroll, a customisable menu, a workshop to invent your own, takeaway orders and a floor plan to pick your table.",
-        role: "3D engine, design, code",
-        gain: "Customers order and pick their own table, with no commission paid to a platform.",
       },
     ],
   },

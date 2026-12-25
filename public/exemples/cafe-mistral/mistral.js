@@ -1,104 +1,59 @@
 (() => {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const HOURS = { 0: [8, 15], 1: null, 2: [7.5, 22], 3: [7.5, 22], 4: [7.5, 22], 5: [7.5, 23], 6: [8, 23] };
-  const DAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-  const fmt = (h) => {
-    const m = Math.round((h % 1) * 60);
-    return `${Math.floor(h)} h${m ? ` ${String(m).padStart(2, "0")}` : ""}`;
+  const { $, $$, NOMS, MOIS, heure, auj, maintenant, plus, verifier, calme } = Base;
+  const hero = $(".hero");
+  if (!hero) return;
+  const ORDRE = ["matin", "midi", "apero"];
+  let avant = "";
+  const choisir = (m) => {
+    if (m === avant) return;
+    const sens = ORDRE.indexOf(m) >= ORDRE.indexOf(avant) ? 1 : -1;
+    $$("[data-moment]", hero).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.moment === m)));
+    $$(".moment", hero).forEach((d) => (d.hidden = d.dataset.m !== m));
+    $$(".hero-photos img", hero).forEach((i) => {
+      i.classList.toggle("dessous", i.dataset.m === avant);
+      i.classList.toggle("on", i.dataset.m === m);
+    });
+    document.body.dataset.temps = m;
+    $('meta[name="theme-color"]').content = { matin: "#ffd766", midi: "#ff8f5c", apero: "#43235f" }[m];
+    if (avant && !calme) {
+      $(`.hero-photos [data-m="${m}"]`).animate([{ clipPath: sens > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { duration: 800, easing: "cubic-bezier(0.2, 0.8, 0.1, 1)" });
+      $$(`.moment[data-m="${m}"] :is(h2, li)`).forEach((e, i) => e.animate([{ opacity: 0, transform: `translateX(${sens * 30}px)` }, { opacity: 1, transform: "none" }], { duration: 450, delay: i * 45, fill: "backwards", easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }));
+    }
+    avant = m;
   };
-
-  const now = new Date();
-  const day = now.getDay();
-  const hour = now.getHours() + now.getMinutes() / 60;
-
-  const st = document.getElementById("statut");
-  if (st) {
-    const today = HOURS[day];
-    let text;
-    let open = false;
-    if (today && hour >= today[0] && hour < today[1]) {
-      open = true;
-      text = `Ouvert maintenant · jusqu'à ${fmt(today[1])}`;
-    } else if (today && hour < today[0]) {
-      text = `Fermé · ouvre aujourd'hui à ${fmt(today[0])}`;
-    } else {
-      let d = (day + 1) % 7;
-      while (!HOURS[d]) d = (d + 1) % 7;
-      text = `Fermé · ouvre ${d === (day + 1) % 7 ? "demain" : DAYS[d]} à ${fmt(HOURS[d][0])}`;
-    }
-    st.dataset.open = open ? "1" : "0";
-    st.querySelector("span").textContent = text;
-  }
-
-  document.querySelectorAll("[data-j]").forEach((el) => {
-    if (el.dataset.j.split(" ").includes(String(day))) el.classList.add("today");
+  hero.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-moment]");
+    if (b) choisir(b.dataset.moment);
   });
-  const ard = document.getElementById("ardoise");
-  const plat = document.querySelector(`.plat li[data-j="${day}"] span`);
-  if (ard) {
-    ard.querySelector("span").textContent = plat ? plat.textContent.split(" · ")[1] : "Pas de plat du jour aujourd'hui, mais la planche est là.";
-    ard.hidden = false;
-  }
+  choisir(maintenant < 11 && maintenant > 4 ? "matin" : maintenant < 16 && maintenant > 4 ? "midi" : "apero");
 
-  const mo = document.getElementById("moment");
-  const setSoir = (on) => {
-    document.body.classList.toggle("soir", on);
-    if (mo) mo.setAttribute("aria-pressed", on ? "true" : "false");
-    document.querySelector('meta[name="theme-color"]').content = on ? "#2b2357" : "#f5c05a";
+  const H = JSON.parse(document.body.dataset.horaires);
+  const J = $("[data-jours]");
+  const T = $("[data-heures]");
+  const jours = [];
+  for (let k = 0; jours.length < 10; k++) {
+    const p = H[plus(k).getDay()][0];
+    if (p && (k || maintenant + 1 < p[1] - 1)) jours.push([plus(k), k]);
+  }
+  J.innerHTML = jours.map(([d, k], i) => `<option value="${i}">${k === 0 ? "Aujourd'hui, " : k === 1 ? "Demain, " : ""}${Base.dateDite(d)}</option>`).join("");
+  const heures = () => {
+    const [d, k] = jours[+J.value];
+    const [a, z] = H[d.getDay()][0];
+    const garde = T.value;
+    const l = [];
+    for (let h = Math.ceil(a * 2) / 2; h <= z - 1; h += 0.5) if (k || h > maintenant + 0.5) l.push(h);
+    T.innerHTML = l.map((h) => `<option value="${h}">${heure(h)}</option>`).join("");
+    T.value = l.includes(+garde) ? garde : l.includes(12.5) ? 12.5 : l[0];
   };
-  setSoir(hour >= 18 || hour < 7);
-  if (mo) mo.addEventListener("click", () => setSoir(!document.body.classList.contains("soir")));
-
-  if (reduced) return;
-
-  const hero = document.querySelector(".hero");
-  const sun = document.querySelector(".sun");
-  const layers = Array.from(document.querySelectorAll(".lay")).map((el) => ({ el, d: Number(el.dataset.d) }));
-  let px = 0, tx = 0, wind = 0, windT = 0, lastX = null, lastT = 0, sy = 0, vis = true, raf = 0;
-
-  addEventListener("pointermove", (e) => {
-    tx = (e.clientX / innerWidth) * 2 - 1;
-    const t = performance.now();
-    if (lastX !== null && e.pointerType === "mouse") {
-      const v = Math.abs(e.clientX - lastX) / Math.max(8, t - lastT);
-      windT = Math.min(1, windT + v * 0.18);
-    }
-    lastX = e.clientX;
-    lastT = t;
-  }, { passive: true });
-  addEventListener("scroll", () => {
-    sy = scrollY;
-    windT = Math.min(1, windT + 0.04);
-  }, { passive: true });
-  new IntersectionObserver(([en]) => {
-    vis = en.isIntersecting;
-    if (vis && !raf) raf = requestAnimationFrame(loop);
-  }).observe(hero);
-
-  const anims = () => document.getAnimations().filter((a) => {
-    const el = a.effect && a.effect.target;
-    return el && el.closest && el.closest(".scene") && !el.classList.contains("rise");
+  J.addEventListener("change", heures);
+  heures();
+  const f = $("[data-table]");
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!verifier(f)) return;
+    const n = +$("[name=n]:checked", f).value;
+    const [d] = jours[+J.value];
+    $("[data-merci]").textContent = `${$("#nom").value.trim()}, une table pour ${n === 1 ? "une personne" : n} vous attend ${d.getTime() === auj.getTime() ? "aujourd'hui" : `${Base.dateDite(d)}`} à ${heure(+T.value)}.`;
+    $("#merci").showModal();
   });
-  let list = [];
-  setTimeout(() => (list = anims()), 400);
-
-  let prev = performance.now();
-  function loop(t) {
-    const dt = Math.min(0.05, (t - prev) / 1000);
-    prev = t;
-    px += (tx - px) * Math.min(1, dt * 2.5);
-    windT *= Math.pow(0.35, dt);
-    wind += (windT - wind) * Math.min(1, dt * 3);
-    for (const { el, d } of layers) {
-      const x = -px * 26 * d;
-      const y = sy * (1 - d) * 0.22;
-      el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
-    }
-    if (sun) sun.style.translate = `${(-px * 14).toFixed(2)}px ${(sy * 0.35).toFixed(2)}px`;
-    const rate = 1 + wind * 2.6;
-    for (const a of list) a.playbackRate = rate;
-    hero.style.setProperty("--wind", wind.toFixed(3));
-    raf = vis ? requestAnimationFrame(loop) : 0;
-  }
-  raf = requestAnimationFrame(loop);
 })();

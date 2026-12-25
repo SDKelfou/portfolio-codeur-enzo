@@ -2,47 +2,42 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maison Ferrand · Boucherie-charcuterie à Valmont</title>
-<meta name="description" content="Maison Ferrand, boucherie-charcuterie de village : viandes d'éleveurs de la Drôme, colis du week-end à commander en ligne. Commerce fictif, site d'exemple.">
-<meta name="theme-color" content="#5c0b16">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maison Ferrand, boucherie à Valmont</title>
+<meta name="description" content="Boucherie Ferrand à Valmont : viandes élevées à moins de 40 km, conseils de cuisson et colis prêt le lendemain. Commerce fictif, site d'exemple.">
+<meta name="theme-color" content="#4a0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="photos/hero.webp" media="(min-width:761px)">
+<link rel="stylesheet" href="../commun/base.css">
 <link rel="stylesheet" href="style.css">
+<script src="../commun/base.js" defer></script>
 <script src="ferrand.js" defer></script>
+<script src="../commun/commande.js" defer></script>
 </head>
-<body>
-<p class="demo">Commerce fictif · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
-
-<header class="top">
-  <a class="logo" href="#haut">Maison <b>Ferrand</b></a>
-  <nav aria-label="Navigation">
-    <a href="#decoupe">La découpe</a>
-    <a href="#colis">Colis</a>
-    <a href="#horaires">Horaires</a>
-  </nav>
-  <a class="tel" href="tel:+33465714412">04 65 71 44 12</a>
+<body data-horaires="{&quot;0&quot;: [[8, 12.5]], &quot;1&quot;: [], &quot;2&quot;: [[7.5, 12.5], [15.5, 19]], &quot;3&quot;: [[7.5, 12.5], [15.5, 19]], &quot;4&quot;: [[7.5, 12.5], [15.5, 19]], &quot;5&quot;: [[7.5, 12.5], [15.5, 19]], &quot;6&quot;: [[7, 13]]}">
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="i-phone" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3.857c1.82 0 3.217.18 4.223.389 1.313.272 2.214 1.337 2.405 2.665.189 1.313.372 3.276.372 5.946s-.183 4.633-.372 5.947c-.19 1.327-1.092 2.393-2.405 2.665-1.005.207-2.403.388-4.223.388s-3.217-.18-4.223-.389c-1.313-.271-2.214-1.337-2.405-2.665C5.183 17.49 5 15.528 5 12.858s.183-4.633.372-5.946c.19-1.328 1.092-2.393 2.405-2.665 1.006-.208 2.403-.389 4.223-.389m0 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0-10c-.713 0-1.275.017-1.695.037C9.668 5.925 9 6.22 9 6.857s.668.932 1.305.963c.42.02.982.037 1.695.037s1.275-.016 1.695-.037C14.332 7.79 15 7.494 15 6.857s-.668-.932-1.305-.963c-.42-.02-.982-.037-1.695-.037" clip-rule="evenodd"></path></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.784 4c1.595 0 2.393 0 2.988.272a3 3 0 0 1 1.632 1.892c.182.628.065 1.417-.17 2.995q0 .01-.003.02c.512.11.905.286 1.226.568a3 3 0 0 1 .56.657c.6.958.385 2.297-.048 4.974-.323 1.997-.484 2.997-1.101 3.662q-.24.26-.537.457C16.577 20 15.564 20 13.54 20h-3.08c-2.023 0-3.036 0-3.792-.503a3 3 0 0 1-.536-.457c-.617-.665-.778-1.664-1.101-3.662-.433-2.677-.649-4.016-.047-4.974a3 3 0 0 1 .558-.657c.321-.282.714-.457 1.225-.566l-.003-.022c-.234-1.577-.351-2.367-.169-2.995a3 3 0 0 1 1.633-1.892C8.823 4 9.621 4 11.215 4zm-2.515 2c-1.058 0-1.587 0-1.886.339s-.232.864-.098 1.913l.097.77C8.97 9.001 9.656 9 10.46 9h3.08c.803 0 1.487.002 2.075.021l.098-.769c.134-1.05.2-1.574-.1-1.913C15.316 6 14.787 6 13.73 6z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18m-.018 4.017c-.517 0-.943.394-.995.898l-.005.102v2.984H8a1 1 0 1 0 0 2h2.982v2.98a1 1 0 1 0 2 0v-2.98h2.983l.101-.005a1.001 1.001 0 0 0 0-1.99L15.965 11h-2.983V8.017l-.005-.101a1 1 0 0 0-.995-.899" clip-rule="evenodd"></path></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18m-4 8a1 1 0 1 0 0 2h7.965l.101-.004a1.001 1.001 0 0 0 0-1.99L15.965 11z" clip-rule="evenodd"></path></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M14.876 10.29c2.406-.085 3.608-.127 4.233.586.626.713.433 1.87.047 4.187l-.321 1.923c-.4 2.395-.598 3.592-1.437 4.303S15.344 22 12.917 22h-1.835c-2.427 0-3.641 0-4.48-.71-.84-.712-1.039-1.91-1.438-4.304l-.32-1.924c-.386-2.315-.58-3.473.046-4.186.625-.713 1.828-.67 4.234-.587.934.033 1.917.054 2.876.054s1.942-.021 2.876-.054M8.5 12a1 1 0 0 0-1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0-1-1m3.5 0a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0v-6a1 1 0 0 0-1-1m3.5 0a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0v-6a1 1 0 0 0-1-1M12 2c1.275 0 2.271.276 2.97.854.722.597.978 1.388 1.022 2.083.024.376-.013.74-.073 1.063h2.73C19.395 6 20 6.605 20 7.35c0 .663-.48 1.224-1.138 1.297C17.547 8.795 15.151 9 12 9c-3.15 0-5.546-.205-6.862-.353A1.29 1.29 0 0 1 4 7.351C4 6.605 4.605 6 5.35 6h2.731a4.3 4.3 0 0 1-.073-1.063c.044-.695.3-1.486 1.021-2.083C9.73 2.276 10.725 2 12 2m0 2c-1.018 0-1.488.224-1.696.396-.186.153-.28.362-.3.667-.02.302.043.638.133.937h3.726c.09-.3.152-.635.133-.937-.02-.305-.114-.514-.3-.667C13.488 4.224 13.018 4 12 4"></path></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M18.953 3.992a2.05 2.05 0 0 1 1.496.447c.428.342.705.834.764 1.36a1.9 1.9 0 0 1-.451 1.45l-.5.585-8.991 10.519-.5.585c-.251.292-.614.474-1.003.511a1.5 1.5 0 0 1-.745-.118 1.4 1.4 0 0 1-.484-.27l-.258-.222-4.637-4.002-.258-.223a1.79 1.79 0 0 1-.639-1.362c0-.53.236-1.063.639-1.466s.936-.638 1.466-.637c.53-.001 1.015.234 1.362.637l.223.258 3.077 3.566 7.664-10.244.46-.615a1.9 1.9 0 0 1 1.315-.759"></path></symbol></svg>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<p class="demo">Commerce fictif, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+<header class="tete">
+  <a class="logo" href="./" aria-label="Maison Ferrand, accueil">Ferrand</a>
+  <nav aria-label="Navigation"><a href="commander.html">Nos viandes</a><a href="./#morceaux">Quel morceau&nbsp;?</a><a href="./#plats">Idées de plats</a><a href="./#venir">Venir</a></nav>
+  <a class="btn btn-tete" href="commander.html"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Mon colis <b data-nb hidden></b></a>
+  <button type="button" class="bouton-menu" data-ouvre="menu" aria-haspopup="dialog"><i class="barres" aria-hidden="true"></i><span>Menu</span></button>
 </header>
-
-<main id="haut">
-  <section class="hero" aria-labelledby="titre">
-    <p class="kick">Boucher-charcutier · Valmont</p>
-    <h1 id="titre" class="giant"><span data-stretch>BOU</span><span data-stretch>CHE</span><span data-stretch>RIE</span></h1>
-    <div class="hero-row">
-      <p class="lead">Des bêtes élevées à moins de 40 km, découpées ici, devant vous. Le reste, c'est du savoir-faire et un bon couteau.</p>
-      <div class="hero-cta">
-        <a class="btn btn-gold" href="#colis">Composer mon colis</a>
-        <a class="btn btn-line" href="#decoupe">Choisir un morceau</a>
-      </div>
-    </div>
-    <ul class="ticker" aria-label="Nos engagements">
-      <li>Éleveurs de la Drôme</li><li>Maturation 21 jours</li><li>Charcuterie maison</li><li>Commande la veille, prêt le lendemain</li>
-      <li aria-hidden="true">Éleveurs de la Drôme</li><li aria-hidden="true">Maturation 21 jours</li><li aria-hidden="true">Charcuterie maison</li><li aria-hidden="true">Commande la veille, prêt le lendemain</li>
-    </ul>
-  </section>
-
-  <section class="cut" id="decoupe" aria-labelledby="t-cut">
-    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+<main id="contenu">
+<section class="hero">
+  <picture><source media="(max-width:760px)" srcset="photos/hero-m.webp"><img src="photos/hero.webp" alt="Planche de viandes crues : saucisses, steaks et viande hachée sur un plateau en bois" width="1900" height="1200" fetchpriority="high"></picture>
+  <h1><span class="large" aria-hidden="true"><i style='--i:0'>B</i><i style='--i:1'>O</i><i style='--i:2'>U</i><i style='--i:3'>C</i><i style='--i:4'>H</i><i style='--i:5'>E</i><i style='--i:6'>R</i><i style='--i:7'>I</i><i style='--i:8'>E</i></span><span class="sr">Boucherie Ferrand. </span>Coupé devant vous, <br>élevé à moins de 40 km.</h1>
+  <div class="hero-bas"><p>Commandez avant 18 h, votre colis est prêt le lendemain matin.</p><p class="actions"><a class="btn" href="commander.html">Préparer mon colis</a><a class="lien" href="#morceaux">Je ne sais pas quoi prendre</a></p><p class="statut" data-statut></p></div>
+</section>
+<section class="etal" aria-labelledby="t-e">
+  <div class="etal-tete"><h2 id="t-e">À l'étal cette semaine</h2><a class="lien" href="commander.html">Voir toutes les viandes</a></div>
+  <ul><li data-vient><a href="commander.html#p-entrecote"><img src="photos/entrecote.webp" alt="" width="900" height="900" loading="lazy"><span><b>Entrecôte</b><small>Maturée 21 jours</small></span><strong>34 €/kg</strong></a></li><li data-vient><a href="commander.html#p-poulet"><img src="photos/poulet.webp" alt="" width="900" height="900" loading="lazy"><span><b>Poulet fermier</b><small>Élevé cent jours</small></span><strong>12 €/kg</strong></a></li><li data-vient><a href="commander.html#p-paleron"><img src="photos/paleron.webp" alt="" width="900" height="900" loading="lazy"><span><b>Paleron</b><small>Pour le bourguignon</small></span><strong>18 €/kg</strong></a></li><li data-vient><a href="commander.html#p-brochettes"><img src="photos/brochettes.webp" alt="" width="900" height="900" loading="lazy"><span><b>Brochettes</b><small>Marinées ce matin</small></span><strong>4,50 €</strong></a></li></ul>
+</section>
+<section class="morceaux" id="morceaux" aria-labelledby="t-cut">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
       <defs>
         <filter id="craie" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/>
@@ -57,20 +52,10 @@
         <clipPath id="vache"><path d="M60 110C70 92 96 88 112 96L140 92C200 70 300 66 400 70C470 72 530 76 572 92C590 98 598 112 596 130C596 170 590 200 572 222L566 340L540 342L536 262C520 270 500 274 490 272L486 340L462 342L458 262C400 262 300 264 230 262L222 340L198 342L192 262C182 262 170 262 160 258L156 340L132 342L128 250C118 240 110 225 104 205C96 190 90 180 80 176C66 176 50 178 40 172C28 166 24 150 30 138C36 126 48 118 60 110Z"/></clipPath>
       </defs>
     </svg>
-    <div class="wrap">
-      <div class="slate">
-        <div class="cut-grid">
-          <div class="cut-text">
-            <p class="chalk-kick">La découpe du jour</p>
-            <h2 id="t-cut" class="chalk-title">Quel morceau<br>pour quel plat ?</h2>
-            <p class="chalk-sub">Passez sur le bœuf : on vous dit comment le cuire.</p>
-            <div class="card" id="cut-card" aria-live="polite">
-              <p class="card-name">Entrecôte</p>
-              <p class="card-text">Persillée, goûteuse. Poêle très chaude, 2 minutes par face, repos 5 minutes.</p>
-              <p class="card-meta"><span>Cuisson : vive</span><b>34 €/kg</b></p>
-            </div>
-          </div>
-          <svg class="beef" viewBox="0 0 640 380" role="group" aria-label="Schéma des morceaux du bœuf, dessiné à la craie">
+  <div class="ardoise" data-ardoise>
+    <div><h2 id="t-cut">Quel morceau pour quel plat ?</h2>
+    <div class="fiche" data-fiche aria-live="polite"><p class="fiche-nom">Entrecôte</p><p class="fiche-texte">Persillée, goûteuse. Poêle très chaude, deux minutes par face, puis cinq minutes de repos.</p><p class="fiche-bas"><span>Cuisson vive</span><b>34 €/kg</b></p></div></div>
+    <div><svg class="beef" viewBox="0 0 640 380" role="group" aria-label="Schéma des morceaux du bœuf, dessiné à la craie">
             <g clip-path="url(#vache)">
               <g class="parts">
           <path data-cut="joue" tabindex="0" d="M10 150L108 160L118 220L10 220Z"/>
@@ -95,49 +80,35 @@
               <path d="M600 262L606 282M594 262L590 284M598 264L598 288" class="outline thin"/>
               <path class="seams" d="M108 160L178 172L262 176L342 172L424 170L506 176L560 250M184 70L178 172M264 66L262 176M344 66L342 172M424 70L424 170M512 76L506 176M178 172L190 266M262 176L262 270M424 170L430 272"/>
             </g>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="colis" id="colis" aria-labelledby="t-colis">
-    <div class="wrap">
-      <p class="kick">Colis du week-end</p>
-      <h2 id="t-colis">Commandez avant 18 h,<br>c'est prêt le lendemain.</h2>
-      <form class="box" id="box">
-        <ul class="items" id="items"></ul>
-        <aside class="ticket" aria-live="polite">
-          <p class="ticket-h">Votre ticket</p>
-          <ul id="ticket-lines"><li class="empty">Ajoutez un morceau pour commencer.</li></ul>
-          <p class="ticket-total"><span>Total estimé</span><b id="total">0,00 €</b></p>
-          <label class="pick">Retrait
-            <select id="day"></select>
-          </label>
-          <button type="submit" class="btn btn-gold" id="order" disabled>Réserver mon colis</button>
-          <p class="note" id="note" hidden>Démonstration : aucune commande n'est envoyée. Sur un vrai site, la boucherie reçoit le ticket par e-mail.</p>
-        </aside>
-      </form>
-    </div>
-  </section>
-
-  <section class="hours" id="horaires" aria-labelledby="t-h">
-    <div class="wrap hours-grid">
-      <h2 id="t-h">Horaires</h2>
-      <dl>
-        <div><dt>Mardi – Vendredi</dt><dd>7 h 30 – 12 h 30 · 15 h 30 – 19 h</dd></div>
-        <div><dt>Samedi</dt><dd>7 h – 13 h</dd></div>
-        <div><dt>Dimanche</dt><dd>8 h – 12 h 30</dd></div>
-        <div><dt>Lundi</dt><dd>Fermé</dd></div>
-      </dl>
-      <address>4 rue des Halles, Valmont<br><a href="tel:+33465714412">04 65 71 44 12</a></address>
-    </div>
-  </section>
+          </svg><p class="ardoise-aide">Touchez une partie du bœuf.</p></div>
+  </div>
+</section>
+<section class="plats" id="plats" aria-labelledby="t-pl">
+  <h2 id="t-pl">Dites-nous le plat, <br>on prépare le reste</h2>
+  <article data-vient><img src="photos/saignant.webp" alt="Pièce de bœuf saisie, rosée à cœur" width="1600" height="1000" loading="lazy"><div><h3>Ce soir, vite fait</h3><p>Deux entrecôtes, une poêle brûlante, dix minutes.</p><a class="btn" href="commander.html?plus=entrecote">Mettre dans mon colis</a></div></article>
+  <article data-vient><img src="photos/poele.webp" alt="Poulet rôti entier dans une poêle en fonte" width="900" height="1100" loading="lazy"><div><h3>Le poulet du dimanche</h3><p>Un fermier d'1,8 kg, une heure vingt au four, arrosé trois fois.</p><a class="btn" href="commander.html?plus=poulet">Mettre dans mon colis</a></div></article>
+  <article data-vient><img src="photos/grill.webp" alt="Pièces de bœuf grillées aux herbes, avec asperges et carottes" width="900" height="1100" loading="lazy"><div><h3>Six à table</h3><p>Côte de bœuf et brochettes. On vous écrit les temps de cuisson sur le papier.</p><a class="btn" href="commander.html?plus=cote,brochettes">Mettre dans mon colis</a></div></article>
+</section>
+<section class="venir" id="venir" aria-labelledby="t-v">
+  <div><h2 id="t-v">4 rue des Halles, Valmont</h2><p>À côté du marché. On vous garde une place devant pour charger.</p><p class="actions"><a class="btn" href="commander.html">Préparer mon colis</a><a class="lien" href="tel:0465714412">04 65 71 44 12</a></p></div>
+  <dl class="horaires"><div data-jour="2 3 4 5"><dt>Mardi à vendredi</dt><dd>7 h 30 à 12 h 30, 15 h 30 à 19 h</dd></div><div data-jour="6"><dt>Samedi</dt><dd>7 h à 13 h</dd></div><div data-jour="0"><dt>Dimanche</dt><dd>8 h à 12 h 30</dd></div><div data-jour="1"><dt>Lundi</dt><dd>Fermé</dd></div></dl>
+</section>
 </main>
-
-<footer class="foot">
-  <p><strong>Commerce fictif, site d'exemple réalisé par Enzo.</strong> Valmont est une ville imaginaire ; le numéro appartient à une plage réservée à la fiction.</p>
-  <a href="/projets">← Retour au portfolio</a>
+<footer class="pied">
+  <div class="pied-appel">
+    <h2>Un site comme <span class=nc>celui-ci</span> pour votre boutique&nbsp;?</h2>
+    <p>Ce site est un exemple. Le vôtre aura vos photos, vos prix et vos mots.</p>
+    <p class="pied-liens"><a class="btn" href="/contact">Demander un devis gratuit</a><a class="lien" href="/tarifs">Voir les tarifs</a></p>
+  </div>
+  <div class="pied-bas"><p>Maison Ferrand, 4 rue des Halles, Valmont. <a href="tel:0465714412">04 65 71 44 12</a></p>
+  <p>Lieu, équipe et prix inventés. Le numéro est réservé à la fiction. Photos <a href="https://unsplash.com" rel="noopener">Unsplash</a>. <a href="/projets">Retour aux projets</a></p></div>
 </footer>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-tete"><a class="logo" href="./">Ferrand</a><button type="button" class="bouton-menu" data-ferme autofocus><i class="barres" aria-hidden="true"></i><span>Fermer</span></button></div>
+  <nav aria-label="Menu"><a href="commander.html" style="--i:0">Nos viandes</a><a href="./#morceaux" style="--i:1">Quel morceau&nbsp;?</a><a href="./#plats" style="--i:2">Idées de plats</a><a href="./#venir" style="--i:3">Venir</a></nav>
+  <p class="menu-bas"><a href="tel:0465714412">04 65 71 44 12</a><span>4 rue des Halles, Valmont</span></p>
+</dialog>
+<div class="barre-mobile"><a href="tel:0465714412"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Appeler</a><a class="btn" href="commander.html">Mon colis <b data-nb hidden></b></a></div>
+<p class="sr" role="status" data-annonce></p>
 </body>
 </html>

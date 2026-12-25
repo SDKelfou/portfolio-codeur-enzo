@@ -2,87 +2,69 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grésil 94.6 · La radio locale qui grésille juste ce qu'il faut</title>
-<meta name="description" content="Grésil, radio locale associative de Valmont sur 94.6 FM. Tournez le bouton, écoutez trois ambiances. Radio imaginaire, site d'exemple.">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grésil 94.6, la radio de Valmont</title>
+<meta name="description" content="Grésil, radio locale associative de Valmont : écoute en direct, programme du jour, fréquences et messages au studio. Radio fictive, site d'exemple.">
+<meta name="theme-color" content="#ffc900">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="photos/casque.webp" media="(min-width:761px)">
+<link rel="stylesheet" href="../commun/base.css">
 <link rel="stylesheet" href="style.css">
+<script src="../commun/base.js" defer></script>
+<script src="gresil.js" defer></script>
 </head>
 <body>
-<p class="demo">Radio imaginaire · site d'exemple réalisé par <a href="/">enzo.dev</a></p>
-<header class="top">
-  <a class="logo" href="#haut">Grésil<span>94.6</span></a>
-  <p class="live"><i aria-hidden="true"></i><span id="onair">À l'antenne</span></p>
-  <nav aria-label="Sections"><a href="#grille">Grille</a><a href="#frequences">Fréquences</a><a href="#antenne">Passer à l'antenne</a></nav>
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="i-phone" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3.857c1.82 0 3.217.18 4.223.389 1.313.272 2.214 1.337 2.405 2.665.189 1.313.372 3.276.372 5.946s-.183 4.633-.372 5.947c-.19 1.327-1.092 2.393-2.405 2.665-1.005.207-2.403.388-4.223.388s-3.217-.18-4.223-.389c-1.313-.271-2.214-1.337-2.405-2.665C5.183 17.49 5 15.528 5 12.858s.183-4.633.372-5.946c.19-1.328 1.092-2.393 2.405-2.665 1.006-.208 2.403-.389 4.223-.389m0 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0-10c-.713 0-1.275.017-1.695.037C9.668 5.925 9 6.22 9 6.857s.668.932 1.305.963c.42.02.982.037 1.695.037s1.275-.016 1.695-.037C14.332 7.79 15 7.494 15 6.857s-.668-.932-1.305-.963c-.42-.02-.982-.037-1.695-.037" clip-rule="evenodd"></path></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M18.953 3.992a2.05 2.05 0 0 1 1.496.447c.428.342.705.834.764 1.36a1.9 1.9 0 0 1-.451 1.45l-.5.585-8.991 10.519-.5.585c-.251.292-.614.474-1.003.511a1.5 1.5 0 0 1-.745-.118 1.4 1.4 0 0 1-.484-.27l-.258-.222-4.637-4.002-.258-.223a1.79 1.79 0 0 1-.639-1.362c0-.53.236-1.063.639-1.466s.936-.638 1.466-.637c.53-.001 1.015.234 1.362.637l.223.258 3.077 3.566 7.664-10.244.46-.615a1.9 1.9 0 0 1 1.315-.759"></path></symbol></svg>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<p class="demo">Radio fictive, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+<header class="tete">
+  <a class="logo" href="./" aria-label="Grésil, accueil">Grésil</a>
+  <nav aria-label="Navigation"><a href="./">Écouter</a><a href="./#aujourdhui">Aujourd'hui</a><a href="semaine.html">La semaine</a><a href="./#capter">Où nous capter</a><a href="./#studio">Écrire au studio</a></nav>
+  <p class="antenne"><i aria-hidden="true"></i><span id="onair">À l'antenne</span></p>
+  <button type="button" class="bouton-menu" data-ouvre="menu" aria-haspopup="dialog"><i class="barres" aria-hidden="true"></i><span>Menu</span></button>
 </header>
-<main id="haut">
-  <section class="hero">
-    <h1 aria-label="Grésil"><span>GRÉSIL</span></h1>
-    <div class="meta"><p>Radio locale associative</p><p>Valmont et alentours</p><p>Depuis 1984</p><p id="clock">00:00</p></div>
-  </section>
-
-  <section class="tuner" aria-labelledby="t-tuner">
-    <div class="tuner-head">
-      <h2 id="t-tuner">Tournez le bouton.</h2>
-      <p>Trois ambiances sur la bande. Entre les deux, le grésil.</p>
-    </div>
-    <div class="deck">
-      <button class="play" id="play" type="button" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="lbl">Écouter</span></button>
-      <div class="readout"><b id="freq">94.6</b><span>MHz</span><p id="station">Grésil Matin</p></div>
-      <canvas id="eq" aria-hidden="true"></canvas>
-    </div>
-    <div class="band">
-      <div class="scale" id="scale" aria-hidden="true"></div>
-      <div class="needle" id="needle" aria-hidden="true"></div>
-      <input type="range" id="dial" min="88" max="108" step="0.1" value="94.6" aria-label="Fréquence, de 88 à 108 MHz">
-    </div>
-    <div class="presets" role="group" aria-label="Stations">
-      <button type="button" class="seek" data-seek="-1" aria-label="Station précédente">‹</button>
-      <button type="button" data-f="94.6"><b>94.6</b>Matin</button>
-      <button type="button" data-f="97.2"><b>97.2</b>Nuit</button>
-      <button type="button" data-f="101.8"><b>101.8</b>Club</button>
-      <button type="button" class="seek" data-seek="1" aria-label="Station suivante">›</button>
-    </div>
-    <p class="sound" id="sound">Toute la musique est composée en direct par votre navigateur, aucun fichier audio. Sur iPhone, montez le volume.</p>
-  </section>
-
-  <section class="grille" id="grille" aria-labelledby="t-grille">
-    <h2 id="t-grille">Aujourd'hui<br>sur l'antenne</h2>
-    <ol id="shows">
-      <li data-h="6"><time>06:00</time><b>Réveil Gravier</b><span>Infos locales, météo, trafic sur la départementale</span></li>
-      <li data-h="9"><time>09:00</time><b>Le Comptoir</b><span>Un invité, un café, une heure de discussion</span></li>
-      <li data-h="12"><time>12:00</time><b>Midi Pile</b><span>Les agendas de la semaine, les marchés, les assos</span></li>
-      <li data-h="14"><time>14:00</time><b>Sieste Sonore</b><span>Deux heures sans parole, que de la musique</span></li>
-      <li data-h="17"><time>17:00</time><b>Retour de Bus</b><span>Les lycéens prennent le micro</span></li>
-      <li data-h="20"><time>20:00</time><b>Grésil Nuit</b><span>Ambient, jazz, et les auditeurs qui appellent</span></li>
-      <li data-h="0"><time>00:00</time><b>Bruits de Fond</b><span>Musique en continu jusqu'au matin</span></li>
-    </ol>
-  </section>
-
-  <section class="freqs" id="frequences" aria-labelledby="t-freqs">
-    <h2 id="t-freqs">Où nous capter</h2>
-    <dl>
-      <div><dt>Valmont</dt><dd>94.6</dd></div>
-      <div><dt>Rochebrune</dt><dd>97.2</dd></div>
-      <div><dt>Plaine du Lauzon</dt><dd>101.8</dd></div>
-      <div><dt>Partout</dt><dd>DAB+</dd></div>
-    </dl>
-  </section>
-
-  <section class="antenne" id="antenne" aria-labelledby="t-antenne">
-    <h2 id="t-antenne">Passer<br>à l'antenne</h2>
-    <form class="form" id="form">
-      <label><span>Votre prénom</span><input name="prenom" autocomplete="given-name" required></label>
-      <label><span>Votre message pour le studio</span><textarea name="msg" rows="3" required></textarea></label>
-      <button type="submit">Envoyer au studio</button>
-      <p class="note" id="note" role="status"></p>
-    </form>
-    <p class="tel">Ou appelez le studio : <a href="tel:+33465719460">04 65 71 94 60</a></p>
-  </section>
+<main id="contenu">
+<section class="hero" aria-labelledby="t-h">
+  <div class="casque"><picture><source media="(max-width:760px)" srcset="photos/casque-m.webp"><img src="photos/casque.webp" alt="Un casque audio noir posé sur un fond jaune" width="1900" height="1200" fetchpriority="high"></picture></div>
+  <h1 id="t-h">La radio qui passe <br>juste au-dessus de chez vous</h1>
+  <div class="frequence"><b id="freq">94.6</b><button class="play" id="play" type="button" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="lbl">Écouter</span></button></div>
+  <p class="station" id="station">Grésil Matin</p>
+  <canvas id="eq" aria-hidden="true"></canvas>
+  <div class="band"><div class="scale" id="scale" aria-hidden="true"></div><div class="needle" id="needle" aria-hidden="true"></div><input type="range" id="dial" min="88" max="108" step="0.1" value="94.6" aria-label="Fréquence, de 88 à 108 MHz"></div>
+  <p class="aide" id="sound">Appuyez sur Écouter, puis faites glisser l'aiguille : il y a trois stations à trouver.</p>
+</section>
+<section class="journee" id="aujourdhui" aria-labelledby="t-j">
+  <h2 id="t-j">Une journée <br>sur l'antenne</h2>
+  <ol id="shows"><li data-h="6"><div class="disque"><img src="photos/radiok7.webp" alt="Un poste à cassettes au soleil" width="1200" height="900" loading="lazy"></div><div class="emission"><time>6 h</time><h3>Réveil Gravier</h3><p>Les infos locales, la météo, et l'état de la départementale.</p><p class="direct">En ce moment</p></div></li><li data-h="9"><div class="disque"><img src="photos/voix.webp" alt="Un micro de scène" width="1200" height="900" loading="lazy"></div><div class="emission"><time>9 h</time><h3>Le Comptoir</h3><p>Une personne d'ici, un café, une heure de discussion.</p><p class="direct">En ce moment</p></div></li><li data-h="12"><div class="disque"><img src="photos/poste.webp" alt="Quelqu'un allongé derrière un vieux poste de radio" width="1200" height="900" loading="lazy"></div><div class="emission"><time>12 h</time><h3>Midi Pile</h3><p>Les marchés, les associations, ce qui se passe ce week-end.</p><p class="direct">En ce moment</p></div></li><li data-h="14"><div class="disque"><img src="photos/platine.webp" alt="Le bras d'une platine sur un vinyle" width="1200" height="900" loading="lazy"></div><div class="emission"><time>14 h</time><h3>Sieste Sonore</h3><p>Deux heures sans un mot. Rien que des disques entiers.</p><p class="direct">En ce moment</p></div></li><li data-h="17"><div class="disque"><img src="photos/cassette.webp" alt="Une cassette dont la bande s'échappe" width="900" height="1100" loading="lazy"></div><div class="emission"><time>17 h</time><h3>Retour de Bus</h3><p>Les lycéens prennent le micro, et ne le rendent pas toujours.</p><p class="direct">En ce moment</p></div></li><li data-h="20"><div class="disque"><img src="photos/regie.webp" alt="Un animateur au casque, de dos dans la régie" width="900" height="1100" loading="lazy"></div><div class="emission"><time>20 h</time><h3>Grésil Nuit</h3><p>Du jazz, de l'ambient, et vos appels.</p><p class="direct">En ce moment</p></div></li><li data-h="0"><div class="disque"><img src="photos/studio.webp" alt="Le studio de nuit, ses guitares et sa console" width="1400" height="1000" loading="lazy"></div><div class="emission"><time>Minuit</time><h3>Bruits de Fond</h3><p>La musique tourne seule jusqu'au matin.</p><p class="direct">En ce moment</p></div></li></ol>
+  <p class="suite"><a class="lien" href="semaine.html">Voir toute la semaine</a></p>
+</section>
+<section class="capter" id="capter" aria-labelledby="t-c">
+  <h2 id="t-c">Où nous capter</h2>
+  <div class="presets" role="group" aria-label="Fréquences"><button type="button" data-f="94.6"><b>94.6</b><span>Valmont</span></button><button type="button" data-f="97.2"><b>97.2</b><span>Rochebrune</span></button><button type="button" data-f="101.8"><b>101.8</b><span>Plaine du Lauzon</span></button></div>
+  <p>Touchez une fréquence, l'aiguille s'y place. Partout ailleurs, nous sommes en DAB+.</p>
+</section>
+<section class="studio" id="studio" aria-labelledby="t-s">
+  <div><h2 id="t-s">Un mot pour le studio&nbsp;?</h2><p>Une dédicace, une info, un disque à passer. L'équipe lit tout, parfois à l'antenne.</p><p class="tel"><a href="tel:0465719460">04 65 71 94 60</a></p></div>
+  <form id="form" novalidate><div class="champs"><p><label for="prenom">Votre prénom</label><input id="prenom" autocomplete="given-name" data-regle="nom" data-erreur="On aime savoir à qui on parle." aria-describedby="e-p"><span class="erreur" id="e-p"></span></p><p><label for="msg">Votre message</label><textarea id="msg" rows="3" data-regle="nom" data-erreur="Il manque le message." aria-describedby="e-m"></textarea><span class="erreur" id="e-m"></span></p></div><button class="btn">Envoyer au studio</button><p id="note" role="status"></p></form>
+</section>
 </main>
-<footer class="foot"><p>Grésil est une radio imaginaire. Site d'exemple réalisé par Enzo.</p><a href="/projets">← Retour au portfolio</a></footer>
-<script src="gresil.js"></script>
+<footer class="pied">
+  <div class="pied-appel">
+    <h2>Un site comme <span class=nc>celui-ci</span> pour votre association&nbsp;?</h2>
+    <p>Ce site est un exemple. Le vôtre aura vos photos, vos prix et vos mots.</p>
+    <p class="pied-liens"><a class="btn" href="/contact">Demander un devis gratuit</a><a class="lien" href="/tarifs">Voir les tarifs</a></p>
+  </div>
+  <div class="pied-bas"><p>Grésil, Radio locale, Valmont et alentours. <a href="tel:0465719460">04 65 71 94 60</a></p>
+  <p>Lieu, équipe et prix inventés. Le numéro est réservé à la fiction. Photos <a href="https://unsplash.com" rel="noopener">Unsplash</a>. <a href="/projets">Retour aux projets</a></p></div>
+</footer>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-tete"><a class="logo" href="./">Grésil</a><button type="button" class="bouton-menu" data-ferme autofocus><i class="barres" aria-hidden="true"></i><span>Fermer</span></button></div>
+  <nav aria-label="Menu"><a href="./" style="--i:0">Écouter</a><a href="./#aujourdhui" style="--i:1">Aujourd'hui</a><a href="semaine.html" style="--i:2">La semaine</a><a href="./#capter" style="--i:3">Où nous capter</a><a href="./#studio" style="--i:4">Écrire au studio</a></nav>
+  <p class="menu-bas"><a href="tel:0465719460">04 65 71 94 60</a><span>Radio locale, Valmont et alentours</span></p>
+</dialog>
+<button type="button" class="mini" id="mini" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span data-mini>Écouter Grésil</span></button>
+<p class="sr" role="status" data-annonce></p>
 </body>
 </html>

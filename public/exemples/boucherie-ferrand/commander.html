@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Composer mon colis, Maison Ferrand</title>
+<meta name="description" content="Choisissez vos viandes, votre jour de retrait, et payez en boutique. Commerce fictif, site d'exemple.">
+<meta name="theme-color" content="#4a0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../commun/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../commun/base.js" defer></script>
+<script src="ferrand.js" defer></script>
+<script src="../commun/commande.js" defer></script>
+</head>
+<body data-horaires="{&quot;0&quot;: [[8, 12.5]], &quot;1&quot;: [], &quot;2&quot;: [[7.5, 12.5], [15.5, 19]], &quot;3&quot;: [[7.5, 12.5], [15.5, 19]], &quot;4&quot;: [[7.5, 12.5], [15.5, 19]], &quot;5&quot;: [[7.5, 12.5], [15.5, 19]], &quot;6&quot;: [[7, 13]]}">
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="i-phone" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3.857c1.82 0 3.217.18 4.223.389 1.313.272 2.214 1.337 2.405 2.665.189 1.313.372 3.276.372 5.946s-.183 4.633-.372 5.947c-.19 1.327-1.092 2.393-2.405 2.665-1.005.207-2.403.388-4.223.388s-3.217-.18-4.223-.389c-1.313-.271-2.214-1.337-2.405-2.665C5.183 17.49 5 15.528 5 12.858s.183-4.633.372-5.946c.19-1.328 1.092-2.393 2.405-2.665 1.006-.208 2.403-.389 4.223-.389m0 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0-10c-.713 0-1.275.017-1.695.037C9.668 5.925 9 6.22 9 6.857s.668.932 1.305.963c.42.02.982.037 1.695.037s1.275-.016 1.695-.037C14.332 7.79 15 7.494 15 6.857s-.668-.932-1.305-.963c-.42-.02-.982-.037-1.695-.037" clip-rule="evenodd"></path></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.784 4c1.595 0 2.393 0 2.988.272a3 3 0 0 1 1.632 1.892c.182.628.065 1.417-.17 2.995q0 .01-.003.02c.512.11.905.286 1.226.568a3 3 0 0 1 .56.657c.6.958.385 2.297-.048 4.974-.323 1.997-.484 2.997-1.101 3.662q-.24.26-.537.457C16.577 20 15.564 20 13.54 20h-3.08c-2.023 0-3.036 0-3.792-.503a3 3 0 0 1-.536-.457c-.617-.665-.778-1.664-1.101-3.662-.433-2.677-.649-4.016-.047-4.974a3 3 0 0 1 .558-.657c.321-.282.714-.457 1.225-.566l-.003-.022c-.234-1.577-.351-2.367-.169-2.995a3 3 0 0 1 1.633-1.892C8.823 4 9.621 4 11.215 4zm-2.515 2c-1.058 0-1.587 0-1.886.339s-.232.864-.098 1.913l.097.77C8.97 9.001 9.656 9 10.46 9h3.08c.803 0 1.487.002 2.075.021l.098-.769c.134-1.05.2-1.574-.1-1.913C15.316 6 14.787 6 13.73 6z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18m-.018 4.017c-.517 0-.943.394-.995.898l-.005.102v2.984H8a1 1 0 1 0 0 2h2.982v2.98a1 1 0 1 0 2 0v-2.98h2.983l.101-.005a1.001 1.001 0 0 0 0-1.99L15.965 11h-2.983V8.017l-.005-.101a1 1 0 0 0-.995-.899" clip-rule="evenodd"></path></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18m-4 8a1 1 0 1 0 0 2h7.965l.101-.004a1.001 1.001 0 0 0 0-1.99L15.965 11z" clip-rule="evenodd"></path></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M14.876 10.29c2.406-.085 3.608-.127 4.233.586.626.713.433 1.87.047 4.187l-.321 1.923c-.4 2.395-.598 3.592-1.437 4.303S15.344 22 12.917 22h-1.835c-2.427 0-3.641 0-4.48-.71-.84-.712-1.039-1.91-1.438-4.304l-.32-1.924c-.386-2.315-.58-3.473.046-4.186.625-.713 1.828-.67 4.234-.587.934.033 1.917.054 2.876.054s1.942-.021 2.876-.054M8.5 12a1 1 0 0 0-1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0-1-1m3.5 0a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0v-6a1 1 0 0 0-1-1m3.5 0a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0v-6a1 1 0 0 0-1-1M12 2c1.275 0 2.271.276 2.97.854.722.597.978 1.388 1.022 2.083.024.376-.013.74-.073 1.063h2.73C19.395 6 20 6.605 20 7.35c0 .663-.48 1.224-1.138 1.297C17.547 8.795 15.151 9 12 9c-3.15 0-5.546-.205-6.862-.353A1.29 1.29 0 0 1 4 7.351C4 6.605 4.605 6 5.35 6h2.731a4.3 4.3 0 0 1-.073-1.063c.044-.695.3-1.486 1.021-2.083C9.73 2.276 10.725 2 12 2m0 2c-1.018 0-1.488.224-1.696.396-.186.153-.28.362-.3.667-.02.302.043.638.133.937h3.726c.09-.3.152-.635.133-.937-.02-.305-.114-.514-.3-.667C13.488 4.224 13.018 4 12 4"></path></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M18.953 3.992a2.05 2.05 0 0 1 1.496.447c.428.342.705.834.764 1.36a1.9 1.9 0 0 1-.451 1.45l-.5.585-8.991 10.519-.5.585c-.251.292-.614.474-1.003.511a1.5 1.5 0 0 1-.745-.118 1.4 1.4 0 0 1-.484-.27l-.258-.222-4.637-4.002-.258-.223a1.79 1.79 0 0 1-.639-1.362c0-.53.236-1.063.639-1.466s.936-.638 1.466-.637c.53-.001 1.015.234 1.362.637l.223.258 3.077 3.566 7.664-10.244.46-.615a1.9 1.9 0 0 1 1.315-.759"></path></symbol></svg>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<p class="demo">Commerce fictif, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+<header class="tete">
+  <a class="logo" href="./" aria-label="Maison Ferrand, accueil">Ferrand</a>
+  <nav aria-label="Navigation"><a href="commander.html" aria-current=page>Nos viandes</a><a href="./#morceaux">Quel morceau&nbsp;?</a><a href="./#plats">Idées de plats</a><a href="./#venir">Venir</a></nav>
+  <a class="btn btn-tete" href="commander.html"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Mon colis <b data-nb hidden></b></a>
+  <button type="button" class="bouton-menu" data-ouvre="menu" aria-haspopup="dialog"><i class="barres" aria-hidden="true"></i><span>Menu</span></button>
+</header>
+<main id="contenu">
+<div class="commande"><div><h1>Composez votre colis</h1><p class="chapo">Ajoutez ce qui vous tente. Le poids exact est pesé devant vous, vous payez sur place.</p>
+  <div class="filtres" role="group" aria-label="Filtrer"><button type="button" data-filtre="" aria-pressed="true">Tout</button><button type="button" data-filtre="boeuf" aria-pressed="false">Bœuf</button><button type="button" data-filtre="volaille" aria-pressed="false">Volaille et porc</button><button type="button" data-filtre="pret" aria-pressed="false">Prêt à cuire</button></div>
+  <ul class="grille" data-grille></ul></div><form class="ticket" id="ticket" data-commande novalidate>
+    <h2>Votre colis</h2><ul data-lignes aria-live="polite"></ul>
+    <p class="ticket-total"><span>Total estimé</span><b data-total></b></p>
+    <div class="champs"><p><label for="jour">Je passe le prendre</label><select id="jour" data-retrait></select></p>
+    <p><label for="nom">Votre nom</label><input id="nom" autocomplete="name" data-regle="nom" data-erreur="Il nous faut un nom." aria-describedby="e-nom"><span class="erreur" id="e-nom"></span></p>
+    <p><label for="tel">Votre téléphone</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" data-regle="tel" data-erreur="Dix chiffres, comme 06 12 34 56 78." aria-describedby="e-tel"><span class="erreur" id="e-tel"></span></p></div>
+    <button class="btn" data-valider disabled>Réserver mon colis</button><p class="petit">Vous payez en boutique, après la pesée.</p>
+  </form></div>
+</main>
+<footer class="pied">
+  <div class="pied-appel">
+    <h2>Un site comme <span class=nc>celui-ci</span> pour votre boutique&nbsp;?</h2>
+    <p>Ce site est un exemple. Le vôtre aura vos photos, vos prix et vos mots.</p>
+    <p class="pied-liens"><a class="btn" href="/contact">Demander un devis gratuit</a><a class="lien" href="/tarifs">Voir les tarifs</a></p>
+  </div>
+  <div class="pied-bas"><p>Maison Ferrand, 4 rue des Halles, Valmont. <a href="tel:0465714412">04 65 71 44 12</a></p>
+  <p>Lieu, équipe et prix inventés. Le numéro est réservé à la fiction. Photos <a href="https://unsplash.com" rel="noopener">Unsplash</a>. <a href="/projets">Retour aux projets</a></p></div>
+</footer>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-tete"><a class="logo" href="./">Ferrand</a><button type="button" class="bouton-menu" data-ferme autofocus><i class="barres" aria-hidden="true"></i><span>Fermer</span></button></div>
+  <nav aria-label="Menu"><a href="commander.html" style="--i:0" aria-current=page>Nos viandes</a><a href="./#morceaux" style="--i:1">Quel morceau&nbsp;?</a><a href="./#plats" style="--i:2">Idées de plats</a><a href="./#venir" style="--i:3">Venir</a></nav>
+  <p class="menu-bas"><a href="tel:0465714412">04 65 71 44 12</a><span>4 rue des Halles, Valmont</span></p>
+</dialog>
+<dialog class="fenetre" id="merci" aria-labelledby="t-m"><h2 id="t-m">Colis réservé</h2><p data-merci></p><p class="petit">Ceci est une démonstration : aucune commande n'est envoyée.</p><p class="actions"><button type="button" class="btn" data-ferme>Fermer</button></p></dialog>
+<div class="barre-mobile"><a class="btn" href="#ticket">Voir mon colis, <span data-total></span></a></div>
+<p class="sr" role="status" data-annonce></p>
+</body>
+</html>

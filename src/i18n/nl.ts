@@ -10,7 +10,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Projecten — Enzo, webontwikkelaar",
-      description: "LEOS Export Consulting, NEXUS en veertien demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour en Zia Fulmine.",
+      description: "LEOS Export Consulting, NEXUS en dertien demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage en Longjour.",
     },
     contact: {
       title: "Contact en gratis offerte — Enzo, webontwikkelaar",
@@ -90,7 +90,7 @@ const nl: Dict = {
     ringHint: "Sleep om te bladeren · klik om te openen",
     ringMockup: "Ontwerp",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en veertien demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en dertien demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",
     kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
     roleLabel: "Mijn rol",
@@ -116,13 +116,13 @@ const nl: Dict = {
       },
       {
         type: "Showcasewebsite · café-bar",
-        text: "Een denkbeeldige dorpscafé-bar: menukaart, openingstijden en belknop direct zichtbaar. Te bezoeken zoals een klant dat zou doen.",
+        text: "Een verzonnen dorpscafé: de pagina verandert met het uur, 's ochtends koffie, 's middags de dagschotel, 's avonds een borrel. Volledige kaart en een tafel op het terras reserveren.",
         role: "Art direction en code",
         gain: "Kaart, openingstijden en belknop meteen zichtbaar.",
       },
       {
         type: "Website · kapsalon",
-        text: "Een verzonnen kapsalon met een zachte, elegante sfeer: duidelijke prijzen, makkelijke route en online boeken in drie klikken.",
+        text: "Een verzonnen kapsalon: een grote maansverduistering als opening, prijzen in één oogopslag en een afspraak waarbij de maan zich bij elke stap vult.",
         role: "Art direction en code",
         gain: "Behandeling, dag, tijd: de afspraak staat in drie klikken.",
       },
@@ -140,13 +140,13 @@ const nl: Dict = {
       },
       {
         type: "Website · slagerij",
-        text: "Dorpsslager: rundvleesdelen met krijt getekend, elk stuk uitgelegd, en een weekendpakket online samenstellen met bon en ophaalmoment.",
+        text: "Dorpsslager: de toonbank in foto's, de delen van het rund met krijt getekend en bij elk stuk een idee voor een gerecht, en online bestellen met bon en afhaaltijd.",
         role: "Art direction, illustratie, code",
         gain: "Klanten kiezen hun stuk en reserveren hun pakket zonder te bellen.",
       },
       {
         type: "Website · groenteboer",
-        text: "Groenteboer in de buurt: geïllustreerd fruit dat de muis volgt, seizoenskalender per maand, telers op kilometer en weekpakketten.",
+        text: "Groenteboer in de buurt: grote marktfoto's, wat er maand na maand in het seizoen is, telers op kilometers en een winkel die laat zien wanneer iets uit het seizoen is.",
         role: "Illustratie, ontwerp, code",
         gain: "Je ziet wat in het seizoen is en reserveert je pakket in twee klikken.",
       },
@@ -164,19 +164,19 @@ const nl: Dict = {
       },
       {
         type: "Lokale radio",
-        text: "Vrije radio: echt geluid gemaakt in de browser, een knop om van zender naar zender te draaien, bewegende equalizer en een dagprogramma dat de klok volgt.",
+        text: "Verenigingsradio: echt geluid uit de browser, een naald die je van zender naar zender schuift, en een pagina waarvan de lucht met het programma van ochtend naar nacht gaat.",
         role: "Audiosynthese, design, code",
         gain: "Je luistert voordat je leest, en weet wat er nu speelt.",
       },
       {
         type: "Galerie · tentoonstelling",
-        text: "Een denkbeeldige tentoonstelling van tien rode schilderijen uit het publiek domein: redactionele opmaak, en het aandeel rood van elk werk live per pixel gemeten.",
+        text: "Een verzonnen tentoonstelling met tien schilderijen uit het publieke domein: je loopt langs de muur zoals in een museum, kijkt door een loep, vergelijkt de ware grootte en kiest het beeld op je ticket.",
         role: "Art direction, opmaak, code",
         gain: "Een expositie die zin geeft om te boeken, met de bron van elk beeld vermeld.",
       },
       {
         type: "Klimhal",
-        text: "Klimhal: een klimmer gaat de wand op terwijl jij scrolt, live hoogtemeter, een wand waarvan de routes oplichten per niveau, duidelijke prijzen en lessen.",
+        text: "Klimhal: een touw loopt van greep naar greep over de pagina, een wand waarvan de routes oplichten als je ze aanraakt, prijzen in het groot en een proefles die je online boekt.",
         role: "Geanimeerde illustratie, design, code",
         gain: "In tien seconden weet je welke route bij je past en wat de eerste sessie kost.",
       },
@@ -191,12 +191,6 @@ const nl: Dict = {
         text: "Een reisbureau vanaf de raamplaats: bij het openen trekt een hele dag voorbij, daarna zes bestemmingen in echt 3D waar je vrij overheen vliegt, met de muis of je vinger.",
         role: "3D-engine, design, code",
         gain: "Je bezoekt de plek voor je boekt, en de prijs volgt de gekozen stad en maand.",
-      },
-      {
-        type: "Restaurant · bestellen · reserveren",
-        text: "Fictieve pizzeria: een 3D-pizza die ontstaat terwijl je scrolt, een aanpasbare kaart, een atelier om je eigen pizza te bedenken, afhaalbestellingen en een plattegrond om je tafel te kiezen.",
-        role: "3D-engine, design, code",
-        gain: "Gasten bestellen en kiezen zelf hun tafel, zonder commissie aan een platform.",
       },
     ],
   },

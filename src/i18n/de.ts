@@ -10,7 +10,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Referenzen — Enzo, Webentwickler",
-      description: "LEOS Export Consulting, NEXUS und vierzehn Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour und Zia Fulmine.",
+      description: "LEOS Export Consulting, NEXUS und dreizehn Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage und Longjour.",
     },
     contact: {
       title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
@@ -90,7 +90,7 @@ const de: Dict = {
     ringHint: "Ziehen zum Blättern · klicken zum Öffnen",
     ringMockup: "Entwurf",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und vierzehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und dreizehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     legendLabel: "Legende der Kennzeichnungen",
     kinds: {"client": "Echter Kunde", "soft": "Eigene Software", "demo": "Demo · fiktiver Betrieb"},
     roleLabel: "Meine Rolle",
@@ -116,13 +116,13 @@ const de: Dict = {
       },
       {
         type: "Präsentationsseite · Café-Bar",
-        text: "Eine erfundene Dorf-Café-Bar: Speisekarte, Öffnungszeiten und Anruf-Button sofort sichtbar. Zum Besuchen, wie es ein Kunde tun würde.",
+        text: "Eine erfundene Dorf-Café-Bar: Die Seite ändert sich mit der Uhrzeit, morgens Kaffee, mittags Tagesgericht, abends Aperitif. Vollständige Karte und Tischreservierung auf der Terrasse.",
         role: "Art Direction und Code",
         gain: "Karte, Öffnungszeiten und Anruf-Button sofort sichtbar.",
       },
       {
         type: "Website · Friseursalon",
-        text: "Ein erfundener Friseursalon mit sanfter, eleganter Atmosphäre: klare Preise, einfache Anfahrt und Online-Buchung in drei Klicks.",
+        text: "Ein erfundener Friseursalon: eine große Mondfinsternis zum Auftakt, Preise auf einen Blick und eine Buchung, bei der sich der Mond mit jedem Schritt füllt.",
         role: "Art Direction und Code",
         gain: "Leistung, Tag, Uhrzeit: der Termin ist in drei Klicks gebucht.",
       },
@@ -140,13 +140,13 @@ const de: Dict = {
       },
       {
         type: "Website · Metzgerei",
-        text: "Dorfmetzgerei: Rinderzuschnitt mit Kreide gezeichnet, jedes Stück erklärt, und ein Wochenendpaket online zusammenstellen, mit Bon und Abholzeit.",
+        text: "Dorfmetzgerei: die Theke in Fotos, der Rinderzuschnitt mit Kreide gezeichnet, zu jedem Stück eine Gerichtidee, und Online-Bestellung mit Bon und Abholzeit.",
         role: "Art Direction, Illustration, Code",
         gain: "Kunden wählen ihr Stück und reservieren ihr Paket ohne Anruf.",
       },
       {
         type: "Website · Obst und Gemüse",
-        text: "Gemüseladen im Viertel: illustriertes Obst, das der Maus folgt, Saisonkalender Monat für Monat, Erzeuger nach Kilometern und Wochenkörbe.",
+        text: "Gemüseladen im Viertel: große Marktfotos, was Monat für Monat Saison hat, Erzeuger nach Kilometern und ein Shop, der zeigt, wann ein Produkt keine Saison mehr hat.",
         role: "Illustration, Design, Code",
         gain: "Man sieht, was Saison hat, und reserviert seinen Korb mit zwei Klicks.",
       },
@@ -164,19 +164,19 @@ const de: Dict = {
       },
       {
         type: "Lokalradio",
-        text: "Freies Radio: echter Klang, im Browser erzeugt, ein Senderknopf zum Drehen, animierter Equalizer und ein Tagesprogramm, das der Uhrzeit folgt.",
+        text: "Freies Radio: echter Klang, im Browser erzeugt, eine Nadel, die man von Sender zu Sender zieht, und eine Seite, deren Himmel mit dem Programm vom Morgen in die Nacht wechselt.",
         role: "Audiosynthese, Design, Code",
         gain: "Man hört zu, bevor man liest, und weiß, was gerade läuft.",
       },
       {
         type: "Galerie · Ausstellung",
-        text: "Eine imaginäre Ausstellung mit zehn roten Gemälden aus der Gemeinfreiheit: editoriales Layout, und der Rotanteil jedes Werks wird live Pixel für Pixel gemessen.",
+        text: "Eine imaginäre Ausstellung mit zehn gemeinfreien Gemälden: Man geht die Wand entlang wie im Museum, schaut durch die Lupe, vergleicht die echten Größen und wählt das Bild für sein Ticket.",
         role: "Art Direction, Layout, Code",
         gain: "Eine Ausstellung, die Lust auf einen Besuch macht, mit Quellenangabe für jedes Bild.",
       },
       {
         type: "Kletterhalle",
-        text: "Kletterhalle: ein Kletterer steigt die Wand hinauf, während man scrollt, mit Live-Höhenmesser, eine Wand, deren Routen je nach Niveau aufleuchten, klare Preise und Kurse.",
+        text: "Kletterhalle: Ein Seil läuft von Griff zu Griff die Seite hinunter, eine Wand, deren Routen bei Berührung aufleuchten, Preise in großer Schrift und eine online buchbare Probestunde.",
         role: "Animierte Illustration, Design, Code",
         gain: "In zehn Sekunden weiß man, welche Route passt und was die erste Session kostet.",
       },
@@ -191,12 +191,6 @@ const de: Dict = {
         text: "Ein Reisebüro vom Fensterplatz aus: Beim Öffnen zieht ein ganzer Tag vorbei, danach sechs Reiseziele in echtem 3D, die man frei überfliegt, mit Maus oder Finger.",
         role: "3D-Engine, Design, Code",
         gain: "Man besucht den Ort vor der Buchung, und der Preis folgt der gewählten Stadt und dem Monat.",
-      },
-      {
-        type: "Restaurant · Bestellung · Reservierung",
-        text: "Fiktive Pizzeria: eine 3D-Pizza, die beim Scrollen entsteht, eine anpassbare Karte, eine Werkstatt für eigene Pizzen, Bestellung zum Abholen und Tischwahl auf dem Raumplan.",
-        role: "3D-Engine, Design, Code",
-        gain: "Gäste bestellen und wählen ihren Tisch selbst, ohne Provision an eine Plattform.",
       },
     ],
   },
