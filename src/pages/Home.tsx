@@ -1,6 +1,6 @@
 import Layout from "../components/Layout";
 import Hero from "../components/Hero";
-import { HomeProjects } from "../components/Projects";
+import Rail from "../components/Rail";
 import Method from "../components/Method";
 import Pricing from "../components/Pricing";
 import Outro from "../components/Outro";
@@ -13,8 +13,8 @@ export default function Home() {
   return (
     <Layout>
       <Hero />
-      <HomeProjects />
       <Method />
+      <Rail />
       <Pricing />
       <Outro />
     </Layout>

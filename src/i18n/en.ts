@@ -51,6 +51,87 @@ const en: Dict = {
     themeLight: "Light",
     themeDark: "Dark",
   },
+  viewer: {
+    close: "Close",
+    phone: "Phone view",
+    want: "I want mine",
+    like: "I'd like a website in the spirit of your example “{x}”.",
+    open: "Try it",
+  },
+  simple: {
+    title: "Getting a website is simple.",
+    sub: "You tell me about your business. I take care of the rest.",
+    before: "Your idea",
+    after: "Your website",
+    drag: "Drag me",
+    sk: [
+      "My café",
+      "dish of the day,",
+      "homemade",
+      "the prices",
+      "a nice photo",
+      "book"
+    ],
+    stepsT: "You, me, three steps.",
+    steps: [
+      [
+        "You tell me",
+        "Your trade, your wishes, a few photos."
+      ],
+      [
+        "I build",
+        "1 to 3 weeks. You look, we adjust."
+      ],
+      [
+        "You're online",
+        "Customers find you. I stay reachable."
+      ]
+    ],
+    chat: [
+      "Hello, I run a café. I need a website.",
+      "With pleasure. Do you have two or three photos?",
+      "Yes, I'll send them over!"
+    ],
+    notif: [
+      "New booking",
+      "2 people, tonight at 8 pm"
+    ],
+    workT: "Tap one, step inside.",
+    workS: "Imagined businesses, real websites.",
+    prev: "Previous",
+    next: "Next",
+    needT: "What should your website do?",
+    needs: [
+      "Present my business",
+      "Stand out",
+      "Sell or take bookings online"
+    ],
+    careQ: "I can handle the technical side too",
+    careS: "Web address, hosting, updates.",
+    startT: "Shall we start?",
+    startS: "Tap your trade.",
+    trades: [
+      "Restaurant, café",
+      "Hair, beauty",
+      "Shop",
+      "Craftsperson",
+      "Health, wellness",
+      "Other"
+    ],
+    q2: "What do you want your website to do?",
+    goals: [
+      "Help people find me",
+      "Show my work",
+      "Take bookings",
+      "Sell online",
+      "Replace my old website"
+    ],
+    q3: "Who do I reply to?",
+    optional: "optional",
+    back: "Back",
+    cont: "Continue",
+    seeIncl: "What's included"
+  },
   hero: {
     name: "Enzo",
     role: "Web developer",

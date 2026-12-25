@@ -51,6 +51,87 @@ const nl: Dict = {
     themeLight: "Licht",
     themeDark: "Donker",
   },
+  viewer: {
+    close: "Sluiten",
+    phone: "Telefoonweergave",
+    want: "Zo wil ik er een",
+    like: "Ik wil graag een website in de stijl van uw voorbeeld ‘{x}’.",
+    open: "Probeer het",
+  },
+  simple: {
+    title: "Een website hebben is simpel.",
+    sub: "U vertelt me over uw zaak. Ik doe de rest.",
+    before: "Uw idee",
+    after: "Uw website",
+    drag: "Sleep",
+    sk: [
+      "Mijn café",
+      "dagschotel,",
+      "huisgemaakt",
+      "de prijzen",
+      "een mooie foto",
+      "reserveren"
+    ],
+    stepsT: "U, ik, drie stappen.",
+    steps: [
+      [
+        "U vertelt",
+        "Uw vak, uw wensen, een paar foto's."
+      ],
+      [
+        "Ik bouw",
+        "1 tot 3 weken. U kijkt, we passen aan."
+      ],
+      [
+        "U staat online",
+        "Klanten vinden u. Ik blijf bereikbaar."
+      ]
+    ],
+    chat: [
+      "Hallo, ik heb een café en zoek een website.",
+      "Graag! Heeft u twee of drie foto's?",
+      "Ja, ik stuur ze op!"
+    ],
+    notif: [
+      "Nieuwe reservering",
+      "2 personen, vanavond om 20 uur"
+    ],
+    workT: "Tik en stap binnen.",
+    workS: "Bedachte zaken, echte websites.",
+    prev: "Vorige",
+    next: "Volgende",
+    needT: "Wat moet uw website doen?",
+    needs: [
+      "Mijn zaak tonen",
+      "Opvallen",
+      "Online verkopen of reserveren"
+    ],
+    careQ: "Ik regel ook de techniek",
+    careS: "Webadres, hosting, updates.",
+    startT: "Zullen we beginnen?",
+    startS: "Tik op uw vak.",
+    trades: [
+      "Restaurant, café",
+      "Kapper, beauty",
+      "Winkel",
+      "Vakman",
+      "Gezondheid, welzijn",
+      "Anders"
+    ],
+    q2: "Wat moet uw website voor u doen?",
+    goals: [
+      "Gevonden worden",
+      "Mijn werk tonen",
+      "Reserveringen aannemen",
+      "Online verkopen",
+      "Mijn oude website vervangen"
+    ],
+    q3: "Wie mag ik antwoorden?",
+    optional: "optioneel",
+    back: "Terug",
+    cont: "Verder",
+    seeIncl: "Wat is inbegrepen"
+  },
   hero: {
     name: "Enzo",
     role: "Webontwikkelaar",

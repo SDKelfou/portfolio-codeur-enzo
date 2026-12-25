@@ -183,3 +183,21 @@ export const PROJECTS: Project[] = [
     tech: ["HTML", "CSS", "JS"],
   },
 ];
+
+export const DEMOS = [
+  "cafe-mistral",
+  "atelier-lune",
+  "boucherie-ferrand",
+  "soleiade",
+  "tapage",
+  "longjour",
+  "escalade",
+  "oeuvres-rouges",
+  "calanque",
+  "montre-rose",
+  "radio",
+  "bullo",
+  "ecume",
+];
+
+export const bySlug = (slugs: string[]) => slugs.map((s) => PROJECTS.find((p) => p.slug === s)).filter((p): p is Project => !!p);

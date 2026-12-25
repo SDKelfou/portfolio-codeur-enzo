@@ -55,7 +55,7 @@ function jsonLd(lang, route, t) {
       ],
     });
   }
-  const faqPick = { "/tarifs": [3, 5, 4, 6, 7, 0, 2] }[route];
+  const faqPick = { "/tarifs": [3, 5, 4, 6, 7] }[route];
   if (faqPick) {
     blocks.push({
       "@context": "https://schema.org",

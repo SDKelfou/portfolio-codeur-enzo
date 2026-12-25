@@ -1,34 +1,19 @@
-import Lenis from "lenis";
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let lenis: Lenis | null = null;
-
-export function initSmoothScroll() {
-  if (lenis || typeof window === "undefined") return;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const coarse = window.matchMedia("(pointer: coarse)").matches;
-  if (reduced || coarse) return;
-  lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: { offset: -88 }, prevent: (node) => node.closest?.("[data-lenis-prevent]") != null });
-}
-
-export function lockScroll(locked: boolean) {
-  if (!lenis) return;
-  if (locked) lenis.stop();
-  else lenis.start();
+export function scrollToY(y: number) {
+  window.scrollTo({ top: y, behavior: calm() ? "auto" : "smooth" });
 }
 
 export function scrollToTop() {
-  if (lenis) lenis.scrollTo(0, { duration: 1.2 });
-  else window.scrollTo({ top: 0, behavior: "smooth" });
+  scrollToY(0);
 }
 
 export function scrollToEl(el: HTMLElement, smooth: boolean) {
-  if (lenis) lenis.scrollTo(el, { offset: -88, immediate: !smooth, force: true });
-  else el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  el.scrollIntoView({ behavior: smooth && !calm() ? "smooth" : "instant", block: "start" });
 }
 
 export function jumpToTop() {
-  if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
-  else window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 type Track = { el: HTMLElement; mode: "pin" | "pass" };

@@ -51,6 +51,87 @@ const de: Dict = {
     themeLight: "Hell",
     themeDark: "Dunkel",
   },
+  viewer: {
+    close: "Schließen",
+    phone: "Handy-Ansicht",
+    want: "So eine will ich",
+    like: "Ich möchte eine Website im Stil Ihres Beispiels „{x}“.",
+    open: "Ausprobieren",
+  },
+  simple: {
+    title: "Eine Website ist ganz einfach.",
+    sub: "Sie erzählen mir von Ihrem Betrieb. Ich kümmere mich um den Rest.",
+    before: "Ihre Idee",
+    after: "Ihre Website",
+    drag: "Ziehen",
+    sk: [
+      "Mein Café",
+      "Tagesgericht,",
+      "hausgemacht",
+      "die Preise",
+      "ein schönes Foto",
+      "reservieren"
+    ],
+    stepsT: "Sie, ich, drei Schritte.",
+    steps: [
+      [
+        "Sie erzählen",
+        "Ihr Beruf, Ihre Wünsche, ein paar Fotos."
+      ],
+      [
+        "Ich baue",
+        "1 bis 3 Wochen. Sie schauen, wir passen an."
+      ],
+      [
+        "Sie sind online",
+        "Kunden finden Sie. Ich bleibe erreichbar."
+      ]
+    ],
+    chat: [
+      "Guten Tag, ich habe ein Café und brauche eine Website.",
+      "Sehr gern. Haben Sie zwei oder drei Fotos?",
+      "Ja, ich schicke sie Ihnen!"
+    ],
+    notif: [
+      "Neue Reservierung",
+      "2 Personen, heute um 20 Uhr"
+    ],
+    workT: "Antippen und eintreten.",
+    workS: "Erfundene Betriebe, echte Websites.",
+    prev: "Zurück",
+    next: "Weiter",
+    needT: "Was soll Ihre Website können?",
+    needs: [
+      "Meinen Betrieb zeigen",
+      "Herausstechen",
+      "Online verkaufen oder reservieren"
+    ],
+    careQ: "Ich übernehme auch die Technik",
+    careS: "Webadresse, Hosting, Updates.",
+    startT: "Fangen wir an?",
+    startS: "Tippen Sie auf Ihren Beruf.",
+    trades: [
+      "Restaurant, Café",
+      "Friseur, Kosmetik",
+      "Geschäft",
+      "Handwerk",
+      "Gesundheit, Wellness",
+      "Anderes"
+    ],
+    q2: "Was soll Ihre Website für Sie tun?",
+    goals: [
+      "Gefunden werden",
+      "Meine Arbeit zeigen",
+      "Reservierungen annehmen",
+      "Online verkaufen",
+      "Meine alte Website ersetzen"
+    ],
+    q3: "Wem antworte ich?",
+    optional: "optional",
+    back: "Zurück",
+    cont: "Weiter",
+    seeIncl: "Was enthalten ist"
+  },
   hero: {
     name: "Enzo",
     role: "Webentwickler",

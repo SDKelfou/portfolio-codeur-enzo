@@ -1,27 +1,7 @@
-import { ArrowRight } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
-import { PROJECTS } from "../lib/projects";
+import { DEMOS, bySlug } from "../lib/projects";
+import { openDemo } from "../lib/viewer";
 import type { Project } from "../lib/projects";
-import TLink from "./TLink";
-
-const HOME = ["leos-export", "atelier-lune", "boucherie-ferrand", "tapage"];
-const DEMOS = [
-  "cafe-mistral",
-  "atelier-lune",
-  "boucherie-ferrand",
-  "soleiade",
-  "tapage",
-  "longjour",
-  "escalade",
-  "oeuvres-rouges",
-  "calanque",
-  "montre-rose",
-  "radio",
-  "bullo",
-  "ecume",
-];
-
-const bySlug = (slugs: string[]) => slugs.map((s) => PROJECTS.find((p) => p.slug === s)).filter((p): p is Project => !!p);
 
 function Card({ p, big = false, tag = false }: { p: Project; big?: boolean; tag?: boolean }) {
   const { t } = useI18n();
@@ -30,7 +10,7 @@ function Card({ p, big = false, tag = false }: { p: Project; big?: boolean; tag?
   const kind = p.example ? w.example : p.slug === "nexus" ? w.kinds.soft : `${w.kinds.client}, ${w.inProgress.toLowerCase()}`;
   return (
     <li>
-      <a href={p.href} {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="card">
+      <a href={p.href} {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="card" data-reveal="rise" onClick={p.example ? (e) => openDemo(e, p.slug) : undefined}>
         <span className="card-shot">
           <img
             src={p.image.replace("-hd.webp", ".webp")}
@@ -42,35 +22,12 @@ function Card({ p, big = false, tag = false }: { p: Project; big?: boolean; tag?
             loading="lazy"
             decoding="async"
           />
+          <img className="card-tel" src={p.mobile} alt="" width={300} height={650} loading="lazy" decoding="async" />
         </span>
         <span className="card-name">{p.name}</span>
         <span className="card-type">{tag ? kind : type.replace(/^[^·]*· /, "").replace(/^./, (c) => c.toUpperCase())}</span>
       </a>
     </li>
-  );
-}
-
-export function HomeProjects() {
-  const { t } = useI18n();
-  return (
-    <section id="realisations" className="tone-base sec" aria-labelledby="work-heading">
-      <div className="wrap">
-        <div className="sec-row">
-          <h2 id="work-heading" className="display sec-title">
-            {t.work.title}
-          </h2>
-          <TLink href="/projets" className="more">
-            {t.work.all}
-            <ArrowRight size={18} aria-hidden="true" />
-          </TLink>
-        </div>
-        <ul className="cards cards-2">
-          {bySlug(HOME).map((p) => (
-            <Card key={p.slug} p={p} big tag />
-          ))}
-        </ul>
-      </div>
-    </section>
   );
 }
 

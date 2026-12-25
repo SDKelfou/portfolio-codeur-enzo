@@ -3,6 +3,7 @@ import { Route, Router, Switch, useLocation } from "wouter";
 import { ConsentProvider } from "./lib/consent";
 import { I18nProvider, langBase, splitPath } from "./i18n";
 import { armReveals } from "./lib/reveal";
+import DemoViewer from "./components/DemoViewer";
 import CookieBanner from "./components/CookieBanner";
 import Home from "./pages/Home";
 import Catalogue from "./pages/Catalogue";
@@ -37,6 +38,7 @@ function Shell({ ssrPath }: { ssrPath?: string }) {
       <ConsentProvider>
         <Router base={base} ssrPath={ssrPath}>
           <Routes />
+          <DemoViewer />
         </Router>
         <CookieBanner />
       </ConsentProvider>

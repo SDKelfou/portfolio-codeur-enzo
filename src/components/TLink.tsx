@@ -32,7 +32,9 @@ export default function TLink({ href, onClick, ...rest }: Props) {
         const el = hash ? document.getElementById(hash) : null;
         if (el) scrollToEl(el, false);
         else jumpToTop();
-      }
+      },
+      location,
+      path || "/"
     );
   };
 

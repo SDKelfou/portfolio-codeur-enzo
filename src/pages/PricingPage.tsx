@@ -1,6 +1,5 @@
 import Layout from "../components/Layout";
-import PageHero from "../components/PageHero";
-import Offers from "../components/Offers";
+import Pricing from "../components/Pricing";
 import Faq from "../components/Faq";
 import Outro from "../components/Outro";
 import { useI18n } from "../i18n";
@@ -12,8 +11,7 @@ export default function PricingPage() {
   usePageMeta(t.pages.pricing.title, t.pages.pricing.description);
   return (
     <Layout>
-      <PageHero title={t.offers.title} lead={t.offers.intro} />
-      <Offers />
+      <Pricing page />
       <Faq pick={PRICING_FAQ} />
       <Outro />
     </Layout>

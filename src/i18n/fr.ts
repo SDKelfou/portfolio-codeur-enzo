@@ -49,6 +49,87 @@ const fr = {
     themeLight: "Clair",
     themeDark: "Sombre",
   },
+  viewer: {
+    close: "Fermer",
+    phone: "Vue téléphone",
+    want: "Je veux le mien",
+    like: "Je veux un site dans l'esprit de votre exemple « {x} ».",
+    open: "Essayer",
+  },
+  simple: {
+    title: "Avoir un site, c'est simple.",
+    sub: "Vous me parlez de votre commerce. Je m'occupe du reste.",
+    before: "Votre idée",
+    after: "Votre site",
+    drag: "Faites glisser",
+    sk: [
+      "Mon café",
+      "plat du jour,",
+      "fait maison",
+      "les prix",
+      "une belle photo",
+      "réserver"
+    ],
+    stepsT: "Vous, moi, trois étapes.",
+    steps: [
+      [
+        "Vous me parlez",
+        "Votre métier, vos envies, quelques photos."
+      ],
+      [
+        "Je crée",
+        "1 à 3 semaines. Vous regardez, on ajuste."
+      ],
+      [
+        "C'est en ligne",
+        "Vos clients vous trouvent. Je reste joignable."
+      ]
+    ],
+    chat: [
+      "Bonjour, j'ai un café. Il me faudrait un site.",
+      "Avec plaisir. Vous avez deux ou trois photos ?",
+      "Oui, je vous les envoie !"
+    ],
+    notif: [
+      "Nouvelle réservation",
+      "2 personnes, ce soir à 20 h"
+    ],
+    workT: "Touchez, ça se visite.",
+    workS: "Des commerces imaginés, de vrais sites.",
+    prev: "Précédent",
+    next: "Suivant",
+    needT: "Que doit faire votre site ?",
+    needs: [
+      "Présenter mon commerce",
+      "Sortir du lot",
+      "Vendre ou réserver en ligne"
+    ],
+    careQ: "Je m'occupe aussi de la technique",
+    careS: "Adresse du site, hébergement, mises à jour.",
+    startT: "On commence ?",
+    startS: "Touchez votre métier.",
+    trades: [
+      "Restaurant, café",
+      "Coiffure, beauté",
+      "Boutique",
+      "Artisan",
+      "Santé, bien-être",
+      "Autre"
+    ],
+    q2: "Que voulez-vous que votre site fasse ?",
+    goals: [
+      "Me faire trouver",
+      "Montrer mon travail",
+      "Prendre des réservations",
+      "Vendre en ligne",
+      "Remplacer mon ancien site"
+    ],
+    q3: "À qui je réponds ?",
+    optional: "facultatif",
+    back: "Retour",
+    cont: "Continuer",
+    seeIncl: "Ce qui est compris"
+  },
   hero: {
     name: "Enzo",
     role: "Développeur web",

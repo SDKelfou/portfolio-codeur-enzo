@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { currentTheme } from "../lib/theme";
 import type { Theme } from "../lib/theme";
-import { toggleTheme, preloadFracture } from "../lib/fracture";
+import { toggleTheme } from "../lib/fracture";
 
 export default function ThemeSwitch({ className = "" }: { className?: string }) {
   const { t } = useI18n();
@@ -11,9 +11,6 @@ export default function ThemeSwitch({ className = "" }: { className?: string }) 
 
   useEffect(() => {
     setTheme(currentTheme());
-    const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
-    if (ric) ric(preloadFracture);
-    else window.setTimeout(preloadFracture, 2000);
     const sync = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
     window.addEventListener("enzo:theme", sync);
     return () => window.removeEventListener("enzo:theme", sync);

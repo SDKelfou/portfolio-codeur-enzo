@@ -3,62 +3,38 @@ import { flushSync } from "react-dom";
 type VT = { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void };
 let current: VT | null = null;
 
-const DURATION = 820;
+const ORDER = ["/", "/projets", "/tarifs", "/contact"];
+const rank = (p: string) => ORDER.indexOf(p.split("#")[0] || "/");
 
-function waveFrames() {
-  const steps = 30;
-  const points = 28;
-  const phase0 = Math.random() * Math.PI * 2;
-  const frames: Keyframe[] = [];
-  for (let f = 0; f <= steps; f++) {
-    const p = f / steps;
-    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    const base = 114 - e * 132;
-    const amp = 2 + 9 * Math.sin(Math.PI * Math.min(1, e * 1.1));
-    const phase = phase0 + e * Math.PI * 3;
-    const edge: string[] = [];
-    for (let k = points; k >= 0; k--) {
-      const y = (k / points) * 100;
-      const x = base + amp * Math.sin((y / 100) * Math.PI * 2.4 + phase) + amp * 0.35 * Math.sin((y / 100) * Math.PI * 6.2 - phase * 1.7);
-      edge.push(`${x.toFixed(2)}% ${y.toFixed(2)}%`);
-    }
-    frames.push({ clipPath: `polygon(140% 0%, 140% 100%, ${edge.join(", ")})`, offset: p });
-  }
-  return frames;
-}
-
-export function withPageTransition(update: () => void, after?: () => void) {
+/* La page suivante arrive du côté où se trouve son lien dans le menu */
+export function withPageTransition(update: () => void, after: () => void, from: string, to: string) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!doc.startViewTransition || reduced) {
+  const run = () => {
     flushSync(update);
-    after?.();
+    after();
+  };
+  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    run();
     return;
   }
   current?.skipTransition();
-  const root = document.documentElement;
-  root.classList.add("vt-page");
-  const vt = doc.startViewTransition(() => {
-    flushSync(update);
-    after?.();
-  });
+  const back = rank(to) < rank(from);
+  const vt = doc.startViewTransition(run);
   current = vt;
   vt.ready
     .then(() => {
-      const easing = "linear";
-      root.animate(waveFrames(), { duration: DURATION, easing, fill: "both", pseudoElement: "::view-transition-new(root)" });
-      root.animate([{ opacity: 1 }, { opacity: 0.92 }], {
-        duration: DURATION,
-        easing: "ease-in",
-        fill: "both",
-        pseudoElement: "::view-transition-old(root)",
-      });
+      const root = document.documentElement;
+      const timing = { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" as const };
+      root.animate(
+        { clipPath: [back ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)", "inset(0)"], transform: [`translateX(${back ? -40 : 40}px)`, "none"] },
+        { ...timing, pseudoElement: "::view-transition-new(root)" }
+      );
+      root.animate({ transform: ["none", `translateX(${back ? 40 : -40}px)`] }, { ...timing, pseudoElement: "::view-transition-old(root)" });
     })
     .catch(() => {});
-  vt.finished.finally(() => {
-    if (current === vt) {
-      root.classList.remove("vt-page");
-      current = null;
-    }
-  });
+  vt.finished
+    .catch(() => {})
+    .finally(() => {
+      if (current === vt) current = null;
+    });
 }

@@ -51,6 +51,87 @@ const it: Dict = {
     themeLight: "Chiaro",
     themeDark: "Scuro",
   },
+  viewer: {
+    close: "Chiudi",
+    phone: "Vista telefono",
+    want: "Voglio il mio",
+    like: "Vorrei un sito nello spirito del suo esempio «{x}».",
+    open: "Provare",
+  },
+  simple: {
+    title: "Avere un sito è semplice.",
+    sub: "Lei mi parla della sua attività. Al resto penso io.",
+    before: "La sua idea",
+    after: "Il suo sito",
+    drag: "Trascini",
+    sk: [
+      "Il mio caffè",
+      "piatto del giorno,",
+      "fatto in casa",
+      "i prezzi",
+      "una bella foto",
+      "prenota"
+    ],
+    stepsT: "Lei, io, tre passi.",
+    steps: [
+      [
+        "Lei mi racconta",
+        "Il suo mestiere, le sue idee, qualche foto."
+      ],
+      [
+        "Io creo",
+        "Da 1 a 3 settimane. Lei guarda, sistemiamo."
+      ],
+      [
+        "È online",
+        "I clienti la trovano. Io resto disponibile."
+      ]
+    ],
+    chat: [
+      "Buongiorno, ho un caffè. Mi serve un sito.",
+      "Con piacere. Ha due o tre foto?",
+      "Sì, gliele mando!"
+    ],
+    notif: [
+      "Nuova prenotazione",
+      "2 persone, stasera alle 20"
+    ],
+    workT: "Tocchi ed entri.",
+    workS: "Attività immaginate, siti veri.",
+    prev: "Precedente",
+    next: "Successivo",
+    needT: "Che cosa deve fare il suo sito?",
+    needs: [
+      "Presentare la mia attività",
+      "Distinguermi",
+      "Vendere o prenotare online"
+    ],
+    careQ: "Mi occupo anche della parte tecnica",
+    careS: "Indirizzo web, hosting, aggiornamenti.",
+    startT: "Iniziamo?",
+    startS: "Tocchi il suo mestiere.",
+    trades: [
+      "Ristorante, bar",
+      "Parrucchiere, bellezza",
+      "Negozio",
+      "Artigiano",
+      "Salute, benessere",
+      "Altro"
+    ],
+    q2: "Che cosa vuole che faccia il suo sito?",
+    goals: [
+      "Farmi trovare",
+      "Mostrare il mio lavoro",
+      "Ricevere prenotazioni",
+      "Vendere online",
+      "Sostituire il mio vecchio sito"
+    ],
+    q3: "A chi rispondo?",
+    optional: "facoltativo",
+    back: "Indietro",
+    cont: "Continua",
+    seeIncl: "Che cosa è incluso"
+  },
   hero: {
     name: "Enzo",
     role: "Sviluppatore web",

@@ -51,6 +51,87 @@ const es: Dict = {
     themeLight: "Claro",
     themeDark: "Oscuro",
   },
+  viewer: {
+    close: "Cerrar",
+    phone: "Vista móvil",
+    want: "Quiero la mía",
+    like: "Quiero una web al estilo de su ejemplo «{x}».",
+    open: "Probar",
+  },
+  simple: {
+    title: "Tener una web es sencillo.",
+    sub: "Usted me habla de su negocio. Yo me ocupo del resto.",
+    before: "Su idea",
+    after: "Su web",
+    drag: "Deslice",
+    sk: [
+      "Mi café",
+      "plato del día,",
+      "casero",
+      "los precios",
+      "una bonita foto",
+      "reservar"
+    ],
+    stepsT: "Usted, yo, tres pasos.",
+    steps: [
+      [
+        "Usted me cuenta",
+        "Su oficio, sus ideas, algunas fotos."
+      ],
+      [
+        "Yo la creo",
+        "De 1 a 3 semanas. Usted mira, ajustamos."
+      ],
+      [
+        "Ya está en línea",
+        "Sus clientes le encuentran. Sigo disponible."
+      ]
+    ],
+    chat: [
+      "Hola, tengo un café. Necesito una web.",
+      "Con mucho gusto. ¿Tiene dos o tres fotos?",
+      "Sí, ¡se las envío!"
+    ],
+    notif: [
+      "Nueva reserva",
+      "2 personas, esta noche a las 20 h"
+    ],
+    workT: "Toque y entre.",
+    workS: "Negocios imaginados, webs de verdad.",
+    prev: "Anterior",
+    next: "Siguiente",
+    needT: "¿Qué debe hacer su web?",
+    needs: [
+      "Presentar mi negocio",
+      "Destacar",
+      "Vender o reservar en línea"
+    ],
+    careQ: "También me ocupo de la parte técnica",
+    careS: "Dirección web, alojamiento, actualizaciones.",
+    startT: "¿Empezamos?",
+    startS: "Toque su oficio.",
+    trades: [
+      "Restaurante, café",
+      "Peluquería, belleza",
+      "Tienda",
+      "Artesano",
+      "Salud, bienestar",
+      "Otro"
+    ],
+    q2: "¿Qué quiere que haga su web?",
+    goals: [
+      "Que me encuentren",
+      "Mostrar mi trabajo",
+      "Recibir reservas",
+      "Vender en línea",
+      "Sustituir mi web actual"
+    ],
+    q3: "¿A quién respondo?",
+    optional: "opcional",
+    back: "Atrás",
+    cont: "Continuar",
+    seeIncl: "Qué incluye"
+  },
   hero: {
     name: "Enzo",
     role: "Desarrollador web",

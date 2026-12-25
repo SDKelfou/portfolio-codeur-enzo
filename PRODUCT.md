@@ -41,6 +41,7 @@ Very fast, well-referenced websites for local businesses, by one person who hand
 - Icons: Papicons (`@getpapillon/papicons`) only.
 - Voice: direct, plain French, no jargon, honest; formal "vous".
 - Favourite colour, binding: yellow #FFF010.
+- Owner rules for the portfolio (2026-12): nothing overloaded; show by letting people try (draggable hero, demos open inside the site); square corners everywhere except the real phone frame; every reaction under 300 ms, longer only when the motion explains something; on phones, navigation stays at the bottom under the thumb, targets of 44 px or more.
 - Owner-pinned art direction brief "FRACTURE — A Living Interface": light theme Porcelain and dark theme Obsidian, theme switch that fractures the screen, discreet particles, giant editorial typography. The site stays silent (no sound).
 
 ## Evidence on Hand

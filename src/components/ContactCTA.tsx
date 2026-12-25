@@ -1,51 +1,68 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Mail, Paper, Check, Plus } from "@getpapillon/papicons";
+import { ArrowLeft, ArrowRight, Check, Mail, Paper, Plus } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { onQuotePreset } from "../lib/quoteEvents";
 
 export default function ContactCTA() {
   const { t } = useI18n();
+  const s = t.simple;
   const c = t.contact;
   const f = t.form;
-  const id = useId();
-
-  const [name, setName] = useState("");
-  const [business, setBusiness] = useState("");
+  const [step, setStep] = useState(0);
+  const [trade, setTrade] = useState(-1);
+  const [goals, setGoals] = useState<number[]>([]);
   const [offer, setOffer] = useState(-1);
   const [care, setCare] = useState(false);
+  const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [error, setError] = useState(false);
   const [copied, setCopied] = useState<"email" | "message" | null>(null);
   const [sent, setSent] = useState(false);
+  const head = useRef<HTMLHeadingElement>(null);
+  const user = useRef(false);
 
   useEffect(
     () =>
       onQuotePreset((p) => {
         if (typeof p.offer === "number") setOffer(p.offer);
         if (p.care) setCare(true);
+        if (p.like) setMessage(t.viewer.like.replace("{x}", p.like));
+        if (typeof p.trade === "number") {
+          setTrade(p.trade);
+          setStep(1);
+        }
       }),
-    []
+    [t]
   );
 
-  const offerName = offer >= 0 ? t.offers.items[offer].name : f.offerUnsure;
-  const subject = `${c.subject} — ${offerName}${business ? ` — ${business}` : ""}`;
+  useEffect(() => {
+    if (!user.current) return;
+    head.current?.focus({ preventScroll: true });
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
+
+  const go = (n: number) => {
+    user.current = true;
+    setStep(n);
+  };
+
   const lbl = (l: string) => l.replace(/\s*[?¿]\s*/g, "").trim();
+  const job = trade >= 0 ? s.trades[trade] : "";
+  const offerName = offer >= 0 ? t.offers.items[offer].name : f.offerUnsure;
+  const subject = [c.subject, job].filter(Boolean).join(" - ");
   const body = [
     f.hello,
     "",
-    message.trim(),
-    "",
-    `${lbl(f.name)} : ${name || "—"}`,
-    `${lbl(f.business)} : ${business || "—"}`,
+    ...(message.trim() ? [message.trim(), ""] : []),
+    ...(job ? [`${lbl(f.business)} : ${job}`] : []),
+    ...(goals.length ? [`${lbl(s.needT)} : ${goals.map((g) => s.goals[g]).join(", ")}`] : []),
     `${lbl(f.offer)} : ${offerName}`,
     `${f.careLabel} : ${care ? f.yes : f.no}`,
     "",
     f.bye,
     name,
   ].join("\n");
-
   const enc = encodeURIComponent;
   const links = {
     mailto: `mailto:${CONTACT_EMAIL}?subject=${enc(subject)}&body=${enc(body)}`,
@@ -53,129 +70,140 @@ export default function ContactCTA() {
     outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(CONTACT_EMAIL)}&subject=${enc(subject)}&body=${enc(body)}`,
   };
 
-  const valid = message.trim().length >= 5;
-
-  const guard = (e: { preventDefault: () => void }) => {
-    if (valid) return true;
-    e.preventDefault();
-    setError(true);
-    document.getElementById(`${id}-message`)?.focus();
-    return false;
-  };
-
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (guard(e)) {
-      window.location.href = links.mailto;
-      setSent(true);
-    }
+    if (step < 2) return go(step + 1);
+    window.location.href = links.mailto;
+    setSent(true);
   };
-
   const copy = async (what: "email" | "message") => {
     try {
       await navigator.clipboard.writeText(what === "email" ? CONTACT_EMAIL : `${subject}\n\n${body}`);
       setCopied(what);
       window.setTimeout(() => setCopied(null), 2000);
     } catch {
-
+      setCopied(null);
     }
   };
-
-  const label = "block text-sm font-bold";
+  const toggle = (i: number) => setGoals((g) => (g.includes(i) ? g.filter((x) => x !== i) : [...g, i]));
 
   return (
-    <section id="contact" className="tone-base contact" aria-label={t.nav.contact}>
-      <div className="wrap grid items-start gap-12 lg:grid-cols-12">
-        <form onSubmit={submit} noValidate className="form-card lg:col-span-7">
-          <h2 className="form-title">{f.title}</h2>
-          <p className="muted mt-2 text-[0.95rem]">{f.intro}</p>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
-            <label className={label}>
-              {f.name}
-              <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder={f.namePh} autoComplete="name" />
-            </label>
-            <label className={label}>
-              {f.business}
-              <input className="field" value={business} onChange={(e) => setBusiness(e.target.value)} placeholder={f.businessPh} autoComplete="organization" />
-            </label>
-            <label className={`${label} sm:col-span-2`}>
-              {f.offer}
-              <select className="field" value={offer} onChange={(e) => setOffer(Number(e.target.value))}>
-                <option value={-1}>{f.offerUnsure}</option>
-                {t.offers.items.map((o, i) => (
-                  <option key={i} value={i}>
-                    {o.name} — {o.price || t.offers.onQuote}
-                  </option>
+    <>
+      <section id="contact" className="tone-acid ask" aria-label={t.nav.contact}>
+        <form onSubmit={submit} className="wrap ask-in">
+          <h1 className="sr-only">{c.title}</h1>
+          <p className="ask-bar" role="img" aria-label={`${step + 1} / 3`}>
+            {[0, 1, 2].map((i) => (
+              <i key={i} data-on={i <= step} />
+            ))}
+          </p>
+          <div key={step} className="ask-step">
+            <h2 ref={head} tabIndex={-1} className="display ask-q">
+              {[s.startT, s.q2, s.q3][step]}
+            </h2>
+            {step === 0 && (
+              <>
+                <p className="outro-text">{s.startS}</p>
+                <ul className="chips chips-pair">
+                  {s.trades.map((x, i) => (
+                    <li key={x} style={{ ["--i" as string]: i }}>
+                      <button
+                        type="button"
+                        className="chip"
+                        aria-pressed={trade === i}
+                        onClick={() => {
+                          setTrade(i);
+                          go(1);
+                        }}
+                      >
+                        {x}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {step === 1 && (
+              <ul className="chips chips-check">
+                {s.goals.map((x, i) => (
+                  <li key={x} style={{ ["--i" as string]: i }}>
+                    <button type="button" className="chip" aria-pressed={goals.includes(i)} onClick={() => toggle(i)}>
+                      {goals.includes(i) ? <Check size={22} aria-hidden="true" /> : <Plus size={22} aria-hidden="true" />}
+                      {x}
+                    </button>
+                  </li>
                 ))}
-              </select>
-            </label>
+              </ul>
+            )}
+            {step === 2 && (
+              <div className="ask-fields">
+                <label>
+                  {f.name}
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder={f.namePh} autoComplete="name" />
+                </label>
+                <label>
+                  {f.message} <small>({s.optional})</small>
+                  <textarea rows={message ? 3 : 2} value={message} onChange={(e) => setMessage(e.target.value)} />
+                </label>
+              </div>
+            )}
           </div>
-
-          <label className="mt-5 flex cursor-pointer items-center gap-3 text-[0.95rem] font-semibold">
-            <input type="checkbox" checked={care} onChange={(e) => setCare(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#0e0e10]" />
-            {f.care}
-          </label>
-
-          <label className={`${label} mt-5`} htmlFor={`${id}-message`}>
-            {f.message}
-          </label>
-          <textarea
-            id={`${id}-message`}
-            className="field min-h-36 resize-y"
-            value={message}
-            onChange={(e) => {
-              setMessage(e.target.value);
-              if (error) setError(false);
-            }}
-            placeholder={f.messagePh}
-            aria-invalid={error && !valid}
-            aria-describedby={error && !valid ? `${id}-err` : undefined}
-          />
-          {error && !valid && (
-            <p id={`${id}-err`} role="alert" className="mt-2 text-sm font-semibold" style={{ color: "#c8323f" }}>
-              {f.required}
-            </p>
-          )}
-
-          <button type="submit" className="btn btn-acid mt-7 w-full">
-            <Mail size={18} aria-hidden="true" />
-            {f.send}
-          </button>
-          {sent && (
-            <p role="status" className="mt-3 flex items-start gap-2 text-sm font-semibold">
-              <Check size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              {f.opened}
-            </p>
-          )}
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span className="muted">{f.webmail}</span>
-            <a href={links.gmail} target="_blank" rel="noopener noreferrer" onClick={guard} className="btn btn-line !min-h-[2.4rem] !px-4 !py-1.5 text-sm">
-              Gmail
-            </a>
-            <a href={links.outlook} target="_blank" rel="noopener noreferrer" onClick={guard} className="btn btn-line !min-h-[2.4rem] !px-4 !py-1.5 text-sm">
-              Outlook
-            </a>
-            <button type="button" onClick={() => (valid ? copy("message") : setError(true))} className="btn btn-line !min-h-[2.4rem] !px-4 !py-1.5 text-sm">
-              <span aria-live="polite">{copied === "message" ? f.copied : f.copy}</span>
-            </button>
+          <div className="ask-nav">
+            {step > 0 && (
+              <button type="button" className="ask-back" onClick={() => go(step - 1)}>
+                <ArrowLeft size={18} aria-hidden="true" />
+                {s.back}
+              </button>
+            )}
+            {step === 1 && (
+              <button type="submit" className="btn btn-ink">
+                {s.cont}
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            )}
+            {step === 2 && (
+              <button type="submit" className="btn btn-ink">
+                <Mail size={18} aria-hidden="true" />
+                {f.send}
+              </button>
+            )}
           </div>
-
-          <p className="meta mt-6 text-center">{f.privacy}</p>
+          {step === 2 && (
+            <div className="ask-alt">
+              {sent && (
+                <p role="status">
+                  <b>{f.opened}</b>
+                </p>
+              )}
+              <p>
+                {f.webmail}{" "}
+                <a href={links.gmail} target="_blank" rel="noopener noreferrer">
+                  Gmail
+                </a>
+                <a href={links.outlook} target="_blank" rel="noopener noreferrer">
+                  Outlook
+                </a>
+                <button type="button" onClick={() => copy("message")}>
+                  <span aria-live="polite">{copied === "message" ? f.copied : f.copy}</span>
+                </button>
+              </p>
+              <p>{f.privacy}</p>
+            </div>
+          )}
         </form>
-
-        <div className="contact-side lg:col-span-5">
-          <h2 className="contact-title">{t.about.title}</h2>
-          <p className="muted mt-4 max-w-md">{t.about.text}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <a href={`mailto:${CONTACT_EMAIL}`} className="link break-all text-lg font-bold" style={{ color: "var(--ink)" }}>
-              {CONTACT_EMAIL}
-            </a>
-            <button type="button" onClick={() => copy("email")} className="btn btn-line btn-sm">
-              <Paper size={14} aria-hidden="true" />
-              <span aria-live="polite">{copied === "email" ? c.copied : c.copy}</span>
-            </button>
+      </section>
+      <section className="tone-base sec contact-more" aria-label={t.about.title}>
+        <div className="wrap">
+          <div>
+            <h2 className="sub-title">{t.about.title}</h2>
+            <p className="sub-lead">{t.hero.reply}</p>
+            <p className="contact-mail">
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              <button type="button" onClick={() => copy("email")} className="btn btn-line btn-sm">
+                <Paper size={14} aria-hidden="true" />
+                <span aria-live="polite">{copied === "email" ? c.copied : c.copy}</span>
+              </button>
+            </p>
           </div>
           <details className="faq-item prep-item" id="preparer">
             <summary>
@@ -198,7 +226,7 @@ export default function ContactCTA() {
             </div>
           </details>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
