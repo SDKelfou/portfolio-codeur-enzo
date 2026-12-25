@@ -33,7 +33,7 @@ HTML, CSS et JavaScript sans bibliothèque, dans `public/exemples/longjour/`. Te
 - `donnees.js` : voyages, prix, photos, objets
 - `mondes.js` : relief et points de vue des six mondes. `moteur.js` : rendu WebGL 2. `bruit.js` : calculs lourds dans un fil séparé, pour ne jamais figer la page
 - `vol.js` : pilotage. Ajouter `?survol=force` à l'adresse pour tester sans carte graphique
-- `film.js` : l'ouverture. `cine.js` : la séquence lagon, désert, aurore. `ciel.js` : shaders
+- `film.js` : l'ouverture. `cine.js` : une journée entière sur l'atoll des Tuamotu, volée en 3D (trajet et lumières dans `vol.js`). `ciel.js` : shaders
 - `fiche.js` : la page d'un voyage. `jeux.js` : globe, photos, valise. `longjour.js` : prix, billet, menu, lumière
 
 ## Notes à créer dans un coffre

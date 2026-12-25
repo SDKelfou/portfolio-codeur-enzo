@@ -104,6 +104,7 @@ vec3 matiere(vec3 p,vec3 n,float f,vec4 a,vec4 b,vec4 c,out float bosse,out floa
       nuage: { y0: 0.75, y1: 1.25, couv: 0.36, dens: 24, ech: 0.62, trou: [0, 0, 0] },
       arbre: { forme: "palmier", taille: 0.017, cel: 0.0145, a: [0.045, 0.095, 0.022], b: [0.08, 0.135, 0.030], c: [0.14, 0.15, 0.04] },
       objets: "voilier", nObj: 9, brume: 0.022, lampes: 170,
+      villas: [[-0.72, 0.45, 0.3, -0.6, 4.4, 44], [-1.15, 0.05, 1.02, 2.5, 3.9, 46], [0.45, 0.75, 0.28, 1.2, 5.2, 34], [1.2, 0.72, 0.36, 0, 5, 30]],
       vues: [["Le lagon", 0.4, 0.55, 3.1, 0, 0, 0.4], ["Au ras de l'eau", 0.9, 0.035, 1.25, -0.2, 0.012, 0.15], ["Le motu", -1.5, 0.12, 1.7, -0.6, 0.0, 0.5], ["Vue du ciel", 0, 2.7, 1.9, 0, 0, 0], ["Le grand large", 3.7, 0.28, -1.4, 0.5, 0, -0.2]],
     },
     namib: {
@@ -280,9 +281,9 @@ vec3 matiere(vec3 p,vec3 n,float f,vec4 a,vec4 b,vec4 c,out float bosse,out floa
 
   /* Trois lumières : [soleil (azimut, hauteur), couleur, zénith, horizon, ambiance, lueur] */
   const HEURES = [
-    { az: 0.75, el: 0.72, sol: [3.5, 3.25, 2.85], zen: [0.10, 0.26, 0.62], hor: [0.60, 0.75, 0.92], amb: [0.36, 0.47, 0.64], lueur: 0.35, nuit: 0 },
-    { az: -1.7, el: 0.23, sol: [4.2, 1.95, 0.85], zen: [0.15, 0.21, 0.50], hor: [1.05, 0.52, 0.32], amb: [0.34, 0.31, 0.42], lueur: 1, nuit: 0 },
-    { az: 0.55, el: 0.62, sol: [0.62, 0.84, 1.36], zen: [0.007, 0.017, 0.055], hor: [0.055, 0.098, 0.205], amb: [0.066, 0.104, 0.200], lueur: 0.15, nuit: 1 },
+    { az: 0.75, el: 0.72, sol: [3.5, 3.25, 2.85], zen: [0.10, 0.26, 0.62], hor: [0.60, 0.75, 0.92], amb: [0.36, 0.47, 0.64], lueur: 0.35, nuit: 0, bk: 1, lu: 0.6, teinte: [1, 0.93, 0.8] },
+    { az: -1.7, el: 0.23, sol: [4.2, 1.95, 0.85], zen: [0.15, 0.21, 0.50], hor: [1.05, 0.52, 0.32], amb: [0.34, 0.31, 0.42], lueur: 1, nuit: 0, bk: 1.25, lu: 1.3, teinte: [1, 0.55, 0.25] },
+    { az: 0.55, el: 0.62, sol: [0.62, 0.84, 1.36], zen: [0.007, 0.017, 0.055], hor: [0.055, 0.098, 0.205], amb: [0.066, 0.104, 0.200], lueur: 0.15, nuit: 1, bk: 1, lu: 0.35, teinte: [0.4, 0.55, 1] },
   ];
   window.LJMondes = { MONDES, HEURES, relief, BASE };
 })();

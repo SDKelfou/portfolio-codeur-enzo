@@ -1,11 +1,27 @@
 /* Moteur du survol : relief calculé sur la puce graphique, eau, nuages en volume, arbres et objets en instances. WebGL 2, sans bibliothèque. */
 (() => {
   const { MONDES, HEURES, relief } = window.LJMondes;
+  /* La course du soleil : d'une lumière à l'autre sans coupure. Entre jour et nuit, un astre se couche avant que l'autre se lève. */
+  const mel = (a, b, k) => a + (b - a) * k, mel3 = (a, b, k) => a.map((x, i) => mel(x, b[i], k));
+  const versAstre = (az, el) => [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)];
+  const fondu = (a, b, k) => {
+    const q = k * k * (3 - 2 * k), r = {};
+    for (const n of ["zen", "hor", "amb", "teinte"]) r[n] = mel3(a[n], b[n], q);
+    for (const n of ["lueur", "nuit", "bk", "lu"]) r[n] = mel(a[n], b[n], q);
+    if (Math.abs(a.nuit - b.nuit) < 0.5) {
+      let d = (b.az - a.az) % 6.28318;
+      if (Math.abs(d) > 3.14159) d -= Math.sign(d) * 6.28318;
+      return { ...r, sol: mel3(a.sol, b.sol, q), az: a.az + d * q, el: mel(a.el, b.el, q) };
+    }
+    const s = k < 0.5 ? a : b, f = Math.abs(2 * k - 1), g = f * f * (3 - 2 * f);
+    return { ...r, sol: s.sol.map((x) => x * g), az: s.az, el: s.el * mel(0.1, 1, g) };
+  };
   const TRI = "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}";
   const TETE = "#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;\n";
   const COMMUN = `
-uniform sampler2D uH,uN,uB;uniform vec3 uCam,uL,uSol,uZen,uHor,uAmb;uniform float uDemi,uBoucle,uT,uBrume,uLueur,uNuit,uAur;
+uniform sampler2D uH,uN,uB;uniform vec3 uCam,uL,uSol,uZen,uHor,uAmb;uniform float uDemi,uBoucle,uT,uBrume,uLueur,uNuit,uAur,uMel;uniform sampler2D uM;
 vec2 uvp(vec2 p){return p/(2.*uDemi)+.5;}
+vec4 tN(vec2 p){vec4 t=texture(uN,uvp(p));if(uMel>.002)t.z=mix(t.z,texture(uM,uvp(p)).z,uMel);return t;}
 vec2 plie(vec2 p){if(uBoucle<.5)return p;vec2 t=mod(p+uDemi,4.*uDemi);return mix(t,4.*uDemi-t,step(2.*uDemi,t))-uDemi;}
 vec2 sens(vec2 p){if(uBoucle<.5)return vec2(1);return 1.-2.*mod(floor(uvp(p)),2.);}
 float haut(vec2 p){vec4 t=textureLod(uH,uvp(p),0.);return t.x+t.y;}
@@ -25,17 +41,17 @@ vec3 ciel(vec3 d){
     vec2 q=d.xz/(d.y+.22);
     float ci=texture(uB,q*.16+uT*.0006).r*.6+texture(uB,q*vec2(.55,.20)+3.).a*.4;
     c=mix(c,uHor*1.05+uSol*.05,smoothstep(.50,.80,ci)*.42*smoothstep(.02,.25,d.y)*(1.-.75*uNuit));
-    if(uNuit>.5){
-      vec3 g=d*190.;vec3 k=floor(g);float r=hh(k.xy+k.z*37.3);vec3 f=fract(g)-.5;
-      float e=smoothstep(.985,1.,r)*smoothstep(.34,.0,length(f))*(.6+.4*sin(uT*(1.+r*3.)+r*900.));
+    if(uNuit>.02){
+      float nu=uNuit*uNuit;vec3 g=d*190.;vec3 k=floor(g);float r=hh(k.xy+k.z*37.3);vec3 f=fract(g)-.5;
+      float e=smoothstep(.976,1.,r)*smoothstep(.34,.0,length(f))*(.6+.4*sin(uT*(1.+r*3.)+r*900.));
       float vl=pow(max(1.-abs(dot(d,normalize(vec3(.55,.35,.62)))),0.),7.)*(texture(uB,q*.5).r*.9+.1);
-      c+=e*vec3(.9,1.,1.25)*2.6*smoothstep(0.,.2,d.y)+vl*vec3(.075,.08,.14);
+      c+=nu*(e*vec3(.9,1.,1.25)*3.2*smoothstep(0.,.2,d.y)+vl*vec3(.11,.115,.20));
       if(uAur>.5){
         float a=0.;vec2 z=d.xz/(d.y+.12);
         float jt=hh(d.xy*913.+d.z*77.);for(int i=0;i<10;i++){float fi=(float(i)+jt)*.1;vec2 w=z*(1.+fi*.55);float n=texture(uB,w*vec2(.055,.10)+vec2(uT*.0022,uT*.0009)).r;
           a+=pow(max(1.-abs(n-.5)*7.5,0.),2.)*(1.-fi)*(.55+.45*texture(uB,w*.9+uT*.004).g);}
         a*=.1*smoothstep(.03,.25,d.y);
-        c+=a*mix(vec3(.10,1.45,.62),vec3(.55,.25,1.15),smoothstep(.25,.75,d.y+a*.2))*1.5;
+        c+=nu*a*mix(vec3(.10,1.45,.62),vec3(.55,.25,1.15),smoothstep(.25,.75,d.y+a*.2))*1.5;
       }
     }
   }
@@ -69,7 +85,7 @@ vec4 tri(vec3 p,vec3 w,float s){return texture(uB,p.xz*s)*w.y+texture(uB,p.zy*s)
 void main(){
   vec2 e=abs(vP.xz-uDed.xy);if(max(e.x,e.y)<uDed.z)discard;
   float dist=length(vP-uCam);
-  vec4 t=texture(uN,uvp(vP.xz));vec3 n=norm3(t,vP.xz);
+  vec4 t=tN(vP.xz);vec3 n=norm3(t,vP.xz);
   float f=texture(uH,uvp(vP.xz)).z*smoothstep(.34,.60,n.y);
   vec3 w=pow(abs(n),vec3(5.));w/=w.x+w.y+w.z;
   vec3 q=vP;q.xz=plie(vP.xz);
@@ -112,7 +128,7 @@ void main(){
   vec3 n=normalize(vec3(-g.x,1.,-g.y));
   float fond=haut(p+g*.02*min(1.,-h*60.));fond=min(fond,0.);
   float d=-fond;float trajet=d*(1.+.6/max(V.y,.25));
-  vec4 tn=texture(uN,uvp(p));
+  vec4 tn=tN(p);
   vec4 bt=mix(texture(uB,p*6.),texture(uB,p.yx*2.3+.4),.55),bt2=texture(uB,p*31.);
   vec3 fo=${v3(m.eau.fond)}*(.72+.5*bt.r);
   ${m.n === 1 ? "float co=smoothstep(.56,.70,bt2.g*.45+bt.g*.55)*smoothstep(.003,.006,d);fo=mix(fo,vec3(.16,.17,.09),co*.75);" : ""}
@@ -126,7 +142,7 @@ void main(){
   vec3 ref=ciel(R)*.96;
   float t=.012;vec3 q;bool vu=false;
   for(int i=0;i<18;i++){q=vP+R*t;if(q.y>2.6)break;if(q.y<haut(q.xz)){vu=true;break;}t*=1.34;}
-  if(vu){vec4 u=texture(uN,uvp(q.xz));vec3 m2=norm3(u,q.xz);float f=texture(uH,uvp(q.xz)).z;
+  if(vu){vec4 u=tN(q.xz);vec3 m2=norm3(u,q.xz);float f=texture(uH,uvp(q.xz)).z;
     vec3 al=mix(${m.n === 5 ? "vec3(.62,.78,.88)" : m.n === 1 ? "vec3(.55,.47,.34)" : "vec3(.20,.18,.16)"},${m.n === 0 || m.n === 4 ? "vec3(.16,.10,.03)" : "vec3(.06,.10,.03)"},f);
     ref=brume(lumi(al,m2,u.z,u.a),q);}
   vec3 col=mix(sous,ref,clamp(F,0.,1.));
@@ -144,7 +160,7 @@ void main(){
   float nb=uNb;vec2 id=vec2(float(gl_InstanceID)-nb*floor(float(gl_InstanceID)/nb),floor(float(gl_InstanceID)/nb))-nb*.5+floor(uCam.xz/uCel);
   vec2 r=vec2(hh(id),hh(id+71.7));float r3=hh(id+13.1),r4=hh(id-37.9);
   vec2 p=(id+r)*uCel;vec4 t=textureLod(uH,uvp(p),0.);float h=t.x+t.y;
-  vec4 tn=textureLod(uN,uvp(p),0.);vec3 n=norm3(tn,p);
+  vec4 tn=textureLod(uN,uvp(p),0.);if(uMel>.002)tn.z=mix(tn.z,textureLod(uM,uvp(p),0.).z,uMel);vec3 n=norm3(tn,p);
   float dist=length(vec3(p.x,h,p.y)-uCam);
   ${m.arbre.forme === "glace"
     ? "float champ=smoothstep(.46,.60,textureLod(uB,p*.42,0.).r+.10*r4);float ok=step(h,-.004)*step(r3,champ);h=.0;float ta=uCel*(.36+.42*r4);n=vec3(0,1,0);"
@@ -192,7 +208,7 @@ void main(){int i=gl_InstanceID;vec4 v=uV[i/12];float f=float(i-(i/12)*12);float
   const FS_OISEAU = COMMUN + `in vec3 vP;out vec4 o;void main(){o=vec4(fin(brume(uAmb*.22+uSol*.02,vP)),1.);}`;
   const VS_LAMPE = COMMUN + `layout(location=0) in vec4 a;uniform mat4 uVP;uniform float uHt;out float vI;out vec3 vP;
 void main(){vP=a.xyz;gl_Position=uVP*vec4(a.xyz,1.);float d=length(a.xyz-uCam);gl_PointSize=clamp(uHt*.019*(.6+a.w)/d,2.2,uHt*.10);vI=(.75+.25*sin(uT*(1.5+a.w*4.)+a.w*50.))*smoothstep(14.,2.,d);}`;
-  const FS_LAMPE = COMMUN + `in float vI;in vec3 vP;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;float g=pow(max(1.-r,0.),2.6)*.75+smoothstep(.22,.05,r);o=vec4(vec3(1.,.60,.24)*g*vI,0.);}`;
+  const FS_LAMPE = COMMUN + `in float vI;in vec3 vP;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;float g=pow(max(1.-r,0.),2.6)*.75+smoothstep(.22,.05,r);o=vec4(vec3(1.,.60,.24)*g*vI*uNuit,0.);}`;
 
   const FS_CUIT = TETE + `uniform sampler2D uH;uniform vec3 uL;uniform float uDemi,uPas;out vec4 o;
 float H(vec2 u){vec4 t=textureLod(uH,u,0.);return t.x+t.y;}
@@ -595,6 +611,9 @@ void main(){
     async charge(id, heure, avance = () => {}) {
       const gl = this.gl, m = MONDES[id];
       this.pret = false;
+      this.trans = null;
+      this.ombres = false;
+      this.mel = 0;
       this.libere();
       this.m = m;
       const jeton = (this.jeton = {});
@@ -642,9 +661,8 @@ void main(){
       avance(1);
       this.pret = true;
     }
-    async eclaire(heure, avance, avant) {
-      const gl = this.gl, h = HEURES[heure], c = Math.cos(h.el);
-      const L = [Math.sin(h.az) * c, Math.sin(h.el), -Math.cos(h.az) * c];
+    async eclaire(heure, avance, doux) {
+      const gl = this.gl, h = HEURES[heure], L = versAstre(h.az, h.el);
       const X = this.N2 || this.tex(this.n, this.n, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, null, gl.LINEAR, this.m.boucle ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE, Math.log2(this.n) + 1);
       const m = this.m, f = await this.cuit(this.C, X, this.n, (u) => {
         gl.activeTexture(gl.TEXTURE0);
@@ -658,13 +676,28 @@ void main(){
       gl.activeTexture(gl.TEXTURE7);
       gl.bindTexture(gl.TEXTURE_2D, X);
       gl.generateMipmap(gl.TEXTURE_2D);
-      await avant?.();
       if (!this.H) return;
       this.N2 = this.N;
       this.N = X;
-      this.L = L;
       this.heure = heure;
-      this.lum = { ...h };
+      if (doux === "garde") { this.mel = 0; this.ombres = false; return; }
+      if (doux) { this.mel = 1; this.ombres = true; return; }
+      this.trans = null;
+      this.ombres = false;
+      this.mel = 0;
+      this.regle(h);
+    }
+    regle(h) { this.lum = h; this.L = versAstre(h.az, h.el); }
+    /* La lumière change tout de suite, les ombres suivent en fondu dès qu'elles sont prêtes. */
+    vire(heure) { this.trans = { de: this.lum, a: HEURES[heure], k: 0 }; }
+    fond(t) {
+      const q = this.trans, dt = Math.max(0, Math.min(0.25, t - (this.tv ?? t)));
+      this.tv = t;
+      if (this.ombres) { this.mel = Math.max(0, this.mel - dt / 1.2); if (!this.mel) this.ombres = false; }
+      if (!q) return;
+      q.k = Math.min(1, q.k + dt / 2.4);
+      this.regle(q.k < 1 ? fondu(q.de, q.a, q.k) : { ...q.a });
+      if (q.k >= 1) this.trans = null;
     }
     sol(x, z) {
       const { k, h } = this.cpu, m = this.m, q = (v) => {
@@ -686,8 +719,13 @@ void main(){
       }
       const foyers = Array.from({ length: 9 }, () => cherche((x, z, h) => (m.n === 3 ? h < -0.008 : h > 0.004 && h < 0.42), m.n === 3 ? 1.7 : m.demi * 0.62)).filter(Boolean);
       for (let i = 0; i < (m.lampes || 0); i++) {
-        const c = foyers[i % foyers.length], a = r() * 6.28, d = Math.pow(r(), 1.4) * (m.n === 1 ? 0.9 : 0.36), x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d, h = this.sol(x, z);
-        if (m.n === 3 ? h < -0.002 : h > 0.002 && h < 0.6) P.push(x, Math.max(h, 0) + 0.003, z, r());
+        const c = foyers[i % foyers.length], a = r() * 6.28, d = Math.pow(r(), 1.4) * (m.n === 1 ? 0.26 : 0.36), x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d, h = this.sol(x, z);
+        if (m.n === 1 ? h < -0.0015 && h > -0.03 : m.n === 3 ? h < -0.002 : h > 0.002 && h < 0.6) P.push(x, Math.max(h, 0) + 0.003, z, r());
+      }
+      /* Villas sur pilotis : des chapelets de lumières posés sur l'eau. */
+      for (const [cx, cz, R, a0, a1, n] of m.villas || []) for (let i = 0; i < n; i++) {
+        const a = mel(a0, a1, (i + r() * 0.3) / n), q = R * (1 + (i % 2 ? 0.07 : 0)), x = cx + Math.cos(a) * q, z = cz + Math.sin(a) * q;
+        if (this.sol(x, z) < 0.002) P.push(x, 0.005, z, 2.2 + r() * 1.4);
       }
       this.nl = P.length / 4;
       this.lampes = this.maille(new Float32Array(P.length ? P : 4), [4]);
@@ -743,12 +781,12 @@ void main(){
     pose(P, M, t) {
       const gl = this.gl, u = P.u, h = this.lum, c = this.cam, m = this.m;
       gl.useProgram(P.p);
-      gl.uniform1i(u.uH, 0); gl.uniform1i(u.uN, 1); gl.uniform1i(u.uB, 2); gl.uniform1i(u.uZ, 3); gl.uniform1i(u.uD, 4);
+      gl.uniform1i(u.uH, 0); gl.uniform1i(u.uN, 1); gl.uniform1i(u.uB, 2); gl.uniform1i(u.uZ, 3); gl.uniform1i(u.uD, 4); gl.uniform1i(u.uM, 7); gl.uniform1f(u.uMel, this.N2 ? this.mel || 0 : 0);
       gl.uniform3f(u.uCam, c.x, c.y, c.z);
       gl.uniform3f(u.uL, ...this.L);
       gl.uniform3f(u.uSol, ...h.sol); gl.uniform3f(u.uZen, ...h.zen); gl.uniform3f(u.uHor, ...h.hor); gl.uniform3f(u.uAmb, ...h.amb);
       gl.uniform1f(u.uDemi, m.demi); gl.uniform1f(u.uBoucle, m.boucle ? 1 : 0); gl.uniform1f(u.uT, t);
-      gl.uniform1f(u.uBrume, m.brume * (this.heure === 1 ? 1.25 : 1)); gl.uniform1f(u.uLueur, h.lueur); gl.uniform1f(u.uNuit, h.nuit); gl.uniform1f(u.uAur, m.n === 5 ? 1 : 0);
+      gl.uniform1f(u.uBrume, m.brume * h.bk); gl.uniform1f(u.uLueur, h.lueur); gl.uniform1f(u.uNuit, h.nuit); gl.uniform1f(u.uAur, m.n === 5 ? 1 : 0);
       if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, M.vp);
       if (u.uDx) { gl.uniform3f(u.uDx, ...M.dx); gl.uniform3f(u.uDy, ...M.dy); gl.uniform3f(u.uDz, ...M.f); }
       return u;
@@ -757,9 +795,10 @@ void main(){
       if (!this.ok || !this.pret) return;
       const gl = this.gl, m = this.m, c = this.cib, w = this.w, h = this.h;
       this.cam = cam;
+      this.fond(t);
       const pres = 0.0012, loin = 60, asp = w / h, fov = cam.fov * (asp < 0.8 ? 1.22 : 1), M = mat(cam, asp, fov, pres, loin);
       const lie = (i, x, type = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(type, x); };
-      lie(0, this.H); lie(1, this.N); lie(2, this.B); lie(3, null); lie(4, this.D, gl.TEXTURE_3D);
+      lie(0, this.H); lie(1, this.N); lie(2, this.B); lie(3, null); lie(4, this.D, gl.TEXTURE_3D); lie(7, this.N2);
       /* Tant qu'on regarde par le hublot, on ne calcule que ce que la vitre laisse voir. */
       const coupe = (W, H) => { if (zone) gl.scissor(Math.floor(zone[0] * W), Math.floor(zone[1] * H), Math.ceil((zone[2] - zone[0]) * W) + 1, Math.ceil((zone[3] - zone[1]) * H) + 1); };
       if (zone) gl.enable(gl.SCISSOR_TEST);
@@ -827,7 +866,7 @@ void main(){
       gl.bindVertexArray(this.vide);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.depthRange(0, 1);
-      if (this.lum.nuit) {
+      if (this.lum.nuit > 0.02) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE);
         u = this.pose(this.pL, M, t);
@@ -856,7 +895,7 @@ void main(){
       gl.uniform1f(u.uPres, pres);
       gl.uniform1f(u.uLoin, loin);
       gl.uniform1f(u.uGrain, 0);
-      gl.uniform1f(u.uCouv, m.nuage.couv);
+      gl.uniform1f(u.uCouv, m.nuage.couv * (this.lum.couv ?? 1));
       gl.bindVertexArray(this.vide);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -877,8 +916,8 @@ void main(){
       for (let i = 1; i < 14 && cache; i++) { const q = 0.03 * 1.45 ** i; if (cam.y + L[1] * q < this.sol(cam.x + L[0] * q, cam.z + L[2] * q)) cache = 0; }
       this.lu = (this.lu ?? 0) + (cache * Math.max(0, Math.min(1, (d - 0.3) * 2)) - (this.lu ?? 0)) * 0.12;
       gl.uniform2f(u.uSp, px * 0.5 + 0.5, py * 0.5 + 0.5);
-      gl.uniform1f(u.uLu, this.lu * (this.heure === 1 ? 1.3 : this.heure === 2 ? 0.35 : 0.6));
-      gl.uniform3f(u.uTeinte, ...(this.heure === 1 ? [1, 0.55, 0.25] : this.heure === 2 ? [0.4, 0.55, 1] : [1, 0.93, 0.8]));
+      gl.uniform1f(u.uLu, this.lu * this.lum.lu);
+      gl.uniform3f(u.uTeinte, ...this.lum.teinte);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (zone) gl.disable(gl.SCISSOR_TEST);
       this.M = M;

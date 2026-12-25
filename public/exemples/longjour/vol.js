@@ -17,8 +17,30 @@ window.Vol = (C) => {
   const pilote = () => vol.open;
   const auFilm = () => !!E.film && E.hote?.id === "vif" && !pilote();
   /* L'ouverture est un seul vol : du hublot, à travers les nuages, jusqu'au sommet. [avancée, caméra, point visé] */
-  const ROUTE = [[0, -4.6, 1.3, 3.1, 0.15, 1.22, 0.2], [0.34, -3.1, 1.08, 2.9, 0, 1.08, 0], [0.5, -1.8, 0.74, 3.0, 0, 1.0, 0], [0.59, -1.1, 0.70, 3.0, 0, 1.05, 0], [0.75, 0.5, 1.5, 2.75, 0, 1.4, 0], [1, 1.35, 1.9, 1.95, 0, 1.55, 0]];
-  const route = (p) => {
+  const ENVOL = [[0, -4.6, 1.3, 3.1, 0.15, 1.22, 0.2], [0.34, -3.1, 1.08, 2.9, 0, 1.08, 0], [0.5, -1.8, 0.74, 3.0, 0, 1.0, 0], [0.59, -1.1, 0.70, 3.0, 0, 1.05, 0], [0.75, 0.5, 1.5, 2.75, 0, 1.4, 0], [1, 1.35, 1.9, 1.95, 0, 1.55, 0]];
+  /* Une journée sur l'atoll : on plonge des nuages au ras du lagon, puis on remonte vers les étoiles. */
+  const LAGON = [[0, 2.7, 1.9, 2.1, 0, 0.1, -0.2], [0.17, 1.55, 0.66, 1.45, -0.4, 0, 0], [0.33, 0.8, 0.07, 0.85, -0.6, 0.02, 0.3], [0.5, -0.2, 0.034, 0.5, -1.6, 0.03, 0.15], [0.64, -0.85, 0.12, 0.4, -3, 0.10, 0.1], [0.8, -0.95, 0.24, 0.62, -3, 0.34, 0.1], [1, 0.1, 0.5, 1.15, -2.2, -0.1, -0.5]];
+  const CIEL = [
+    { p: 0, couv: 0.74, h: 6.2, az: 1.3, el: 0.13, sol: [3.8, 2.05, 1.15], zen: [0.17, 0.25, 0.54], hor: [1.0, 0.62, 0.50], amb: [0.38, 0.36, 0.48], lueur: 0.9, nuit: 0, bk: 1.2, lu: 1, teinte: [1, 0.62, 0.36], mel: 1 },
+    { p: 0.17, couv: 0.9, h: 8.2, az: 0.95, el: 0.45, sol: [3.7, 3.0, 2.4], zen: [0.11, 0.26, 0.62], hor: [0.70, 0.75, 0.86], amb: [0.36, 0.46, 0.62], lueur: 0.45, nuit: 0, bk: 1, lu: 0.7, teinte: [1, 0.85, 0.65], mel: 1 },
+    { p: 0.34, couv: 0.8, h: 12, az: 0.2, el: 0.95, sol: [3.5, 3.25, 2.85], zen: [0.09, 0.26, 0.64], hor: [0.58, 0.75, 0.94], amb: [0.36, 0.48, 0.66], lueur: 0.35, nuit: 0, bk: 0.9, lu: 0.5, teinte: [1, 0.93, 0.8], mel: 1 },
+    { p: 0.5, couv: 0.74, h: 15.4, az: -1.0, el: 0.62, sol: [3.7, 3.1, 2.4], zen: [0.11, 0.26, 0.62], hor: [0.68, 0.74, 0.86], amb: [0.36, 0.46, 0.62], lueur: 0.45, nuit: 0, bk: 1, lu: 0.8, teinte: [1, 0.86, 0.66], mel: 0.9 },
+    { p: 0.62, couv: 0.78, h: 17.4, az: -1.42, el: 0.24, sol: [4.1, 2.3, 1.15], zen: [0.14, 0.23, 0.54], hor: [0.98, 0.62, 0.44], amb: [0.36, 0.36, 0.47], lueur: 0.9, nuit: 0, bk: 1.15, lu: 1.2, teinte: [1, 0.62, 0.32], mel: 0 },
+    { p: 0.73, couv: 0.8, h: 18.1, az: -1.53, el: 0.07, sol: [4.0, 1.4, 0.48], zen: [0.15, 0.16, 0.42], hor: [1.15, 0.42, 0.25], amb: [0.30, 0.24, 0.36], lueur: 1.2, nuit: 0, bk: 1.25, lu: 1.3, teinte: [1, 0.45, 0.2], mel: 0 },
+    { p: 0.81, couv: 0.66, h: 18.8, az: -1.57, el: -0.03, sol: [0, 0, 0], zen: [0.055, 0.065, 0.20], hor: [0.55, 0.22, 0.26], amb: [0.13, 0.12, 0.23], lueur: 1, nuit: 0.25, bk: 1.1, lu: 0, teinte: [1, 0.4, 0.3], mel: 0 },
+    { p: 0.811, couv: 0.66, h: 18.8, az: -1.0, el: 0.3, sol: [0, 0, 0], zen: [0.055, 0.065, 0.20], hor: [0.55, 0.22, 0.26], amb: [0.13, 0.12, 0.23], lueur: 0.1, nuit: 0.25, bk: 1.1, lu: 0, teinte: [0.4, 0.55, 1], mel: 0 },
+    { p: 0.93, couv: 0.45, h: 20.6, az: -1.05, el: 0.42, sol: [1.0, 1.28, 1.85], zen: [0.008, 0.018, 0.060], hor: [0.075, 0.105, 0.21], amb: [0.09, 0.14, 0.26], lueur: 0.15, nuit: 1, bk: 1, lu: 0.35, teinte: [0.4, 0.55, 1], mel: 0 },
+    { p: 1, couv: 0.4, h: 21.7, az: -1.1, el: 0.5, sol: [1.0, 1.28, 1.85], zen: [0.007, 0.017, 0.055], hor: [0.055, 0.098, 0.205], amb: [0.09, 0.14, 0.26], lueur: 0.15, nuit: 1, bk: 1, lu: 0.35, teinte: [0.4, 0.55, 1], mel: 0 },
+  ];
+  const cielA = (p) => {
+    let i = 0;
+    while (i < CIEL.length - 2 && p > CIEL[i + 1].p) i++;
+    const a = CIEL[i], b = CIEL[i + 1], u = borne((p - a.p) / (b.p - a.p)), r = {};
+    for (const n in a) r[n] = Array.isArray(a[n]) ? a[n].map((x, j) => mel(x, b[n][j], u)) : mel(a[n], b[n], u);
+    return r;
+  };
+  const auCine = () => E.cine && E.hote?.id === "c-vif" && !pilote();
+  const route = (p, ROUTE = ENVOL) => {
     let i = 0;
     while (i < ROUTE.length - 2 && p > ROUTE[i + 1][0]) i++;
     const a = ROUTE[i], b = ROUTE[i + 1], z = ROUTE[i - 1] ?? a, y = ROUTE[i + 2] ?? b, l = b[0] - a[0], u = borne((p - a[0]) / l), u2 = u * u, u3 = u2 * u;
@@ -69,7 +91,8 @@ window.Vol = (C) => {
     E.id = id;
     E.pret = false;
     E.voile = E.voileC = 1;
-    E.heure = etat.nuit ? 2 : E.film && !pilote() && id === "fuji" && E.hote === $("#vif") ? E.heureFilm ?? 1 : JOUR[id];
+    E.cineOk = false;
+    E.heure = E.cine ? 0 : etat.nuit ? 2 : E.film && !pilote() && id === "fuji" && E.hote === $("#vif") ? E.heureFilm ?? 1 : JOUR[id];
     Object.assign(E, { vue: 0, dl: 0, dt: 0, dlc: 0, dtc: 0, rayon: 1, rayonC: 1, trajet: null, libre: false });
     toile.classList.remove("la");
     etapes(0);
@@ -90,22 +113,41 @@ window.Vol = (C) => {
     return p;
   }
   async function heure(h) {
-    E.heureFilm = h;
-    if (!E.pret || h === E.heure || E.change) return;
+    if (E.hote?.id === "vif" || !E.hote) E.heureFilm = h;
+    if (E.change) { E.voulue = h; return; }
+    if (!E.pret || h === E.heure || auCine()) return;
     E.change = true;
     E.heure = h;
     marque();
     const id = E.id;
     try {
-      await S.eclaire(h, null, async () => {
-        if (calme) return;
-        E.voileC = 1;
-        for (let i = 0; i < 80 && E.voile < 0.97 && !document.hidden; i++) await new Promise((r) => setTimeout(r, 16));
-      });
+      if (!calme) S.vire(h);
+      lance();
+      await S.eclaire(h, null, !calme);
+      for (let i = 0; i < 120 && (S.trans || S.ombres) && court; i++) await new Promise((r) => setTimeout(r, 40));
+      if (E.id === id && !court) { if (S.trans) S.trans.k = 1; S.ombres = false; S.mel = 0; }
     } catch { }
     E.change = false;
-    if (E.id === id) E.voileC = 0;
     lance();
+    const v = E.voulue;
+    E.voulue = null;
+    if (v != null && v !== E.heure && E.id === id && !E.cine) heure(v);
+  }
+  /* Deux ombrages, plein jour et couchant : la séquence passe de l'un à l'autre en continu. */
+  async function prepare() {
+    if (E.cineOk || E.change || !E.pret || !E.cine) return;
+    const id = E.id;
+    E.change = true;
+    try {
+      if (S.heure !== 0) await S.eclaire(0, null, "garde");
+      if (E.cine) await S.eclaire(1, null, "garde");
+      if (E.id === id && E.cine) E.cineOk = true;
+    } catch { }
+    E.change = false;
+    if (E.cineOk && !court) { avance(0.016, 0); S.dessine(cam, 20); }
+    const v = E.voulue;
+    E.voulue = null;
+    if (v != null && E.id === id && !E.cine) { E.heure = -1; heure(v); }
   }
   const marque = () => $$("[data-vol-heure]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.volHeure === E.heure)));
 
@@ -113,7 +155,10 @@ window.Vol = (C) => {
     if (mort || !moteur()) return Promise.resolve(false);
     E.hote = hote;
     if (toile.parentNode !== hote) hote.prepend(toile);
+    const avant = E.cine;
+    E.cine = hote.id === "c-vif";
     const p = charge(id);
+    if (avant && !E.cine && E.pret) { E.cineOk = false; E.heure = -1; S.mel = 0; S.ombres = false; E.dl = E.dlc = 0; const h = etat.nuit ? 2 : JOUR[id]; S.vire(h); heure(h); }
     lance();
     return p;
   };
@@ -126,7 +171,20 @@ window.Vol = (C) => {
     E.dt = mel(E.dt, E.dtc, 1 - Math.exp(-dt * 7));
     E.rayon = mel(E.rayon, E.rayonC, 1 - Math.exp(-dt * 5));
     let lacet0 = cam.lacet;
-    if (E.trajet) {
+    if (auCine()) {
+      const p = borne(E.cineP + Math.sin(t * 0.21) * 0.005), [, x, y, z, a, b, c] = route(p, LAGON), l = cielA(E.cineP);
+      const h = Math.max(y + Math.sin(t * 0.7) * 0.0015, plancher(x, z) + 0.009), plat = Math.hypot(a - x, c - z);
+      if (!E.prise) E.dlc *= Math.exp(-dt * 0.35);
+      Object.assign(cam, { x, y: h, z, tangage: Math.atan2(b - h, plat) - souris.y * 0.13 + E.dt * 0.4, lacet: Math.atan2(a - x, z - c) + souris.x * 0.34 + E.dl + Math.sin(t * 0.13) * 0.03 });
+      const v = (E.cineP - (E.cineAv ?? E.cineP)) / Math.max(dt, 0.004);
+      E.cineAv = E.cineP;
+      E.vit = mel(E.vit, borne(Math.abs(v) * 3.2), 1 - Math.exp(-dt * 5));
+      S.trans = null;
+      S.ombres = false;
+      S.mel = E.cineOk ? l.mel : 0;
+      S.regle(l);
+      E.h = l.h;
+    } else if (E.trajet) {
       const q = E.trajet, u = borne((q.t += dt) / q.duree), k = u * u * u * (u * (u * 6 - 15) + 10), d = q.b, a = q.a;
       cam.x = mel(a.x, d.x, k);
       cam.z = mel(a.z, d.z, k);
@@ -166,7 +224,7 @@ window.Vol = (C) => {
       E.vit = mel(E.vit, borne(Math.hypot(E.vx, E.vy, E.vz) / (vm + 0.05)), 0.08);
     }
     const tourne = angle(lacet0, cam.lacet) / Math.max(dt, 0.004);
-    cam.roulis = mel(cam.roulis, E.libre || E.trajet ? borne(tourne * 0.20, -0.32, 0.32) : auFilm() ? E.film.roulis : 0, 1 - Math.exp(-dt * 3));
+    cam.roulis = mel(cam.roulis, E.libre || E.trajet || auCine() ? borne(tourne * 0.20, auCine() ? -0.16 : -0.32, auCine() ? 0.16 : 0.32) : auFilm() ? E.film.roulis : 0, 1 - Math.exp(-dt * 3));
     cam.fov = mel(cam.fov, 1.02 + E.vit * 0.13, 1 - Math.exp(-dt * 3));
   }
 
@@ -175,7 +233,7 @@ window.Vol = (C) => {
     if (!E.hote || !E.pret || document.hidden || mort) return false;
     if (pilote()) return true;
     if (E.hote.id === "vif" && !E.film?.la) return false;
-    const r = toile.getBoundingClientRect();
+    const r = (auCine() ? E.hote.parentNode : toile).getBoundingClientRect();
     return r.bottom > 0 && r.top < innerHeight && r.width > 0;
   };
   const lance = () => { if (!court) { court = true; der = 0; requestAnimationFrame(boucle); } };
@@ -451,6 +509,16 @@ window.Vol = (C) => {
     dans: (h) => E.hote === h && E.pret,
     quitte(h) { if (E.hote === h) E.hote = null; },
     zoome(k) { E.rayonC = k; },
+    /* Appelé à chaque image de la séquence cinéma. Rend l'heure qu'il est là-bas quand la 3D a pris le relais. */
+    cine(p, hote) {
+      E.cineP = p;
+      if (mort || pilote() || $("#fiche").open) return null;
+      if (E.hote !== hote) montre(hote, "tuamotu");
+      if (!E.pret || E.id !== "tuamotu") return null;
+      if (!E.cineOk) prepare();
+      if (!court) lance();
+      return cielA(p).h;
+    },
     /* Appelé à chaque image de l'ouverture. Rend vrai quand la 3D a pris le relais. */
     film(p, h, zone, haut, roulis) {
       E.film ??= {};

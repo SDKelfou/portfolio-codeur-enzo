@@ -113,22 +113,18 @@
 
   <section class="cine" id="cine" aria-labelledby="t-cine">
     <div class="c-scene">
-      <div class="c-ecran"><canvas id="c-gl" aria-hidden="true"></canvas><i class="c-soleil"></i></div>
-      <i class="c-bande"></i><i class="c-bande"></i>
-      <div class="c-plan" data-plan="tuamotu">
-        <h2 id="t-cine">Un jour, vous raconterez ce voyage.</h2>
-        <p>6 h 12. Il n'y a que vous et le lagon.</p>
-        <button class="c-lien" type="button" data-ouvre="tuamotu"><span data-lieu="tuamotu"></span>, <b data-prix="tuamotu"></b> vols compris</button>
+      <div class="c-ecran" id="c-vif"><canvas id="c-gl" aria-hidden="true"></canvas></div>
+      <p class="c-heure" aria-hidden="true"><b id="c-heure">06:12</b><span data-lieu="tuamotu"></span></p>
+      <div class="c-textes">
+        <h2 class="c-plan" id="t-cine">Un jour, vous raconterez ce voyage.</h2>
+        <p class="c-plan">À midi,<br>l'île est à vous.</p>
+        <p class="c-plan">Chaque soir,<br>le ciel recommence.</p>
+        <p class="c-plan">Et personne n'a envie de rentrer.</p>
       </div>
-      <div class="c-plan" data-plan="namib">
-        <h3>Le sable rougit, puis tout se tait.</h3>
-        <p>17 h 40. Vos pas sont les seuls de la dune.</p>
-        <button class="c-lien" type="button" data-ouvre="namib"><span data-lieu="namib"></span>, <b data-prix="namib"></b> vols compris</button>
-      </div>
-      <div class="c-plan" data-plan="disko">
-        <h3>Et le ciel se met à danser.</h3>
-        <p>23 h 05. Vous en parlerez encore dans vingt ans.</p>
-        <button class="c-lien" type="button" data-ouvre="disko"><span data-lieu="disko"></span>, <b data-prix="disko"></b> vols compris</button>
+      <div class="c-bas">
+        <button class="btn" type="button" data-ouvre="tuamotu">Vivre cette journée</button>
+        <button class="c-lien" type="button" data-vol="tuamotu">Piloter en 3D</button>
+        <p><b data-prix="tuamotu"></b> par personne, vols compris</p>
       </div>
     </div>
   </section>
