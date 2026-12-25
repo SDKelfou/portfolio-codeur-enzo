@@ -10,7 +10,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Projecten — Enzo, webontwikkelaar",
-      description: "LEOS Export Consulting, NEXUS en dertien demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage en Longjour.",
+      description: "LEOS Export Consulting, NEXUS en veertien demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour en Zia Fulmine.",
     },
     contact: {
       title: "Contact en gratis offerte — Enzo, webontwikkelaar",
@@ -90,7 +90,7 @@ const nl: Dict = {
     ringHint: "Sleep om te bladeren · klik om te openen",
     ringMockup: "Ontwerp",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en dertien demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en veertien demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",
     kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
     roleLabel: "Mijn rol",
@@ -191,6 +191,12 @@ const nl: Dict = {
         text: "Een reisbureau vanaf de raamplaats: bij het openen trekt een hele dag voorbij, daarna zes bestemmingen in echt 3D waar je vrij overheen vliegt, met de muis of je vinger.",
         role: "3D-engine, design, code",
         gain: "Je bezoekt de plek voor je boekt, en de prijs volgt de gekozen stad en maand.",
+      },
+      {
+        type: "Restaurant · bestellen · reserveren",
+        text: "Fictieve pizzeria: een 3D-pizza die ontstaat terwijl je scrolt, een aanpasbare kaart, een atelier om je eigen pizza te bedenken, afhaalbestellingen en een plattegrond om je tafel te kiezen.",
+        role: "3D-engine, design, code",
+        gain: "Gasten bestellen en kiezen zelf hun tafel, zonder commissie aan een platform.",
       },
     ],
   },

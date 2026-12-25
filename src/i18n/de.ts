@@ -10,7 +10,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Referenzen — Enzo, Webentwickler",
-      description: "LEOS Export Consulting, NEXUS und dreizehn Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage und Longjour.",
+      description: "LEOS Export Consulting, NEXUS und vierzehn Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour und Zia Fulmine.",
     },
     contact: {
       title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
@@ -90,7 +90,7 @@ const de: Dict = {
     ringHint: "Ziehen zum Blättern · klicken zum Öffnen",
     ringMockup: "Entwurf",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und dreizehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und vierzehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     legendLabel: "Legende der Kennzeichnungen",
     kinds: {"client": "Echter Kunde", "soft": "Eigene Software", "demo": "Demo · fiktiver Betrieb"},
     roleLabel: "Meine Rolle",
@@ -191,6 +191,12 @@ const de: Dict = {
         text: "Ein Reisebüro vom Fensterplatz aus: Beim Öffnen zieht ein ganzer Tag vorbei, danach sechs Reiseziele in echtem 3D, die man frei überfliegt, mit Maus oder Finger.",
         role: "3D-Engine, Design, Code",
         gain: "Man besucht den Ort vor der Buchung, und der Preis folgt der gewählten Stadt und dem Monat.",
+      },
+      {
+        type: "Restaurant · Bestellung · Reservierung",
+        text: "Fiktive Pizzeria: eine 3D-Pizza, die beim Scrollen entsteht, eine anpassbare Karte, eine Werkstatt für eigene Pizzen, Bestellung zum Abholen und Tischwahl auf dem Raumplan.",
+        role: "3D-Engine, Design, Code",
+        gain: "Gäste bestellen und wählen ihren Tisch selbst, ohne Provision an eine Plattform.",
       },
     ],
   },

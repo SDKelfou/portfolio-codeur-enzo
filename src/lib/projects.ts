@@ -40,6 +40,17 @@ export const PROJECTS: Project[] = [
     tech: [],
   },
   {
+    slug: "zia-fulmine",
+    name: "Zia Fulmine",
+    href: "/exemples/zia-fulmine/",
+    external: false,
+    example: true,
+    copy: 14,
+    image: "/projets/zia-fulmine-hd.webp",
+    mobile: "/projets/zia-fulmine-m.webp",
+    tech: ["WebGL2", "3D", "JS"],
+  },
+  {
     slug: "longjour",
     name: "Longjour",
     href: "/exemples/longjour/",

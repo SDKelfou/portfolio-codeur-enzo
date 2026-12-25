@@ -10,7 +10,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Trabalhos — Enzo, programador web",
-      description: "LEOS Export Consulting, NEXUS e treze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage e Longjour.",
+      description: "LEOS Export Consulting, NEXUS e catorze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour e Zia Fulmine.",
     },
     contact: {
       title: "Contacto e orçamento gratuito — Enzo, programador web",
@@ -90,7 +90,7 @@ const pt: Dict = {
     ringHint: "Arraste para explorar · clique para abrir",
     ringMockup: "Maquete",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e treze demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e catorze demos. Cada projeto está identificado pelo que é.",
     legendLabel: "Legenda das etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software próprio", "demo": "Demo · negócio fictício"},
     roleLabel: "O meu papel",
@@ -191,6 +191,12 @@ const pt: Dict = {
         text: "Uma agência de viagens vista da janela do avião: um dia inteiro passa na abertura, e depois seis destinos em 3D real para sobrevoar livremente, com o rato ou com o dedo.",
         role: "Motor 3D, design, código",
         gain: "Visita-se o lugar antes de reservar, e o preço acompanha a cidade e o mês escolhidos.",
+      },
+      {
+        type: "Restaurante · encomendas · reservas",
+        text: "Pizzaria fictícia: uma pizza em 3D que se prepara ao percorrer a página, uma ementa personalizável, uma oficina para inventar a sua, encomendas para levar e escolha da mesa na planta.",
+        role: "Motor 3D, design, código",
+        gain: "O cliente encomenda e escolhe a mesa sozinho, sem comissão paga a uma plataforma.",
       },
     ],
   },

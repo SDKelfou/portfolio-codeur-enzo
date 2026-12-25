@@ -10,7 +10,7 @@ const es: Dict = {
   pages: {
     work: {
       title: "Proyectos — Enzo, desarrollador web",
-      description: "LEOS Export Consulting, NEXUS y trece demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage y Longjour.",
+      description: "LEOS Export Consulting, NEXUS y catorce demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour y Zia Fulmine.",
     },
     contact: {
       title: "Contacto y presupuesto gratuito — Enzo, desarrollador web",
@@ -90,7 +90,7 @@ const es: Dict = {
     ringHint: "Desliza para explorar · haz clic para abrir",
     ringMockup: "Maqueta",
     filterAll: "Todo",
-    lead: "Un cliente real, un software propio y trece demos. Cada proyecto lleva la etiqueta de lo que es.",
+    lead: "Un cliente real, un software propio y catorce demos. Cada proyecto lleva la etiqueta de lo que es.",
     legendLabel: "Leyenda de etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software propio", "demo": "Demo · negocio ficticio"},
     roleLabel: "Mi papel",
@@ -191,6 +191,12 @@ const es: Dict = {
         text: "Una agencia de viajes vista desde la ventanilla: un día entero pasa al abrir la página, y luego seis destinos en 3D real que se sobrevuelan libremente, con el ratón o con el dedo.",
         role: "Motor 3D, diseño, código",
         gain: "Se visita el lugar antes de reservar, y el precio sigue la ciudad y el mes elegidos.",
+      },
+      {
+        type: "Restaurante · pedidos · reservas",
+        text: "Pizzería ficticia: una pizza en 3D que se prepara al avanzar por la página, una carta personalizable, un taller para inventar la tuya, pedidos para llevar y un plano para elegir mesa.",
+        role: "Motor 3D, diseño, código",
+        gain: "El cliente pide y elige su mesa solo, sin pagar comisión a una plataforma.",
       },
     ],
   },

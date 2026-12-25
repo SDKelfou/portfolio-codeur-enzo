@@ -10,7 +10,7 @@ const en: Dict = {
   pages: {
     work: {
       title: "Work — Enzo, web developer",
-      description: "LEOS Export Consulting, NEXUS, and thirteen demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage and Longjour.",
+      description: "LEOS Export Consulting, NEXUS, and fourteen demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour and Zia Fulmine.",
     },
     contact: {
       title: "Contact and free quote — Enzo, web developer",
@@ -90,7 +90,7 @@ const en: Dict = {
     ringHint: "Drag to browse · click to open",
     ringMockup: "Mockup",
     filterAll: "All",
-    lead: "One real client, one in-house software and thirteen demos. Every project is labelled for what it is.",
+    lead: "One real client, one in-house software and fourteen demos. Every project is labelled for what it is.",
     legendLabel: "Label legend",
     kinds: {"client": "Real client", "soft": "In-house software", "demo": "Demo · fictional business"},
     roleLabel: "My role",
@@ -191,6 +191,12 @@ const en: Dict = {
         text: "A travel agency seen from the window seat: a whole day flies by as the page opens, then six destinations in real 3D you can fly over freely, by mouse or by touch.",
         role: "3D engine, design, code",
         gain: "You visit the place before booking, and the price follows the city and month you pick.",
+      },
+      {
+        type: "Restaurant · ordering · booking",
+        text: "Fictional pizzeria: a 3D pizza that makes itself as you scroll, a customisable menu, a workshop to invent your own, takeaway orders and a floor plan to pick your table.",
+        role: "3D engine, design, code",
+        gain: "Customers order and pick their own table, with no commission paid to a platform.",
       },
     ],
   },

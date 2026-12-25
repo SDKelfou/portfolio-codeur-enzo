@@ -24,9 +24,19 @@ Vite, React 19, TypeScript, Tailwind 4, wouter, icônes Papicons. Chaque page es
 - `PRODUCT.md` : le positionnement et les règles du site
 
 ## Où ça en est
-Treize démos. Tapage (24 décembre 2026) est une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
+Quatorze démos. Tapage (24 décembre 2026) est une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
 Tapage est en ligne depuis le 25 décembre 2026. Ajoutés ensuite : un menu plein écran en bandes de couleur, et sur l'accueil un essai où le commerçant écrit le nom de son commerce et choisit sa couleur.
 Longjour (25 décembre 2026) est une agence de voyage fictive vécue depuis le hublot d'un avion : ouverture en plein ciel, six mondes en 3D à survoler, séquence cinéma, globe, photos à lancer, valise et billet qui s'écrit. Rien n'est réservé ni envoyé, c'est voulu.
+Zia Fulmine (25 décembre 2026) est une pizzeria fictive : sur l'accueil, une pizza en 3D se prépare au fil du défilement ; carte à personnaliser, atelier pour composer sa pizza, commande à emporter et choix de table sur plan. Rien n'est envoyé ni payé, c'est voulu.
+
+## Zia Fulmine, fichier par fichier
+Site dans `public/exemples/zia-fulmine/` :
+- `index.html`, `commander.html`, `reserver.html` : les trois pages, chacune avec son `.js`
+- `commun.js` : plats, prix, allergènes, horaires, panier et suivi de commande. C'est ici qu'on change la carte
+- `four.js` : le moteur 3D assemblé (three.js compris), à ne pas modifier à la main
+- `img/` : les plats, dessinés par ce même moteur, donc sans photo ni licence
+
+Sources 3D dans `scripts/zia-fulmine/` : `pizza.js` (pâte, garnitures, lumière), `plats.js` (entrées, desserts, boissons), `rendus.js` (images de la carte). `four.js` s'obtient en assemblant `Pizza` et `plateau` de `pizza.js` avec esbuild ; three.js 0.180 n'est pas une dépendance du portfolio.
 
 ## Longjour, fichier par fichier
 HTML, CSS et JavaScript sans bibliothèque, dans `public/exemples/longjour/`. Texture de la Terre : NASA Blue Marble.
@@ -41,6 +51,7 @@ HTML, CSS et JavaScript sans bibliothèque, dans `public/exemples/longjour/`. Te
 - Les démos, une note par marque inventée
 - La boutique Tapage
 - Longjour, démo d'agence de voyage
+- Zia Fulmine, démo de restaurant
 - Les langues du site
 - La mise en ligne
 

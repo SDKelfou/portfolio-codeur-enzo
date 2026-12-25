@@ -10,7 +10,7 @@ const it: Dict = {
   pages: {
     work: {
       title: "Progetti — Enzo, sviluppatore web",
-      description: "LEOS Export Consulting, NEXUS e tredici demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage e Longjour.",
+      description: "LEOS Export Consulting, NEXUS e quattordici demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour e Zia Fulmine.",
     },
     contact: {
       title: "Contatto e preventivo gratuito — Enzo, sviluppatore web",
@@ -90,7 +90,7 @@ const it: Dict = {
     ringHint: "Trascina per sfogliare · clicca per aprire",
     ringMockup: "Bozza",
     filterAll: "Tutti",
-    lead: "Un cliente reale, un software proprio e tredici demo. Ogni progetto è etichettato per quello che è.",
+    lead: "Un cliente reale, un software proprio e quattordici demo. Ogni progetto è etichettato per quello che è.",
     legendLabel: "Legenda delle etichette",
     kinds: {"client": "Cliente reale", "soft": "Software proprio", "demo": "Demo · attività immaginaria"},
     roleLabel: "Il mio ruolo",
@@ -191,6 +191,12 @@ const it: Dict = {
         text: "Un'agenzia di viaggi vista dal finestrino: all'apertura scorre un'intera giornata, poi sei destinazioni in vero 3D da sorvolare liberamente, con il mouse o con il dito.",
         role: "Motore 3D, design, codice",
         gain: "Si visita il luogo prima di prenotare, e il prezzo segue la città e il mese scelti.",
+      },
+      {
+        type: "Ristorante · ordini · prenotazioni",
+        text: "Pizzeria immaginaria: una pizza in 3D che si prepara scorrendo la pagina, un menù personalizzabile, un laboratorio per inventare la propria, ordini da asporto e scelta del tavolo sulla pianta.",
+        role: "Motore 3D, design, codice",
+        gain: "Il cliente ordina e sceglie il tavolo da solo, senza commissioni a una piattaforma.",
       },
     ],
   },

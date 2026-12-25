@@ -8,7 +8,7 @@ const fr = {
   pages: {
     work: {
       title: "Réalisations — Enzo, développeur web",
-      description: "LEOS Export Consulting, NEXUS, et treize démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage et Longjour.",
+      description: "LEOS Export Consulting, NEXUS, et quatorze démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage, Longjour et Zia Fulmine.",
     },
     contact: {
       title: "Contact et devis gratuit — Enzo, développeur web",
@@ -96,7 +96,7 @@ const fr = {
     ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
     ringMockup: "Maquette",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et treize démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et quatorze démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",
     kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},
     roleLabel: "Mon rôle",
@@ -197,6 +197,12 @@ const fr = {
         text: "Agence de voyage vue du hublot : une journée entière défile à l'ouverture, puis six destinations en vraie 3D qu'on survole librement, à la souris ou au doigt.",
         role: "Moteur 3D, design, code",
         gain: "On visite l'endroit avant de réserver, et le prix suit la ville et le mois choisis.",
+      },
+      {
+        type: "Restaurant · commande · réservation",
+        text: "Pizzeria fictive : une pizza en 3D qui se prépare au fil de la page, une carte à personnaliser, un atelier pour inventer la sienne, la commande à emporter et le choix de sa table sur le plan.",
+        role: "Moteur 3D, design, code",
+        gain: "Le client commande et choisit sa table seul, sans commission versée à une plateforme.",
       },
     ],
   },
