@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Longjour, l'agence de voyage côté hublot</title>
+<meta name="description" content="Longjour : six voyages en petit groupe, vols compris et place côté hublot garantie. Fuji, Tuamotu, Namib, baie d'Along, Patagonie, Groenland. Agence fictive, site d'exemple.">
+<meta name="theme-color" content="#0f1a2b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="donnees.js" defer></script>
+<script src="ciel.js" defer></script>
+<script src="film.js" defer></script>
+<script src="fiche.js" defer></script>
+<script src="jeux.js" defer></script>
+<script src="longjour.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#sejours">Aller aux séjours</a>
+<p class="demo">Agence fictive, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+
+<header class="top" id="top">
+  <a class="logo" href="#haut" aria-label="Longjour, accueil">longjour</a>
+  <nav aria-label="Navigation">
+    <a href="#sejours">Séjours</a>
+    <a href="#globe">Le globe</a>
+    <a href="#carnet">Carnet photo</a>
+    <a href="#valise">La valise</a>
+  </nav>
+  <a class="btn btn-s" href="#reserver">Réserver</a>
+</header>
+
+<main id="haut">
+  <section class="film" id="film" aria-labelledby="titre">
+    <div class="scene">
+      <canvas id="ciel" aria-hidden="true"></canvas>
+      <div class="cabine" data-acte="cabine">
+        <h1 id="titre">Prenez le siège<br>côté&nbsp;hublot.</h1>
+        <div class="cabine-bas">
+          <p>Six voyages en petit groupe, vols compris. Votre place est toujours contre la vitre.</p>
+          <form class="depart" id="depart" action="#sejours">
+            <label>Je pars de<select id="d-ville" name="ville"></select></label>
+            <label>en<select id="d-mois" name="mois"></select></label>
+            <button class="btn" type="submit">Voir les prix</button>
+          </form>
+        </div>
+      </div>
+      <div class="heures" role="group" aria-label="Lumière à bord">
+        <button type="button" data-heure="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sunrise"></svg><span>Matin</span></button>
+        <button type="button" data-heure="1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sun"></svg><span>Couchant</span></button>
+        <button type="button" data-heure="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Moon"></svg><span>Nuit</span></button>
+      </div>
+      <p class="large" data-acte="large"><span>Là-haut, le téléphone se tait enfin.</span></p>
+      <div class="arrivee" data-acte="arrivee">
+        <h2>Et puis les nuages s'ouvrent sur le Fuji.</h2>
+        <div class="arrivee-bas">
+          <p class="prix-gros"><span data-prix="fuji"></span><small>par personne, vols compris</small></p>
+          <button class="btn" type="button" data-ouvre="fuji">Entrer dans ce voyage</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sejours" id="sejours" aria-labelledby="t-sej">
+    <div class="tete">
+      <h2 id="t-sej">Six vues, six voyages</h2>
+      <p>Au départ de <b data-ville></b>, en <b data-mois></b>. Changez la ville ou le mois, les prix suivent.</p>
+      <div class="jn" role="group" aria-label="Jour ou nuit"><button type="button" data-lumiere="jour" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sun"></svg><span>Jour</span></button><button type="button" data-lumiere="nuit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Moon"></svg><span>Nuit</span></button></div>
+    </div>
+    <ul class="allee" id="allee"></ul>
+  </section>
+
+  <section class="globe" id="globe" aria-labelledby="t-glo">
+    <div class="globe-in">
+      <div class="globe-txt">
+        <h2 id="t-glo">Où voulez-vous vous réveiller&nbsp;?</h2>
+        <ul class="villes" id="villes"></ul>
+      </div>
+      <div class="terre" id="terre">
+        <canvas id="planete" aria-hidden="true"></canvas>
+        <canvas id="routes" aria-hidden="true"></canvas>
+        <div id="reperes"></div>
+      </div>
+      <dl class="vol" id="vol" aria-live="polite"></dl>
+    </div>
+  </section>
+
+  <section class="carnet" id="carnet" aria-labelledby="t-car">
+    <div class="tete">
+      <h2 id="t-car">Les photos que vous rapporterez</h2>
+      <p>Attrapez-les, lancez-les. Un clic les retourne : au dos, l'endroit, l'heure et le réglage.</p>
+    </div>
+    <div class="table" id="table"></div>
+  </section>
+
+  <section class="valise" id="valise" aria-labelledby="t-val">
+    <div class="valise-in">
+      <div class="valise-txt">
+        <h2 id="t-val">Il reste de la place dans la valise</h2>
+        <p>Cinq objets choisis pour servir là-bas, pas pour prendre la poussière au retour. Ils vous attendent chez vous dix jours avant le départ.</p>
+        <ul class="objets" id="objets"></ul>
+        <p class="poids"><output id="poids"></output></p>
+      </div>
+      <div class="coque" id="coque">
+        <img src="img/valise.webp" width="1100" height="1420" alt="" loading="lazy">
+        <div class="fond" id="fond"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reserver" id="reserver" aria-labelledby="t-res">
+    <div class="tete">
+      <h2 id="t-res">Votre billet s'écrit ici</h2>
+      <p>Rien à payer aujourd'hui : le prix reste bloqué 48&nbsp;heures, le temps d'en parler à la maison.</p>
+    </div>
+    <div class="res-in">
+      <form class="choix" id="choix">
+        <label class="champ">Votre voyage<select id="c-voyage"></select></label>
+        <div class="deux">
+          <label class="champ">Départ<select id="c-ville"></select></label>
+          <label class="champ">Mois<select id="c-mois"></select></label>
+        </div>
+        <fieldset>
+          <legend>En cabine</legend>
+          <div class="classes" id="classes"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Choisissez votre hublot</legend>
+          <div class="plan" id="plan"></div>
+          <p class="plan-note" id="plan-note"></p>
+        </fieldset>
+        <div class="deux">
+          <div class="champ">Voyageurs
+            <div class="compte"><button type="button" id="moins" aria-label="Un voyageur de moins"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Minus"></svg></button><output id="pax">2</output><button type="button" id="plus" aria-label="Un voyageur de plus"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Plus"></svg></button></div>
+          </div>
+          <label class="champ">Prénom sur le billet<input id="c-nom" type="text" maxlength="18" autocomplete="given-name" placeholder="Camille"></label>
+        </div>
+      </form>
+      <div class="caisse">
+        <div class="billet" id="billet" aria-label="Aperçu du billet">
+          <div class="b-main">
+            <div class="b-vue"><img id="b-img" alt="" width="850" height="710"></div>
+            <div class="b-route"><b id="b-de"></b><svg viewBox="0 0 160 40" aria-hidden="true"><path d="M6 34C46 2 114 2 154 34" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/></svg><b id="b-vers"></b></div>
+            <dl class="b-info">
+              <div><dt>Passager</dt><dd id="b-nom"></dd></div>
+              <div><dt>Départ</dt><dd id="b-mois"></dd></div>
+              <div><dt>Cabine</dt><dd id="b-classe"></dd></div>
+              <div><dt>Hublot</dt><dd id="b-siege"></dd></div>
+            </dl>
+          </div>
+          <div class="b-talon" id="talon"><svg id="b-code" preserveAspectRatio="none" aria-hidden="true"></svg><span id="b-ref"></span></div>
+        </div>
+        <ul class="lignes" id="lignes"></ul>
+        <p class="total"><span>Total</span><output id="total"></output></p>
+        <p class="fois" id="fois"></p>
+        <button class="btn btn-l" type="button" id="bloquer">Bloquer ce prix 48 heures</button>
+        <p class="note" id="note" role="status">Annulation gratuite jusqu'à 30 jours avant le départ.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="questions" aria-labelledby="t-q">
+    <h2 id="t-q">Avant de boucler la ceinture</h2>
+    <div class="q-liste">
+      <details open><summary>Qu'est-ce qui est compris dans le prix&nbsp;?</summary><p>Les vols aller et retour, la place côté hublot, les nuits, les transferts, les petits déjeuners et un guide sur place. Restent à votre charge les repas libres, l'assurance et ce que vous glisserez dans la valise.</p></details>
+      <details><summary>Et si je dois annuler&nbsp;?</summary><p>Jusqu'à 30 jours avant le départ, vous êtes remboursé en entier. Ensuite, vous pouvez céder votre place à un proche sans frais.</p></details>
+      <details><summary>Peut-on payer en plusieurs fois&nbsp;?</summary><p>Oui, en quatre fois sans frais. Le premier quart part à la confirmation, le dernier un mois avant le départ.</p></details>
+      <details><summary>Je voyage seul, c'est un souci&nbsp;?</summary><p>Non. Les groupes comptent douze personnes au plus et beaucoup viennent seules. La chambre individuelle se demande au moment de confirmer.</p></details>
+      <details><summary>La place côté hublot est-elle garantie&nbsp;?</summary><p>Oui, sur chaque long-courrier. Vous la choisissez vous-même sur le plan de cabine, avant de payer quoi que ce soit.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="pied-in">
+    <p class="pied-mot" aria-hidden="true">longjour</p>
+    <a class="btn" href="#sejours">Choisir ma vue</a>
+    <p><strong>Agence fictive, site d'exemple réalisé par Enzo.</strong> Séjours, prix, places et conditions sont inventés pour la démonstration. Les paysages, la cabine et les objets sont des images 3D calculées par du code. Texture de la Terre : NASA Blue Marble.</p>
+    <a href="/projets">Retour au portfolio</a>
+  </div>
+</footer>
+
+<a class="reprise" id="reprise" href="#reserver" hidden><img alt="" id="r-img" width="850" height="710"><span id="r-txt"></span><b id="r-prix"></b></a>
+
+<dialog class="fiche" id="fiche" aria-labelledby="f-nom">
+  <div class="f-scroll" id="f-scroll">
+    <button class="f-fermer" type="button" id="f-fermer" aria-label="Fermer la fiche"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Cross"></svg></button>
+    <div class="f-vue"><div class="f-colle"><img id="f-img" alt="" width="1700" height="1420"><canvas id="f-gl" tabindex="0" role="img" aria-label="Vue en relief. Glissez pour regarder autour, ou utilisez les touches directionnelles."></canvas><div class="f-titre"><h2 id="f-nom"></h2><p id="f-pays"></p></div></div><div class="f-outils"><div class="jn" role="group" aria-label="Jour ou nuit"><button type="button" data-lumiere="jour" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sun"></svg><span>Jour</span></button><button type="button" data-lumiere="nuit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Moon"></svg><span>Nuit</span></button></div><button type="button" class="f-zoom" id="f-zoom" aria-pressed="false">Se rapprocher</button><span class="f-geste">Glissez pour regarder autour</span></div></div>
+    <div class="f-corps">
+      <p class="f-intro" id="f-intro"></p>
+      <section><h3>Jour par jour</h3><ol class="f-jours" id="f-jours"></ol></section>
+      <section><h3>Quand partir</h3><p class="f-aide" id="f-aide"></p><div class="f-mois" id="f-mois"></div></section>
+      <section><h3>Où va votre argent</h3><div class="f-part" id="f-part"></div></section>
+      <section><h3>À photographier</h3><div class="f-photos" id="f-photos"></div></section>
+    </div>
+    <div class="f-barre"><p><b id="f-prix"></b><span id="f-nuit"></span></p><button class="btn" type="button" id="f-choisir">Choisir ce voyage</button></div>
+  </div>
+</dialog>
+</body>
+</html>
