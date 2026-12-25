@@ -96,6 +96,8 @@ window.Fiche = (C) => {
     }
   });
 
+  scroll.addEventListener("scroll", () => fiche.classList.toggle("bas", scroll.scrollTop > scroll.clientHeight - 70), { passive: true });
+
   const remplit = (v) => {
     $("#f-nom").textContent = v.nom;
     $("#f-nom").classList.toggle("long", v.nom.length > 8);

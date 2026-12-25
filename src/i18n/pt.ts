@@ -10,7 +10,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Trabalhos — Enzo, programador web",
-      description: "LEOS Export Consulting, NEXUS e onze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil e Dix œuvres rouges.",
+      description: "LEOS Export Consulting, NEXUS e doze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges e Longjour.",
     },
     contact: {
       title: "Contacto e orçamento gratuito — Enzo, programador web",
@@ -90,7 +90,7 @@ const pt: Dict = {
     ringHint: "Arraste para explorar · clique para abrir",
     ringMockup: "Maquete",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e onze demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e doze demos. Cada projeto está identificado pelo que é.",
     legendLabel: "Legenda das etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software próprio", "demo": "Demo · negócio fictício"},
     roleLabel: "O meu papel",
@@ -179,6 +179,12 @@ const pt: Dict = {
         text: "Ginásio de escalada: um escalador sobe a parede enquanto se desce a página, altímetro ao vivo, uma parede cujas vias se acendem conforme o nível, preços e aulas claros.",
         role: "Ilustração animada, design, código",
         gain: "Em dez segundos sabe-se que via serve e quanto custa a primeira sessão.",
+      },
+      {
+        type: "Agência de viagens",
+        text: "Uma agência de viagens vista da janela do avião: um dia inteiro passa na abertura, e depois seis destinos em 3D real para sobrevoar livremente, com o rato ou com o dedo.",
+        role: "Motor 3D, design, código",
+        gain: "Visita-se o lugar antes de reservar, e o preço acompanha a cidade e o mês escolhidos.",
       },
     ],
   },

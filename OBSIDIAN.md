@@ -22,7 +22,7 @@ Le portfolio d'Enzo, développeur web. Il présente ses services et des sites d'
 - `Documents\Projets\longjour-rendus`, hors du dépôt : le code qui calcule les images.
 
 ## Où ça en est
-Au 25/12/2026, une première version de Longjour est en ligne à l'adresse `/exemples/longjour/`. La version avec survol libre en 3D est sur la branche de travail. Longjour n'est pas dans la liste des réalisations : Enzo doit d'abord confirmer.
+Au 25/12/2026, Longjour est en ligne à l'adresse `/exemples/longjour/` et figure dans la page Projets. Ouverture : une journée défile en plein ciel, puis on recule jusqu'au hublot, avec le Fuji en 3D réelle derrière la vitre. Le bruit des nuages est calculé dans un fil séparé (`bruit.js`) pour ne jamais figer la page.
 
 ## Notes à créer dans un coffre
 - enzo.dev, le portfolio

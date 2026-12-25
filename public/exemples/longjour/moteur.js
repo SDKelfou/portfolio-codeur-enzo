@@ -247,8 +247,25 @@ void main(){
   float al=1.-T;o=vec4(al>.001?fin(C/al)*al:vec3(0),al);
 }`;
   const FS_CIEL = COMMUN + `uniform vec2 uTai;uniform vec3 uDx,uDy,uDz;out vec4 o;void main(){vec2 u=gl_FragCoord.xy/uTai;o=vec4(fin(ciel(normalize(uDz+uDx*(u.x*2.-1.)+uDy*(u.y*2.-1.)))),1.);}`;
-  const FS_FIN = TETE + `uniform sampler2D uA,uW,uB;uniform vec2 uTai,uSp;uniform float uVoile,uT,uNuit,uLu,uVit;uniform vec3 uTeinte;out vec4 o;
+  const FS_FIN = TETE + `uniform sampler2D uA,uW,uB;uniform vec2 uTai,uSp;uniform float uVoile,uT,uNuit,uLu,uVit,uFlux;uniform vec3 uTeinte;out vec4 o;
 float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+/* Traversée : six rideaux de nuages éclairés, du plus proche au plus loin, qui grossissent et passent de chaque côté. */
+vec4 rafale(vec2 q,float V){
+  vec4 s=vec4(0.);float g=uFlux*6.,b=fract(g)/6.,k=floor(g);
+  vec3 cl=mix(vec3(1.),uTeinte,.20),om=mix(vec3(.52,.57,.74),uTeinte*.9,.16);
+  vec2 ld=normalize(uSp-.5+vec2(.001,.25))*.028;
+  for(int i=0;i<6;i++){
+    float f=1.-float(i+1)/6.+b,id=float(i)+k;
+    vec2 p=q*mix(1.05,.13,pow(f,.6))+vec2(hh(vec2(id,3.)),hh(vec2(id,9.)))*7.;
+    float n=texture(uB,p).r*.60+texture(uB,p*2.6+.3).r*.27+texture(uB,p*6.3+.7).r*.13;
+    float l=texture(uB,p+ld).r*.60+texture(uB,(p+ld)*2.6+.3).r*.27+.065;
+    float th=mix(.74,.16,V)-.10*dot(q,q);
+    float d=smoothstep(th,th+.26,n)*smoothstep(0.,.30,f)*(1.-smoothstep(.82,1.,f))*.94;
+    s.rgb+=(1.-s.a)*d*mix(om,cl,clamp(.62+(n-l)*4.2,0.,1.));s.a+=(1.-s.a)*d;
+  }
+  float p1=smoothstep(.80,1.,V);s.rgb+=(1.-s.a)*p1*mix(om,cl,.6);s.a+=(1.-s.a)*p1;
+  return s;
+}
 void main(){
   vec2 u=gl_FragCoord.xy/uTai,e=.75/vec2(textureSize(uW,0));vec2 c=u-.5;
   vec3 a=texture(uA,u).rgb;
@@ -260,11 +277,8 @@ void main(){
   r=mix(vec3(dot(r,vec3(.3,.59,.11))),r,.98);r=mix(r,r*r*(3.-2.*r),.28);
   r*=1.-dot(c,c)*.55;
   if(uVoile>.001){
-    vec2 q=c*vec2(as,1.);float z=mix(3.4,.9,uVoile);
-    float n=texture(uB,q*z*.16+vec2(uT*.004,.2)).r*.6+texture(uB,q*z*.42-vec2(uT*.006,.1)).a*.4;
-    float k=smoothstep(.92-uVoile*1.05,1.12-uVoile*1.05,n+.22);
-    vec3 nu=mix(vec3(.80,.72,.77),vec3(1.,.965,.93),clamp(n*1.5-.25,0.,1.));nu=mix(nu,nu*vec3(.13,.17,.29),uNuit);
-    r=mix(r,nu,k);
+    vec4 ra=rafale(c*vec2(as,1.),uVoile);
+    r=r*(1.-ra.a)+ra.rgb*mix(vec3(1.),vec3(.13,.17,.29),uNuit);
   }
   r+=(hh(gl_FragCoord.xy+fract(uT)*61.)-.5)*.016;o=vec4(r,1.);
 }`;
@@ -445,55 +459,6 @@ void main(){
   const OBJ = { jonque: 0.030, voilier: 0.024, chalutier: 0.026, ballon: 0.060 };
 
   /* --- Bruits : une texture 2D à 4 canaux et un volume 3D, tous deux raccordables --- */
-  const bruit2 = (n) => {
-    const r = alea(1234), D = new Uint8Array(n * n * 4);
-    const G = [0, 1, 2, 3, 4, 5, 6].map(() => Float32Array.from({ length: 256 * 256 }, r));
-    const val = (g, x, y, P) => {
-      const X = Math.floor(x), Y = Math.floor(y); let f = x - X, h = y - Y;
-      f = f * f * (3 - 2 * f); h = h * h * (3 - 2 * h);
-      const i = (a, b) => G[g][((b % P) + P) % P * 256 + ((a % P) + P) % P];
-      return (i(X, Y) * (1 - f) + i(X + 1, Y) * f) * (1 - h) + (i(X, Y + 1) * (1 - f) + i(X + 1, Y + 1) * f) * h;
-    };
-    const pts = Float32Array.from({ length: 2 * 40 * 40 }, r);
-    const cel = (x, y, P) => {
-      const X = Math.floor(x), Y = Math.floor(y); let m = 9;
-      for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) {
-        const k = (((Y + j + P) % P) * 40 + ((X + i + P) % P)) * 2, a = X + i + pts[k] - x, b = Y + j + pts[k + 1] - y;
-        m = Math.min(m, a * a + b * b);
-      }
-      return Math.sqrt(m);
-    };
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const u = x / n, v = y / n, k = (y * n + x) * 4;
-      let a = 0, c = 0, p = 0.5;
-      for (let o = 0; o < 6; o++) { const P = 4 << o; a += p * val(o, u * P, v * P, P); c += p * val(6 - o, v * P + 0.5, u * P + 0.5, P); p /= 2; }
-      const w = cel(u * 14, v * 14, 14), w2 = cel(u * 34, v * 34, 34);
-      const t = Math.max(0, 1 - w * 1.15) * 0.68 + Math.max(0, 1 - w2 * 1.15) * 0.32;
-      D[k] = Math.max(0, Math.min(255, (a - 0.5) * 1.7 * 255 + 127)); D[k + 1] = Math.min(255, t * 1.25 * 255);
-      D[k + 2] = r() * 255; D[k + 3] = Math.max(0, Math.min(255, (c - 0.5) * 1.7 * 255 + 127));
-    }
-    return D;
-  };
-  const bruit3 = (n) => {
-    const r = alea(99), D = new Uint8Array(n * n * n);
-    const C = [4, 8, 16].map((P) => ({ P, p: Float32Array.from({ length: P * P * P * 3 }, r) }));
-    const w = ({ P, p }, x, y, z) => {
-      const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let m = 9;
-      for (let k = -1; k < 2; k++) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) {
-        const q = (((Z + k + P) % P) * P * P + ((Y + j + P) % P) * P + ((X + i + P) % P)) * 3;
-        const a = X + i + p[q] - x, b = Y + j + p[q + 1] - y, c = Z + k + p[q + 2] - z, d = a * a + b * b + c * c;
-        if (d < m) m = d;
-      }
-      return Math.max(0, 1 - Math.sqrt(m));
-    };
-    let q = 0;
-    for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const u = x / n, v = y / n, s = z / n;
-      D[q++] = Math.min(255, (w(C[0], u * 4, v * 4, s * 4) * 0.60 + w(C[1], u * 8, v * 8, s * 8) * 0.28 + w(C[2], u * 16, v * 16, s * 16) * 0.12) * 1.35 * 255);
-    }
-    return D;
-  };
-
   const mat = (cam, asp, fov, pres, loin) => {
     const cy = Math.cos(cam.lacet), sy = Math.sin(cam.lacet), cp = Math.cos(cam.tangage), sp = Math.sin(cam.tangage), cr = Math.cos(cam.roulis), sr = Math.sin(cam.roulis);
     const f = [sy * cp, sp, -cy * cp], d0 = [cy, 0, sy], h0 = [-sy * sp, cp, cy * sp];
@@ -520,7 +485,7 @@ void main(){
       this.par = gl.getExtension("KHR_parallel_shader_compile");
       gl.getExtension("EXT_texture_filter_anisotropic");
       this.ok = true;
-      this.ech = petit ? 0.8 : 0.9;
+      this.ech = petit ? 0.65 : 0.8;
       this.heure = 1;
       this.vide = gl.createVertexArray();
       this.cache = {};
@@ -606,8 +571,8 @@ void main(){
     async commun() {
       if (this.B) return;
       const gl = this.gl;
-      const n = 512, m = this.petit ? 48 : 64;
-      this.B = this.tex(n, n, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bruit2(n), gl.LINEAR, gl.REPEAT, 10);
+      const n = 512, m = this.petit ? 48 : 64, bruit = await window.LJBruit(n, m);
+      this.B = this.tex(n, n, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bruit.plat, gl.LINEAR, gl.REPEAT, 10);
       const an = gl.getExtension("EXT_texture_filter_anisotropic");
       if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, this.petit ? 2 : 6);
       await new Promise((r) => setTimeout(r, 0));
@@ -615,7 +580,7 @@ void main(){
       gl.activeTexture(gl.TEXTURE7);
       gl.bindTexture(gl.TEXTURE_3D, this.D);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, m, m, m, 0, gl.RED, gl.UNSIGNED_BYTE, bruit3(m));
+      gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, m, m, m, 0, gl.RED, gl.UNSIGNED_BYTE, bruit.volume);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
       gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -660,7 +625,7 @@ void main(){
       this.cpu = { k, h: Float32Array.from({ length: k * k }, (_, i) => F[i * 4] + F[i * 4 + 1]), f: Float32Array.from({ length: k * k }, (_, i) => F[i * 4 + 2]) };
       gl.deleteFramebuffer(f1);
       gl.deleteTexture(T);
-      const f2 = await this.cuit(R, this.H, n, pose(n), n / (this.petit ? 8 : 4), (x) => avance(0.15 + 0.5 * x));
+      const f2 = await this.cuit(R, this.H, n, pose(n), n / 8, (x) => avance(0.15 + 0.5 * x));
       vivant();
       gl.deleteFramebuffer(f2);
       gl.activeTexture(gl.TEXTURE7);
@@ -688,7 +653,7 @@ void main(){
         gl.uniform3f(u.uL, ...L);
         gl.uniform1f(u.uDemi, m.demi);
         gl.uniform1f(u.uPas, 1 / this.n);
-      }, this.n / 4, avance);
+      }, this.n / 8, avance);
       gl.deleteFramebuffer(f);
       gl.activeTexture(gl.TEXTURE7);
       gl.bindTexture(gl.TEXTURE_2D, X);
@@ -788,13 +753,17 @@ void main(){
       if (u.uDx) { gl.uniform3f(u.uDx, ...M.dx); gl.uniform3f(u.uDy, ...M.dy); gl.uniform3f(u.uDz, ...M.f); }
       return u;
     }
-    dessine(cam, t, { voile = 0, vitesse = 0 } = {}) {
+    dessine(cam, t, { voile = 0, vitesse = 0, zone = null, flux = 0 } = {}) {
       if (!this.ok || !this.pret) return;
       const gl = this.gl, m = this.m, c = this.cib, w = this.w, h = this.h;
       this.cam = cam;
       const pres = 0.0012, loin = 60, asp = w / h, fov = cam.fov * (asp < 0.8 ? 1.22 : 1), M = mat(cam, asp, fov, pres, loin);
       const lie = (i, x, type = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(type, x); };
       lie(0, this.H); lie(1, this.N); lie(2, this.B); lie(3, null); lie(4, this.D, gl.TEXTURE_3D);
+      /* Tant qu'on regarde par le hublot, on ne calcule que ce que la vitre laisse voir. */
+      const coupe = (W, H) => { if (zone) gl.scissor(Math.floor(zone[0] * W), Math.floor(zone[1] * H), Math.ceil((zone[2] - zone[0]) * W) + 1, Math.ceil((zone[3] - zone[1]) * H) + 1); };
+      if (zone) gl.enable(gl.SCISSOR_TEST);
+      coupe(w, h);
       gl.bindFramebuffer(gl.FRAMEBUFFER, c.f);
       gl.viewport(0, 0, w, h);
       gl.disable(gl.BLEND);
@@ -880,6 +849,7 @@ void main(){
       gl.disable(gl.DEPTH_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, c.k);
       gl.viewport(0, 0, c.wx, c.wy);
+      coupe(c.wx, c.wy);
       lie(3, c.z);
       u = this.pose(this.pN, M, t);
       gl.uniform2f(u.uTai, c.wx, c.wy);
@@ -891,6 +861,7 @@ void main(){
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, w, h);
+      coupe(w, h);
       lie(5, c.a);
       lie(6, c.w);
       u = this.pose(this.pF, M, t);
@@ -899,6 +870,7 @@ void main(){
       gl.uniform2f(u.uTai, w, h);
       gl.uniform1f(u.uVoile, voile);
       gl.uniform1f(u.uVit, vitesse);
+      gl.uniform1f(u.uFlux, flux);
       const L = this.L, d = M.f[0] * L[0] + M.f[1] * L[1] + M.f[2] * L[2];
       const px = (M.vp[0] * L[0] + M.vp[4] * L[1] + M.vp[8] * L[2]) / Math.max(d, 0.01), py = (M.vp[1] * L[0] + M.vp[5] * L[1] + M.vp[9] * L[2]) / Math.max(d, 0.01);
       let cache = 1;
@@ -908,6 +880,7 @@ void main(){
       gl.uniform1f(u.uLu, this.lu * (this.heure === 1 ? 1.3 : this.heure === 2 ? 0.35 : 0.6));
       gl.uniform3f(u.uTeinte, ...(this.heure === 1 ? [1, 0.55, 0.25] : this.heure === 2 ? [0.4, 0.55, 1] : [1, 0.93, 0.8]));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (zone) gl.disable(gl.SCISSOR_TEST);
       this.M = M;
     }
   }

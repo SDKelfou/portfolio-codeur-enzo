@@ -117,44 +117,55 @@ vec2 creuse(sampler2D z,vec2 uv,vec2 c,float pousse,vec2 pan){
 
   const FILM = BRUIT + RELIEF + `
 uniform sampler2D tCab,tAile,tA,tB,tSol,tZ,tNu;
-uniform float uNuit,uAsp,uCab,uZ,uStore,uMel,uT,uVoile,uScene,uPousse,uHz,uAile,uPres,uVit;
+uniform float uNuit,uAsp,uCab,uZ,uStore,uMel,uT,uVoile,uScene,uPousse,uHz,uAile,uPres,uVit,uTrou,uRoul,uPart,uDef,uFil,uFlux;
 uniform vec2 uHub,uEcr,uSouris,uDemi;
 uniform vec3 uSoleil,uBord,uSoleilA,uBordA;
 vec3 ciel(sampler2D t,vec2 uv){
   float b=max(uv.y-.405,0.)/.595;
   float v=.115*pow(b,1.35);
-  float a=fract(uT*.05),c=fract(uT*.05+.5);
+  float a=fract(uDef*.05),c=fract(uDef*.05+.5);
   vec2 dir=vec2(v,v*.10);
   vec3 x=texture2D(t,uv+dir*(a-.5)).rgb,y=texture2D(t,uv+dir*(c-.5)).rgb;
   return mix(x,y,abs(a-.5)*2.);
 }
 void main(){
-  vec3 col;
+  vec3 col;float ext=1.;
   if(uScene<.5){
     vec2 d=s-uEcr;
+    float cr=cos(uRoul),sr=sin(uRoul);
+    vec2 dr=mat2(cr,sr,-sr,cr)*vec2(d.x*uAsp,s.y-mix(uEcr.y+.02,.46,uVit));
     float zs=mix(1.,.74,uVit);
-    vec2 cu=vec2(mix(.352,.50,uVit),.405)+vec2(d.x*uAsp*.40,(s.y-mix(uEcr.y+.02,.46,uVit))*.80)*zs+uSouris*vec2(.012,.006);
+    vec2 cu=vec2(mix(.352,.50,uVit),.405)+dr*vec2(.40,.80)*zs+uSouris*vec2(.012,.006);
     cu.y+=.0012*sin(uT*1.7)+.0008*sin(uT*2.9);
     vec3 so=mix(uSoleil,uSoleilA,uMel),bo=mix(uBord,uBordA,uMel);
     col=ciel(tA,cu);
     if(uMel>.001)col=mix(col,ciel(tB,cu),uMel);
+    vec2 fl=vec2(dr.x*.9+uDef*1.9,dr.y*4.2);
+    float fi=n2(fl)*.55+n2(fl*2.3+7.)*.3+n2(fl*5.1+3.)*.15;
+    fi=smoothstep(.60,.92,fi)*uFil;
+    float pan=smoothstep(.05,.0,abs(d.x*uAsp*.8+d.y*.5-.06+uSouris.x*.25))*.07*(1.-smoothstep(.0,.5,uVit));
+    float bl=1.-(1.-fi)*(1.-pan);
+    col=mix(col,mix(vec3(1.,.95,.90),vec3(.22,.28,.44),uNuit),bl);ext*=1.-bl;
     float ici=step(abs(d.x*uAsp/uCab)*uHz/uZ,uDemi.x*2.2);
     vec2 w=(d*vec2(uAsp,1.)/mix(1.,1.5,uVit)-vec2(-.265,-.175)+uSouris*vec2(.018,.010)+vec2(0.,.0016*sin(uT*2.3)))/vec2(1.08,.5554)/mix(uAile,uPres,ici);
-    w.x-=uVit*uVit*.10;
+    w.x-=uVit*uVit*.10+uPart;
     if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){
       float al=texture2D(tAile,vec2(w.x,(w.y+3.)*.25)).r;
       float su=texture2D(tAile,vec2(w.x,w.y*.25)).r,am=texture2D(tAile,vec2(w.x,(w.y+1.)*.25)).r,ma=texture2D(tAile,vec2(w.x,(w.y+2.)*.25)).r;
       vec3 pe=mix(vec3(.90,.92,.95),vec3(1.,.20,.02),smoothstep(.3,.7,ma));
       vec3 li=pe*(su*su*so*.86+am*am*(bo*.62+so*.14));
-      col=mix(col,sqrt(clamp(li,0.,1.)),smoothstep(.1,.9,al));
+      float wa=smoothstep(.1,.9,al);
+      col=mix(col,sqrt(clamp(li,0.,1.)),wa);ext*=1.-wa;
     }
     vec2 c=uHub+(d+uSouris*vec2(-.004,-.003)*(1.-uVit))*vec2(uAsp/uCab,1.)*uHz/uZ;
-    if(c.x>0.&&c.x<1.&&c.y>0.&&c.y<1.){
+    vec2 k=c-uHub;
+    c=clamp(1.-abs(1.-abs(c)),.002,.998);
+    {
       float m=texture2D(tCab,vec2(c.x,(c.y+2.)/3.)).r;
       float A=texture2D(tCab,vec2(c.x,c.y/3.)).r,B=texture2D(tCab,vec2(c.x,(c.y+1.)/3.)).r;
       A*=A;B*=B;
+      A*=.88+.34*sin(c.x*4.+c.y*2.2+uRoul*30.);
       vec3 mur=A*so*2.5+B*bo;
-      vec2 k=(c-uHub);
       if(abs(k.x)<uDemi.x*1.5&&abs(k.y)<uDemi.y*1.35){
         float bas=-uDemi.y*1.08+uStore*uDemi.y*2.2;
         float e=k.y-bas;
@@ -163,11 +174,12 @@ void main(){
           vec3 st=(vec3(.83)*bo*.50+so*.13)*br*(1.-.35*smoothstep(uDemi.x*.6,uDemi.x*1.02,abs(k.x)));
           st*=1.-.45*smoothstep(.004,.0,abs(e+.026))*step(abs(k.x),uDemi.x*.34);
           st*=1.-.55*smoothstep(.0035,.0,abs(e));
-          col=mix(sqrt(clamp(st,0.,1.)),col,0.);
+          col=sqrt(clamp(st,0.,1.));ext=0.;
         }else col*=1.-.35*exp(-e*70.)*step(.02,uStore);
       }
       mur=sqrt(clamp(mur,0.,1.));
-      col=mix(col,mur,smoothstep(.04,.96,m));
+      float cm=smoothstep(.04,.96,m);
+      col=mix(col,mur,cm);ext*=1.-cm;
     }
   }else{
     vec2 v=uAsp>1.1972?vec2(1.,1.1972/uAsp):vec2(uAsp/1.1972,1.);
@@ -177,21 +189,26 @@ void main(){
     if(uNuit>.001)col=jour(col,vit(texture2D(tNu,uv).rgb,uv,uT),uNuit);
   }
   if(uVoile>.001){
-    vec2 q=(s-.5)*vec2(uAsp,1.);
-    float k=uVoile;
-    float t=uScene<.5?k*.5:1.-k*.5;
-    float n=0.;
-    float a=fb(q*mix(4.6,1.5,t)+vec2(uT*.03,2.+t));
-    float b=fb(q*mix(2.6,.8,t)+vec2(-uT*.04,7.)+a*.6);
-    n=a*.55+b*.55;
-    float cv=smoothstep(1.02-k*1.12,1.30-k*1.12,n);
-    float om=fb(q*mix(2.6,.8,t)+vec2(-uT*.04,7.09)+a*.6+.10);
-    vec3 nu=mix(vec3(.80,.70,.76),vec3(1.,.965,.93),clamp(.62+(b-om)*3.2+.35*(a-.5),0.,1.));
-    nu=mix(nu,nu*vec3(.13,.17,.29),uNuit);
-    col=mix(col,nu,cv);
+    vec2 q=(s-.5)*vec2(uAsp,1.);vec4 v=vec4(0.);
+    float g=uFlux*4.,b=fract(g)*.25,k=floor(g);
+    for(int i=0;i<4;i++){
+      float f=1.-float(i+1)*.25+b,id=float(i)+k;
+      vec2 p=q*mix(5.2,.9,pow(f,.6))+vec2(h2(vec2(id,3.)),h2(vec2(id,9.)))*40.;
+      float n=n2(p)*.52+n2(p*2.1+5.)*.27+n2(p*4.4+9.)*.14+n2(p*9.+2.)*.07;
+      float l=n2(p+vec2(-.12,-.16))*.52+n2(p*2.1+vec2(4.75,4.66))*.27+.105;
+      float th=mix(.80,.10,uVoile);
+      float d=smoothstep(th,th+.28,n)*smoothstep(0.,.3,f)*(1.-smoothstep(.8,1.,f))*.95;
+      v.rgb+=(1.-v.a)*d*mix(vec3(.62,.54,.68),vec3(1.,.95,.89),clamp(.6+(n-l)*2.6,0.,1.));v.a+=(1.-v.a)*d;
+    }
+    float pl=smoothstep(.8,1.,uVoile);v.rgb+=(1.-v.a)*pl*vec3(.85,.79,.81);v.a+=(1.-v.a)*pl;
+    v.rgb*=mix(vec3(1.),vec3(.13,.17,.29),uNuit);
+    col=col*(1.-v.a)+v.rgb;ext*=1.-v.a*(1.-uTrou);
   }
   col+=(h2(gl_FragCoord.xy+fract(uT)*61.)-.5)*.014;
-  gl_FragColor=vec4(col,1.);
+  float tr=uTrou;
+  if(tr>0.&&tr<1.){float n=fb((s-.5)*vec2(uAsp,1.)*3.4+uT*.05);tr=smoothstep(n,n+.2,uTrou*1.2);}
+  float al=1.-ext*tr;
+  gl_FragColor=vec4(col*al,al);
 }`;
 
   const FICHE = RELIEF + `

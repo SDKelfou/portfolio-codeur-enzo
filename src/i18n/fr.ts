@@ -8,7 +8,7 @@ const fr = {
   pages: {
     work: {
       title: "Réalisations — Enzo, développeur web",
-      description: "LEOS Export Consulting, NEXUS, et onze démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil et Dix œuvres rouges.",
+      description: "LEOS Export Consulting, NEXUS, et douze démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges et Longjour.",
     },
     contact: {
       title: "Contact et devis gratuit — Enzo, développeur web",
@@ -96,7 +96,7 @@ const fr = {
     ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
     ringMockup: "Maquette",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et onze démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et douze démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",
     kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},
     roleLabel: "Mon rôle",
@@ -185,6 +185,12 @@ const fr = {
         text: "Salle d'escalade : un grimpeur monte le mur pendant qu'on descend la page, altimètre en direct, un mur dont les voies s'allument selon son niveau, tarifs et cours lisibles.",
         role: "Illustration animée, design, code",
         gain: "On sait en dix secondes quelle voie est faite pour soi et combien coûte la première séance.",
+      },
+      {
+        type: "Agence de voyage",
+        text: "Agence de voyage vue du hublot : une journée entière défile à l'ouverture, puis six destinations en vraie 3D qu'on survole librement, à la souris ou au doigt.",
+        role: "Moteur 3D, design, code",
+        gain: "On visite l'endroit avant de réserver, et le prix suit la ville et le mois choisis.",
       },
     ],
   },

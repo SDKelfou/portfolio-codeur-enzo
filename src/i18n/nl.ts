@@ -10,7 +10,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Projecten — Enzo, webontwikkelaar",
-      description: "LEOS Export Consulting, NEXUS en elf demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil en Dix œuvres rouges.",
+      description: "LEOS Export Consulting, NEXUS en twaalf demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges en Longjour.",
     },
     contact: {
       title: "Contact en gratis offerte — Enzo, webontwikkelaar",
@@ -90,7 +90,7 @@ const nl: Dict = {
     ringHint: "Sleep om te bladeren · klik om te openen",
     ringMockup: "Ontwerp",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en elf demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en twaalf demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",
     kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
     roleLabel: "Mijn rol",
@@ -179,6 +179,12 @@ const nl: Dict = {
         text: "Klimhal: een klimmer gaat de wand op terwijl jij scrolt, live hoogtemeter, een wand waarvan de routes oplichten per niveau, duidelijke prijzen en lessen.",
         role: "Geanimeerde illustratie, design, code",
         gain: "In tien seconden weet je welke route bij je past en wat de eerste sessie kost.",
+      },
+      {
+        type: "Reisbureau",
+        text: "Een reisbureau vanaf de raamplaats: bij het openen trekt een hele dag voorbij, daarna zes bestemmingen in echt 3D waar je vrij overheen vliegt, met de muis of je vinger.",
+        role: "3D-engine, design, code",
+        gain: "Je bezoekt de plek voor je boekt, en de prijs volgt de gekozen stad en maand.",
       },
     ],
   },

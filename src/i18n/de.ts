@@ -10,7 +10,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Referenzen — Enzo, Webentwickler",
-      description: "LEOS Export Consulting, NEXUS und elf Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil und Dix œuvres rouges.",
+      description: "LEOS Export Consulting, NEXUS und zwölf Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges und Longjour.",
     },
     contact: {
       title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
@@ -90,7 +90,7 @@ const de: Dict = {
     ringHint: "Ziehen zum Blättern · klicken zum Öffnen",
     ringMockup: "Entwurf",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und elf Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und zwölf Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     legendLabel: "Legende der Kennzeichnungen",
     kinds: {"client": "Echter Kunde", "soft": "Eigene Software", "demo": "Demo · fiktiver Betrieb"},
     roleLabel: "Meine Rolle",
@@ -179,6 +179,12 @@ const de: Dict = {
         text: "Kletterhalle: ein Kletterer steigt die Wand hinauf, während man scrollt, mit Live-Höhenmesser, eine Wand, deren Routen je nach Niveau aufleuchten, klare Preise und Kurse.",
         role: "Animierte Illustration, Design, Code",
         gain: "In zehn Sekunden weiß man, welche Route passt und was die erste Session kostet.",
+      },
+      {
+        type: "Reisebüro",
+        text: "Ein Reisebüro vom Fensterplatz aus: Beim Öffnen zieht ein ganzer Tag vorbei, danach sechs Reiseziele in echtem 3D, die man frei überfliegt, mit Maus oder Finger.",
+        role: "3D-Engine, Design, Code",
+        gain: "Man besucht den Ort vor der Buchung, und der Preis folgt der gewählten Stadt und dem Monat.",
       },
     ],
   },

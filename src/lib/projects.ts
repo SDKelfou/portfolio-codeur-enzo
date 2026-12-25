@@ -40,6 +40,17 @@ export const PROJECTS: Project[] = [
     tech: [],
   },
   {
+    slug: "longjour",
+    name: "Longjour",
+    href: "/exemples/longjour/",
+    external: false,
+    example: true,
+    copy: 12,
+    image: "/projets/longjour-hd.webp",
+    mobile: "/projets/longjour-m.webp",
+    tech: ["WebGL2", "3D", "JS"],
+  },
+  {
     slug: "montre-rose",
     name: "Aurèle",
     href: "/exemples/montre-rose/",

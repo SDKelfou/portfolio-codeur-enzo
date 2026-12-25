@@ -56,7 +56,7 @@
   };
 
   const vueDe = (v) => `img/${etat.nuit ? "carte-n" : "carte-"}${v.img}.webp`;
-  $("#allee").innerHTML = voyages.map((v) => `<li><button type="button" class="hublot" data-ouvre="${v.id}"><span class="cadre"><span class="verre"><img src="${vueDe(v)}" alt="${v.nom}, ${v.pays}, vu du ciel" width="640" height="800" loading="lazy"></span><span class="store" aria-hidden="true"></span><img class="anneau" src="img/hublot.webp" alt="" width="640" height="842"></span><span class="h-nom">${v.nom}</span><span class="h-pays">${v.pays}, ${v.nuits} nuits</span><span class="h-prix"><b data-prix="${v.id}"></b><small data-nuit="${v.id}"></small></span></button></li>`).join("");
+  $("#allee").innerHTML = voyages.map((v) => `<li><button type="button" class="hublot" data-ouvre="${v.id}"><span class="cadre"><i class="ombre" aria-hidden="true"></i><span class="verre"><img src="${vueDe(v)}" alt="${v.nom}, ${v.pays}, vu du ciel" width="640" height="800" loading="lazy"><i class="eclat"></i></span><span class="store" aria-hidden="true"></span><img class="anneau" src="img/hublot.webp" alt="" width="640" height="842"></span><span class="h-nom">${v.nom}</span><span class="h-pays">${v.pays}, ${v.nuits} nuits</span><span class="h-prix"><b data-prix="${v.id}"></b><small data-nuit="${v.id}"></small></span><span class="h-voir">Voir le voyage</span></button></li>`).join("");
   const hublots = $$(".hublot");
   const stores = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
@@ -216,8 +216,8 @@
     $("#b-classe").textContent = cl.nom;
     $("#b-siege").textContent = etat.sieges.join(", ") || "aucun";
     $("#b-ref").textContent = code(v.id + etat.nom + etat.sieges + mo.long);
-    $("#reprise").hidden = !etat.vu;
-    $("#r-txt").textContent = `${v.nom}, ${mo.nom}`;
+    $("[data-des]").textContent = euro(Math.min(...voyages.filter((x) => ouvert(x, etat.mois)).map((x) => prix(x))));
+    $("#r-txt").textContent = `${v.nom} à ${n}, ${mo.nom}`;
     $("#r-prix").textContent = euro(total);
     if (jeux?.globe.sel) jeux.vise(jeux.globe.sel.id, false);
     sessionStorage.setItem("longjour", JSON.stringify({ voyage: etat.voyage, ville: etat.ville, mois: etat.mois, vu: etat.vu }));
@@ -302,7 +302,122 @@
   film = window.Film(C);
   fiche = window.Fiche(C);
   jeux = window.Jeux(C);
+  const cine = window.Cine(C);
+  $$("[data-lieu]").forEach((e) => (e.textContent = voyage(e.dataset.lieu).nom));
   maj();
+
+  /* Menu : un hublot qui s'agrandit jusqu'à remplir l'écran. Le lieu survolé devient le paysage. */
+  const menu = $("#menu"), burger = $("#burger");
+  $("#m-lieux").innerHTML = voyages.map((v, i) => `<li style="--i:${i}"><button type="button" data-m="${v.id}"><span>${v.nom}</span><small>${v.pays}, <b data-prix="${v.id}"></b></small></button></li>`).join("");
+  let vueMenu = null;
+  const regarde = (id) => {
+    if (vueMenu === id) return;
+    vueMenu = id;
+    const v = voyage(id), z = $("#m-vues"), im = new Image();
+    im.alt = "";
+    im.src = `img/${etat.nuit ? "nuit" : "vue"}-${v.img}.webp`;
+    $$("[data-m]").forEach((b) => b.classList.toggle("la", b.dataset.m === id));
+    im.decode().catch(() => null).then(() => {
+      if (vueMenu !== id) return;
+      z.append(im);
+      if (!calme) im.animate([{ opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1.06 }], { duration: 900, easing: "cubic-bezier(.16,1,.3,1)" });
+      setTimeout(() => { while (z.children.length > 1 && z.firstChild !== im) z.firstChild.remove(); }, 950);
+    });
+  };
+  const rond = (r) => {
+    const b = burger.getBoundingClientRect(), t = innerHeight - b.bottom, l = b.left;
+    return r ? `inset(${b.top}px ${innerWidth - b.right}px ${t}px ${l}px round 1.1rem)` : "inset(0px 0px 0px 0px round 0rem)";
+  };
+  let ferme = null;
+  const fermeMenu = () => (ferme ??= (async () => {
+    menu.classList.remove("la");
+    if (!calme) await menu.animate({ clipPath: [rond(0), rond(1)] }, { duration: 480, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" }).finished.catch(() => null);
+    menu.close();
+    menu.getAnimations().forEach((a) => a.cancel());
+    document.documentElement.classList.remove("fige");
+    ferme = null;
+  })());
+  burger.addEventListener("click", () => {
+    $$("[data-prix]", menu).forEach((e) => (e.textContent = euro(prix(voyage(e.dataset.prix)))));
+    vueMenu = null;
+    regarde(etat.voyage);
+    menu.showModal();
+    document.documentElement.classList.add("fige");
+    if (!calme) menu.animate({ clipPath: [rond(1), rond(0)] }, { duration: 850, easing: "cubic-bezier(.76,0,.12,1)" });
+    requestAnimationFrame(() => menu.classList.add("la"));
+  });
+  menu.addEventListener("cancel", (e) => { e.preventDefault(); fermeMenu(); });
+  menu.addEventListener("pointerover", (e) => { const b = e.target.closest("[data-m]"); if (b) regarde(b.dataset.m); });
+  menu.addEventListener("focusin", (e) => { if (e.target.dataset.m) regarde(e.target.dataset.m); });
+  menu.addEventListener("click", async (e) => {
+    if (e.target.closest("#m-fermer")) return fermeMenu();
+    const a = e.target.closest("a"), b = e.target.closest("[data-m]");
+    if (a) {
+      e.preventDefault();
+      const but = $(a.getAttribute("href"));
+      await fermeMenu();
+      but.scrollIntoView({ behavior: "auto" });
+    } else if (b) {
+      await fermeMenu();
+      fiche.ouvre(b.dataset.m, burger);
+    }
+  });
+
+  /* Le soleil entre par des hublots : il suit la souris, ou le défilement sur téléphone. Ombres et reflets partent à l'opposé. */
+  const doigt = matchMedia("(pointer: coarse)").matches, lum = { x: 0, y: 0 };
+  const zones = $$(".ombree").map((el) => {
+    el.prepend(cree("div", "soleils", "<i></i><i></i><i></i><i></i>"));
+    const z = { el, soleils: el.firstChild, ombres: $$(".ombre", el), eclats: $$(".eclat", el), vu: false, cle: "" };
+    new IntersectionObserver((e) => { z.vu = e[0].isIntersecting; }).observe(el);
+    return z;
+  });
+  const eclaire = (dt) => {
+    const k = 1 - Math.exp(-dt * 5);
+    lum.x = mel(lum.x, doigt ? 0 : souris.x, k);
+    lum.y = mel(lum.y, doigt ? 0 : souris.y, k);
+    zones.forEach((z) => {
+      if (!z.vu) return;
+      const r = z.el.getBoundingClientRect(), q = borne((r.top + r.height / 2) / innerHeight - 0.5, -1, 1);
+      const x = lum.x + q * (doigt ? 0.7 : 0.35) + (doigt && z.el.id === "sejours" ? $("#allee").scrollLeft / 2200 : 0), y = lum.y - q * 0.25;
+      const cle = `${x.toFixed(3)} ${y.toFixed(3)}`;
+      if (cle === z.cle) return;
+      z.cle = cle;
+      z.soleils.style.transform = `translate3d(${(x * 26).toFixed(2)}vw,${(y * 6).toFixed(2)}rem,0) skewX(${(-22 - x * 22).toFixed(2)}deg)`;
+      const o = `translate3d(${(-x * 5.2).toFixed(2)}rem,${(1.9 - y * 2.6).toFixed(2)}rem,0)`, e = `translate3d(${(x * 46).toFixed(2)}%,0,0)`;
+      z.ombres.forEach((b) => (b.style.transform = o));
+      z.eclats.forEach((b) => (b.style.transform = e));
+    });
+  };
+
+  /* Les titres passent de l'ombre à la lumière. Seuls les vrais objets arrivent en mouvement, chacun à sa manière. */
+  if (!calme && "IntersectionObserver" in window) {
+    const SCENES = [
+      [".allee > li", [{ opacity: 0, translate: "30vw 0", rotate: "9deg", scale: 0.8 }, { opacity: 1, translate: "0 0", rotate: "0deg", scale: 1 }], 1300, 110],
+      ["#terre", [{ opacity: 0, scale: 0.35, rotate: "-40deg" }, { opacity: 1, scale: 1, rotate: "0deg" }], 1700, 0],
+      ["#coque", [{ opacity: 0, translate: "0 9rem", rotate: "-9deg", scale: 0.86 }, { opacity: 1, translate: "0 0", rotate: "0deg", scale: 1 }], 1300, 0],
+      [".billet", [{ opacity: 0, translate: "0 -8rem", rotate: "-7deg" }, { opacity: 1, translate: "0 0", rotate: "0deg" }], 1400, 0],
+    ];
+    const joue = new Map();
+    let file = 0, fin = 0;
+    const io = new IntersectionObserver((es) => {
+      const t = performance.now();
+      if (t > fin) file = 0;
+      es.filter((e) => e.isIntersecting).forEach((e) => {
+        const b = e.target, s = joue.get(b);
+        io.unobserve(b);
+        b.classList.remove("attend");
+        b.classList.add("vu");
+        if (s) b.animate(s[0], { duration: s[1], delay: Math.min(file++, 7) * s[2], easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
+      });
+      fin = t + 120;
+    }, { rootMargin: "0px 0px -9% 0px" });
+    $$("main section:not(.film, .cine) h2, .pied-mot").forEach((h) => { h.classList.add("allume"); io.observe(h); });
+    SCENES.forEach(([q, ...s]) => $$(q).forEach((b) => {
+      joue.set(b, s);
+      b.classList.add("attend");
+      io.observe(b);
+    }));
+  }
 
   let der = 0;
   const boucle = (t) => {
@@ -311,6 +426,8 @@
     if (!document.hidden && !fiche.ouverte() && !$("#survol").open) {
       film.pas(t);
       jeux.pas(dt);
+      cine.pas(dt, t);
+      if (!calme) eclaire(dt);
     }
     if (!calme) requestAnimationFrame(boucle);
   };

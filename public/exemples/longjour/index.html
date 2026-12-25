@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="ouvre">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,10 +12,12 @@
 <link rel="stylesheet" href="style.css">
 <script src="donnees.js" defer></script>
 <script src="ciel.js" defer></script>
+<script src="bruit.js" defer></script>
 <script src="mondes.js" defer></script>
 <script src="moteur.js" defer></script>
 <script src="vol.js" defer></script>
 <script src="film.js" defer></script>
+<script src="cine.js" defer></script>
 <script src="fiche.js" defer></script>
 <script src="jeux.js" defer></script>
 <script src="longjour.js" defer></script>
@@ -33,17 +35,34 @@
     <a href="#valise">La valise</a>
   </nav>
   <a class="btn btn-s" href="#reserver">Réserver</a>
+  <button class="burger" id="burger" type="button" aria-haspopup="dialog" aria-label="Ouvrir le menu"><i></i><i></i></button>
 </header>
+
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="m-vues" id="m-vues" aria-hidden="true"></div>
+  <button class="burger ouvert" id="m-fermer" type="button" aria-label="Fermer le menu"><i></i><i></i></button>
+  <div class="m-in">
+    <ul class="m-lieux" id="m-lieux"></ul>
+    <nav class="m-liens" aria-label="Rubriques">
+      <a href="#sejours">Séjours</a>
+      <a href="#globe">Le globe</a>
+      <a href="#carnet">Carnet photo</a>
+      <a href="#valise">La valise</a>
+      <a class="btn" href="#reserver">Réserver</a>
+    </nav>
+  </div>
+</dialog>
 
 <main id="haut">
   <section class="film" id="film" aria-labelledby="titre">
     <div class="scene">
-      <canvas id="ciel" aria-hidden="true"></canvas>
       <div class="vif" id="vif"></div>
+      <canvas id="ciel" aria-hidden="true"></canvas>
+      <div class="envol" id="envol" aria-hidden="true"><b><i>l</i><i>o</i><i>n</i><i>g</i><i>j</i><i>o</i><i>u</i><i>r</i></b><span id="e-heure">04:10</span></div>
       <div class="cabine" data-acte="cabine">
-        <h1 id="titre">Prenez le siège<br>côté&nbsp;hublot.</h1>
+        <h1 id="titre"><span class="l"><span>Prenez le siège</span></span> <span class="l"><span>côté&nbsp;hublot.</span></span></h1>
         <div class="cabine-bas">
-          <p>Six voyages en petit groupe, vols compris. Votre place est toujours contre la vitre.</p>
+          <p>Six voyages en petit groupe dès <span data-des></span>, vols compris. Votre place est toujours contre la vitre.</p>
           <form class="depart" id="depart" action="#sejours">
             <label>Je pars de<select id="d-ville" name="ville"></select></label>
             <label>en<select id="d-mois" name="mois"></select></label>
@@ -68,7 +87,7 @@
     </div>
   </section>
 
-  <section class="sejours" id="sejours" aria-labelledby="t-sej">
+  <section class="sejours ombree" id="sejours" aria-labelledby="t-sej">
     <div class="tete">
       <h2 id="t-sej">Six vues, six voyages</h2>
       <p>Au départ de <b data-ville></b>, en <b data-mois></b>. Changez la ville ou le mois, les prix suivent.</p>
@@ -92,7 +111,29 @@
     </div>
   </section>
 
-  <section class="carnet" id="carnet" aria-labelledby="t-car">
+  <section class="cine" id="cine" aria-labelledby="t-cine">
+    <div class="c-scene">
+      <div class="c-ecran"><canvas id="c-gl" aria-hidden="true"></canvas><i class="c-soleil"></i></div>
+      <i class="c-bande"></i><i class="c-bande"></i>
+      <div class="c-plan" data-plan="tuamotu">
+        <h2 id="t-cine">Un jour, vous raconterez ce voyage.</h2>
+        <p>6 h 12. Il n'y a que vous et le lagon.</p>
+        <button class="c-lien" type="button" data-ouvre="tuamotu"><span data-lieu="tuamotu"></span>, <b data-prix="tuamotu"></b> vols compris</button>
+      </div>
+      <div class="c-plan" data-plan="namib">
+        <h3>Le sable rougit, puis tout se tait.</h3>
+        <p>17 h 40. Vos pas sont les seuls de la dune.</p>
+        <button class="c-lien" type="button" data-ouvre="namib"><span data-lieu="namib"></span>, <b data-prix="namib"></b> vols compris</button>
+      </div>
+      <div class="c-plan" data-plan="disko">
+        <h3>Et le ciel se met à danser.</h3>
+        <p>23 h 05. Vous en parlerez encore dans vingt ans.</p>
+        <button class="c-lien" type="button" data-ouvre="disko"><span data-lieu="disko"></span>, <b data-prix="disko"></b> vols compris</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="carnet ombree lune" id="carnet" aria-labelledby="t-car">
     <div class="tete">
       <h2 id="t-car">Les photos que vous rapporterez</h2>
       <p>Attrapez-les, lancez-les. Un clic les retourne : au dos, l'endroit, l'heure et le réglage.</p>
@@ -100,7 +141,7 @@
     <div class="table" id="table"></div>
   </section>
 
-  <section class="valise" id="valise" aria-labelledby="t-val">
+  <section class="valise ombree" id="valise" aria-labelledby="t-val">
     <div class="valise-in">
       <div class="valise-txt">
         <h2 id="t-val">Il reste de la place dans la valise</h2>
@@ -109,13 +150,15 @@
         <p class="poids"><output id="poids"></output></p>
       </div>
       <div class="coque" id="coque">
+        <i class="ombre" aria-hidden="true"></i>
         <img src="img/valise.webp" width="1100" height="1420" alt="" loading="lazy">
         <div class="fond" id="fond"></div>
+        <div class="lueur" aria-hidden="true"><i class="eclat"></i></div>
       </div>
     </div>
   </section>
 
-  <section class="reserver" id="reserver" aria-labelledby="t-res">
+  <section class="reserver ombree" id="reserver" aria-labelledby="t-res">
     <div class="tete">
       <h2 id="t-res">Votre billet s'écrit ici</h2>
       <p>Rien à payer aujourd'hui : le prix reste bloqué 48&nbsp;heures, le temps d'en parler à la maison.</p>
@@ -146,7 +189,7 @@
       <div class="caisse">
         <div class="billet" id="billet" aria-label="Aperçu du billet">
           <div class="b-main">
-            <div class="b-vue"><img id="b-img" alt="" width="850" height="710"></div>
+            <i class="eclat" aria-hidden="true"></i><div class="b-vue"><img id="b-img" alt="" width="850" height="710"></div>
             <div class="b-route"><b id="b-de"></b><svg viewBox="0 0 160 40" aria-hidden="true"><path d="M6 34C46 2 114 2 154 34" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/></svg><b id="b-vers"></b></div>
             <dl class="b-info">
               <div><dt>Passager</dt><dd id="b-nom"></dd></div>
@@ -161,7 +204,7 @@
         <p class="total"><span>Total</span><output id="total"></output></p>
         <p class="fois" id="fois"></p>
         <button class="btn btn-l" type="button" id="bloquer">Bloquer ce prix 48 heures</button>
-        <p class="note" id="note" role="status">Annulation gratuite jusqu'à 30 jours avant le départ.</p>
+        <p class="note" id="note" role="status">Rien à payer aujourd'hui. Annulation gratuite jusqu'à 30 jours avant le départ.</p>
       </div>
     </div>
   </section>
@@ -181,13 +224,13 @@
 <footer class="pied">
   <div class="pied-in">
     <p class="pied-mot" aria-hidden="true">longjour</p>
+    <p><strong>Agence fictive, site d'exemple réalisé par Enzo.</strong> Séjours, prix, places et conditions sont inventés pour la démonstration. Les paysages, la cabine et les objets sont des images 3D calculées par du code. Texture de la Terre&nbsp;: NASA Blue Marble.</p>
     <a class="btn" href="#sejours">Choisir ma vue</a>
-    <p><strong>Agence fictive, site d'exemple réalisé par Enzo.</strong> Séjours, prix, places et conditions sont inventés pour la démonstration. Les paysages, la cabine et les objets sont des images 3D calculées par du code. Texture de la Terre : NASA Blue Marble.</p>
     <a href="/projets">Retour au portfolio</a>
   </div>
 </footer>
 
-<a class="reprise" id="reprise" href="#reserver" hidden><img alt="" id="r-img" width="850" height="710"><span id="r-txt"></span><b id="r-prix"></b></a>
+<a class="reprise" id="reprise" href="#reserver" ><img alt="" id="r-img" width="850" height="710"><span><span id="r-txt"></span><b id="r-prix"></b></span><i class="btn">Réserver</i></a>
 
 <dialog class="fiche" id="fiche" aria-labelledby="f-nom">
   <div class="f-scroll" id="f-scroll">
@@ -204,7 +247,7 @@
   <div class="f-barre"><p><b id="f-prix"></b><span id="f-nuit"></span></p><button class="btn" type="button" id="f-choisir">Choisir ce voyage</button></div>
 </dialog>
 
-<dialog class="vol" id="survol" aria-labelledby="v-nom" tabindex="-1">
+<dialog class="survol" id="survol" aria-labelledby="v-nom" tabindex="-1">
   <div class="v-scene" id="v-scene"></div>
   <i class="v-eclair" id="v-eclair"></i>
   <div class="v-haut">

@@ -15,6 +15,19 @@ window.Vol = (C) => {
   const T = { av: 0, co: 0, mo: 0, vite: 0 };
   const touches = new Set();
   const pilote = () => vol.open;
+  const auFilm = () => !!E.film && E.hote?.id === "vif" && !pilote();
+  /* L'ouverture est un seul vol : du hublot, à travers les nuages, jusqu'au sommet. [avancée, caméra, point visé] */
+  const ROUTE = [[0, -4.6, 1.3, 3.1, 0.15, 1.22, 0.2], [0.34, -3.1, 1.08, 2.9, 0, 1.08, 0], [0.5, -1.8, 0.74, 3.0, 0, 1.0, 0], [0.59, -1.1, 0.70, 3.0, 0, 1.05, 0], [0.75, 0.5, 1.5, 2.75, 0, 1.4, 0], [1, 1.35, 1.9, 1.95, 0, 1.55, 0]];
+  const route = (p) => {
+    let i = 0;
+    while (i < ROUTE.length - 2 && p > ROUTE[i + 1][0]) i++;
+    const a = ROUTE[i], b = ROUTE[i + 1], z = ROUTE[i - 1] ?? a, y = ROUTE[i + 2] ?? b, l = b[0] - a[0], u = borne((p - a[0]) / l), u2 = u * u, u3 = u2 * u;
+    return a.map((_, k) => {
+      if (!k) return "";
+      const ma = ((b[k] - z[k]) / (b[0] - z[0])) * l, mb = ((y[k] - a[k]) / (y[0] - a[0])) * l;
+      return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * ma + (3 * u2 - 2 * u3) * b[k] + (u3 - u2) * mb;
+    });
+  };
 
   const moteur = () => {
     if (S || mort) return S;
@@ -40,7 +53,7 @@ window.Vol = (C) => {
   /* Vue contemplative : la caméra tourne vraiment autour d'un point, la souris la déplace. */
   const vise = (v, t) => {
     const [, x, y, z, a, b, c] = v;
-    const mx = calme ? 0 : souris.x, my = calme ? 0 : souris.y;
+    const mx = calme ? 0 : souris.x, my = calme ? 0 : souris.y * (auFilm() ? 0.3 : 1);
     const an = E.dl + mx * 0.62 + (calme ? 0 : Math.sin(t * 0.05) * 0.16), co = Math.cos(an), si = Math.sin(an);
     const r = E.rayon, dx = (x - a) * r, dz = (z - c) * r, h = (y - b) * r + (my * 0.35 + E.dt) * Math.hypot(dx, dz) * 0.8;
     const X = a + dx * co - dz * si, Z = c + dx * si + dz * co, Y = Math.max(b + h, plancher(X, Z) + 0.006);
@@ -104,9 +117,11 @@ window.Vol = (C) => {
     lance();
     return p;
   };
+  /* Les textures lourdes se préparent dans un autre fil, dès l'arrivée. */
+  if (!calme) window.LJBruit(512, petit ? 48 : 64);
 
   function avance(dt, t) {
-    const v = MONDES[E.id].vues[E.vue];
+    const v = auFilm() ? route(E.film.p) : MONDES[E.id].vues[E.vue];
     E.dl = mel(E.dl, E.dlc, 1 - Math.exp(-dt * 7));
     E.dt = mel(E.dt, E.dtc, 1 - Math.exp(-dt * 7));
     E.rayon = mel(E.rayon, E.rayonC, 1 - Math.exp(-dt * 5));
@@ -121,7 +136,9 @@ window.Vol = (C) => {
       E.vit = mel(E.vit, Math.sin(k * Math.PI), 0.1);
       if (u >= 1) { E.trajet = null; E.vx = E.vy = E.vz = 0; if (q.fin) q.fin(); }
     } else if (!E.libre) {
-      const c = vise(v, t), k = E.saute ? 1 : 1 - Math.exp(-dt * 3.2);
+      const c = vise(v, t);
+      if (auFilm()) c.tangage -= Math.atan(E.film.haut * 2 * Math.tan(cam.fov / 2));
+      const k = E.saute ? 1 : 1 - Math.exp(-dt * 3.2);
       E.saute = false;
       cam.x = mel(cam.x, c.x, k); cam.y = mel(cam.y, c.y, k); cam.z = mel(cam.z, c.z, k);
       cam.lacet += angle(cam.lacet, c.lacet) * k;
@@ -149,7 +166,7 @@ window.Vol = (C) => {
       E.vit = mel(E.vit, borne(Math.hypot(E.vx, E.vy, E.vz) / (vm + 0.05)), 0.08);
     }
     const tourne = angle(lacet0, cam.lacet) / Math.max(dt, 0.004);
-    cam.roulis = mel(cam.roulis, E.libre || E.trajet ? borne(tourne * 0.20, -0.32, 0.32) : 0, 1 - Math.exp(-dt * 3));
+    cam.roulis = mel(cam.roulis, E.libre || E.trajet ? borne(tourne * 0.20, -0.32, 0.32) : auFilm() ? E.film.roulis : 0, 1 - Math.exp(-dt * 3));
     cam.fov = mel(cam.fov, 1.02 + E.vit * 0.13, 1 - Math.exp(-dt * 3));
   }
 
@@ -157,7 +174,7 @@ window.Vol = (C) => {
   const visible = () => {
     if (!E.hote || !E.pret || document.hidden || mort) return false;
     if (pilote()) return true;
-    if (E.hote.id === "vif") return !!E.film && E.film.p > 0.545 && E.film.la;
+    if (E.hote.id === "vif" && !E.film?.la) return false;
     const r = toile.getBoundingClientRect();
     return r.bottom > 0 && r.top < innerHeight && r.width > 0;
   };
@@ -167,25 +184,25 @@ window.Vol = (C) => {
     const reel = der ? t - der : 16, dt = Math.min(0.05, reel / 1000);
     der = t;
     if (!E.change && reel < 400) { som += reel; nb++; }
-    if (nb >= 45 || (nb >= 10 && som / nb > 55)) {
+    if (nb >= 30 || (nb >= 8 && som / nb > 45)) {
       const m = som / nb;
       if (m > 130 && S.ech < 0.5 && !force) { abandonne(); court = false; return; }
       if (m > 25 && S.ech > 0.42) { S.ech = Math.max(0.42, S.ech * (m > 40 ? 0.72 : 0.86)); repos = 6; }
-      else if (m < 17.6 && S.ech < (petit ? 0.9 : 1) && --repos < 0) { S.ech = Math.min(1, S.ech * 1.08); repos = 8; }
+      else if (m < 17.6 && S.ech < 1 && --repos < 0) { S.ech = Math.min(1, S.ech * 1.08); repos = 8; }
       som = nb = 0;
     }
     S.taille();
-    if (E.film && E.hote.id === "vif" && !pilote()) {
-      const q = borne((E.film.p - 0.55) / 0.45);
-      E.rayonC = mel(1.75, 0.92, pas(0, 1, q));
-    }
     avance(dt, t / 1000);
     E.voile = mel(E.voile, E.voileC, calme ? 1 : 1 - Math.exp(-dt * (E.voileC ? 6 : 1.9)));
     if (E.voile < 0.004) E.voile = 0;
     let voile = E.voile;
-    if (E.film && E.hote.id === "vif" && !pilote()) voile = Math.max(voile, 1 - pas(0.555, 0.72, E.film.p));
+    if (auFilm()) voile = Math.max(voile, 0.66 * pas(0.42, 0.55, E.film.p) * (1 - pas(0.58, 0.74, E.film.p)));
+    const q = auFilm() ? E.film.p : 0;
+    E.flux = (E.flux ?? 0) + dt * (0.05 + E.voile * 0.55) + Math.max(-0.1, Math.min(0.1, (q - (E.pAv ?? q)) * 3.2));
+    E.pAv = q;
     const c = E.libre && !calme && !tactile && !E.prise ? { ...cam, lacet: cam.lacet + souris.x * 0.26, tangage: cam.tangage - souris.y * 0.16 } : cam;
-    S.dessine(c, t / 1000 + 20, { voile, vitesse: calme ? 0 : E.vit * (pilote() ? 0.8 : 0.3) });
+    S.dessine(c, t / 1000 + 20, { flux: E.flux, zone: auFilm() ? E.film.zone : null, voile, vitesse: calme ? 0 : E.vit * (pilote() ? 0.8 : 0.3) });
+    if (auFilm()) E.film.im = (E.film.im || 0) + 1;
     if (E.photo) { E.photo = false; toile.toBlob(tirage, "image/jpeg", 0.92); }
     if (pilote() && (E.n = (E.n || 0) + 1) % 8 === 0) $("#v-alt").textContent = `${Math.max(1, Math.round((cam.y - Math.max(0, S.sol(cam.x, cam.z))) * 1000)).toLocaleString("fr-FR")} m`;
     son.regle(E.vit, cam.y);
@@ -435,16 +452,17 @@ window.Vol = (C) => {
     quitte(h) { if (E.hote === h) E.hote = null; },
     zoome(k) { E.rayonC = k; },
     /* Appelé à chaque image de l'ouverture. Rend vrai quand la 3D a pris le relais. */
-    film(p, h) {
+    film(p, h, zone, haut, roulis) {
       E.film ??= {};
-      E.film.p = p;
-      const hote = $("#vif"), la = p > 0.55 && !pilote() && !$("#fiche").open;
-      if (E.hote !== hote && !pilote() && !$("#fiche").open && p > 0.12 && p < 0.999) { E.heureFilm = h; montre(hote, "fuji"); }
-      const oui = E.hote === hote && E.pret && E.id === "fuji" && la && (E.film.la || p < 0.60 || p > 0.75);
+      Object.assign(E.film, { p, zone, haut, roulis });
+      const hote = $("#vif"), la = !pilote() && !$("#fiche").open;
+      if (E.hote !== hote && la && (E.parti || p > 0.12) && p < 0.999) { E.heureFilm = h; montre(hote, "fuji"); }
+      const oui = E.hote === hote && E.pret && E.id === "fuji" && la;
+      if (!oui) E.film.im = 0;
       if (oui !== E.film.la) { E.film.la = oui; hote.classList.toggle("la", oui); if (oui) { E.saute = true; lance(); } }
       if (oui && !court) lance();
-      return oui;
+      return oui && E.film.im > 2;
     },
-    amorce(h) { if (!E.hote && !navigator.connection?.saveData) { E.heureFilm = h; montre($("#vif"), "fuji"); } },
+    amorce(h) { if (!navigator.connection?.saveData) E.parti = true; if (!E.hote && !navigator.connection?.saveData) { E.heureFilm = h; montre($("#vif"), "fuji"); } },
   };
 };

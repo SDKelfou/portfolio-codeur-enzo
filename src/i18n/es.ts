@@ -10,7 +10,7 @@ const es: Dict = {
   pages: {
     work: {
       title: "Proyectos — Enzo, desarrollador web",
-      description: "LEOS Export Consulting, NEXUS y once demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil y Dix œuvres rouges.",
+      description: "LEOS Export Consulting, NEXUS y doce demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges y Longjour.",
     },
     contact: {
       title: "Contacto y presupuesto gratuito — Enzo, desarrollador web",
@@ -90,7 +90,7 @@ const es: Dict = {
     ringHint: "Desliza para explorar · haz clic para abrir",
     ringMockup: "Maqueta",
     filterAll: "Todo",
-    lead: "Un cliente real, un software propio y once demos. Cada proyecto lleva la etiqueta de lo que es.",
+    lead: "Un cliente real, un software propio y doce demos. Cada proyecto lleva la etiqueta de lo que es.",
     legendLabel: "Leyenda de etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software propio", "demo": "Demo · negocio ficticio"},
     roleLabel: "Mi papel",
@@ -179,6 +179,12 @@ const es: Dict = {
         text: "Rocódromo: un escalador sube el muro mientras bajas la página, altímetro en directo, un muro cuyas vías se iluminan según tu nivel, precios y clases claros.",
         role: "Ilustración animada, diseño, código",
         gain: "En diez segundos sabes qué vía es para ti y cuánto cuesta la primera sesión.",
+      },
+      {
+        type: "Agencia de viajes",
+        text: "Una agencia de viajes vista desde la ventanilla: un día entero pasa al abrir la página, y luego seis destinos en 3D real que se sobrevuelan libremente, con el ratón o con el dedo.",
+        role: "Motor 3D, diseño, código",
+        gain: "Se visita el lugar antes de reservar, y el precio sigue la ciudad y el mes elegidos.",
       },
     ],
   },

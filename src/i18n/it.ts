@@ -10,7 +10,7 @@ const it: Dict = {
   pages: {
     work: {
       title: "Progetti — Enzo, sviluppatore web",
-      description: "LEOS Export Consulting, NEXUS e undici demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil e Dix œuvres rouges.",
+      description: "LEOS Export Consulting, NEXUS e dodici demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges e Longjour.",
     },
     contact: {
       title: "Contatto e preventivo gratuito — Enzo, sviluppatore web",
@@ -90,7 +90,7 @@ const it: Dict = {
     ringHint: "Trascina per sfogliare · clicca per aprire",
     ringMockup: "Bozza",
     filterAll: "Tutti",
-    lead: "Un cliente reale, un software proprio e undici demo. Ogni progetto è etichettato per quello che è.",
+    lead: "Un cliente reale, un software proprio e dodici demo. Ogni progetto è etichettato per quello che è.",
     legendLabel: "Legenda delle etichette",
     kinds: {"client": "Cliente reale", "soft": "Software proprio", "demo": "Demo · attività immaginaria"},
     roleLabel: "Il mio ruolo",
@@ -179,6 +179,12 @@ const it: Dict = {
         text: "Palestra di arrampicata: uno scalatore sale la parete mentre scorri, altimetro in diretta, una parete le cui vie si accendono in base al livello, prezzi e corsi chiari.",
         role: "Illustrazione animata, design, codice",
         gain: "In dieci secondi sai quale via fa per te e quanto costa la prima sessione.",
+      },
+      {
+        type: "Agenzia di viaggi",
+        text: "Un'agenzia di viaggi vista dal finestrino: all'apertura scorre un'intera giornata, poi sei destinazioni in vero 3D da sorvolare liberamente, con il mouse o con il dito.",
+        role: "Motore 3D, design, codice",
+        gain: "Si visita il luogo prima di prenotare, e il prezzo segue la città e il mese scelti.",
       },
     ],
   },
