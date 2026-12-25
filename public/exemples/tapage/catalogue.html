@@ -18,11 +18,11 @@
 <p class="demo">Boutique fictive, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
 <header class="top">
   <a class="logo" href="./" aria-label="Tapage, accueil">Tapage</a>
-  <nav class="rayons" aria-label="Rayons"><a href="catalogue.html" data-rayon="">Tout voir</a><a href="catalogue.html?rayon=assises" data-rayon="assises">Assises</a><a href="catalogue.html?rayon=canapes" data-rayon="canapes">Canapés</a><a href="catalogue.html?rayon=luminaires" data-rayon="luminaires">Luminaires</a><a href="catalogue.html?rayon=tables" data-rayon="tables">Tables</a><a href="catalogue.html?rayon=vases" data-rayon="vases">Vases et horloges</a><a href="catalogue.html?rayon=vaisselle" data-rayon="vaisselle">Vaisselle</a><a href="catalogue.html?rayon=textile" data-rayon="textile">Textile</a></nav>
   <div class="outils">
-    <button type="button" data-ouvre="recherche" aria-label="Rechercher"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
-    <a href="catalogue.html?favoris=1" aria-label="Mes favoris"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><b data-nb-favoris hidden></b></a>
+    <button type="button" data-ouvre="recherche"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Chercher</span></button>
+    <a href="catalogue.html?favoris=1"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>Favoris</span><b data-nb-favoris hidden></b></a>
     <button type="button" class="vers-panier" data-ouvre="panier"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Panier</span><b data-nb-panier hidden></b></button>
+    <button type="button" class="bouton-menu" data-ouvre="menu" aria-haspopup="dialog"><i class="barres" aria-hidden="true"></i><span>Menu</span></button>
   </div>
 </header>
 <main id="contenu">
@@ -43,6 +43,11 @@
   </div>
   <p class="mention">Marque, produits et prix fictifs. Site conçu et codé par <a href="/">enzo.dev</a>. <a href="https://unsplash.com" rel="noopener">Photos Unsplash</a></p>
 </footer>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-tete"><a class="logo" href="./" aria-label="Tapage, accueil">Tapage</a><button type="button" class="bouton-menu" data-ferme autofocus><i class="barres" aria-hidden="true"></i><span>Fermer</span></button></div>
+  <nav class="rayons" aria-label="Rayons"><a href="catalogue.html?rayon=assises" data-rayon="assises" class="c-rouge" style="--i:0"><span class="bande-nom">Assises</span><small data-nb="assises"></small><img src="photos/cerise.webp" alt="" loading="lazy" width="560" height="700"></a><a href="catalogue.html?rayon=canapes" data-rayon="canapes" class="c-vert" style="--i:1"><span class="bande-nom">Canapés</span><small data-nb="canapes"></small><img src="photos/sapin.webp" alt="" loading="lazy" width="560" height="700"></a><a href="catalogue.html?rayon=luminaires" data-rayon="luminaires" class="c-orange" style="--i:2"><span class="bande-nom">Luminaires</span><small data-nb="luminaires"></small><img src="photos/mandarine.webp" alt="" loading="lazy" width="560" height="700"></a><a href="catalogue.html?rayon=tables" data-rayon="tables" class="c-jaune" style="--i:3"><span class="bande-nom">Tables</span><small data-nb="tables"></small><img src="photos/cube.webp" alt="" loading="lazy" width="560" height="700"></a><a href="catalogue.html?rayon=vases" data-rayon="vases" class="c-rose" style="--i:4"><span class="bande-nom">Vases et horloges</span><small data-nb="vases"></small><img src="photos/tuyau.webp" alt="" loading="lazy" width="560" height="700"></a><a href="catalogue.html?rayon=vaisselle" data-rayon="vaisselle" class="c-turquoise" style="--i:5"><span class="bande-nom">Vaisselle</span><small data-nb="vaisselle"></small><img src="photos/horizon.webp" alt="" loading="lazy" width="560" height="700"></a><a href="catalogue.html?rayon=textile" data-rayon="textile" class="c-bleu" style="--i:6"><span class="bande-nom">Textile</span><small data-nb="textile"></small><img src="photos/tourbillon.webp" alt="" loading="lazy" width="560" height="700"></a></nav>
+  <div class="menu-pied"><a href="catalogue.html">Tout voir</a><a href="catalogue.html?favoris=1">Favoris</a><button type="button" data-ouvre="recherche">Chercher</button></div>
+</dialog>
 <dialog class="tiroir" id="panier" aria-labelledby="t-panier">
   <div class="tiroir-tete"><h2 id="t-panier">Votre panier</h2><button type="button" data-ferme aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg></button></div>
   <div class="tiroir-corps" data-panier></div>

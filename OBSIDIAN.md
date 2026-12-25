@@ -25,7 +25,7 @@ Vite, React 19, TypeScript, Tailwind 4, wouter, icônes Papicons. Chaque page es
 
 ## Où ça en est
 Douze démos. La dernière est Tapage (24 décembre 2026), une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
-Mise en ligne de Tapage : à vérifier.
+Tapage est en ligne depuis le 25 décembre 2026. Ajoutés ensuite : un menu plein écran en bandes de couleur, et sur l'accueil un essai où le commerçant écrit le nom de son commerce et choisit sa couleur.
 
 ## Notes à créer dans un coffre
 - Les offres et les tarifs

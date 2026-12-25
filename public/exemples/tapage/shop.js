@@ -235,6 +235,12 @@
   const ouvrir = (id) => {
     const d = document.getElementById(id);
     if (id === "recherche") trouver();
+    if (id === "menu") {
+      const r = $(".top .bouton-menu").getBoundingClientRect();
+      d.style.setProperty("--x", `${r.left + r.width / 2}px`);
+      d.style.setProperty("--y", `${r.top + r.height / 2}px`);
+      d.style.setProperty("--haut", `${Math.max(0, $(".top").getBoundingClientRect().top)}px`);
+    } else if ($("#menu").open) $("#menu").close();
     if (!d.open) d.showModal();
   };
 
@@ -327,6 +333,8 @@
         : `<p>Rien pour « ${esc(q)} ». Essayez une couleur ou une matière.</p>`;
   };
   $("#q").addEventListener("input", trouver);
+  $$("[data-nb]").forEach((s) => (s.textContent = pluriel(P.filter((p) => p.rayon === s.dataset.nb).length, "produit")));
+  $(".top .bouton-menu").addEventListener("pointerenter", () => $$("#menu img").forEach((im) => (new Image().src = im.src)), { once: true });
   document.addEventListener("pointerover", (e) => {
     const a = e.target.closest?.(".carte-lien, .trouves a[href*='?p=']");
     if (!a || a.dataset.vu) return;
@@ -373,7 +381,7 @@
       })
     );
     $("[data-total]").textContent = P.length;
-    $("[data-selection]").innerHTML = ["mousse", "notaire", "dragee", "midi", "fuchsia", "lagon", "guinguette", "horizon"].map((id) => carte(par[id])).join("");
+    $("[data-selection]").innerHTML = ["mousse", "notaire", "dragee", "midi"].map((id) => carte(par[id])).join("");
     const pts = { braise: [30, 76], orbite: [55, 74], craie: [86, 70], meringue: [9, 44] };
     $("[data-points]").innerHTML = Object.entries(pts)
       .map(([id, [x, y]]) => `<a class="point" href="${lien(par[id])}" style="left:${x}%;top:${y}%" data-point="${id}" aria-label="${par[id].nom}, ${euro(par[id].prix)}">${ic("plus")}</a>`)
@@ -403,7 +411,18 @@
       tout.forEach((id) => ajouter(id));
       ouvrir("panier");
     });
-    reveler($$(".mosaique a, .carte-photo, .bandes, .piece-photo"));
+    const apercu = $("[data-apercu]");
+    $("[data-nom]").addEventListener("input", (e) => {
+      const nom = e.target.value.trim() || e.target.placeholder;
+      $$("[data-enseigne]").forEach((x) => (x.textContent = nom));
+    });
+    $$("[name=teinte]").forEach((r) =>
+      r.addEventListener("change", () => {
+        apercu.className = `apercu c-${r.value} vu`;
+        animer($(".apercu-hero p"), [{ transform: "translateY(0.25em) rotate(-2deg)" }, { transform: "none" }], 500);
+      })
+    );
+    reveler($$(".mosaique a, .apercu, .carte-photo, .bandes, .piece-photo"));
   };
 
   const melange = () => {
