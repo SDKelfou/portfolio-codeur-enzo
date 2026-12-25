@@ -34,11 +34,10 @@ function Shell({ ssrPath }: { ssrPath?: string }) {
   const [fullPath] = useLocation();
   const { lang } = splitPath(fullPath.replace(/\/+$/, "") || "/");
   const base = langBase(lang);
-  const inner = ssrPath ? splitPath(ssrPath).rest : undefined;
   return (
     <I18nProvider lang={lang}>
       <ConsentProvider>
-        <Router base={base} ssrPath={inner}>
+        <Router base={base} ssrPath={ssrPath}>
           <Routes />
         </Router>
         <CookieBanner />

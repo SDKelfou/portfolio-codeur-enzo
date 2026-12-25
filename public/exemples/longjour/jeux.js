@@ -186,6 +186,7 @@ window.Jeux = (C) => {
   const table = $("#table");
   const PLACES = [[0.1, 0.24, -8], [0.27, 0.68, 5], [0.41, 0.25, 3], [0.57, 0.7, -6], [0.74, 0.24, 7], [0.9, 0.62, -4], [0.09, 0.78, 9], [0.42, 0.8, -3], [0.26, 0.2, 11], [0.58, 0.2, -10], [0.75, 0.78, 4], [0.91, 0.2, 8]];
   const PLACES_M = [[0.28, 0.1, -7], [0.72, 0.17, 6], [0.3, 0.27, 4], [0.73, 0.35, -5], [0.27, 0.45, -4], [0.72, 0.53, 7], [0.3, 0.63, 6], [0.73, 0.71, -6], [0.28, 0.81, -3], [0.72, 0.89, 9], [0.3, 0.95, -9], [0.6, 0.06, 3]];
+  const PLACES_6 = [[0.28, 0.16, -7], [0.72, 0.19, 6], [0.29, 0.49, 4], [0.72, 0.52, -5], [0.28, 0.82, -4], [0.72, 0.84, 7]];
   const ordre = ["3b", "4a", "2a", "6b", "5b", "1b", "3c", "5a", "1a", "6a", "2c", "4b"];
   let pile = 20, tL = 0, tH = 0, tVis = false, jete = calme;
 
@@ -249,7 +250,7 @@ window.Jeux = (C) => {
     if (table.clientWidth === tL) return;
     tL = table.clientWidth;
     tH = table.clientHeight;
-    const P = tL < 720 ? PLACES_M : PLACES;
+    const P = innerWidth <= 720 ? [...PLACES_6, ...PLACES_M.slice(6)] : tL < 720 ? PLACES_M : PLACES;
     cliches.forEach((c, i) => {
       c.l = c.el.offsetWidth;
       c.h = c.el.offsetHeight;

@@ -102,7 +102,9 @@ for (const { code } of LANGS) {
     const url = localizedPath(code, route);
     const out = fileFor(url);
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, page(code, route, render(url)));
+    const rendered = render(url);
+    if (!rendered.head.title || !rendered.html.includes("<h1")) throw new Error(`Page vide au prérendu : ${url}`);
+    fs.writeFileSync(out, page(code, route, rendered));
     count++;
     const links = LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l.code}" href="${abs(localizedPath(l.code, route))}"/>`).join("");
     sitemap.push(`<url><loc>${abs(url)}</loc>${links}</url>`);
@@ -110,6 +112,34 @@ for (const { code } of LANGS) {
 }
 
 fs.writeFileSync(path.join(DIST, "404.html"), page("fr", "/404", render("/__introuvable"), { noindex: true }));
+
+/* Chaque exemple reçoit son adresse officielle et un vrai aperçu quand on partage le lien. */
+const EXEMPLES = path.join(DIST, "exemples");
+for (const dir of fs.readdirSync(EXEMPLES)) {
+  const folder = path.join(EXEMPLES, dir);
+  if (!fs.existsSync(path.join(folder, "index.html"))) continue;
+  if (!fs.existsSync(path.join(DIST, "projets/og", `${dir}.jpg`))) throw new Error(`Aperçu de partage manquant : ${dir}.jpg`);
+  for (const file of fs.readdirSync(folder).filter((f) => f.endsWith(".html"))) {
+    const full = path.join(folder, file);
+    const doc = fs.readFileSync(full, "utf8");
+    const title = doc.match(/<title>(.*?)<\/title>/)?.[1] ?? dir;
+    const desc = doc.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+    const url = `${SITE}/exemples/${dir}/${file === "index.html" ? "" : file.replace(/\.html$/, "")}`;
+    const tags = [
+      `<link rel="canonical" href="${url}">`,
+      `<meta property="og:type" content="website">`,
+      `<meta property="og:locale" content="fr_FR">`,
+      `<meta property="og:url" content="${url}">`,
+      `<meta property="og:title" content="${title.replace(/"/g, "&quot;")}">`,
+      `<meta property="og:description" content="${desc}">`,
+      `<meta property="og:image" content="${SITE}/projets/og/${dir}.jpg">`,
+      `<meta property="og:image:width" content="1200">`,
+      `<meta property="og:image:height" content="630">`,
+      `<meta name="twitter:card" content="summary_large_image">`,
+    ].join("\n");
+    fs.writeFileSync(full, doc.replace("</title>", `</title>\n${tags}`));
+  }
+}
 
 const examples = ["/exemples/bullo/", "/exemples/ecume/", "/exemples/cafe-mistral/", "/exemples/atelier-lune/", "/exemples/calanque/", "/exemples/boucherie-ferrand/", "/exemples/soleiade/", "/exemples/montre-rose/", "/exemples/escalade/", "/exemples/radio/", "/exemples/oeuvres-rouges/", "/exemples/longjour/", "/exemples/zia-fulmine/", "/exemples/zia-fulmine/commander", "/exemples/zia-fulmine/reserver", "/exemples/tapage/", "/exemples/tapage/catalogue"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);
 fs.writeFileSync(

@@ -17,6 +17,13 @@
     return e;
   };
   $$("[data-i]").forEach((s) => (s.innerHTML = icones[s.dataset.i]));
+  const suite = () => {
+    if (scrollY < 60) return;
+    document.documentElement.classList.add("suite");
+    removeEventListener("scroll", suite);
+  };
+  addEventListener("scroll", suite, { passive: true });
+  suite();
 
   const NOMS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const auj = new Date();
@@ -56,7 +63,7 @@
   };
 
   const vueDe = (v) => `img/${etat.nuit ? "carte-n" : "carte-"}${v.img}.webp`;
-  $("#allee").innerHTML = voyages.map((v) => `<li><button type="button" class="hublot" data-ouvre="${v.id}"><span class="cadre"><i class="ombre" aria-hidden="true"></i><span class="verre"><img src="${vueDe(v)}" alt="${v.nom}, ${v.pays}, vu du ciel" width="640" height="800" loading="lazy"><i class="eclat"></i></span><span class="store" aria-hidden="true"></span><img class="anneau" src="img/hublot.webp" alt="" width="640" height="842"></span><span class="h-nom">${v.nom}</span><span class="h-pays">${v.pays}, ${v.nuits} nuits</span><span class="h-prix"><b data-prix="${v.id}"></b><small data-nuit="${v.id}"></small></span><span class="h-voir">Voir le voyage</span></button></li>`).join("");
+  $("#allee").innerHTML = voyages.map((v) => `<li><button type="button" class="hublot" data-ouvre="${v.id}"><span class="cadre"><i class="ombre" aria-hidden="true"></i><span class="verre"><img src="${vueDe(v)}" alt="${v.nom}, ${v.pays}, vu du ciel" width="640" height="800" loading="lazy"><i class="eclat"></i></span><span class="store" aria-hidden="true"></span><img class="anneau" src="img/hublot.webp" alt="" width="640" height="842"></span><span class="h-nom">${v.nom}</span><span class="h-pays">${v.pays}<br>${v.nuits} nuits</span><span class="h-prix"><b data-prix="${v.id}"></b><small data-nuit="${v.id}"></small></span><span class="h-voir">Voir le voyage</span></button></li>`).join("");
   const hublots = $$(".hublot");
   const stores = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
@@ -175,8 +182,8 @@
     const v = voyage(etat.voyage);
     etat.mois = proche(v, etat.mois);
     const vi = villes.find((x) => x.id === etat.ville), cl = classes.find((c) => c.id === etat.classe), mo = calendrier[etat.mois];
-    ["#d-ville", "#c-ville"].forEach((s) => options($(s), villes.map((x) => [x.id, x.nom]), etat.ville));
-    options($("#d-mois"), calendrier.map((c, i) => [i, c.long]), etat.mois);
+    ["#d-ville", "#s-ville", "#c-ville"].forEach((s) => options($(s), villes.map((x) => [x.id, x.nom]), etat.ville));
+    ["#d-mois", "#s-mois"].forEach((s) => options($(s), calendrier.map((c, i) => [i, c.long]), etat.mois));
     options($("#c-mois"), calendrier.map((c, i) => [i, ouvert(v, i) ? c.long : `${c.long}, pas de départ`, !ouvert(v, i)]), etat.mois);
     options($("#c-voyage"), voyages.map((x) => [x.id, `${x.nom}, ${x.pays}`]), etat.voyage);
     $$("[data-ville]").forEach((e) => (e.textContent = vi.nom));
@@ -184,7 +191,7 @@
     $$("[data-prix]").forEach((e) => (e.textContent = euro(prix(voyage(e.dataset.prix)))));
     $$("[data-nuit]").forEach((e) => {
       const x = voyage(e.dataset.nuit), j = proche(x, etat.mois);
-      e.textContent = j === etat.mois ? `${euro(prix(x) / x.nuits)} la nuit, vols compris` : `prochain départ en ${calendrier[j].nom}`;
+      e.textContent = j === etat.mois ? `${euro(prix(x) / x.nuits)} la nuit` : `prochain départ en ${calendrier[j].nom}`;
     });
     $$("[data-c]").forEach((e) => (e.textContent = objets.find((x) => x.id === e.dataset.c).pour.includes(v.id) ? `Conseillé pour ${v.nom}` : ""));
     $$("[data-o]").forEach((b) => {
@@ -238,13 +245,16 @@
   });
   change("#d-ville", (x) => (etat.ville = x));
   change("#c-ville", (x) => (etat.ville = x));
+  change("#s-ville", (x) => (etat.ville = x));
   change("#c-mois", (x) => (etat.mois = +x));
   change("#c-voyage", (x) => (etat.voyage = x));
   change("#classes", (x) => (etat.classe = x));
-  change("#d-mois", (x) => {
+  const mois = (x) => {
     etat.mois = +x;
     if (!ouvert(voyage(etat.voyage), etat.mois)) etat.voyage = (voyages.find((y) => ouvert(y, etat.mois)) || voyages[0]).id;
-  });
+  };
+  change("#d-mois", mois);
+  change("#s-mois", mois);
   $("#depart").addEventListener("submit", (e) => {
     e.preventDefault();
     $("#sejours").scrollIntoView({ behavior: "auto" });
@@ -378,7 +388,7 @@
     zones.forEach((z) => {
       if (!z.vu) return;
       const r = z.el.getBoundingClientRect(), q = borne((r.top + r.height / 2) / innerHeight - 0.5, -1, 1);
-      const x = lum.x + q * (doigt ? 0.7 : 0.35) + (doigt && z.el.id === "sejours" ? $("#allee").scrollLeft / 2200 : 0), y = lum.y - q * 0.25;
+      const x = lum.x + q * (doigt ? 0.7 : 0.35), y = lum.y - q * 0.25;
       const cle = `${x.toFixed(3)} ${y.toFixed(3)}`;
       if (cle === z.cle) return;
       z.cle = cle;

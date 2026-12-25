@@ -10,6 +10,12 @@
 <link rel="preload" href="../fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="img/cabine-m.webp" as="fetch" type="image/webp" crossorigin media="(max-aspect-ratio: 799/1000)">
+<link rel="preload" href="img/cabine.webp" as="fetch" type="image/webp" crossorigin media="(min-aspect-ratio: 4/5)">
+<link rel="preload" href="img/aile.webp" as="fetch" type="image/webp" crossorigin>
+<link rel="preload" href="img/ciel-1.webp" as="fetch" type="image/webp" crossorigin>
+<link rel="preload" href="img/ciel-2.webp" as="fetch" type="image/webp" crossorigin media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="img/ciel-0.webp" as="fetch" type="image/webp" crossorigin media="(prefers-reduced-motion: no-preference)">
 <script src="donnees.js" defer></script>
 <script src="ciel.js" defer></script>
 <script src="bruit.js" defer></script>
@@ -90,7 +96,8 @@
   <section class="sejours ombree" id="sejours" aria-labelledby="t-sej">
     <div class="tete">
       <h2 id="t-sej">Six vues, six voyages</h2>
-      <p>Au départ de <b data-ville></b>, en <b data-mois></b>. Changez la ville ou le mois, les prix suivent.</p>
+      <p>Prix par personne, vols compris. Touchez un hublot pour découvrir le voyage.</p>
+      <div class="depart filtre"><label>Je pars de<select id="s-ville"></select></label><label>en<select id="s-mois"></select></label></div>
       <div class="jn" role="group" aria-label="Jour ou nuit"><button type="button" data-lumiere="jour" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sun"></svg><span>Jour</span></button><button type="button" data-lumiere="nuit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Moon"></svg><span>Nuit</span></button></div>
     </div>
     <ul class="allee" id="allee"></ul>
@@ -100,6 +107,7 @@
     <div class="globe-in">
       <div class="globe-txt">
         <h2 id="t-glo">Où voulez-vous vous réveiller&nbsp;?</h2>
+        <p>Touchez une destination : la route, la durée du vol et le prix s'affichent.</p>
         <ul class="villes" id="villes"></ul>
       </div>
       <div class="terre" id="terre">
@@ -132,7 +140,7 @@
   <section class="carnet ombree lune" id="carnet" aria-labelledby="t-car">
     <div class="tete">
       <h2 id="t-car">Les photos que vous rapporterez</h2>
-      <p>Attrapez-les, lancez-les. Un clic les retourne : au dos, l'endroit, l'heure et le réglage.</p>
+      <p>Touchez une photo pour la retourner : au dos, où et quand la prendre.</p>
     </div>
     <div class="table" id="table"></div>
   </section>
@@ -140,8 +148,8 @@
   <section class="valise ombree" id="valise" aria-labelledby="t-val">
     <div class="valise-in">
       <div class="valise-txt">
-        <h2 id="t-val">Il reste de la place dans la valise</h2>
-        <p>Cinq objets choisis pour servir là-bas, pas pour prendre la poussière au retour. Ils vous attendent chez vous dix jours avant le départ.</p>
+        <h2 id="t-val">À glisser dans la valise</h2>
+        <p>Des accessoires en option, livrés chez vous dix jours avant le départ.</p>
         <ul class="objets" id="objets"></ul>
         <p class="poids"><output id="poids"></output></p>
       </div>
@@ -156,31 +164,31 @@
 
   <section class="reserver ombree" id="reserver" aria-labelledby="t-res">
     <div class="tete">
-      <h2 id="t-res">Votre billet s'écrit ici</h2>
-      <p>Rien à payer aujourd'hui : le prix reste bloqué 48&nbsp;heures, le temps d'en parler à la maison.</p>
+      <h2 id="t-res">Réservez votre voyage</h2>
+      <p>Rien à payer aujourd'hui : votre prix reste bloqué 48&nbsp;heures.</p>
     </div>
     <div class="res-in">
       <form class="choix" id="choix">
-        <label class="champ">Votre voyage<select id="c-voyage"></select></label>
+        <label class="champ">1. Votre voyage<select id="c-voyage"></select></label>
         <div class="deux">
           <label class="champ">Départ<select id="c-ville"></select></label>
           <label class="champ">Mois<select id="c-mois"></select></label>
         </div>
-        <fieldset>
-          <legend>En cabine</legend>
-          <div class="classes" id="classes"></div>
-        </fieldset>
-        <fieldset>
-          <legend>Choisissez votre hublot</legend>
-          <div class="plan" id="plan"></div>
-          <p class="plan-note" id="plan-note"></p>
-        </fieldset>
         <div class="deux">
           <div class="champ">Voyageurs
             <div class="compte"><button type="button" id="moins" aria-label="Un voyageur de moins"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Minus"></svg></button><output id="pax">2</output><button type="button" id="plus" aria-label="Un voyageur de plus"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Plus"></svg></button></div>
           </div>
           <label class="champ">Prénom sur le billet<input id="c-nom" type="text" maxlength="18" autocomplete="given-name" placeholder="Camille"></label>
         </div>
+        <fieldset>
+          <legend>2. Votre confort</legend>
+          <div class="classes" id="classes"></div>
+        </fieldset>
+        <fieldset>
+          <legend>3. Votre hublot</legend>
+          <div class="plan" id="plan"></div>
+          <p class="plan-note" id="plan-note"></p>
+        </fieldset>
       </form>
       <div class="caisse">
         <div class="billet" id="billet" aria-label="Aperçu du billet">
@@ -206,7 +214,7 @@
   </section>
 
   <section class="questions" aria-labelledby="t-q">
-    <h2 id="t-q">Avant de boucler la ceinture</h2>
+    <h2 id="t-q">Vos questions</h2>
     <div class="q-liste">
       <details open><summary>Qu'est-ce qui est compris dans le prix&nbsp;?</summary><p>Les vols aller et retour, la place côté hublot, les nuits, les transferts, les petits déjeuners et un guide sur place. Restent à votre charge les repas libres, l'assurance et ce que vous glisserez dans la valise.</p></details>
       <details><summary>Et si je dois annuler&nbsp;?</summary><p>Jusqu'à 30 jours avant le départ, vous êtes remboursé en entier. Ensuite, vous pouvez céder votre place à un proche sans frais.</p></details>
