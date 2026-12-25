@@ -1,0 +1,361 @@
+@font-face {
+  font-family: "Bodoni";
+  src: url("/exemples/fonts/bodoni-moda-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bodoni";
+  src: url("/exemples/fonts/bodoni-moda-latin-wght-italic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hanken";
+  src: url("/exemples/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --fond: #100c14;
+  --encre: #f5eff2;
+  --accent: #fff010;
+  --sur-accent: #100c14;
+  --rayon: 28px;
+  --focus: #fff010;
+}
+body {
+  font: 400 1.0938rem/1.6 "Hanken", sans-serif;
+  background: var(--fond);
+}
+h1,
+h2,
+h3,
+.logo {
+  font-family: "Bodoni", serif;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: clamp(2.7rem, 6.4vw, 6rem);
+  max-width: 15ch;
+}
+.logo {
+  font-size: 1.6rem;
+}
+.tete {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+}
+.tete.colle {
+  background: linear-gradient(#100c14 30%, transparent);
+}
+.btn:hover {
+  background: #fff;
+}
+.salle {
+  height: 640vh;
+}
+.noir {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 640px;
+  overflow: hidden;
+}
+.faisceau {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(78deg, color-mix(in srgb, var(--teinte) 62%, transparent), color-mix(in srgb, var(--teinte) 12%, transparent) 62%, transparent 80%);
+  clip-path: polygon(4% 101%, 6.5% 101%, 93% 80%, 93% 14%, 42% 14%);
+  filter: blur(7px);
+  mix-blend-mode: screen;
+  opacity: 1;
+}
+.noir::after {
+  content: "";
+  position: absolute;
+  left: 1%;
+  bottom: -40px;
+  width: 9%;
+  aspect-ratio: 1.6;
+  border-radius: 50%;
+  background: radial-gradient(#fff, var(--teinte) 30%, transparent 70%);
+  filter: blur(9px);
+}
+.ecran {
+  position: absolute;
+  z-index: 1;
+  right: 7vw;
+  top: 14vh;
+  width: min(51vw, 106vh);
+  perspective: 1600px;
+}
+.toile {
+  position: relative;
+  aspect-ratio: 1.6;
+  transform: rotateY(calc(-7deg + var(--ry, 0deg))) rotateX(var(--rx, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 0 120px 10px color-mix(in srgb, var(--teinte) 34%, transparent);
+}
+.toile a {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: brightness(2.4) blur(9px);
+  transition:
+    opacity 0.55s,
+    filter 0.9s;
+  pointer-events: none;
+}
+.toile a.on {
+  opacity: 1;
+  filter: none;
+  pointer-events: auto;
+}
+.toile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.texte {
+  position: absolute;
+  z-index: 3;
+  left: var(--bord);
+  top: 50%;
+  translate: 0 -54%;
+  width: 35vw;
+  transition:
+    opacity 0.7s,
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.7s;
+}
+.texte h1 {
+  font-size: clamp(3.2rem, 5.7vw, 6.4rem);
+  text-shadow: 0 0 40px rgb(16 12 20 / 0.7);
+}
+.chapo {
+  margin: 26px 0;
+  max-width: 34ch;
+  text-shadow: 0 0 14px #100c14;
+}
+.entame .texte {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -74%;
+}
+.affiches {
+  position: absolute;
+  z-index: 3;
+  left: var(--bord);
+  top: 50%;
+  translate: 0 -42%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.7s 0.15s,
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.7s;
+}
+.entame .affiches {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 -50%;
+}
+.affiches a {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 0.5vh 0;
+  text-decoration: none;
+  text-shadow: 0 0 16px #100c14;
+}
+.affiches b {
+  font: 400 clamp(1.8rem, 5vh, 3.1rem)/1.12 "Bodoni", serif;
+  letter-spacing: -0.02em;
+  opacity: 0.74;
+  transition:
+    opacity 0.4s,
+    translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.affiches span {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.affiches [aria-current] b {
+  opacity: 1;
+  font-style: italic;
+  translate: 14px 0;
+  color: #fff010;
+}
+.affiches [aria-current] span {
+  opacity: 1;
+  translate: 14px 0;
+}
+.methode,
+.prix,
+.fin {
+  padding: 130px var(--bord) 60px;
+}
+.methode ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5vw;
+  margin-top: 70px;
+}
+.methode li:nth-child(2) {
+  margin-top: 70px;
+}
+.methode li:nth-child(3) {
+  margin-top: 140px;
+}
+.methode h3 {
+  font-size: 2.1rem;
+}
+.methode li p {
+  margin-top: 14px;
+  max-width: 30ch;
+}
+.prix {
+  background: radial-gradient(60% 46% at 72% 46%, rgb(255 240 16 / 0.12), transparent);
+}
+.prix ul {
+  margin: 60px 0 40px;
+}
+.prix li {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  align-items: baseline;
+  gap: 4vw;
+  padding: 26px 0;
+  border-top: 1px solid rgb(245 239 242 / 0.22);
+}
+.prix h3 {
+  font-size: clamp(1.8rem, 3.4vw, 3rem);
+}
+.prix b {
+  font: 400 clamp(2.4rem, 5vw, 4.6rem)/1 "Bodoni", serif;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.prix small {
+  font: 400 1.05rem "Hanken", sans-serif;
+  letter-spacing: 0;
+}
+.fin {
+  min-height: 90vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  background: conic-gradient(from 152deg at 50% -8%, transparent, rgb(255 240 16 / 0.3) 28deg, transparent 56deg);
+}
+.fin h2 {
+  font-size: clamp(3rem, 8vw, 7.6rem);
+}
+.fin .actions {
+  margin-top: 40px;
+}
+.bas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 30px;
+  padding: 26px var(--bord);
+}
+.bas a {
+  margin-right: 24px;
+}
+.menu {
+  background: #fff010;
+  color: #100c14;
+}
+.menu nav a {
+  font: 400 clamp(2.6rem, 11vw, 4.8rem)/1.05 "Bodoni", serif;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 900px) {
+  .noir {
+    height: 100svh;
+    min-height: 600px;
+  }
+  .ecran {
+    left: 18px;
+    right: 18px;
+    top: 96px;
+    width: auto;
+  }
+  .toile {
+    aspect-ratio: 1.35;
+  }
+  .toile img {
+    object-position: 0 0;
+  }
+  .faisceau {
+    clip-path: polygon(44% 101%, 56% 101%, 95% 44%, 95% 13%, 5% 13%, 5% 44%);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--teinte) 60%, transparent), transparent 80%);
+    opacity: 0.6;
+  }
+  .noir::after {
+    left: 38%;
+    width: 24%;
+  }
+  .texte {
+    top: auto;
+    bottom: 40px;
+    width: auto;
+    right: var(--bord);
+    translate: 0;
+  }
+  .entame .texte {
+    translate: 0 -30px;
+  }
+  .texte h1 {
+    font-size: 13vw;
+  }
+  .chapo {
+    margin: 16px 0 20px;
+  }
+  .affiches {
+    top: auto;
+    bottom: 26px;
+    translate: 0 30px;
+  }
+  .entame .affiches {
+    translate: 0;
+  }
+  .affiches b {
+    font-size: clamp(1.4rem, 3.9vh, 2rem);
+  }
+  .affiches a {
+    min-height: 0;
+    padding: 0.35vh 0;
+  }
+  .methode,
+  .prix,
+  .fin {
+    padding-block: 80px 40px;
+  }
+  .methode ol {
+    grid-template-columns: 1fr;
+    gap: 34px;
+    margin-top: 40px;
+  }
+  .methode li:nth-child(n) {
+    margin: 0;
+  }
+  .prix li {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toile a,
+  .texte,
+  .affiches {
+    transition: none;
+  }
+}
