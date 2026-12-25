@@ -8,7 +8,7 @@ const fr = {
   pages: {
     work: {
       title: "Réalisations — Enzo, développeur web",
-      description: "LEOS Export Consulting, NEXUS, et douze démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges et Longjour.",
+      description: "LEOS Export Consulting, NEXUS, et treize démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage et Longjour.",
     },
     contact: {
       title: "Contact et devis gratuit — Enzo, développeur web",
@@ -96,7 +96,7 @@ const fr = {
     ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
     ringMockup: "Maquette",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et douze démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et treize démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",
     kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},
     roleLabel: "Mon rôle",
@@ -185,6 +185,12 @@ const fr = {
         text: "Salle d'escalade : un grimpeur monte le mur pendant qu'on descend la page, altimètre en direct, un mur dont les voies s'allument selon son niveau, tarifs et cours lisibles.",
         role: "Illustration animée, design, code",
         gain: "On sait en dix secondes quelle voie est faite pour soi et combien coûte la première séance.",
+      },
+      {
+        type: "E-commerce · catalogue · mobilier",
+        text: "Boutique de meubles et d'objets en couleurs : 81 produits dans sept rayons, filtres par couleur et par prix, recherche instantanée, fiches produit, favoris et panier.",
+        role: "Direction artistique, catalogue, design, code",
+        gain: "Chacun trouve vite ce qui lui plaît, et le panier se remplit sans quitter la page.",
       },
       {
         type: "Agence de voyage",

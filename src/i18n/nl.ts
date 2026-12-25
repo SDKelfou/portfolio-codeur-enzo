@@ -10,7 +10,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Projecten — Enzo, webontwikkelaar",
-      description: "LEOS Export Consulting, NEXUS en twaalf demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges en Longjour.",
+      description: "LEOS Export Consulting, NEXUS en dertien demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage en Longjour.",
     },
     contact: {
       title: "Contact en gratis offerte — Enzo, webontwikkelaar",
@@ -90,7 +90,7 @@ const nl: Dict = {
     ringHint: "Sleep om te bladeren · klik om te openen",
     ringMockup: "Ontwerp",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en twaalf demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en dertien demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",
     kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
     roleLabel: "Mijn rol",
@@ -179,6 +179,12 @@ const nl: Dict = {
         text: "Klimhal: een klimmer gaat de wand op terwijl jij scrolt, live hoogtemeter, een wand waarvan de routes oplichten per niveau, duidelijke prijzen en lessen.",
         role: "Geanimeerde illustratie, design, code",
         gain: "In tien seconden weet je welke route bij je past en wat de eerste sessie kost.",
+      },
+      {
+        type: "E-commerce · catalogus · meubels",
+        text: "Winkel voor kleurrijke meubels en woonaccessoires: 81 producten in zeven afdelingen, filters op kleur en prijs, direct zoeken, productpagina's, favorieten en winkelmand.",
+        role: "Art direction, catalogus, design, code",
+        gain: "Klanten vinden snel wat ze mooi vinden en vullen hun mand zonder de pagina te verlaten.",
       },
       {
         type: "Reisbureau",

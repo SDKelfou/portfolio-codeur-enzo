@@ -10,7 +10,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Referenzen — Enzo, Webentwickler",
-      description: "LEOS Export Consulting, NEXUS und zwölf Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges und Longjour.",
+      description: "LEOS Export Consulting, NEXUS und dreizehn Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage und Longjour.",
     },
     contact: {
       title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
@@ -90,7 +90,7 @@ const de: Dict = {
     ringHint: "Ziehen zum Blättern · klicken zum Öffnen",
     ringMockup: "Entwurf",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und zwölf Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und dreizehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     legendLabel: "Legende der Kennzeichnungen",
     kinds: {"client": "Echter Kunde", "soft": "Eigene Software", "demo": "Demo · fiktiver Betrieb"},
     roleLabel: "Meine Rolle",
@@ -179,6 +179,12 @@ const de: Dict = {
         text: "Kletterhalle: ein Kletterer steigt die Wand hinauf, während man scrollt, mit Live-Höhenmesser, eine Wand, deren Routen je nach Niveau aufleuchten, klare Preise und Kurse.",
         role: "Animierte Illustration, Design, Code",
         gain: "In zehn Sekunden weiß man, welche Route passt und was die erste Session kostet.",
+      },
+      {
+        type: "E-Commerce · Katalog · Möbel",
+        text: "Shop für farbige Möbel und Wohnobjekte: 81 Produkte in sieben Abteilungen, Filter nach Farbe und Preis, Sofortsuche, Produktseiten, Favoriten und Warenkorb.",
+        role: "Art Direction, Katalog, Design, Code",
+        gain: "Kunden finden schnell, was ihnen gefällt, und füllen den Warenkorb, ohne die Seite zu verlassen.",
       },
       {
         type: "Reisebüro",

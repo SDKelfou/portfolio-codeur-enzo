@@ -10,7 +10,7 @@ const es: Dict = {
   pages: {
     work: {
       title: "Proyectos — Enzo, desarrollador web",
-      description: "LEOS Export Consulting, NEXUS y doce demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges y Longjour.",
+      description: "LEOS Export Consulting, NEXUS y trece demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage y Longjour.",
     },
     contact: {
       title: "Contacto y presupuesto gratuito — Enzo, desarrollador web",
@@ -90,7 +90,7 @@ const es: Dict = {
     ringHint: "Desliza para explorar · haz clic para abrir",
     ringMockup: "Maqueta",
     filterAll: "Todo",
-    lead: "Un cliente real, un software propio y doce demos. Cada proyecto lleva la etiqueta de lo que es.",
+    lead: "Un cliente real, un software propio y trece demos. Cada proyecto lleva la etiqueta de lo que es.",
     legendLabel: "Leyenda de etiquetas",
     kinds: {"client": "Cliente real", "soft": "Software propio", "demo": "Demo · negocio ficticio"},
     roleLabel: "Mi papel",
@@ -179,6 +179,12 @@ const es: Dict = {
         text: "Rocódromo: un escalador sube el muro mientras bajas la página, altímetro en directo, un muro cuyas vías se iluminan según tu nivel, precios y clases claros.",
         role: "Ilustración animada, diseño, código",
         gain: "En diez segundos sabes qué vía es para ti y cuánto cuesta la primera sesión.",
+      },
+      {
+        type: "E-commerce · catálogo · muebles",
+        text: "Tienda de muebles y objetos de colores: 81 productos en siete secciones, filtros por color y precio, búsqueda instantánea, fichas de producto, favoritos y carrito.",
+        role: "Dirección artística, catálogo, diseño, código",
+        gain: "Cada cliente encuentra rápido lo que le gusta y llena el carrito sin salir de la página.",
       },
       {
         type: "Agencia de viajes",
