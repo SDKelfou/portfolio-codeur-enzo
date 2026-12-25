@@ -9,7 +9,7 @@ export default function Contact() {
   usePageMeta(t.pages.contact.title, t.pages.contact.description);
   return (
     <Layout>
-      <PageHero index="01" label={t.nav.contact} title={t.contact.title} lead={t.contact.text} pose="orbit" />
+      <PageHero title={t.contact.title} lead={t.contact.text} />
       <ContactCTA />
     </Layout>
   );

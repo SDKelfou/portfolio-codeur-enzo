@@ -89,6 +89,9 @@ const en: Dict = {
   work: {
     ringHint: "Drag to browse · click to open",
     ringMockup: "Mockup",
+    real: "Real projects",
+    demos: "Example sites",
+    demosLead: "These businesses don't exist, but their websites really work. Step in like a customer.",
     filterAll: "All",
     lead: "One real client, one in-house software and thirteen demos. Every project is labelled for what it is.",
     legendLabel: "Label legend",

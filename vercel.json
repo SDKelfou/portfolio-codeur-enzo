@@ -5,6 +5,18 @@
   "outputDirectory": "dist",
   "installCommand": "npm install",
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/methode",
+      "destination": "/#methode",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|es|de|it|pt|nl)/methode",
+      "destination": "/:lang/#methode",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

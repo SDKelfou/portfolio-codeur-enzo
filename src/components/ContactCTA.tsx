@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
-import { Mail, Paper, Check, ArrowRight } from "@getpapillon/papicons";
-import TLink from "./TLink";
+import { Mail, Paper, Check, Plus } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { onQuotePreset } from "../lib/quoteEvents";
@@ -16,7 +15,6 @@ export default function ContactCTA() {
   const [business, setBusiness] = useState("");
   const [offer, setOffer] = useState(-1);
   const [care, setCare] = useState(false);
-  const [deadline, setDeadline] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
   const [copied, setCopied] = useState<"email" | "message" | null>(null);
@@ -43,7 +41,6 @@ export default function ContactCTA() {
     `${lbl(f.business)} : ${business || "—"}`,
     `${lbl(f.offer)} : ${offerName}`,
     `${f.careLabel} : ${care ? f.yes : f.no}`,
-    `${lbl(f.deadline)} : ${f.deadlines[deadline]}`,
     "",
     f.bye,
     name,
@@ -87,38 +84,10 @@ export default function ContactCTA() {
   const label = "block text-sm font-bold";
 
   return (
-    <section id="contact" className="tone-base contact scroll-mt-20" aria-labelledby="contact-heading">
-      <div className="wrap grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 id="contact-heading" className="contact-title">
-            {t.about.title}
-          </h2>
-          <p className="muted mt-5 max-w-md text-lg">{t.about.text}</p>
-          <ul className="how-list">
-            {t.about.how.map((x, i) => (
-              <li key={x}>
-                <span className="hud">{String(i + 1).padStart(2, "0")}</span>
-                {x}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href={`mailto:${CONTACT_EMAIL}`} className="link break-all text-lg font-bold" style={{ color: "var(--ink)" }}>
-              {CONTACT_EMAIL}
-            </a>
-            <button type="button" onClick={() => copy("email")} className="btn btn-line !min-h-[2.4rem] !px-3.5 !py-1.5 text-xs">
-              <Paper size={14} aria-hidden="true" />
-              <span aria-live="polite">{copied === "email" ? c.copied : c.copy}</span>
-            </button>
-          </div>
-          <TLink href="/methode#preparer" className="link mt-6 inline-flex items-center gap-2 font-bold" style={{ color: "var(--ink)" }}>
-            {t.prep.link}
-            <ArrowRight size={16} aria-hidden="true" />
-          </TLink>
-        </div>
-
+    <section id="contact" className="tone-base contact" aria-label={t.nav.contact}>
+      <div className="wrap grid items-start gap-12 lg:grid-cols-12">
         <form onSubmit={submit} noValidate className="form-card lg:col-span-7">
-          <h3 className="form-title">{f.title}</h3>
+          <h2 className="form-title">{f.title}</h2>
           <p className="muted mt-2 text-[0.95rem]">{f.intro}</p>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -130,23 +99,13 @@ export default function ContactCTA() {
               {f.business}
               <input className="field" value={business} onChange={(e) => setBusiness(e.target.value)} placeholder={f.businessPh} autoComplete="organization" />
             </label>
-            <label className={label}>
+            <label className={`${label} sm:col-span-2`}>
               {f.offer}
               <select className="field" value={offer} onChange={(e) => setOffer(Number(e.target.value))}>
                 <option value={-1}>{f.offerUnsure}</option>
                 {t.offers.items.map((o, i) => (
                   <option key={i} value={i}>
                     {o.name} — {o.price || t.offers.onQuote}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={label}>
-              {f.deadline}
-              <select className="field" value={deadline} onChange={(e) => setDeadline(Number(e.target.value))}>
-                {f.deadlines.map((d, i) => (
-                  <option key={d} value={i}>
-                    {d}
                   </option>
                 ))}
               </select>
@@ -205,6 +164,40 @@ export default function ContactCTA() {
 
           <p className="meta mt-6 text-center">{f.privacy}</p>
         </form>
+
+        <div className="contact-side lg:col-span-5">
+          <h2 className="contact-title">{t.about.title}</h2>
+          <p className="muted mt-4 max-w-md">{t.about.text}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="link break-all text-lg font-bold" style={{ color: "var(--ink)" }}>
+              {CONTACT_EMAIL}
+            </a>
+            <button type="button" onClick={() => copy("email")} className="btn btn-line btn-sm">
+              <Paper size={14} aria-hidden="true" />
+              <span aria-live="polite">{copied === "email" ? c.copied : c.copy}</span>
+            </button>
+          </div>
+          <details className="faq-item prep-item" id="preparer">
+            <summary>
+              <span>{t.prep.link}</span>
+              <Plus size={18} className="plus" aria-hidden="true" />
+            </summary>
+            <div className="prep-body">
+              {t.prep.groups.map((g) => (
+                <div key={g.title}>
+                  <h3>{g.title}</h3>
+                  <ul>
+                    {g.items.map((it) => (
+                      <li key={it}>{it}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <p>{t.prep.setup}</p>
+              <p className="meta">{t.prep.disclaimer}</p>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
   );

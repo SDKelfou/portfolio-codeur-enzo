@@ -46,7 +46,6 @@ export default function Nav() {
 
   const links = [
     { href: "/projets", label: t.nav.work },
-    { href: "/methode", label: t.nav.method },
     { href: "/tarifs", label: t.nav.pricing },
     { href: "/contact", label: t.nav.contact },
   ];
@@ -60,7 +59,7 @@ export default function Nav() {
             <span>enzo.dev</span>
           </TLink>
 
-          <ul className="nav-links hud hidden lg:flex">
+          <ul className="nav-links hidden md:flex">
             {links.map((l) => (
               <li key={l.href}>
                 <TLink
@@ -78,26 +77,29 @@ export default function Nav() {
             <div className="hidden sm:block">
               <LangSwitcher />
             </div>
-            <ThemeSwitch />
+            <div className="hidden sm:block">
+              <ThemeSwitch />
+            </div>
             <TLink href="/contact#contact" className="btn btn-acid btn-sm hidden md:inline-flex">
               {t.nav.cta}
             </TLink>
             <button
               type="button"
-              className="theme-switch lg:hidden"
+              className="menu-btn md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
               onClick={() => setOpen((o) => !o)}
             >
-              {open ? <Cross size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              {open ? <Cross size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+              <span aria-hidden="true">{t.nav.menu}</span>
             </button>
           </div>
         </nav>
       </header>
 
       {open && (
-        <div id="mobile-menu" className="mobile-panel lg:hidden" role="dialog" aria-modal="true" aria-label={t.nav.menu}>
+        <div id="mobile-menu" className="mobile-panel md:hidden" role="dialog" aria-modal="true" aria-label={t.nav.menu}>
           <ul className="flex flex-col gap-2">
             {[{ href: "/", label: t.nav.home }, ...links].map((l, i) => (
               <li key={l.href}>
@@ -112,6 +114,7 @@ export default function Nav() {
               {t.nav.cta}
               <ArrowRight size={18} aria-hidden="true" />
             </TLink>
+            <ThemeSwitch />
             <LangSwitcher up onPick={() => setOpen(false)} />
           </div>
         </div>

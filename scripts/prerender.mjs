@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 
 const SITE = "https://portfolio-codeur-enzo.vercel.app";
 const DIST = path.resolve("dist");
-const ROUTES = ["/", "/projets", "/methode", "/tarifs", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
+const ROUTES = ["/", "/projets", "/tarifs", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
 const fontFile = fs.readdirSync(path.join(DIST, "assets")).find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
@@ -55,7 +55,7 @@ function jsonLd(lang, route, t) {
       ],
     });
   }
-  const faqPick = { "/methode": [3, 6, 1, 7, 2, 8], "/tarifs": [0, 5, 4, 9] }[route];
+  const faqPick = { "/tarifs": [3, 5, 4, 6, 7, 0, 2] }[route];
   if (faqPick) {
     blocks.push({
       "@context": "https://schema.org",

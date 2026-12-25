@@ -14,7 +14,7 @@ export default function Offers() {
   const choose = (i: number) => presetQuote({ offer: i });
 
   return (
-    <section id="formules" className="tone-base offers offers-page scroll-mt-20" aria-label={o.title}>
+    <section id="formules" className="tone-base offers offers-page" aria-label={o.title}>
       <div className="wrap">
         <ol className="plans">
           {o.items.map((offer, i) => {
@@ -30,10 +30,10 @@ export default function Offers() {
               <li key={offer.name} className="plan" data-featured={featured} data-reveal="rise" style={{ ["--i" as string]: i }}>
                 <div className="plan-top">
                   <h3 className="plan-name">{offer.name}</h3>
-                  {featured && <span className="hud plan-flag">{o.popular}</span>}
+                  {featured && <span className="plan-flag">{o.popular}</span>}
                 </div>
                 <p className="plan-price">
-                  {offer.price ? <span className="hud">{o.from}</span> : null}
+                  {offer.price ? <span className="from">{o.from}</span> : null}
                   <span className="display tnum">{offer.price || o.onQuote}</span>
                 </p>
                 <p className="plan-text">{offer.text}</p>
@@ -64,9 +64,9 @@ export default function Offers() {
           <p>{o.note}</p>
         </details>
 
-        <div className="care tone-inv" data-reveal="rise">
+        <div className="care" data-reveal="rise">
           <div className="care-head">
-            <p className="hud care-label">{c.label}</p>
+            <p className="care-label">{c.label}</p>
             <h3 className="care-name">
               {c.name}
               <span className="display tnum">

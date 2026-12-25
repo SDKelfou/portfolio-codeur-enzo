@@ -89,6 +89,9 @@ const it: Dict = {
   work: {
     ringHint: "Trascina per sfogliare · clicca per aprire",
     ringMockup: "Bozza",
+    real: "Progetti reali",
+    demos: "Siti di esempio",
+    demosLead: "Queste attività non esistono, ma i loro siti funzionano davvero. Entri come un cliente.",
     filterAll: "Tutti",
     lead: "Un cliente reale, un software proprio e tredici demo. Ogni progetto è etichettato per quello che è.",
     legendLabel: "Legenda delle etichette",

@@ -95,6 +95,9 @@ const fr = {
   work: {
     ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
     ringMockup: "Maquette",
+    real: "Projets réels",
+    demos: "Exemples imaginés",
+    demosLead: "Ces commerces n'existent pas, mais leurs sites se visitent vraiment. Entrez comme un client.",
     filterAll: "Tout",
     lead: "Un client réel, un logiciel maison et treize démos. Chaque projet est étiqueté pour ce qu'il est.",
     legendLabel: "Légende des étiquettes",

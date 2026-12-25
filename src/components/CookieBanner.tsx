@@ -21,16 +21,15 @@ export default function CookieBanner() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-title"
-      className="fixed inset-x-0 bottom-0 z-[200] p-4 sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-md"
+      className="cookie"
     >
       <div
-        className="surface p-6"
-        style={{ color: "var(--ink)", boxShadow: "var(--shadow)", borderRadius: "var(--r-lg)" }}
+        className="cookie-in"
       >
-        <h2 id="cookie-title" className="text-base font-extrabold">
+        <h2 id="cookie-title" className="sr-only">
           {c.title}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--ink-2)" }}>
+        <p className="cookie-text">
           {c.text}{" "}
           <TLink href="/confidentialite#cookies" className="underline underline-offset-2">
             {c.more}
@@ -38,7 +37,7 @@ export default function CookieBanner() {
         </p>
 
         {details && (
-          <div className="mt-4 space-y-3 text-sm">
+          <div className="cookie-details space-y-3 text-sm">
             <label className="flex items-start justify-between gap-4">
               <span>
                 <span className="font-semibold">{c.necessary}</span>
@@ -65,20 +64,20 @@ export default function CookieBanner() {
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={() => save(false)} className="btn btn-line grow !min-h-[2.6rem] whitespace-nowrap !py-2 text-sm">
+        <div className="cookie-actions">
+          <button type="button" onClick={() => save(false)} className="btn btn-line btn-sm">
             {c.reject}
           </button>
           {details ? (
-            <button type="button" onClick={() => save(analytics)} className="btn btn-line grow !min-h-[2.6rem] whitespace-nowrap !py-2 text-sm">
+            <button type="button" onClick={() => save(analytics)} className="btn btn-line btn-sm">
               {c.save}
             </button>
           ) : (
-            <button type="button" onClick={() => setDetails(true)} className="btn btn-line grow !min-h-[2.6rem] whitespace-nowrap !py-2 text-sm">
+            <button type="button" onClick={() => setDetails(true)} className="cookie-more">
               {c.customize}
             </button>
           )}
-          <button type="button" onClick={() => save(true)} className="btn btn-light grow !min-h-[2.6rem] whitespace-nowrap !py-2 text-sm">
+          <button type="button" onClick={() => save(true)} className="btn btn-line btn-sm">
             {c.accept}
           </button>
         </div>

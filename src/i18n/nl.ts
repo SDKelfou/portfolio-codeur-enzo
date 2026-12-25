@@ -89,6 +89,9 @@ const nl: Dict = {
   work: {
     ringHint: "Sleep om te bladeren · klik om te openen",
     ringMockup: "Ontwerp",
+    real: "Echte projecten",
+    demos: "Voorbeeldsites",
+    demosLead: "Deze bedrijven bestaan niet, maar hun websites werken echt. Kijk rond als een klant.",
     filterAll: "Alle",
     lead: "Eén echte klant, eigen software en dertien demo's. Elk project is gelabeld voor wat het is.",
     legendLabel: "Legenda van de labels",

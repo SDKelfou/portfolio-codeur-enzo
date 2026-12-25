@@ -1,7 +1,6 @@
 import Layout from "../components/Layout";
 import Hero from "../components/Hero";
-import Manifesto from "../components/Manifesto";
-import Projects from "../components/Projects";
+import { HomeProjects } from "../components/Projects";
 import Method from "../components/Method";
 import Pricing from "../components/Pricing";
 import Outro from "../components/Outro";
@@ -14,11 +13,10 @@ export default function Home() {
   return (
     <Layout>
       <Hero />
-      <Manifesto />
-      <Projects index="02" />
-      <Method index="03" />
-      <Pricing index="04" />
-      <Outro index="05" />
+      <HomeProjects />
+      <Method />
+      <Pricing />
+      <Outro />
     </Layout>
   );
 }

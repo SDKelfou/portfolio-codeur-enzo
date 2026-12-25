@@ -1,10 +1,8 @@
-import { ArrowUp } from "@getpapillon/papicons";
 import { useLocation } from "wouter";
 import { useConsent } from "../lib/consent";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import TLink from "./TLink";
-import { scrollToTop } from "../lib/motion";
 
 export default function Footer() {
   const { t } = useI18n();
@@ -12,7 +10,7 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = !["/", "/contact", "/projets", "/methode", "/tarifs"].includes(location);
+  const showCta = !["/", "/contact", "/projets", "/tarifs"].includes(location);
 
   return (
     <footer className="tone-inv site-footer">
@@ -30,14 +28,11 @@ export default function Footer() {
             </div>
           </div>
         )}
-        <p className="wordmark" aria-hidden="true">
-          enzo.dev
-        </p>
         <div className="foot-bar">
-          <p className="hud">
-            © {new Date().getFullYear()} enzo.dev · {f.tagline} {f.made}
+          <p>
+            © {new Date().getFullYear()} enzo.dev · {f.tagline}
           </p>
-          <nav aria-label={f.legal} className="foot-links hud">
+          <nav aria-label={f.legal} className="foot-links">
             <TLink href="/mentions-legales" className="link">
               {f.legal}
             </TLink>
@@ -50,10 +45,6 @@ export default function Footer() {
             <button type="button" onClick={openBanner} className="link cursor-pointer">
               {f.cookies}
             </button>
-            <a href="#top" className="link inline-flex items-center gap-1" onClick={(e) => (e.preventDefault(), scrollToTop())}>
-              {f.top}
-              <ArrowUp size={14} aria-hidden="true" />
-            </a>
           </nav>
         </div>
       </div>
