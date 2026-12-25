@@ -24,7 +24,7 @@ Very fast, well-referenced websites for local businesses, by one person who hand
 
 - Prospect gets a link from Enzo, opens it on mobile, often on 4G.
 - Contact happens by email (form pre-writes an email; no backend).
-- Payments via Stripe Payment Links (to be added), quotes by email.
+- Payments: `/paiement` + `api/checkout.js` (Stripe Checkout, needs `STRIPE_SECRET_KEY` on Vercel; without it the page asks for a payment link by email). Prefilled link for a quote or a balance: `/paiement?devis=REF&montant=450`.
 - Hosting on Vercel; repo on GitHub, `main` deploys to production.
 
 ## Capabilities and Constraints
@@ -33,7 +33,7 @@ Very fast, well-referenced websites for local businesses, by one person who hand
 - Stack: Vite + React 19 + Tailwind 4, wouter routing, GSAP available; 7 languages via `src/i18n`.
 - No sound effects (explicitly removed by the owner).
 - Cookie consent banner and legal pages (mentions légales, confidentialité, CGV) required.
-- Undecided: SIRET (registration in progress), owner's full legal name, custom domain, Stripe links, mediator.
+- Undecided: SIRET (registration in progress), owner's full legal name, custom domain, mediator.
 
 ## Brand Commitments
 
@@ -41,7 +41,7 @@ Very fast, well-referenced websites for local businesses, by one person who hand
 - Icons: Papicons (`@getpapillon/papicons`) only.
 - Voice: direct, plain French, no jargon, honest; formal "vous".
 - Favourite colour, binding: yellow #FFF010.
-- Owner rules for the portfolio (2026-12): nothing overloaded; show by letting people try (draggable hero, demos open inside the site); square corners everywhere except the real phone frame; every reaction under 300 ms, longer only when the motion explains something; on phones, navigation stays at the bottom under the thumb, targets of 44 px or more.
+- Owner rules for the portfolio (2026-12): nothing overloaded; show by letting people try (draggable hero, demos open inside the site); slightly rounded edges (6 to 12 px, like the first version), no boxed grids, no pills; look = porcelain / yellow / black sheets with large rounded tops and wide uppercase Archivo; the first aviation-themed portfolio is rejected, never bring it back; every reaction under 300 ms, longer only when the motion explains something; on phones, navigation stays at the bottom under the thumb, targets of 44 px or more.
 - Owner-pinned art direction brief "FRACTURE — A Living Interface": light theme Porcelain and dark theme Obsidian, theme switch that fractures the screen, discreet particles, giant editorial typography. The site stays silent (no sound).
 
 ## Evidence on Hand

@@ -36,7 +36,7 @@ export default function Projects() {
   const w = t.work;
   return (
     <>
-      <section className="tone-base sec sec-first" aria-labelledby="real-heading">
+      <section className="tone-inv sheet sec" aria-labelledby="real-heading">
         <div className="wrap">
           <h2 id="real-heading" className="sub-title">
             {w.real}
@@ -48,7 +48,7 @@ export default function Projects() {
           </ul>
         </div>
       </section>
-      <section className="tone-base sec" aria-labelledby="demo-heading">
+      <section className="tone-inv sec sec-first" aria-labelledby="demo-heading">
         <div className="wrap">
           <h2 id="demo-heading" className="sub-title">
             {w.demos}

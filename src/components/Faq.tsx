@@ -10,7 +10,7 @@ export default function Faq({ pick }: { pick: readonly number[] }) {
     { q: t.offers.noteLabel, a: t.offers.note },
   ];
   return (
-    <section id="faq" className="tone-base faq" aria-labelledby="faq-heading">
+    <section id="faq" className="tone-base sheet faq" aria-labelledby="faq-heading">
       <div className="wrap faq-grid">
         <div className="sec-head">
           <h2 id="faq-heading" className="display sec-title">

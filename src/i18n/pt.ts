@@ -2,29 +2,29 @@ import type { Dict } from "./fr";
 
 const pt: Dict = {
   meta: {
-    title: "Enzo — Programador web: sites rápidos para negócios, desde 799 €",
+    title: "Enzo | Programador web: sites rápidos para negócios, desde 799 €",
     description:
       "Enzo, programador web freelancer em França: sites rápidos e à medida para comércios e independentes. Desde 799 €, orçamento grátis, resposta em 48 h.",
     locale: "pt_PT",
   },
   pages: {
     work: {
-      title: "Trabalhos — Enzo, programador web",
+      title: "Trabalhos | Enzo, programador web",
       description: "LEOS Export Consulting, NEXUS e treze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage e Longjour.",
     },
     contact: {
-      title: "Contacto e orçamento gratuito — Enzo, programador web",
+      title: "Contacto e orçamento gratuito | Enzo, programador web",
       description: "Descreva o seu projeto em poucas linhas: resposta pessoal em 48 h, com um orçamento gratuito.",
     },
     method: {
-      title: "Método — Enzo, programador web",
+      title: "Método | Enzo, programador web",
       description: "Como nasce o seu site: uma conversa, 1 a 3 semanas de criação e uma publicação acompanhada. E o que deve preparar.",
     },
     pricing: {
-      title: "Preços — Enzo, programador web",
+      title: "Preços | Enzo, programador web",
       description: "Site Essencial desde 799 €, Direção artística desde 990 €, projetos à medida sob orçamento. Alojamento e domínio: 30 €/mês.",
     },
-    notFound: { title: "Página não encontrada — enzo.dev", description: "Esta página não existe." },
+    notFound: { title: "Página não encontrada | enzo.dev", description: "Esta página não existe." },
   },
   home: {
     methodLink: "Ver o método em detalhe",
@@ -57,6 +57,39 @@ const pt: Dict = {
     want: "Quero o meu",
     like: "Quero um site no espírito do seu exemplo «{x}».",
     open: "Experimentar",
+  },
+  pay: {
+    title: "Reserve o seu site.",
+    sub: "Um sinal hoje, o resto quando estiver pronto.",
+    quote: "Já tenho um orçamento",
+    ref: "Número do orçamento",
+    amount: "Valor a pagar",
+    today: "Hoje",
+    later: "Na entrega",
+    rest: "conforme o preço final",
+    accept: "Aceito as condições de venda",
+    pay: "Pagar {x}",
+    mail: "Receber o link de pagamento",
+    mailInfo: "O seu e-mail abre, já escrito. Respondo com um link de pagamento seguro.",
+    mailBody: "Quero pagar {x} por: {y}. Pode enviar-me o link de pagamento?",
+    next: [
+      "Escrevo-lhe em 48 h.",
+      "Acertamos juntos o conteúdo e o preço final.",
+      "Crio o seu site e paga o restante na entrega."
+    ],
+    secure: "Cartão bancário, na página segura da Stripe. Nunca vejo o seu número.",
+    collected: "Pagamento recebido pela Impérial Boutique, por conta de Enzo.",
+    doneT: "Está reservado.",
+    doneS: "Recebi o seu pagamento de {x}. Escrevo-lhe em 48 h.",
+    wait: "A verificar o pagamento…",
+    err: "Não foi possível abrir o pagamento. Nada foi cobrado. Tente de novo ou escreva-me.",
+    care: "Alojamento e domínio: 30 € por mês, à parte.",
+    book: "Reservar com {x}",
+    split: "{x} hoje, o resto na entrega",
+    first: "Pedir primeiro um orçamento grátis",
+    withdraw: "Particulares: 14 dias para mudar de ideias.",
+    check: "Indique o número do orçamento e um valor de 50 € a 10 000 €.",
+    meta: "Pagar online"
   },
   simple: {
     title: "Ter um site é simples.",
@@ -97,7 +130,7 @@ const pt: Dict = {
       "2 pessoas, hoje às 20 h"
     ],
     workT: "Toque e entre.",
-    workS: "Negócios imaginados, sites a sério.",
+    workS: "Um cliente real e negócios imaginados.",
     prev: "Anterior",
     next: "Seguinte",
     needT: "O que deve fazer o seu site?",

@@ -89,7 +89,7 @@ export default function ContactCTA() {
 
   return (
     <>
-      <section id="contact" className="tone-acid ask" aria-label={t.nav.contact}>
+      <section id="contact" className="tone-base ask" aria-label={t.nav.contact}>
         <form onSubmit={submit} className="wrap ask-in">
           <h1 className="sr-only">{c.title}</h1>
           <p className="ask-bar" role="img" aria-label={`${step + 1} / 3`}>
@@ -156,13 +156,13 @@ export default function ContactCTA() {
               </button>
             )}
             {step === 1 && (
-              <button type="submit" className="btn btn-ink">
+              <button type="submit" className="btn btn-acid">
                 {s.cont}
                 <ArrowRight size={18} aria-hidden="true" />
               </button>
             )}
             {step === 2 && (
-              <button type="submit" className="btn btn-ink">
+              <button type="submit" className="btn btn-acid">
                 <Mail size={18} aria-hidden="true" />
                 {f.send}
               </button>

@@ -1,3 +1,5 @@
+import { transform } from "lightningcss";
+import { minifySync } from "rolldown/utils";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -5,7 +7,7 @@ import crypto from "node:crypto";
 
 const SITE = "https://portfolio-codeur-enzo.vercel.app";
 const DIST = path.resolve("dist");
-const ROUTES = ["/", "/projets", "/tarifs", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
+const ROUTES = ["/", "/projets", "/tarifs", "/paiement", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
 const fontFile = fs.readdirSync(path.join(DIST, "assets")).find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
@@ -114,6 +116,7 @@ for (const { code } of LANGS) {
 fs.writeFileSync(path.join(DIST, "404.html"), page("fr", "/404", render("/__introuvable"), { noindex: true }));
 
 /* Chaque exemple reçoit son adresse officielle et un vrai aperçu quand on partage le lien. */
+const lean = (html) => html.replace(/<!--(?!\[if)[\s\S]*?-->\s*/g, "");
 const EXEMPLES = path.join(DIST, "exemples");
 for (const dir of fs.readdirSync(EXEMPLES)) {
   const folder = path.join(EXEMPLES, dir);
@@ -137,8 +140,22 @@ for (const dir of fs.readdirSync(EXEMPLES)) {
       `<meta property="og:image:height" content="630">`,
       `<meta name="twitter:card" content="summary_large_image">`,
     ].join("\n");
-    fs.writeFileSync(full, doc.replace("</title>", `</title>\n${tags}`));
+    fs.writeFileSync(full, lean(doc.replace("</title>", `</title>\n${tags}`)));
   }
+}
+
+/* Styles et scripts des exemples : allégés à la publication, noms inchangés. */
+for (const f of fs.readdirSync(EXEMPLES, { recursive: true })) {
+  const full = path.join(EXEMPLES, String(f));
+  if (!/\.(css|js)$/.test(full) || full.includes("vendor") || full.endsWith(".min.js")) continue;
+  const code = fs.readFileSync(full, "utf8");
+  if (full.endsWith(".css")) {
+    fs.writeFileSync(full, transform({ filename: full, code: Buffer.from(code), minify: true }).code);
+    continue;
+  }
+  const out = minifySync(full, code, { compress: false, mangle: false, codegen: { removeWhitespace: true } });
+  if (out.errors?.length) throw new Error(`${f} : ${out.errors[0].message}`);
+  fs.writeFileSync(full, out.code);
 }
 
 const examples = ["/exemples/bullo/", "/exemples/ecume/", "/exemples/cafe-mistral/", "/exemples/cafe-mistral/carte", "/exemples/atelier-lune/", "/exemples/atelier-lune/rendez-vous", "/exemples/calanque/", "/exemples/boucherie-ferrand/", "/exemples/boucherie-ferrand/commander", "/exemples/soleiade/", "/exemples/soleiade/marche", "/exemples/montre-rose/", "/exemples/escalade/", "/exemples/escalade/reserver", "/exemples/radio/", "/exemples/radio/semaine", "/exemples/oeuvres-rouges/", "/exemples/oeuvres-rouges/billets", "/exemples/longjour/", "/exemples/tapage/", "/exemples/tapage/catalogue"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);

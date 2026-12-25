@@ -108,6 +108,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
       {
         h: "4. Paiement",
         p: [
+          "Pour une commande passée directement en ligne, l'acompte est de 240 € pour l'offre Essentiel et de 300 € pour l'offre Direction artistique. Il est déduit du prix final, fixé par le devis envoyé au Client avant le début du travail.",
           "Un acompte, dont le montant est indiqué sur le devis, est demandé au lancement du projet ; le solde est dû à la livraison. Le paiement s'effectue par carte bancaire via Stripe (paiement sécurisé) ou par virement.",
           "Dans l'attente de l'immatriculation de la structure du Prestataire, les factures sont émises et les paiements encaissés par Impérial Boutique (Saint-Paul-Trois-Châteaux), pour le compte du Prestataire.",
           "Pour les clients professionnels, tout retard de paiement entraîne des pénalités au taux légal en vigueur et une indemnité forfaitaire de 40 € pour frais de recouvrement.",
@@ -240,6 +241,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
       {
         h: "4. Payment",
         p: [
+          "For an order placed directly online, the deposit is €240 for the Essential offer and €300 for the Art Direction offer. It is deducted from the final price, set by the quote sent to the Client before work begins.",
           "A deposit, stated on the quote, is due when the project starts; the balance is due on delivery. Payment by card via Stripe (secure) or by bank transfer.",
           "Until the Provider's own business is registered, invoices are issued and payments collected by Impérial Boutique (Saint-Paul-Trois-Châteaux) on the Provider's behalf.",
           "For business clients, late payment incurs penalties at the statutory rate plus a €40 fixed recovery fee.",

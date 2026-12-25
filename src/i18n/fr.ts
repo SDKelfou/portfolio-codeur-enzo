@@ -1,28 +1,28 @@
 const fr = {
   meta: {
-    title: "Enzo — Développeur web : sites rapides pour commerces, dès 799 €",
+    title: "Enzo, développeur web : sites rapides pour commerces, dès 799 €",
     description:
       "Enzo, développeur web freelance en France : sites vitrines rapides et sur mesure pour commerces, artisans et indépendants. Dès 799 €, devis gratuit, réponse sous 48 h.",
     locale: "fr_FR",
   },
   pages: {
     work: {
-      title: "Réalisations — Enzo, développeur web",
+      title: "Réalisations | Enzo, développeur web",
       description: "LEOS Export Consulting, NEXUS, et treize démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage et Longjour.",
     },
     contact: {
-      title: "Contact et devis gratuit — Enzo, développeur web",
+      title: "Contact et devis gratuit | Enzo, développeur web",
       description: "Décrivez votre projet en quelques lignes : réponse personnelle sous 48 h, avec un devis gratuit.",
     },
     method: {
-      title: "Méthode — Enzo, développeur web",
+      title: "Méthode | Enzo, développeur web",
       description: "Comment se déroule la création de votre site : un échange, 1 à 3 semaines de création, une mise en ligne accompagnée. Et ce qu'il faut préparer.",
     },
     pricing: {
-      title: "Tarifs — Enzo, développeur web",
+      title: "Tarifs | Enzo, développeur web",
       description: "Site Essentiel dès 799 €, Direction artistique dès 990 €, projets sur mesure sur devis. Hébergement et nom de domaine : 30 €/mois.",
     },
-    notFound: { title: "Page introuvable — enzo.dev", description: "Cette page n'existe pas." },
+    notFound: { title: "Page introuvable | enzo.dev", description: "Cette page n'existe pas." },
   },
   home: {
     methodLink: "Voir la méthode en détail",
@@ -55,6 +55,39 @@ const fr = {
     want: "Je veux le mien",
     like: "Je veux un site dans l'esprit de votre exemple « {x} ».",
     open: "Essayer",
+  },
+  pay: {
+    title: "Réservez votre site.",
+    sub: "Un acompte aujourd'hui, le reste quand il est prêt.",
+    quote: "J'ai déjà un devis",
+    ref: "Numéro du devis",
+    amount: "Montant à régler",
+    today: "Aujourd'hui",
+    later: "À la livraison",
+    rest: "selon le prix final",
+    accept: "J'accepte les conditions de vente",
+    pay: "Payer {x}",
+    mail: "Recevoir mon lien de paiement",
+    mailInfo: "Votre e-mail s'ouvre, déjà écrit. Je vous réponds avec un lien de paiement sécurisé.",
+    mailBody: "Je souhaite régler {x} pour : {y}. Pouvez-vous m'envoyer le lien de paiement ?",
+    next: [
+      "Je vous écris sous 48 h.",
+      "On valide ensemble le contenu et le prix final.",
+      "Je crée votre site, vous réglez le solde à la livraison."
+    ],
+    secure: "Carte bancaire, sur la page sécurisée de Stripe. Je ne vois jamais votre numéro.",
+    collected: "Paiement encaissé par Impérial Boutique, pour le compte d'Enzo.",
+    doneT: "C'est réservé.",
+    doneS: "J'ai bien reçu votre paiement de {x}. Je vous écris sous 48 h.",
+    wait: "Je vérifie votre paiement…",
+    err: "Le paiement n'a pas pu s'ouvrir. Rien n'a été débité. Réessayez, ou écrivez-moi.",
+    care: "Hébergement et domaine : 30 € par mois, réglés à part.",
+    book: "Réserver avec {x}",
+    split: "{x} aujourd'hui, le reste à la livraison",
+    first: "Demander d'abord un devis gratuit",
+    withdraw: "Particulier : 14 jours pour changer d'avis.",
+    check: "Indiquez le numéro du devis et un montant de 50 € à 10 000 €.",
+    meta: "Payer en ligne"
   },
   simple: {
     title: "Avoir un site, c'est simple.",
@@ -95,7 +128,7 @@ const fr = {
       "2 personnes, ce soir à 20 h"
     ],
     workT: "Touchez, ça se visite.",
-    workS: "Des commerces imaginés, de vrais sites.",
+    workS: "Un vrai client, et des commerces imaginés.",
     prev: "Précédent",
     next: "Suivant",
     needT: "Que doit faire votre site ?",
@@ -323,7 +356,7 @@ const fr = {
         price: "799 €",
         text: "Un site vitrine professionnel, clair et rapide, pour être trouvé et contacté facilement. Moins de pages ? Le prix peut être inférieur, si vous me fournissez votre charte graphique.",
         features: [
-          "Site one-page ou jusqu'à 5 sections",
+          "Une page complète, jusqu'à 5 sections",
           "Adapté mobile, tablette et ordinateur",
           "Référencement Google de base",
           "Formulaire ou boutons de contact",
@@ -336,9 +369,9 @@ const fr = {
         text: "Une identité visuelle unique et des animations soignées, pour un site qui vous ressemble vraiment.",
         features: [
           "Direction artistique complète",
-          "Animations et micro-interactions",
+          "Animations sur mesure",
           "Site multi-pages",
-          "Textes optimisés pour convertir",
+          "Textes pensés pour convaincre",
           "Tout ce qu'inclut l'Essentiel",
         ],
       },

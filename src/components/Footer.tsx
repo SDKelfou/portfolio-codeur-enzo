@@ -10,10 +10,10 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = !["/", "/contact", "/projets", "/tarifs"].includes(location);
+  const showCta = !["/", "/contact", "/projets", "/tarifs", "/paiement"].includes(location);
 
   return (
-    <footer className="tone-inv site-footer">
+    <footer className="tone-inv sheet site-footer">
       <div className="wrap">
         {showCta && (
           <div className="foot-cta">
@@ -28,6 +28,9 @@ export default function Footer() {
             </div>
           </div>
         )}
+        <p className="display foot-name" aria-hidden="true">
+          enzo.dev
+        </p>
         <div className="foot-bar">
           <p>
             © {new Date().getFullYear()} enzo.dev · {f.tagline}

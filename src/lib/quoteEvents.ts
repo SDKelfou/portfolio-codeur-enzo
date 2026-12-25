@@ -14,12 +14,8 @@ export function presetQuote(preset: QuotePreset) {
 }
 
 export function onQuotePreset(cb: (p: QuotePreset) => void) {
-  if (pending) {
-    cb(pending);
-    pending = null;
-  }
+  if (pending) cb(pending);
   const handler = (e: Event) => {
-    pending = null;
     cb((e as CustomEvent<QuotePreset>).detail);
   };
   window.addEventListener(EVENT, handler);

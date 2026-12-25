@@ -2,29 +2,29 @@ import type { Dict } from "./fr";
 
 const de: Dict = {
   meta: {
-    title: "Enzo — Webentwickler: schnelle Websites für Betriebe ab 799 €",
+    title: "Enzo | Webentwickler: schnelle Websites für Betriebe ab 799 €",
     description:
       "Enzo, freier Webentwickler in Frankreich: schnelle Websites nach Maß für Geschäfte und Selbstständige. Ab 799 €, kostenloses Angebot, Antwort in 48 Std.",
     locale: "de_DE",
   },
   pages: {
     work: {
-      title: "Referenzen — Enzo, Webentwickler",
+      title: "Referenzen | Enzo, Webentwickler",
       description: "LEOS Export Consulting, NEXUS und dreizehn Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage und Longjour.",
     },
     contact: {
-      title: "Kontakt und kostenloses Angebot — Enzo, Webentwickler",
+      title: "Kontakt und kostenloses Angebot | Enzo, Webentwickler",
       description: "Beschreiben Sie Ihr Projekt in wenigen Zeilen: persönliche Antwort innerhalb von 48 Stunden, mit kostenlosem Angebot.",
     },
     method: {
-      title: "Vorgehen — Enzo, Webentwickler",
+      title: "Vorgehen | Enzo, Webentwickler",
       description: "So entsteht Ihre Website: ein Gespräch, 1 bis 3 Wochen Umsetzung, ein begleiteter Start. Und was Sie vorbereiten sollten.",
     },
     pricing: {
-      title: "Preise — Enzo, Webentwickler",
+      title: "Preise | Enzo, Webentwickler",
       description: "Website Essential ab 799 €, Art Direction ab 990 €, Projekte nach Maß auf Anfrage. Hosting und Domain: 30 €/Monat.",
     },
-    notFound: { title: "Seite nicht gefunden — enzo.dev", description: "Diese Seite existiert nicht." },
+    notFound: { title: "Seite nicht gefunden | enzo.dev", description: "Diese Seite existiert nicht." },
   },
   home: {
     methodLink: "Das Vorgehen im Detail",
@@ -57,6 +57,39 @@ const de: Dict = {
     want: "So eine will ich",
     like: "Ich möchte eine Website im Stil Ihres Beispiels „{x}“.",
     open: "Ausprobieren",
+  },
+  pay: {
+    title: "Reservieren Sie Ihre Website.",
+    sub: "Heute eine Anzahlung, der Rest, wenn sie fertig ist.",
+    quote: "Ich habe schon ein Angebot",
+    ref: "Angebotsnummer",
+    amount: "Betrag",
+    today: "Heute",
+    later: "Bei Lieferung",
+    rest: "je nach Endpreis",
+    accept: "Ich akzeptiere die Verkaufsbedingungen",
+    pay: "{x} bezahlen",
+    mail: "Zahlungslink erhalten",
+    mailInfo: "Ihre E-Mail öffnet sich, fertig geschrieben. Ich antworte mit einem sicheren Zahlungslink.",
+    mailBody: "Ich möchte {x} bezahlen für: {y}. Können Sie mir den Zahlungslink senden?",
+    next: [
+      "Ich schreibe Ihnen innerhalb von 48 Stunden.",
+      "Wir legen Inhalt und Endpreis gemeinsam fest.",
+      "Ich baue Ihre Website, den Rest zahlen Sie bei Lieferung."
+    ],
+    secure: "Bankkarte, auf der sicheren Seite von Stripe. Ich sehe Ihre Nummer nie.",
+    collected: "Zahlung eingezogen von Impérial Boutique im Auftrag von Enzo.",
+    doneT: "Reserviert.",
+    doneS: "Ihre Zahlung von {x} ist da. Ich schreibe Ihnen innerhalb von 48 Stunden.",
+    wait: "Ich prüfe Ihre Zahlung…",
+    err: "Die Zahlung konnte nicht geöffnet werden. Es wurde nichts abgebucht. Versuchen Sie es erneut oder schreiben Sie mir.",
+    care: "Hosting und Domain: 30 € pro Monat, separat.",
+    book: "Mit {x} reservieren",
+    split: "{x} heute, der Rest bei Lieferung",
+    first: "Zuerst ein kostenloses Angebot",
+    withdraw: "Privatkunden: 14 Tage Widerrufsrecht.",
+    check: "Geben Sie die Angebotsnummer und einen Betrag von 50 € bis 10.000 € ein.",
+    meta: "Online bezahlen"
   },
   simple: {
     title: "Eine Website ist ganz einfach.",
@@ -97,7 +130,7 @@ const de: Dict = {
       "2 Personen, heute um 20 Uhr"
     ],
     workT: "Antippen und eintreten.",
-    workS: "Erfundene Betriebe, echte Websites.",
+    workS: "Ein echter Kunde und erfundene Betriebe.",
     prev: "Zurück",
     next: "Weiter",
     needT: "Was soll Ihre Website können?",

@@ -2,29 +2,29 @@ import type { Dict } from "./fr";
 
 const it: Dict = {
   meta: {
-    title: "Enzo — Sviluppatore web: siti veloci per attività, da 799 €",
+    title: "Enzo | Sviluppatore web: siti veloci per attività, da 799 €",
     description:
       "Enzo, sviluppatore web freelance in Francia: siti veloci e su misura per negozi e professionisti. Da 799 €, preventivo gratuito, risposta entro 48 ore.",
     locale: "it_IT",
   },
   pages: {
     work: {
-      title: "Progetti — Enzo, sviluppatore web",
+      title: "Progetti | Enzo, sviluppatore web",
       description: "LEOS Export Consulting, NEXUS e tredici demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage e Longjour.",
     },
     contact: {
-      title: "Contatto e preventivo gratuito — Enzo, sviluppatore web",
+      title: "Contatto e preventivo gratuito | Enzo, sviluppatore web",
       description: "Descriva il suo progetto in poche righe: risposta personale entro 48 ore, con un preventivo gratuito.",
     },
     method: {
-      title: "Metodo — Enzo, sviluppatore web",
+      title: "Metodo | Enzo, sviluppatore web",
       description: "Come nasce il suo sito: un confronto, da 1 a 3 settimane di creazione, una messa online accompagnata. E cosa preparare.",
     },
     pricing: {
-      title: "Tariffe — Enzo, sviluppatore web",
+      title: "Tariffe | Enzo, sviluppatore web",
       description: "Sito Essenziale da 799 €, Direzione artistica da 990 €, progetti su misura su preventivo. Hosting e dominio: 30 €/mese.",
     },
-    notFound: { title: "Pagina non trovata — enzo.dev", description: "Questa pagina non esiste." },
+    notFound: { title: "Pagina non trovata | enzo.dev", description: "Questa pagina non esiste." },
   },
   home: {
     methodLink: "Vedere il metodo nel dettaglio",
@@ -57,6 +57,39 @@ const it: Dict = {
     want: "Voglio il mio",
     like: "Vorrei un sito nello spirito del suo esempio «{x}».",
     open: "Provare",
+  },
+  pay: {
+    title: "Prenoti il suo sito.",
+    sub: "Un acconto oggi, il resto quando è pronto.",
+    quote: "Ho già un preventivo",
+    ref: "Numero del preventivo",
+    amount: "Importo da pagare",
+    today: "Oggi",
+    later: "Alla consegna",
+    rest: "secondo il prezzo finale",
+    accept: "Accetto le condizioni di vendita",
+    pay: "Paga {x}",
+    mail: "Ricevere il link di pagamento",
+    mailInfo: "Si apre la sua e-mail, già scritta. Le rispondo con un link di pagamento sicuro.",
+    mailBody: "Vorrei pagare {x} per: {y}. Può inviarmi il link di pagamento?",
+    next: [
+      "Le scrivo entro 48 ore.",
+      "Definiamo insieme il contenuto e il prezzo finale.",
+      "Creo il suo sito, il saldo è alla consegna."
+    ],
+    secure: "Carta bancaria, sulla pagina sicura di Stripe. Non vedo mai il suo numero.",
+    collected: "Pagamento incassato da Impérial Boutique per conto di Enzo.",
+    doneT: "Prenotato.",
+    doneS: "Ho ricevuto il suo pagamento di {x}. Le scrivo entro 48 ore.",
+    wait: "Verifico il pagamento…",
+    err: "Il pagamento non si è aperto. Nulla è stato addebitato. Riprovi o mi scriva.",
+    care: "Hosting e dominio: 30 € al mese, a parte.",
+    book: "Prenota con {x}",
+    split: "{x} oggi, il resto alla consegna",
+    first: "Prima un preventivo gratuito",
+    withdraw: "Privati: 14 giorni per ripensarci.",
+    check: "Indichi il numero del preventivo e un importo da 50 € a 10.000 €.",
+    meta: "Pagare online"
   },
   simple: {
     title: "Avere un sito è semplice.",
@@ -97,7 +130,7 @@ const it: Dict = {
       "2 persone, stasera alle 20"
     ],
     workT: "Tocchi ed entri.",
-    workS: "Attività immaginate, siti veri.",
+    workS: "Un cliente vero e attività immaginate.",
     prev: "Precedente",
     next: "Successivo",
     needT: "Che cosa deve fare il suo sito?",

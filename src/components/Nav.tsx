@@ -9,7 +9,7 @@ import LangSwitcher from "./LangSwitcher";
 export function Mark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="mark">
-      <rect x="2" y="2" width="20" height="20" fill="var(--acid)" />
+      <rect x="2" y="2" width="20" height="20" rx="3" fill="var(--acid)" />
       <path d="M7 7.5h10M7 12h7M7 16.5h10" stroke="#0e0e10" strokeWidth="2.2" strokeLinecap="square" />
     </svg>
   );

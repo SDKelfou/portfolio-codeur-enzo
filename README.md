@@ -1,32 +1,14 @@
-# React + TypeScript + Vite
+# enzo.dev
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Portfolio d'Enzo, développeur web indépendant. Vite, React, TypeScript, Tailwind.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+npm install
+npm run dev      # travailler en local
+npm run build    # construire et pré-rendre les pages en 7 langues
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `src/` : le portfolio
+- `public/exemples/` : les sites d'exemple, autonomes
+- `api/checkout.js` : le paiement en ligne (variable `STRIPE_SECRET_KEY` à définir sur Vercel)
+- `PRODUCT.md` : le cadrage du projet

@@ -2,29 +2,29 @@ import type { Dict } from "./fr";
 
 const en: Dict = {
   meta: {
-    title: "Enzo — Web developer: fast websites for businesses, from 799 €",
+    title: "Enzo | Web developer: fast websites for businesses, from 799 €",
     description:
       "Enzo, freelance web developer in France: fast, custom websites for shops, craftspeople and the self-employed. From 799 €, free quote, reply within 48 h.",
     locale: "en_GB",
   },
   pages: {
     work: {
-      title: "Work — Enzo, web developer",
+      title: "Work | Enzo, web developer",
       description: "LEOS Export Consulting, NEXUS, and thirteen demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage and Longjour.",
     },
     contact: {
-      title: "Contact and free quote — Enzo, web developer",
+      title: "Contact and free quote | Enzo, web developer",
       description: "Describe your project in a few lines: a personal reply within 48 hours, with a free quote.",
     },
     method: {
-      title: "Process — Enzo, web developer",
+      title: "Process | Enzo, web developer",
       description: "How your website gets made: one conversation, 1 to 3 weeks of building, a guided launch. Plus what to prepare.",
     },
     pricing: {
-      title: "Pricing — Enzo, web developer",
+      title: "Pricing | Enzo, web developer",
       description: "Essential website from 799 €, Art direction from 990 €, custom projects on quote. Hosting and domain name: 30 €/month.",
     },
-    notFound: { title: "Page not found — enzo.dev", description: "This page does not exist." },
+    notFound: { title: "Page not found | enzo.dev", description: "This page does not exist." },
   },
   home: {
     methodLink: "See the full process",
@@ -57,6 +57,39 @@ const en: Dict = {
     want: "I want mine",
     like: "I'd like a website in the spirit of your example “{x}”.",
     open: "Try it",
+  },
+  pay: {
+    title: "Reserve your website.",
+    sub: "A deposit today, the rest when it's ready.",
+    quote: "I already have a quote",
+    ref: "Quote number",
+    amount: "Amount to pay",
+    today: "Today",
+    later: "On delivery",
+    rest: "based on the final price",
+    accept: "I accept the terms of sale",
+    pay: "Pay {x}",
+    mail: "Get my payment link",
+    mailInfo: "Your email opens, already written. I reply with a secure payment link.",
+    mailBody: "I'd like to pay {x} for: {y}. Could you send me the payment link?",
+    next: [
+      "I write to you within 48 hours.",
+      "We agree on the content and the final price.",
+      "I build your website, you pay the balance on delivery."
+    ],
+    secure: "Bank card, on Stripe's secure page. I never see your number.",
+    collected: "Payment collected by Impérial Boutique on Enzo's behalf.",
+    doneT: "It's reserved.",
+    doneS: "I've received your payment of {x}. I'll write to you within 48 hours.",
+    wait: "Checking your payment…",
+    err: "The payment page couldn't open. Nothing was charged. Try again, or write to me.",
+    care: "Hosting and domain: €30 a month, paid separately.",
+    book: "Reserve with {x}",
+    split: "{x} today, the rest on delivery",
+    first: "Ask for a free quote first",
+    withdraw: "Private clients: 14 days to change your mind.",
+    check: "Enter the quote number and an amount from €50 to €10,000.",
+    meta: "Pay online"
   },
   simple: {
     title: "Getting a website is simple.",
@@ -97,7 +130,7 @@ const en: Dict = {
       "2 people, tonight at 8 pm"
     ],
     workT: "Tap one, step inside.",
-    workS: "Imagined businesses, real websites.",
+    workS: "One real client, and imagined businesses.",
     prev: "Previous",
     next: "Next",
     needT: "What should your website do?",

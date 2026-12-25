@@ -2,29 +2,29 @@ import type { Dict } from "./fr";
 
 const nl: Dict = {
   meta: {
-    title: "Enzo — Webontwikkelaar: snelle websites vanaf 799 €",
+    title: "Enzo | Webontwikkelaar: snelle websites vanaf 799 €",
     description:
       "Enzo, freelance webontwikkelaar in Frankrijk: snelle websites op maat voor winkels en zelfstandigen. Vanaf 799 €, gratis offerte, antwoord binnen 48 uur.",
     locale: "nl_NL",
   },
   pages: {
     work: {
-      title: "Projecten — Enzo, webontwikkelaar",
+      title: "Projecten | Enzo, webontwikkelaar",
       description: "LEOS Export Consulting, NEXUS en dertien demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage en Longjour.",
     },
     contact: {
-      title: "Contact en gratis offerte — Enzo, webontwikkelaar",
+      title: "Contact en gratis offerte | Enzo, webontwikkelaar",
       description: "Beschrijf uw project in een paar regels: persoonlijk antwoord binnen 48 uur, met een gratis offerte.",
     },
     method: {
-      title: "Werkwijze — Enzo, webontwikkelaar",
+      title: "Werkwijze | Enzo, webontwikkelaar",
       description: "Zo komt uw website tot stand: een gesprek, 1 tot 3 weken bouwen, een begeleide lancering. En wat u kunt voorbereiden.",
     },
     pricing: {
-      title: "Tarieven — Enzo, webontwikkelaar",
+      title: "Tarieven | Enzo, webontwikkelaar",
       description: "Website Essentieel vanaf 799 €, Art direction vanaf 990 €, maatwerk op offerte. Hosting en domeinnaam: 30 €/maand.",
     },
-    notFound: { title: "Pagina niet gevonden — enzo.dev", description: "Deze pagina bestaat niet." },
+    notFound: { title: "Pagina niet gevonden | enzo.dev", description: "Deze pagina bestaat niet." },
   },
   home: {
     methodLink: "De werkwijze in detail",
@@ -57,6 +57,39 @@ const nl: Dict = {
     want: "Zo wil ik er een",
     like: "Ik wil graag een website in de stijl van uw voorbeeld ‘{x}’.",
     open: "Probeer het",
+  },
+  pay: {
+    title: "Reserveer uw website.",
+    sub: "Vandaag een aanbetaling, de rest als hij klaar is.",
+    quote: "Ik heb al een offerte",
+    ref: "Offertenummer",
+    amount: "Te betalen bedrag",
+    today: "Vandaag",
+    later: "Bij oplevering",
+    rest: "volgens de eindprijs",
+    accept: "Ik ga akkoord met de verkoopvoorwaarden",
+    pay: "{x} betalen",
+    mail: "Mijn betaallink ontvangen",
+    mailInfo: "Uw e-mail opent, al geschreven. Ik antwoord met een veilige betaallink.",
+    mailBody: "Ik wil {x} betalen voor: {y}. Kunt u mij de betaallink sturen?",
+    next: [
+      "Ik schrijf u binnen 48 uur.",
+      "We bepalen samen de inhoud en de eindprijs.",
+      "Ik bouw uw website, u betaalt de rest bij oplevering."
+    ],
+    secure: "Bankkaart, op de beveiligde pagina van Stripe. Ik zie uw nummer nooit.",
+    collected: "Betaling geïnd door Impérial Boutique namens Enzo.",
+    doneT: "Gereserveerd.",
+    doneS: "Ik heb uw betaling van {x} ontvangen. Ik schrijf u binnen 48 uur.",
+    wait: "Ik controleer uw betaling…",
+    err: "De betaling kon niet openen. Er is niets afgeschreven. Probeer opnieuw of schrijf mij.",
+    care: "Hosting en domein: € 30 per maand, apart.",
+    book: "Reserveer met {x}",
+    split: "{x} vandaag, de rest bij oplevering",
+    first: "Eerst een gratis offerte",
+    withdraw: "Particulieren: 14 dagen bedenktijd.",
+    check: "Vul het offertenummer en een bedrag van € 50 tot € 10.000 in.",
+    meta: "Online betalen"
   },
   simple: {
     title: "Een website hebben is simpel.",
@@ -97,7 +130,7 @@ const nl: Dict = {
       "2 personen, vanavond om 20 uur"
     ],
     workT: "Tik en stap binnen.",
-    workS: "Bedachte zaken, echte websites.",
+    workS: "Eén echte klant en bedachte zaken.",
     prev: "Vorige",
     next: "Volgende",
     needT: "Wat moet uw website doen?",

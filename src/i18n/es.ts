@@ -2,29 +2,29 @@ import type { Dict } from "./fr";
 
 const es: Dict = {
   meta: {
-    title: "Enzo — Desarrollador web: webs rápidas, desde 799 €",
+    title: "Enzo | Desarrollador web: webs rápidas, desde 799 €",
     description:
       "Enzo, desarrollador web freelance en Francia: webs rápidas y a medida para comercios y autónomos. Desde 799 €, presupuesto gratis, respuesta en 48 h.",
     locale: "es_ES",
   },
   pages: {
     work: {
-      title: "Proyectos — Enzo, desarrollador web",
+      title: "Proyectos | Enzo, desarrollador web",
       description: "LEOS Export Consulting, NEXUS y trece demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage y Longjour.",
     },
     contact: {
-      title: "Contacto y presupuesto gratuito — Enzo, desarrollador web",
+      title: "Contacto y presupuesto gratuito | Enzo, desarrollador web",
       description: "Describa su proyecto en pocas líneas: respuesta personal en 48 h, con un presupuesto gratuito.",
     },
     method: {
-      title: "Método — Enzo, desarrollador web",
+      title: "Método | Enzo, desarrollador web",
       description: "Cómo se crea su web: una conversación, de 1 a 3 semanas de creación y una puesta en línea acompañada. Y lo que debe preparar.",
     },
     pricing: {
-      title: "Tarifas — Enzo, desarrollador web",
+      title: "Tarifas | Enzo, desarrollador web",
       description: "Web Esencial desde 799 €, Dirección artística desde 990 €, proyectos a medida bajo presupuesto. Alojamiento y dominio: 30 €/mes.",
     },
-    notFound: { title: "Página no encontrada — enzo.dev", description: "Esta página no existe." },
+    notFound: { title: "Página no encontrada | enzo.dev", description: "Esta página no existe." },
   },
   home: {
     methodLink: "Ver el método en detalle",
@@ -57,6 +57,39 @@ const es: Dict = {
     want: "Quiero la mía",
     like: "Quiero una web al estilo de su ejemplo «{x}».",
     open: "Probar",
+  },
+  pay: {
+    title: "Reserve su web.",
+    sub: "Un anticipo hoy, el resto cuando esté lista.",
+    quote: "Ya tengo un presupuesto",
+    ref: "Número de presupuesto",
+    amount: "Importe a pagar",
+    today: "Hoy",
+    later: "A la entrega",
+    rest: "según el precio final",
+    accept: "Acepto las condiciones de venta",
+    pay: "Pagar {x}",
+    mail: "Recibir mi enlace de pago",
+    mailInfo: "Se abre su correo, ya escrito. Le respondo con un enlace de pago seguro.",
+    mailBody: "Quiero pagar {x} por: {y}. ¿Puede enviarme el enlace de pago?",
+    next: [
+      "Le escribo en 48 h.",
+      "Acordamos juntos el contenido y el precio final.",
+      "Creo su web y paga el resto a la entrega."
+    ],
+    secure: "Tarjeta bancaria, en la página segura de Stripe. Nunca veo su número.",
+    collected: "Pago cobrado por Impérial Boutique, por cuenta de Enzo.",
+    doneT: "Reservado.",
+    doneS: "He recibido su pago de {x}. Le escribo en 48 h.",
+    wait: "Compruebo su pago…",
+    err: "No se pudo abrir el pago. No se ha cobrado nada. Inténtelo de nuevo o escríbame.",
+    care: "Alojamiento y dominio: 30 € al mes, aparte.",
+    book: "Reservar con {x}",
+    split: "{x} hoy, el resto a la entrega",
+    first: "Pedir antes un presupuesto gratis",
+    withdraw: "Particulares: 14 días para cambiar de opinión.",
+    check: "Indique el número del presupuesto y un importe de 50 € a 10 000 €.",
+    meta: "Pagar en línea"
   },
   simple: {
     title: "Tener una web es sencillo.",
@@ -97,7 +130,7 @@ const es: Dict = {
       "2 personas, esta noche a las 20 h"
     ],
     workT: "Toque y entre.",
-    workS: "Negocios imaginados, webs de verdad.",
+    workS: "Un cliente real y negocios imaginados.",
     prev: "Anterior",
     next: "Siguiente",
     needT: "¿Qué debe hacer su web?",

@@ -1,103 +1,65 @@
-import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
-import { STRIPE_LINKS } from "../lib/site";
+import { DEPOSITS, fill } from "../lib/pay";
 import { presetQuote } from "../lib/quoteEvents";
 import TLink from "./TLink";
 
-function useRoll(target: number) {
-  const [v, setV] = useState(target);
-  const from = useRef(target);
-  useEffect(() => {
-    const a = from.current;
-    if (a === target) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t0 = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const k = still ? 1 : Math.min(1, (now - t0) / 280);
-      const x = Math.round(a + (target - a) * (1 - Math.pow(1 - k, 4)));
-      from.current = x;
-      setV(x);
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target]);
-  return v;
-}
-
-const euros = (s: string) => Number(s.replace(/\D/g, "")) || 0;
-
 export default function Pricing({ page = false }: { page?: boolean }) {
   const { t } = useI18n();
-  const s = t.simple;
   const o = t.offers;
   const c = t.care;
-  const [pick, setPick] = useState(0);
-  const [care, setCare] = useState(false);
-  const it = o.items[pick];
-  const amount = euros(it.price);
-  const lastAmount = useRef(amount);
-  useEffect(() => {
-    if (amount) lastAmount.current = amount;
-  }, [amount]);
-  const roll = useRoll(amount || euros(o.items[1].price));
   const Title = page ? "h1" : "h2";
-
   return (
-    <section id="tarifs" className={`tone-base sec choose${page ? " choose-page" : ""}`} aria-labelledby="pricing-heading">
-      <div className="wrap choose-grid">
-        <div className="choose-ask">
+    <section id="tarifs" className={`tone-inv sec pricing${page ? " pricing-page" : " sheet"}`} aria-labelledby="pricing-heading">
+      <div className="wrap">
+        <div className="sec-top">
           <Title id="pricing-heading" className="display sec-title">
-            {s.needT}
+            {o.title}
           </Title>
-          <div className="picks" role="radiogroup" aria-labelledby="pricing-heading">
-            {s.needs.map((n, i) => (
-              <label key={n} className="pick">
-                <input type="radio" name="besoin" checked={pick === i} onChange={() => setPick(i)} />
-                <span>{n}</span>
-              </label>
-            ))}
-          </div>
-          <label className="care-switch">
-            <input type="checkbox" role="switch" checked={care} onChange={(e) => setCare(e.target.checked)} />
-            <i aria-hidden="true" />
-            <span>
-              <b>{s.careQ}</b>
-              {s.careS}
-            </span>
-          </label>
+          <p className="sec-lead">{t.home.pricingLead}</p>
         </div>
-        <div className="bill" aria-live="polite" aria-atomic="true">
-          <p className="bill-name">{it.name}</p>
-          <p className="bill-price" key={amount ? "prix" : "devis"}>
-            {amount ? <span className="from">{o.from}</span> : null}
-            <b className="display tnum" aria-hidden={amount ? true : undefined}>
-              {amount ? `${roll} €` : o.onQuote}
-            </b>
-            {amount ? <span className="sr-only">{it.price}</span> : null}
+        <ul className="plans">
+          {o.items.map((it, i) => (
+            <li key={it.name} className="plan">
+              <h3 className="plan-name">{it.name}</h3>
+              <p className="plan-for">{t.simple.needs[i]}</p>
+              <p className="plan-price">
+                <span className="from">{it.price ? o.from : "\u00a0"}</span>
+                <b className="display tnum">{it.price || o.onQuote}</b>
+              </p>
+              <ul className="plan-feats">
+                {it.features.map((f) => (
+                  <li key={f}>
+                    <Check size={18} aria-hidden="true" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <div className="plan-go">
+                <TLink href="/contact#contact" className="btn btn-acid" onClick={() => presetQuote({ offer: i })}>
+                  {t.nav.cta}
+                  <ArrowRight size={18} aria-hidden="true" />
+                </TLink>
+                {it.price ? (
+                  <TLink href={`/paiement?formule=${i}`} className="plan-pay">
+                    {fill(t.pay.book, `${DEPOSITS[i]} €`)}
+                  </TLink>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="care">
+          <h3 className="plan-name">{c.name}</h3>
+          <p>
+            {t.simple.careS} {c.label}.
           </p>
-          <p className="bill-care" data-on={care}>
-            {care ? `+ ${c.price} ${c.period}` : "\u00a0"}
+          <p className="care-price">
+            <b className="display tnum">{c.price}</b> {c.period}
           </p>
-          <ul className="bill-list" key={pick} aria-label={s.seeIncl}>
-            {it.features.map((f, i) => (
-              <li key={f} style={{ ["--i" as string]: i }}>
-                <Check size={18} aria-hidden="true" />
-                {f}
-              </li>
-            ))}
-          </ul>
-          <TLink href="/contact#contact" className="btn btn-ink" onClick={() => presetQuote({ offer: pick, care })}>
-            {o.cta}
-            <ArrowRight size={18} aria-hidden="true" />
+          <TLink href="/contact#contact" className="btn btn-line" onClick={() => presetQuote({ care: true })}>
+            {c.cta}
           </TLink>
-          {page && pick === 0 && STRIPE_LINKS.essentiel && (
-            <a href={STRIPE_LINKS.essentiel} target="_blank" rel="noopener noreferrer" className="bill-pay">
-              {o.pay}
-            </a>
-          )}
         </div>
       </div>
     </section>

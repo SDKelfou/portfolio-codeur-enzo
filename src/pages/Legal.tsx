@@ -8,7 +8,7 @@ import { usePageMeta } from "../lib/head";
 export default function Legal({ page }: { page: LegalPageKey }) {
   const { lang, t } = useI18n();
   const doc = getLegal(lang, page);
-  usePageMeta(`${doc.title} — enzo.dev`, doc.sections[0]?.p[0] ?? doc.title);
+  usePageMeta(`${doc.title} | enzo.dev`, doc.sections[0]?.p[0] ?? doc.title);
 
   return (
     <Layout>

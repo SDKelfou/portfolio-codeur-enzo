@@ -9,6 +9,7 @@ import Home from "./pages/Home";
 import Catalogue from "./pages/Catalogue";
 import Contact from "./pages/Contact";
 import PricingPage from "./pages/PricingPage";
+import Pay from "./pages/Pay";
 import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 
@@ -20,6 +21,7 @@ function Routes() {
       <Route path="/" component={Home} />
       <Route path="/projets" component={Catalogue} />
       <Route path="/tarifs" component={PricingPage} />
+      <Route path="/paiement" component={Pay} />
       <Route path="/contact" component={Contact} />
       <Route path="/mentions-legales">{() => <Legal page="notice" />}</Route>
       <Route path="/confidentialite">{() => <Legal page="privacy" />}</Route>
