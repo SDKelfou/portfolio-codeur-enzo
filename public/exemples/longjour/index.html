@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="style.css">
 <script src="donnees.js" defer></script>
 <script src="ciel.js" defer></script>
+<script src="mondes.js" defer></script>
+<script src="moteur.js" defer></script>
+<script src="vol.js" defer></script>
 <script src="film.js" defer></script>
 <script src="fiche.js" defer></script>
 <script src="jeux.js" defer></script>
@@ -36,6 +39,7 @@
   <section class="film" id="film" aria-labelledby="titre">
     <div class="scene">
       <canvas id="ciel" aria-hidden="true"></canvas>
+      <div class="vif" id="vif"></div>
       <div class="cabine" data-acte="cabine">
         <h1 id="titre">Prenez le siège<br>côté&nbsp;hublot.</h1>
         <div class="cabine-bas">
@@ -57,7 +61,8 @@
         <h2>Et puis les nuages s'ouvrent sur le Fuji.</h2>
         <div class="arrivee-bas">
           <p class="prix-gros"><span data-prix="fuji"></span><small>par personne, vols compris</small></p>
-          <button class="btn" type="button" data-ouvre="fuji">Entrer dans ce voyage</button>
+          <button class="btn btn-clair" type="button" data-ouvre="fuji">Voir le voyage</button>
+          <button class="btn" type="button" data-vol="fuji">Piloter en 3D</button>
         </div>
       </div>
     </div>
@@ -187,7 +192,7 @@
 <dialog class="fiche" id="fiche" aria-labelledby="f-nom">
   <div class="f-scroll" id="f-scroll">
     <button class="f-fermer" type="button" id="f-fermer" aria-label="Fermer la fiche"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Cross"></svg></button>
-    <div class="f-vue"><div class="f-colle"><img id="f-img" alt="" width="1700" height="1420"><canvas id="f-gl" tabindex="0" role="img" aria-label="Vue en relief. Glissez pour regarder autour, ou utilisez les touches directionnelles."></canvas><div class="f-titre"><h2 id="f-nom"></h2><p id="f-pays"></p></div></div><div class="f-outils"><div class="jn" role="group" aria-label="Jour ou nuit"><button type="button" data-lumiere="jour" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sun"></svg><span>Jour</span></button><button type="button" data-lumiere="nuit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Moon"></svg><span>Nuit</span></button></div><button type="button" class="f-zoom" id="f-zoom" aria-pressed="false">Se rapprocher</button><span class="f-geste">Glissez pour regarder autour</span></div></div>
+    <div class="f-vue"><div class="f-colle"><img id="f-img" alt="" width="1700" height="1420"><canvas id="f-gl" tabindex="0" role="img" aria-label="Vue en relief. Glissez pour regarder autour, ou utilisez les touches directionnelles."></canvas><div class="f-titre"><h2 id="f-nom"></h2><p id="f-pays"></p></div></div><div class="f-outils"><div class="jn" role="group" aria-label="Jour ou nuit"><button type="button" data-lumiere="jour" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sun"></svg><span>Jour</span></button><button type="button" data-lumiere="nuit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Moon"></svg><span>Nuit</span></button></div><button type="button" class="btn f-piloter" data-vol="">Piloter en 3D</button><button type="button" class="f-zoom" id="f-zoom" aria-pressed="false">Se rapprocher</button><span class="f-geste">Glissez pour tourner autour</span><span class="f-relief" data-relief hidden role="status"></span></div></div>
     <div class="f-corps">
       <p class="f-intro" id="f-intro"></p>
       <section><h3>Jour par jour</h3><ol class="f-jours" id="f-jours"></ol></section>
@@ -195,7 +200,34 @@
       <section><h3>Où va votre argent</h3><div class="f-part" id="f-part"></div></section>
       <section><h3>À photographier</h3><div class="f-photos" id="f-photos"></div></section>
     </div>
-    <div class="f-barre"><p><b id="f-prix"></b><span id="f-nuit"></span></p><button class="btn" type="button" id="f-choisir">Choisir ce voyage</button></div>
+  </div>
+  <div class="f-barre"><p><b id="f-prix"></b><span id="f-nuit"></span></p><button class="btn" type="button" id="f-choisir">Choisir ce voyage</button></div>
+</dialog>
+
+<dialog class="vol" id="survol" aria-labelledby="v-nom" tabindex="-1">
+  <div class="v-scene" id="v-scene"></div>
+  <i class="v-eclair" id="v-eclair"></i>
+  <div class="v-haut">
+    <p class="v-titre"><b id="v-nom"></b><span>Altitude <output id="v-alt">0 m</output></span></p>
+    <button type="button" class="v-rond" id="v-fermer" aria-label="Quitter le survol"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Cross"></svg></button>
+  </div>
+  <div class="heures v-heures" role="group" aria-label="Lumière">
+    <button type="button" data-vol-heure="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sunrise"></svg><span>Jour</span></button>
+    <button type="button" data-vol-heure="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Sun"></svg><span>Couchant</span></button>
+    <button type="button" data-vol-heure="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="Moon"></svg><span>Nuit</span></button>
+  </div>
+  <p class="v-relief" data-relief hidden role="status"></p>
+  <p class="v-aide"><span class="v-souris">Glissez pour regarder. Z Q S D pour voler, A et E pour descendre et monter, Maj pour accélérer. Cliquez un endroit pour vous y poser.</span><span class="v-doigt">Glissez pour regarder, poussez le manche pour voler. Touchez un endroit pour vous y poser.</span></p>
+  <figure class="v-carte" id="v-photo-carte" hidden><img alt="Votre photo" width="640" height="480"><figcaption><b></b><span></span></figcaption><p><a class="btn" href="#">Garder</a><button type="button" id="v-jeter">Jeter</button></p></figure>
+  <div class="v-bas">
+    <div class="v-manche" id="v-manche" aria-hidden="true"><i></i></div>
+    <div class="v-vues" id="v-vues" role="group" aria-label="Points de vue"></div>
+    <div class="v-actions">
+      <button type="button" id="v-photo">Photo</button>
+      <button type="button" id="v-son" aria-pressed="false">Vent</button>
+      <button type="button" id="v-gyro" aria-pressed="false" hidden>Bouger le téléphone</button>
+      <button type="button" class="btn" id="v-choisir"><span>Partir ici</span><small id="v-prix"></small></button>
+    </div>
   </div>
 </dialog>
 </body>

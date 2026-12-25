@@ -1,7 +1,7 @@
 window.Fiche = (C) => {
   const { Toile, FICHE } = window.Ciel;
   const { photos } = window.LJ;
-  const { $, $$, euro, borne, mel, calme, souris, voyage, etat, calendrier, ouvert, prix, proche } = C;
+  const { $, euro, borne, mel, calme, souris, voyage, etat, calendrier, ouvert, prix, proche } = C;
   const fiche = $("#fiche");
   const scroll = $("#f-scroll");
   const zone = $(".f-vue");
@@ -16,6 +16,9 @@ window.Fiche = (C) => {
   };
 
   const relief = async (v) => {
+    fiche.classList.toggle("vive", !C.vol.mort());
+    if (await C.vol.montre($(".f-colle"), v.id) || F.v !== v || !fiche.open) return;
+    fiche.classList.remove("vive");
     F.gl ||= new Toile(toile, FICHE, { max: 1.5 });
     const g = F.gl;
     if (!g.ok) return;
@@ -35,6 +38,7 @@ window.Fiche = (C) => {
     F.gl.f("uPousse", mel(0.02, 0.34, F.p));
     F.gl.f("uZoom", F.zoom);
     F.gl.f("uNuit", F.nuit);
+    F.gl.f("uT", calme ? 0 : (performance.now() / 1000) % 4000);
     F.gl.dessine();
   }
   const tourne = () => {
@@ -85,6 +89,7 @@ window.Fiche = (C) => {
     const proche2 = F.zc === 1;
     F.zc = proche2 ? 1.75 : 1;
     e.currentTarget.setAttribute("aria-pressed", String(proche2));
+    C.vol.zoome(proche2 ? 0.55 : 1);
     if (calme && F.pret) {
       F.zoom = F.zc;
       dessine();
@@ -93,7 +98,7 @@ window.Fiche = (C) => {
 
   const remplit = (v) => {
     $("#f-nom").textContent = v.nom;
-    $("#f-nom").classList.toggle("long", v.nom.length > 9);
+    $("#f-nom").classList.toggle("long", v.nom.length > 8);
     $("#f-pays").textContent = `${v.pays}, ${v.nuits} nuits, douze voyageurs au plus`;
     $("#f-img").src = `img/${etat.nuit ? "nuit" : "vue"}-${v.img}.webp`;
     $("#f-intro").textContent = v.intro;
@@ -142,7 +147,8 @@ window.Fiche = (C) => {
       $(".f-titre").animate([{ opacity: 0, translate: "0 60px" }, { opacity: 1, translate: "0 0" }], { duration: 800, delay: 620, easing: sortie, fill: "backwards" });
       $(".f-barre").animate([{ translate: "0 110%" }, { translate: "0 0" }], { duration: 700, delay: 850, easing: sortie, fill: "backwards" });
     }
-    setTimeout(() => relief(v).catch(() => toile.classList.remove("pret")), calme ? 0 : 900);
+    F.pret = false;
+    setTimeout(() => fiche.open && F.v === v && relief(v).catch(() => toile.classList.remove("pret")), calme ? 0 : 900);
     requestAnimationFrame(tourne);
     history.replaceState(null, "", `#${id}`);
   };
@@ -153,6 +159,7 @@ window.Fiche = (C) => {
     if (!calme) await fiche.animate([{ clipPath: PLEIN }, { clipPath: contour(F.de) }], { duration: 720, easing: "cubic-bezier(.7,0,.15,1)" }).finished.catch(() => null);
     F.ferme = false;
     fiche.close();
+    C.vol.quitte($(".f-colle"));
   };
   fiche.addEventListener("close", () => document.documentElement.classList.remove("fige"));
   fiche.addEventListener("cancel", (e) => {
@@ -181,9 +188,12 @@ window.Fiche = (C) => {
 
   return {
     ouvre,
+    ferme,
+    secours: () => fiche.open && relief(F.v).catch(() => null),
     ouverte: () => fiche.open,
     lumiere(nuit) {
       if (!fiche.open) return;
+      C.vol.heure(nuit ? 2 : C.vol.jour(F.v.id));
       if (!F.pret) $("#f-img").src = `img/${nuit ? "nuit" : "vue"}-${F.v.img}.webp`;
       if (calme && F.pret) {
         F.nuit = nuit ? 1 : 0;

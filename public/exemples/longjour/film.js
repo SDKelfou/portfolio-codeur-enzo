@@ -31,7 +31,8 @@ window.Film = (C) => {
     montre(actes.large, pas(0.29, 0.35, p) * (1 - pas(0.42, 0.47, p)), mel(50, -50, borne((p - 0.29) / 0.18)));
     montre(actes.arrivee, pas(0.7, 0.78, p), mel(60, 0, pas(0.7, 0.82, p)));
     document.body.classList.toggle("sur-clair", p < 0.66 && !film.classList.contains("nuit"));
-    if (!V.pret || !ciel.ok) return;
+    const vif = !calme && C.vol.film(p, V.vers);
+    if (vif || !V.pret || !ciel.ok) return;
     const v = pas(0, 0.36, p) * 0.55 + 0.45 * borne(p / 0.36) ** 1.4;
     const k = Math.min(1, V.asp / ciel.asp);
     const zMax = Math.max((0.72 * ciel.asp) / 0.13155, 0.72 / 0.195) * k * 1.12;
@@ -46,6 +47,7 @@ window.Film = (C) => {
     ciel.f("uStore", V.store);
     ciel.f("uMel", V.mel);
     ciel.f("uAile", petit ? 0.8 : Math.max(1, (ciel.asp * 0.5 + 0.285) / 1.065));
+    ciel.f("uPres", petit ? 0.8 : mel(0.74, Math.max(1, (ciel.asp * 0.5 + 0.285) / 1.065), pas(0, 0.7, v)));
     ciel.f("uT", calme ? 4 : (t / 1000) % 4000);
     ciel.f("uSouris", V.x, V.y);
     ciel.f("uSoleil", ...L.soleil);
@@ -78,9 +80,11 @@ window.Film = (C) => {
     ciel.pose(u.tSol, sol);
     ciel.pose(u.tZ, z);
     V.sol = true;
+    if (!calme) setTimeout(() => C.vol.amorce(V.vers), 900);
   };
 
   const heure = async (h) => {
+    C.vol.heure(h);
     if (h === V.heure || V.change || !V.pret) return;
     V.change = true;
     $$("[data-heure]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.heure === h)));

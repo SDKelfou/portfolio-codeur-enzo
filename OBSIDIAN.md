@@ -17,11 +17,12 @@ Le portfolio d'Enzo, développeur web. Il présente ses services et des sites d'
 - `src/i18n/` : textes en 7 langues.
 - `public/exemples/longjour/index.html` et `style.css` : la page et son apparence.
 - `public/exemples/longjour/donnees.js` : voyages, prix, photos, objets.
+- `public/exemples/longjour/mondes.js` : relief, matières et points de vue des six mondes 3D. `moteur.js` : rendu WebGL 2. `vol.js` : pilotage, photo, points de vue. Ajouter `?survol=force` à l'adresse pour tester sans carte graphique.
 - `public/exemples/longjour/ciel.js` : shaders. `film.js` : l'ouverture au défilement. `fiche.js` : la page d'un voyage. `jeux.js` : globe, photos, valise. `longjour.js` : prix, billet, réservation.
 - `Documents\Projets\longjour-rendus`, hors du dépôt : le code qui calcule les images.
 
 ## Où ça en est
-Au 25/12/2026, Longjour est en ligne à l'adresse `/exemples/longjour/`. Elle n'est pas dans la liste des réalisations : Enzo doit d'abord confirmer.
+Au 25/12/2026, une première version de Longjour est en ligne à l'adresse `/exemples/longjour/`. La version avec survol libre en 3D est sur la branche de travail. Longjour n'est pas dans la liste des réalisations : Enzo doit d'abord confirmer.
 
 ## Notes à créer dans un coffre
 - enzo.dev, le portfolio

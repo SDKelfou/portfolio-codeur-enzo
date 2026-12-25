@@ -46,6 +46,14 @@
 
   const C = { $, $$, euro, borne, mel, pas, cree, calme, calendrier, voyage, ouvert, proche, prix, etat, souris, maj, recolle, lumiere };
   let film = null, fiche = null, jeux = null;
+  C.fiche = () => fiche;
+  C.choisit = async (id) => {
+    Object.assign(etat, { voyage: id, mois: proche(voyage(id), etat.mois), vu: true });
+    recolle();
+    maj();
+    await fiche.ferme();
+    $("#reserver").scrollIntoView({ behavior: calme ? "auto" : "smooth" });
+  };
 
   const vueDe = (v) => `img/${etat.nuit ? "carte-n" : "carte-"}${v.img}.webp`;
   $("#allee").innerHTML = voyages.map((v) => `<li><button type="button" class="hublot" data-ouvre="${v.id}"><span class="cadre"><span class="verre"><img src="${vueDe(v)}" alt="${v.nom}, ${v.pays}, vu du ciel" width="640" height="800" loading="lazy"></span><span class="store" aria-hidden="true"></span><img class="anneau" src="img/hublot.webp" alt="" width="640" height="842"></span><span class="h-nom">${v.nom}</span><span class="h-pays">${v.pays}, ${v.nuits} nuits</span><span class="h-prix"><b data-prix="${v.id}"></b><small data-nuit="${v.id}"></small></span></button></li>`).join("");
@@ -290,6 +298,7 @@
     billet.animate([{ translate: "0 0" }, { translate: "-7px 3px" }, { translate: "3px -1px" }, { translate: "0 0" }], { duration: 340, easing: "ease-out" });
   });
 
+  C.vol = window.Vol(C);
   film = window.Film(C);
   fiche = window.Fiche(C);
   jeux = window.Jeux(C);
@@ -299,7 +308,7 @@
   const boucle = (t) => {
     const dt = Math.min(0.033, (t - der) / 1000 || 0.016);
     der = t;
-    if (!document.hidden && !fiche.ouverte()) {
+    if (!document.hidden && !fiche.ouverte() && !$("#survol").open) {
       film.pas(t);
       jeux.pas(dt);
     }

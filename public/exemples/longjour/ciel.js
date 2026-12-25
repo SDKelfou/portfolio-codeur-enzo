@@ -6,6 +6,14 @@ float n2(vec2 x){vec2 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(p)
 float fb(vec2 p){float a=0.,b=.5;for(int i=0;i<6;i++){a+=b*n2(p);p=mat2(.8,-.6,.6,.8)*p*2.03+3.1;b*=.5;}return a;}
 `;
   const RELIEF = `
+vec3 vit(vec3 n,vec2 uv,float t){
+  float feu=smoothstep(.45,.75,n.r)*smoothstep(.12,.35,n.r-n.b);
+  float h=fract(sin(dot(floor(uv*70.),vec2(12.99,78.23)))*43758.5);
+  n*=1.+feu*(.22*sin(t*(1.6+h*2.)+h*40.)+.10*sin(t*5.3+h*90.));
+  float au=smoothstep(.06,.28,n.g-max(n.r,n.b*.92));
+  float o=sin(uv.x*9.+t*.35)*.5+sin(uv.x*23.-t*.55+uv.y*6.)*.3+sin(uv.x*4.-t*.21)*.4;
+  return n*(1.+au*o*.55);
+}
 vec3 jour(vec3 j,vec3 n,float k){
   vec3 a=mix(j,j*vec3(1.02,.62,.50),smoothstep(0.,.5,k));
   return mix(a,n,smoothstep(.35,1.,k));
@@ -109,7 +117,7 @@ vec2 creuse(sampler2D z,vec2 uv,vec2 c,float pousse,vec2 pan){
 
   const FILM = BRUIT + RELIEF + `
 uniform sampler2D tCab,tAile,tA,tB,tSol,tZ,tNu;
-uniform float uNuit,uAsp,uCab,uZ,uStore,uMel,uT,uVoile,uScene,uPousse,uHz,uAile,uVit;
+uniform float uNuit,uAsp,uCab,uZ,uStore,uMel,uT,uVoile,uScene,uPousse,uHz,uAile,uPres,uVit;
 uniform vec2 uHub,uEcr,uSouris,uDemi;
 uniform vec3 uSoleil,uBord,uSoleilA,uBordA;
 vec3 ciel(sampler2D t,vec2 uv){
@@ -130,7 +138,8 @@ void main(){
     vec3 so=mix(uSoleil,uSoleilA,uMel),bo=mix(uBord,uBordA,uMel);
     col=ciel(tA,cu);
     if(uMel>.001)col=mix(col,ciel(tB,cu),uMel);
-    vec2 w=(d*vec2(uAsp,1.)/mix(1.,1.5,uVit)-vec2(-.265,-.175)+uSouris*vec2(.018,.010)+vec2(0.,.0016*sin(uT*2.3)))/vec2(1.08,.5554)/uAile;
+    float ici=step(abs(d.x*uAsp/uCab)*uHz/uZ,uDemi.x*2.2);
+    vec2 w=(d*vec2(uAsp,1.)/mix(1.,1.5,uVit)-vec2(-.265,-.175)+uSouris*vec2(.018,.010)+vec2(0.,.0016*sin(uT*2.3)))/vec2(1.08,.5554)/mix(uAile,uPres,ici);
     w.x-=uVit*uVit*.10;
     if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){
       float al=texture2D(tAile,vec2(w.x,(w.y+3.)*.25)).r;
@@ -165,7 +174,7 @@ void main(){
     vec2 uv=vec2(.52,.47)+(s-.5)*v*.955;
     uv=creuse(tZ,uv,vec2(.525,.40),uPousse,uSouris*vec2(.020,.012));
     col=texture2D(tSol,uv).rgb;
-    if(uNuit>.001)col=jour(col,texture2D(tNu,uv).rgb,uNuit);
+    if(uNuit>.001)col=jour(col,vit(texture2D(tNu,uv).rgb,uv,uT),uNuit);
   }
   if(uVoile>.001){
     vec2 q=(s-.5)*vec2(uAsp,1.);
@@ -186,7 +195,7 @@ void main(){
 }`;
 
   const FICHE = RELIEF + `
-uniform sampler2D tSol,tNu,tZ;uniform float uAsp,uPousse,uZoom,uNuit;uniform vec2 uSouris;
+uniform sampler2D tSol,tNu,tZ;uniform float uAsp,uPousse,uZoom,uNuit,uT;uniform vec2 uSouris;
 void main(){
   vec2 v=uAsp>1.1972?vec2(1.,1.1972/uAsp):vec2(uAsp/1.1972,1.);
   vec2 k=v*.84/uZoom;
@@ -196,7 +205,7 @@ void main(){
   vec2 uv=c+(s-.5)*k;
   uv=creuse(tZ,uv,vec2(.5,.42),uPousse,uSouris*vec2(.052,.030));
   vec3 col=texture2D(tSol,uv).rgb;
-  if(uNuit>.001)col=jour(col,texture2D(tNu,uv).rgb,uNuit);
+  if(uNuit>.001)col=jour(col,vit(texture2D(tNu,uv).rgb,uv,uT),uNuit);
   gl_FragColor=vec4(col,1.);
 }`;
 
