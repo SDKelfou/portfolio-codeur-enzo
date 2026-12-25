@@ -151,10 +151,34 @@
 
   const canvas = document.getElementById("can");
   const gl = canvas && canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true });
-  if (!gl) return;
+  // Sans carte graphique : une image de la canette, qui suit les sections
+  const secours = () => {
+    const img = document.createElement("img");
+    img.className = "secours";
+    img.alt = "";
+    const montrer = (n) => (img.src = `secours/${n}.webp`);
+    onFlavor = montrer;
+    montrer(body.dataset.flavor || "peche");
+    const L = [...document.querySelectorAll("[data-can]")];
+    const placer = () => {
+      let e = L[0], d = Infinity;
+      for (const x of L) {
+        const r = x.getBoundingClientRect();
+        const k = Math.abs(r.top + Math.min(r.height, innerHeight) / 2 - innerHeight / 2);
+        if (k < d) (d = k), (e = x);
+      }
+      const [x, y, s] = (innerWidth < 760 && e.dataset.canM ? e.dataset.canM : e.dataset.can).split(",").map(Number);
+      img.style.transform = `translate(${(x * innerWidth) / 2}px, ${(-y * innerHeight) / 2}px) scale(${s})`;
+    };
+    placer();
+    canvas.after(img);
+    addEventListener("scroll", placer, { passive: true });
+    addEventListener("resize", placer);
+  };
+  if (!gl) return secours();
   const dbg = gl.getExtension("WEBGL_debug_renderer_info");
   const rname = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
-  if (/swiftshader|llvmpipe|software/i.test(rname)) return;
+  if (/swiftshader|llvmpipe|software/i.test(rname)) return secours();
 
   const VS = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
@@ -390,8 +414,7 @@ void main(){
 
   Promise.all([ready(), document.fonts ? Promise.all([document.fonts.load('900 100px "Archivo"'), document.fonts.ready]).catch(() => {}) : null]).then(() => {
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      console.warn(gl.getShaderInfoLog(fs));
-      return;
+      return secours();
     }
     gl.useProgram(prog);
     const buf = gl.createBuffer();

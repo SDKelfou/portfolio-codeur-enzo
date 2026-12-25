@@ -49,6 +49,9 @@
       aller(+a.dataset.aller);
     });
     O.forEach((o, i) => o.addEventListener("focusin", (e) => e.target.matches(":focus-visible") && aller(i, "auto")));
+    const L = new IntersectionObserver((l) => l.forEach((e) => e.target.closest(".oeuvre").classList.toggle("allume", e.isIntersecting)), { rootMargin: "-12% -24% -12% -24%", threshold: 0.35 });
+    O.forEach((o) => L.observe($(".cadre", o)));
+    pro.classList.add("obscur");
     mesurer();
     const h = location.hash.match(/^#o(\d+)$/);
     if (h && O[h[1] - 1]) setTimeout(() => aller(h[1] - 1, "auto"), 60);

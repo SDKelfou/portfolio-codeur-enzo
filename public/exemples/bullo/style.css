@@ -764,3 +764,29 @@ h1 em {
 .price strong { color: #c2401a; }
 .stepper button { min-width: 44px; min-height: 44px; }
 @media (max-width: 700px) { .top nav a, .logo { display: inline-flex; align-items: center; min-height: 44px; } }
+
+.secours {
+  position: fixed;
+  left: calc(50vw - 50vh);
+  top: 0;
+  width: 100vh;
+  height: 100vh;
+  max-width: none;
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 1s var(--ease);
+}
+
+html {
+  overflow-x: clip;
+}
+
+header nav a {
+  padding-block: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secours {
+    transition: none;
+  }
+}

@@ -32,9 +32,24 @@
 
   const canvas = document.getElementById("tee");
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true });
-  if (!gl) return;
+  // Sans carte graphique : des photos du t-shirt à la place de la 3D
+  const secours = () => {
+    document.querySelectorAll("img[data-snap]").forEach((i) => {
+      i.src = `secours/${i.dataset.snap}.webp`;
+      i.closest(".card").classList.add("shot");
+    });
+    const img = document.createElement("img");
+    img.className = "secours";
+    img.alt = "T-shirt Horizon";
+    const montrer = () => (img.src = `secours/${(sw.find((b) => b.getAttribute("aria-pressed") === "true") || sw[0]).dataset.color}.webp`);
+    sw.forEach((b) => b.addEventListener("click", montrer));
+    montrer();
+    canvas.replaceWith(img);
+    document.querySelector(".hint").hidden = true;
+  };
+  if (!gl) return secours();
   const dbg = gl.getExtension("WEBGL_debug_renderer_info");
-  if (dbg && /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)))) return;
+  if (dbg && /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)))) return secours();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const VS = `#version 300 es
@@ -259,7 +274,7 @@ void main(){
   };
 
   Promise.all([ready(), document.fonts ? document.fonts.load('900 40px "Archivo"').catch(() => {}) : null]).then(() => {
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return secours();
     gl.useProgram(prog);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
