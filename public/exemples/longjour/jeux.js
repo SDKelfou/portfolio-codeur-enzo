@@ -5,7 +5,7 @@ window.Jeux = (C) => {
 
   const rad = Math.PI / 180;
   const vec = (la, lo) => [Math.cos(la * rad) * Math.sin(lo * rad), Math.sin(la * rad), Math.cos(la * rad) * Math.cos(lo * rad)];
-  const G = { lon: 40, lat: 20, vLon: 0, vLat: 0, but: null, vis: false, arc: 1, sel: null };
+  const G = { lon: 40, lat: 20, vLon: 0, vLat: 0, but: null, vis: false, arc: 1, tour: 0, sel: null };
   const planete = $("#planete");
   const routes = $("#routes");
   const ctx = routes.getContext("2d");
@@ -78,19 +78,27 @@ window.Jeux = (C) => {
     ctx.lineWidth = 3;
     ctx.lineCap = "round";
     ctx.strokeStyle = ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    let leve = true;
-    for (let i = 0; i <= 90; i++) {
-      const c = pt((i / 90) * e);
-      if (cache(c)) { leve = true; continue; }
-      if (leve) ctx.moveTo(c[0], c[1]);
-      else ctx.lineTo(c[0], c[1]);
-      leve = false;
-    }
-    ctx.stroke();
-    const d0 = pt(0), der = pt(e), av = pt(Math.max(0, e - 0.012));
+    const trait = (t0, t1, n) => {
+      ctx.beginPath();
+      let leve = true;
+      for (let i = 0; i <= n; i++) {
+        const c = pt(t0 + ((t1 - t0) * i) / n);
+        if (cache(c)) { leve = true; continue; }
+        if (leve) ctx.moveTo(c[0], c[1]);
+        else ctx.lineTo(c[0], c[1]);
+        leve = false;
+      }
+      ctx.stroke();
+    };
+    /* La route se trace, puis l'avion la refait sans fin en laissant sa traînée. */
+    const pose = G.arc >= 1, u = pose ? Math.min(1, G.tour) : e;
+    ctx.globalAlpha = pose ? 0.42 : 1;
+    trait(0, e, 90);
+    ctx.globalAlpha = 1;
+    if (pose && !calme) { ctx.lineWidth = 4; for (let i = 0; i < 6; i++) { ctx.globalAlpha = (i + 1) / 6; trait(Math.max(0, u - 0.24 + i * 0.04), Math.max(0, u - 0.2 + i * 0.04), 6); } ctx.globalAlpha = 1; }
+    const d0 = pt(0), der = pt(u), av = pt(Math.max(0, u - 0.012));
     if (!cache(d0)) { ctx.beginPath(); ctx.arc(d0[0], d0[1], 5, 0, 7); ctx.fill(); }
-    if (!cache(der) && G.arc < 1) {
+    if (!cache(der) && !calme && u > 0.012) {
       ctx.save();
       ctx.translate(der[0], der[1]);
       ctx.rotate(Math.atan2(der[1] - av[1], der[0] - av[0]));
@@ -113,7 +121,8 @@ window.Jeux = (C) => {
       G.vLon *= f;
       G.vLat *= f;
     }
-    if (G.arc < 1) G.arc = Math.min(1, G.arc + dt / 2.1);
+    if (G.arc < 1) { G.arc = Math.min(1, G.arc + dt / 2.1); G.tour = 1; }
+    else G.tour = (G.tour + dt / 6.5) % 1.12;
     const w = planete.clientWidth, h = planete.clientHeight, R = Math.min(w, h) * 0.43;
     globe.f("uRay", R / h);
     globe.f("uVue", G.lon * rad, G.lat * rad);

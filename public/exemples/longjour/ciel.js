@@ -250,7 +250,7 @@ void main(){
   vec3 L=normalize(vec3(-.55,.55,.75));
   float d=max(dot(m,L),0.);
   float sp=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),26.)*mer;
-  c*=.26+1.02*d;c+=vec3(1.,.93,.85)*sp*.42;
+  c*=mix(vec3(.05,.075,.15),vec3(1.28,1.24,1.18),smoothstep(.0,.95,d));c+=vec3(1.,.93,.85)*sp*.42;
   c=mix(c,vec3(.62,.80,.98),pow(1.-z,3.2)*.62*(.3+.7*d));
   float a=1.-smoothstep(1.-bord,1.+bord,r);
   gl_FragColor=vec4(clamp(c,0.,1.)*a,a);

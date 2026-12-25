@@ -217,7 +217,7 @@
     $("#b-siege").textContent = etat.sieges.join(", ") || "aucun";
     $("#b-ref").textContent = code(v.id + etat.nom + etat.sieges + mo.long);
     $("[data-des]").textContent = euro(Math.min(...voyages.filter((x) => ouvert(x, etat.mois)).map((x) => prix(x))));
-    $("#r-txt").textContent = `${v.nom} à ${n}, ${mo.nom}`;
+    $("#r-txt").textContent = `${v.nom} pour ${n}, ${mo.nom}`;
     $("#r-prix").textContent = euro(total);
     if (jeux?.globe.sel) jeux.vise(jeux.globe.sel.id, false);
     sessionStorage.setItem("longjour", JSON.stringify({ voyage: etat.voyage, ville: etat.ville, mois: etat.mois, vu: etat.vu }));
