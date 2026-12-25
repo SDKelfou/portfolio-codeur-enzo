@@ -22,7 +22,9 @@ if (inline && !fs.readFileSync("vercel.json", "utf8").includes(hash)) {
   throw new Error(`vercel.json CSP must allow the inline theme script: ${hash}`);
 }
 const mod = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
-const { render, DICTS, LANGS, localizedPath } = mod;
+const { render, DICTS, LANGS, PROJECTS, localizedPath } = mod;
+/* Utiles aux clients, inutiles dans Google */
+const HIDDEN = ["/paiement"];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const abs = (p) => `${SITE}${p === "/" ? "" : p}` || SITE;
@@ -51,9 +53,28 @@ function jsonLd(lang, route, t) {
           "@type": "Offer",
           name: o.name,
           description: o.text,
-          ...(o.price ? { price: o.price.replace(/[^\d]/g, ""), priceCurrency: "EUR" } : {}),
+          ...(o.price ? { priceSpecification: { "@type": "PriceSpecification", minPrice: o.price.replace(/[^\d]/g, ""), priceCurrency: "EUR" } } : {}),
         })),
         { "@type": "Offer", name: t.care.name, description: t.care.text, price: "30", priceCurrency: "EUR" },
+      ],
+    });
+  }
+  if (route === "/") blocks.push({ "@context": "https://schema.org", "@type": "WebSite", name: "enzo.dev", url: abs(localizedPath(lang, "/")), inLanguage: lang });
+  if (route === "/projets") {
+    blocks.push({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      itemListElement: PROJECTS.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "CreativeWork", name: p.name, url: p.external ? p.href : `${SITE}${p.href}`, image: `${SITE}${p.image}`, creator: { "@type": "Person", name: "Enzo" } } })),
+    });
+  }
+  const crumb = { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/contact": t.nav.contact }[route];
+  if (crumb) {
+    blocks.push({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: t.nav.home, item: abs(localizedPath(lang, "/")) },
+        { "@type": "ListItem", position: 2, name: crumb, item: abs(localizedPath(lang, route)) },
       ],
     });
   }
@@ -99,6 +120,7 @@ function page(lang, route, { html, head }, { noindex = false } = {}) {
 
 let count = 0;
 const sitemap = [];
+const TODAY = new Date().toISOString().slice(0, 10);
 for (const { code } of LANGS) {
   for (const route of ROUTES) {
     const url = localizedPath(code, route);
@@ -106,10 +128,11 @@ for (const { code } of LANGS) {
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const rendered = render(url);
     if (!rendered.head.title || !rendered.html.includes("<h1")) throw new Error(`Page vide au prérendu : ${url}`);
-    fs.writeFileSync(out, page(code, route, rendered));
+    fs.writeFileSync(out, page(code, route, rendered, { noindex: HIDDEN.includes(route) }));
     count++;
+    if (HIDDEN.includes(route)) continue;
     const links = LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l.code}" href="${abs(localizedPath(l.code, route))}"/>`).join("");
-    sitemap.push(`<url><loc>${abs(url)}</loc>${links}</url>`);
+    sitemap.push(`<url><loc>${abs(url)}</loc><lastmod>${TODAY}</lastmod>${links}</url>`);
   }
 }
 
@@ -130,6 +153,8 @@ for (const dir of fs.readdirSync(EXEMPLES)) {
     const url = `${SITE}/exemples/${dir}/${file === "index.html" ? "" : file.replace(/\.html$/, "")}`;
     const tags = [
       `<link rel="canonical" href="${url}">`,
+      /* commerces fictifs : visibles depuis le portfolio, pas dans Google */
+      `<meta name="robots" content="noindex, follow">`,
       `<meta property="og:type" content="website">`,
       `<meta property="og:locale" content="fr_FR">`,
       `<meta property="og:url" content="${url}">`,
@@ -158,10 +183,9 @@ for (const f of fs.readdirSync(EXEMPLES, { recursive: true })) {
   fs.writeFileSync(full, out.code);
 }
 
-const examples = ["/exemples/bullo/", "/exemples/ecume/", "/exemples/cafe-mistral/", "/exemples/cafe-mistral/carte", "/exemples/atelier-lune/", "/exemples/atelier-lune/rendez-vous", "/exemples/calanque/", "/exemples/boucherie-ferrand/", "/exemples/boucherie-ferrand/commander", "/exemples/soleiade/", "/exemples/soleiade/marche", "/exemples/montre-rose/", "/exemples/escalade/", "/exemples/escalade/reserver", "/exemples/radio/", "/exemples/radio/semaine", "/exemples/oeuvres-rouges/", "/exemples/oeuvres-rouges/billets", "/exemples/longjour/", "/exemples/tapage/", "/exemples/tapage/catalogue"].map((p) => `<url><loc>${SITE}${p}</loc></url>`);
 fs.writeFileSync(
   path.join(DIST, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...sitemap, ...examples].join("\n")}\n</urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...sitemap].join("\n")}\n</urlset>\n`
 );
 
 const fr = DICTS.fr;
@@ -204,7 +228,7 @@ ${fr.offers.note}
 - Devis / quote: ${SITE}/contact
 
 ## Pages
-${ROUTES.map((r) => `- ${SITE}${r === "/" ? "" : r}`).join("\n")}
+${ROUTES.filter((r) => !HIDDEN.includes(r)).map((r) => `- ${SITE}${r === "/" ? "" : r}`).join("\n")}
 - English: ${SITE}/en — Español: ${SITE}/es — Deutsch: ${SITE}/de — Italiano: ${SITE}/it — Português: ${SITE}/pt — Nederlands: ${SITE}/nl
 
 ## English summary

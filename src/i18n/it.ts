@@ -2,18 +2,17 @@ import type { Dict } from "./fr";
 
 const it: Dict = {
   meta: {
-    title: "Enzo | Sviluppatore web: siti veloci per attività, da 799 €",
-    description:
-      "Enzo, sviluppatore web freelance in Francia: siti veloci e su misura per negozi e professionisti. Da 799 €, preventivo gratuito, risposta entro 48 ore.",
+    title: "Creazione siti web per attività da 799 € | Enzo",
+    description: "Siti web su misura per negozi, artigiani e professionisti: veloci, chiari, pronti in 1-3 settimane. Da 799 €, preventivo gratuito entro 48 ore.",
     locale: "it_IT",
   },
   pages: {
     work: {
-      title: "Progetti | Enzo, sviluppatore web",
-      description: "LEOS Export Consulting, NEXUS e tredici demo: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage e Longjour.",
+      title: "Esempi di siti web: ristorante, salone, negozio | Enzo",
+      description: "15 siti da visitare su computer e telefono: ristorante, macelleria, parrucchiere, negozio, piscine. Un cliente reale, un software e 13 demo.",
     },
     contact: {
-      title: "Contatto e preventivo gratuito | Enzo, sviluppatore web",
+      title: "Preventivo gratuito per il suo sito web in 48 ore | Enzo",
       description: "Descriva il suo progetto in poche righe: risposta personale entro 48 ore, con un preventivo gratuito.",
     },
     method: {
@@ -21,8 +20,8 @@ const it: Dict = {
       description: "Come nasce il suo sito: un confronto, da 1 a 3 settimane di creazione, una messa online accompagnata. E cosa preparare.",
     },
     pricing: {
-      title: "Tariffe | Enzo, sviluppatore web",
-      description: "Sito Essenziale da 799 €, Direzione artistica da 990 €, progetti su misura su preventivo. Hosting e dominio: 30 €/mese.",
+      title: "Quanto costa un sito web? Prezzi chiari da 799 € | Enzo",
+      description: "Prezzi di un sito web: Essenziale da 799 €, su misura da 990 €, negozio online su preventivo. Hosting e dominio: 30 €/mese.",
     },
     notFound: { title: "Pagina non trovata | enzo.dev", description: "Questa pagina non esiste." },
   },
@@ -53,7 +52,8 @@ const it: Dict = {
   },
   viewer: {
     close: "Chiudi",
-    phone: "Vista telefono",
+    desk: "Computer",
+    phone: "Telefono",
     want: "Voglio il mio",
     like: "Vorrei un sito nello spirito del suo esempio «{x}».",
     open: "Provare",

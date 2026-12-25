@@ -174,11 +174,6 @@ export default function Pay() {
               {p.collected} {p.withdraw}
             </p>
           </div>
-          <ol className="pay-next">
-            {p.next.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ol>
           <TLink href="/contact" className="pay-free">
             {p.first}
             <ArrowRight size={18} aria-hidden="true" />

@@ -2,6 +2,7 @@ import { ArrowRight, Check } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { DEPOSITS, fill } from "../lib/pay";
 import { presetQuote } from "../lib/quoteEvents";
+import Steps from "./Steps";
 import TLink from "./TLink";
 
 export default function Pricing({ page = false }: { page?: boolean }) {
@@ -10,7 +11,7 @@ export default function Pricing({ page = false }: { page?: boolean }) {
   const c = t.care;
   const Title = page ? "h1" : "h2";
   return (
-    <section id="tarifs" className={`tone-inv sec pricing${page ? " pricing-page" : " sheet"}`} aria-labelledby="pricing-heading">
+    <section id="tarifs" className={`tone-base sec pricing${page ? " pricing-page" : " sec-first"}`} aria-labelledby="pricing-heading">
       <div className="wrap">
         <div className="sec-top">
           <Title id="pricing-heading" className="display sec-title">
@@ -20,8 +21,11 @@ export default function Pricing({ page = false }: { page?: boolean }) {
         </div>
         <ul className="plans">
           {o.items.map((it, i) => (
-            <li key={it.name} className="plan">
-              <h3 className="plan-name">{it.name}</h3>
+            <li key={it.name} className="plan" data-best={i === 1 || undefined}>
+              <h3 className="plan-name">
+                {it.name}
+                {i === 1 && <span className="plan-tag">{o.popular}</span>}
+              </h3>
               <p className="plan-for">{t.simple.needs[i]}</p>
               <p className="plan-price">
                 <span className="from">{it.price ? o.from : "\u00a0"}</span>
@@ -36,7 +40,7 @@ export default function Pricing({ page = false }: { page?: boolean }) {
                 ))}
               </ul>
               <div className="plan-go">
-                <TLink href="/contact#contact" className="btn btn-acid" onClick={() => presetQuote({ offer: i })}>
+                <TLink href="/contact#contact" className={`btn ${i === 1 ? "btn-acid" : "btn-line"}`} onClick={() => presetQuote({ offer: i })}>
                   {t.nav.cta}
                   <ArrowRight size={18} aria-hidden="true" />
                 </TLink>
@@ -61,6 +65,7 @@ export default function Pricing({ page = false }: { page?: boolean }) {
             {c.cta}
           </TLink>
         </div>
+        <Steps />
       </div>
     </section>
   );

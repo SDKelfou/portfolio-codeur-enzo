@@ -1,17 +1,16 @@
 const fr = {
   meta: {
-    title: "Enzo, développeur web : sites rapides pour commerces, dès 799 €",
-    description:
-      "Enzo, développeur web freelance en France : sites vitrines rapides et sur mesure pour commerces, artisans et indépendants. Dès 799 €, devis gratuit, réponse sous 48 h.",
+    title: "Création de site internet pour commerces dès 799 € | Enzo",
+    description: "Création de site internet pour commerçants, artisans et indépendants : sur mesure, rapide, prêt en 1 à 3 semaines. Dès 799 €, devis gratuit sous 48 h.",
     locale: "fr_FR",
   },
   pages: {
     work: {
-      title: "Réalisations | Enzo, développeur web",
-      description: "LEOS Export Consulting, NEXUS, et treize démos : Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage et Longjour.",
+      title: "Exemples de sites internet : restaurant, salon, boutique | Enzo",
+      description: "15 sites à visiter sur ordinateur et téléphone : restaurant, boucherie, salon de coiffure, boutique, pisciniste. Un client réel, un logiciel et 13 démos.",
     },
     contact: {
-      title: "Contact et devis gratuit | Enzo, développeur web",
+      title: "Devis gratuit pour votre site internet, sous 48 h | Enzo",
       description: "Décrivez votre projet en quelques lignes : réponse personnelle sous 48 h, avec un devis gratuit.",
     },
     method: {
@@ -19,8 +18,8 @@ const fr = {
       description: "Comment se déroule la création de votre site : un échange, 1 à 3 semaines de création, une mise en ligne accompagnée. Et ce qu'il faut préparer.",
     },
     pricing: {
-      title: "Tarifs | Enzo, développeur web",
-      description: "Site Essentiel dès 799 €, Direction artistique dès 990 €, projets sur mesure sur devis. Hébergement et nom de domaine : 30 €/mois.",
+      title: "Prix d'un site internet : dès 799 €, tarifs clairs | Enzo",
+      description: "Combien coûte un site internet ? Essentiel dès 799 €, sur mesure dès 990 €, boutique en ligne sur devis. Hébergement et nom de domaine : 30 €/mois.",
     },
     notFound: { title: "Page introuvable | enzo.dev", description: "Cette page n'existe pas." },
   },
@@ -51,7 +50,8 @@ const fr = {
   },
   viewer: {
     close: "Fermer",
-    phone: "Vue téléphone",
+    desk: "Ordinateur",
+    phone: "Téléphone",
     want: "Je veux le mien",
     like: "Je veux un site dans l'esprit de votre exemple « {x} ».",
     open: "Essayer",

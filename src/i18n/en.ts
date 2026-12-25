@@ -2,18 +2,17 @@ import type { Dict } from "./fr";
 
 const en: Dict = {
   meta: {
-    title: "Enzo | Web developer: fast websites for businesses, from 799 €",
-    description:
-      "Enzo, freelance web developer in France: fast, custom websites for shops, craftspeople and the self-employed. From 799 €, free quote, reply within 48 h.",
+    title: "Website design for small businesses from 799 € | Enzo",
+    description: "Custom websites for shops, craftspeople and freelancers: fast, clear and ready in 1 to 3 weeks. From 799 €, with a free quote within 48 hours.",
     locale: "en_GB",
   },
   pages: {
     work: {
-      title: "Work | Enzo, web developer",
-      description: "LEOS Export Consulting, NEXUS, and thirteen demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage and Longjour.",
+      title: "Website examples: restaurant, salon, online shop | Enzo",
+      description: "15 websites to visit on computer and phone: restaurant, butcher, hair salon, shop, pool builder. One real client, one software product and 13 demos.",
     },
     contact: {
-      title: "Contact and free quote | Enzo, web developer",
+      title: "Free website quote within 48 hours | Enzo",
       description: "Describe your project in a few lines: a personal reply within 48 hours, with a free quote.",
     },
     method: {
@@ -21,8 +20,8 @@ const en: Dict = {
       description: "How your website gets made: one conversation, 1 to 3 weeks of building, a guided launch. Plus what to prepare.",
     },
     pricing: {
-      title: "Pricing | Enzo, web developer",
-      description: "Essential website from 799 €, Art direction from 990 €, custom projects on quote. Hosting and domain name: 30 €/month.",
+      title: "Website prices: clear rates from 799 € | Enzo",
+      description: "How much does a website cost? Essential from 799 €, custom design from 990 €, online shop on quote. Hosting and domain name: 30 €/month.",
     },
     notFound: { title: "Page not found | enzo.dev", description: "This page does not exist." },
   },
@@ -53,7 +52,8 @@ const en: Dict = {
   },
   viewer: {
     close: "Close",
-    phone: "Phone view",
+    desk: "Computer",
+    phone: "Phone",
     want: "I want mine",
     like: "I'd like a website in the spirit of your example “{x}”.",
     open: "Try it",

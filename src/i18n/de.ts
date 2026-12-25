@@ -2,18 +2,17 @@ import type { Dict } from "./fr";
 
 const de: Dict = {
   meta: {
-    title: "Enzo | Webentwickler: schnelle Websites für Betriebe ab 799 €",
-    description:
-      "Enzo, freier Webentwickler in Frankreich: schnelle Websites nach Maß für Geschäfte und Selbstständige. Ab 799 €, kostenloses Angebot, Antwort in 48 Std.",
+    title: "Website erstellen lassen ab 799 € für Betriebe | Enzo",
+    description: "Websites nach Maß für Geschäfte, Handwerker und Selbstständige: schnell, klar, fertig in 1 bis 3 Wochen. Ab 799 €, kostenloses Angebot in 48 Std.",
     locale: "de_DE",
   },
   pages: {
     work: {
-      title: "Referenzen | Enzo, Webentwickler",
-      description: "LEOS Export Consulting, NEXUS und dreizehn Demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage und Longjour.",
+      title: "Website-Beispiele: Restaurant, Salon, Shop | Enzo",
+      description: "15 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 13 Demos.",
     },
     contact: {
-      title: "Kontakt und kostenloses Angebot | Enzo, Webentwickler",
+      title: "Kostenloses Website-Angebot in 48 Stunden | Enzo",
       description: "Beschreiben Sie Ihr Projekt in wenigen Zeilen: persönliche Antwort innerhalb von 48 Stunden, mit kostenlosem Angebot.",
     },
     method: {
@@ -21,8 +20,8 @@ const de: Dict = {
       description: "So entsteht Ihre Website: ein Gespräch, 1 bis 3 Wochen Umsetzung, ein begleiteter Start. Und was Sie vorbereiten sollten.",
     },
     pricing: {
-      title: "Preise | Enzo, Webentwickler",
-      description: "Website Essential ab 799 €, Art Direction ab 990 €, Projekte nach Maß auf Anfrage. Hosting und Domain: 30 €/Monat.",
+      title: "Was kostet eine Website? Klare Preise ab 799 € | Enzo",
+      description: "Website-Kosten auf einen Blick: Essential ab 799 €, individuelles Design ab 990 €, Onlineshop auf Anfrage. Hosting und Domain: 30 €/Monat.",
     },
     notFound: { title: "Seite nicht gefunden | enzo.dev", description: "Diese Seite existiert nicht." },
   },
@@ -53,7 +52,8 @@ const de: Dict = {
   },
   viewer: {
     close: "Schließen",
-    phone: "Handy-Ansicht",
+    desk: "Computer",
+    phone: "Handy",
     want: "So eine will ich",
     like: "Ich möchte eine Website im Stil Ihres Beispiels „{x}“.",
     open: "Ausprobieren",

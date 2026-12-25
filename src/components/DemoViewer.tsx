@@ -13,6 +13,7 @@ export default function DemoViewer() {
   const [slug, setSlug] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [phone, setPhone] = useState(false);
+  const [scale, setScale] = useState(1);
   const ref = useRef<HTMLDialogElement>(null);
   const depth = useRef(0);
 
@@ -30,6 +31,14 @@ export default function DemoViewer() {
       }),
     []
   );
+
+  useEffect(() => {
+    const fit = () => setScale(Math.min(1, window.innerWidth / 1280));
+    setPhone(window.innerWidth < 900);
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   useEffect(() => {
     const d = ref.current;
@@ -69,12 +78,26 @@ export default function DemoViewer() {
       ref={ref}
       className="viewer"
       data-phone={phone}
+      style={{ "--k": scale } as React.CSSProperties}
       aria-label={p.name}
       onCancel={(e) => {
         e.preventDefault();
         close();
       }}
     >
+      <div className="viewer-top">
+        <p>
+          <b>{p.name}</b> <span>{t.work.example}</span>
+        </p>
+        <div className="viewer-size" role="group" aria-label={p.name}>
+          <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>
+            {v.desk}
+          </button>
+          <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>
+            {v.phone}
+          </button>
+        </div>
+      </div>
       <div className="viewer-stage" aria-busy={!ready}>
         <iframe
           key={slug}
@@ -104,12 +127,6 @@ export default function DemoViewer() {
         <button type="button" onClick={close}>
           <Cross size={20} aria-hidden="true" />
           {v.close}
-        </button>
-        <p>
-          <b>{p.name}</b> <span>{t.work.example}</span>
-        </p>
-        <button type="button" className="viewer-size" aria-pressed={phone} onClick={() => setPhone((x) => !x)}>
-          {v.phone}
         </button>
         <button
           type="button"

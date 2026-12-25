@@ -2,18 +2,17 @@ import type { Dict } from "./fr";
 
 const pt: Dict = {
   meta: {
-    title: "Enzo | Programador web: sites rápidos para negócios, desde 799 €",
-    description:
-      "Enzo, programador web freelancer em França: sites rápidos e à medida para comércios e independentes. Desde 799 €, orçamento grátis, resposta em 48 h.",
+    title: "Criação de sites para negócios desde 799 € | Enzo",
+    description: "Sites à medida para comércios, artesãos e independentes: rápidos, claros e prontos em 1 a 3 semanas. Desde 799 €, orçamento grátis em 48 h.",
     locale: "pt_PT",
   },
   pages: {
     work: {
-      title: "Trabalhos | Enzo, programador web",
-      description: "LEOS Export Consulting, NEXUS e treze demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage e Longjour.",
+      title: "Exemplos de sites: restaurante, salão, loja | Enzo",
+      description: "15 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 13 demos.",
     },
     contact: {
-      title: "Contacto e orçamento gratuito | Enzo, programador web",
+      title: "Orçamento grátis para o seu site em 48 h | Enzo",
       description: "Descreva o seu projeto em poucas linhas: resposta pessoal em 48 h, com um orçamento gratuito.",
     },
     method: {
@@ -21,8 +20,8 @@ const pt: Dict = {
       description: "Como nasce o seu site: uma conversa, 1 a 3 semanas de criação e uma publicação acompanhada. E o que deve preparar.",
     },
     pricing: {
-      title: "Preços | Enzo, programador web",
-      description: "Site Essencial desde 799 €, Direção artística desde 990 €, projetos à medida sob orçamento. Alojamento e domínio: 30 €/mês.",
+      title: "Preço de um site: valores claros desde 799 € | Enzo",
+      description: "Quanto custa um site? Essencial desde 799 €, à medida desde 990 €, loja online sob orçamento. Alojamento e domínio: 30 €/mês.",
     },
     notFound: { title: "Página não encontrada | enzo.dev", description: "Esta página não existe." },
   },
@@ -53,7 +52,8 @@ const pt: Dict = {
   },
   viewer: {
     close: "Fechar",
-    phone: "Vista telemóvel",
+    desk: "Computador",
+    phone: "Telemóvel",
     want: "Quero o meu",
     like: "Quero um site no espírito do seu exemplo «{x}».",
     open: "Experimentar",

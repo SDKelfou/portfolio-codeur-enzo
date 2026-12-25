@@ -2,18 +2,17 @@ import type { Dict } from "./fr";
 
 const es: Dict = {
   meta: {
-    title: "Enzo | Desarrollador web: webs rápidas, desde 799 €",
-    description:
-      "Enzo, desarrollador web freelance en Francia: webs rápidas y a medida para comercios y autónomos. Desde 799 €, presupuesto gratis, respuesta en 48 h.",
+    title: "Diseño de páginas web para negocios desde 799 € | Enzo",
+    description: "Páginas web a medida para comercios, artesanos y autónomos: rápidas, claras y listas en 1 a 3 semanas. Desde 799 €, presupuesto gratis en 48 h.",
     locale: "es_ES",
   },
   pages: {
     work: {
-      title: "Proyectos | Enzo, desarrollador web",
-      description: "LEOS Export Consulting, NEXUS y trece demos: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage y Longjour.",
+      title: "Ejemplos de páginas web: restaurante, salón, tienda | Enzo",
+      description: "15 webs para visitar en ordenador y móvil: restaurante, carnicería, peluquería, tienda, piscinas. Un cliente real, un programa y 13 demos.",
     },
     contact: {
-      title: "Contacto y presupuesto gratuito | Enzo, desarrollador web",
+      title: "Presupuesto gratis para su página web en 48 h | Enzo",
       description: "Describa su proyecto en pocas líneas: respuesta personal en 48 h, con un presupuesto gratuito.",
     },
     method: {
@@ -21,8 +20,8 @@ const es: Dict = {
       description: "Cómo se crea su web: una conversación, de 1 a 3 semanas de creación y una puesta en línea acompañada. Y lo que debe preparar.",
     },
     pricing: {
-      title: "Tarifas | Enzo, desarrollador web",
-      description: "Web Esencial desde 799 €, Dirección artística desde 990 €, proyectos a medida bajo presupuesto. Alojamiento y dominio: 30 €/mes.",
+      title: "Precio de una página web: desde 799 € | Enzo",
+      description: "¿Cuánto cuesta una página web? Esencial desde 799 €, a medida desde 990 €, tienda online bajo presupuesto. Alojamiento y dominio: 30 €/mes.",
     },
     notFound: { title: "Página no encontrada | enzo.dev", description: "Esta página no existe." },
   },
@@ -53,7 +52,8 @@ const es: Dict = {
   },
   viewer: {
     close: "Cerrar",
-    phone: "Vista móvil",
+    desk: "Ordenador",
+    phone: "Móvil",
     want: "Quiero la mía",
     like: "Quiero una web al estilo de su ejemplo «{x}».",
     open: "Probar",

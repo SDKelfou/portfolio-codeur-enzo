@@ -30,3 +30,4 @@ export function render(url: string) {
   );
   return { html, head };
 }
+export { PROJECTS } from "./lib/projects";

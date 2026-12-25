@@ -2,18 +2,17 @@ import type { Dict } from "./fr";
 
 const nl: Dict = {
   meta: {
-    title: "Enzo | Webontwikkelaar: snelle websites vanaf 799 €",
-    description:
-      "Enzo, freelance webontwikkelaar in Frankrijk: snelle websites op maat voor winkels en zelfstandigen. Vanaf 799 €, gratis offerte, antwoord binnen 48 uur.",
+    title: "Website laten maken voor uw zaak vanaf 799 € | Enzo",
+    description: "Websites op maat voor winkels, vakmensen en zelfstandigen: snel, helder en klaar in 1 tot 3 weken. Vanaf 799 €, gratis offerte binnen 48 uur.",
     locale: "nl_NL",
   },
   pages: {
     work: {
-      title: "Projecten | Enzo, webontwikkelaar",
-      description: "LEOS Export Consulting, NEXUS en dertien demo's: Bullo, Écume Studio, Calanque Piscines, Maison Ferrand, Soleiade, Café Mistral, Atelier Lune, Aurèle, Dévers, Grésil, Dix œuvres rouges, Tapage en Longjour.",
+      title: "Voorbeelden van websites: restaurant, salon, winkel | Enzo",
+      description: "15 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 13 demo's.",
     },
     contact: {
-      title: "Contact en gratis offerte | Enzo, webontwikkelaar",
+      title: "Gratis offerte voor uw website binnen 48 uur | Enzo",
       description: "Beschrijf uw project in een paar regels: persoonlijk antwoord binnen 48 uur, met een gratis offerte.",
     },
     method: {
@@ -21,8 +20,8 @@ const nl: Dict = {
       description: "Zo komt uw website tot stand: een gesprek, 1 tot 3 weken bouwen, een begeleide lancering. En wat u kunt voorbereiden.",
     },
     pricing: {
-      title: "Tarieven | Enzo, webontwikkelaar",
-      description: "Website Essentieel vanaf 799 €, Art direction vanaf 990 €, maatwerk op offerte. Hosting en domeinnaam: 30 €/maand.",
+      title: "Wat kost een website? Duidelijke prijzen vanaf 799 € | Enzo",
+      description: "Prijs van een website: Essentieel vanaf 799 €, op maat vanaf 990 €, webshop op offerte. Hosting en domeinnaam: 30 €/maand.",
     },
     notFound: { title: "Pagina niet gevonden | enzo.dev", description: "Deze pagina bestaat niet." },
   },
@@ -53,7 +52,8 @@ const nl: Dict = {
   },
   viewer: {
     close: "Sluiten",
-    phone: "Telefoonweergave",
+    desk: "Computer",
+    phone: "Telefoon",
     want: "Zo wil ik er een",
     like: "Ik wil graag een website in de stijl van uw voorbeeld ‘{x}’.",
     open: "Probeer het",

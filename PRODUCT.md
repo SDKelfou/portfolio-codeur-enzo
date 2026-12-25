@@ -41,8 +41,8 @@ Very fast, well-referenced websites for local businesses, by one person who hand
 - Icons: Papicons (`@getpapillon/papicons`) only.
 - Voice: direct, plain French, no jargon, honest; formal "vous".
 - Favourite colour, binding: yellow #FFF010.
-- Owner rules for the portfolio (2026-12): nothing overloaded; show by letting people try (draggable hero, demos open inside the site); slightly rounded edges (6 to 12 px, like the first version), no boxed grids, no pills; look = porcelain / yellow / black sheets with large rounded tops and wide uppercase Archivo; the first aviation-themed portfolio is rejected, never bring it back; every reaction under 300 ms, longer only when the motion explains something; on phones, navigation stays at the bottom under the thumb, targets of 44 px or more.
-- Owner-pinned art direction brief "FRACTURE — A Living Interface": light theme Porcelain and dark theme Obsidian, theme switch that fractures the screen, discreet particles, giant editorial typography. The site stays silent (no sound).
+- Owner rules for the portfolio (2026-12): nothing overloaded; show by letting people try (demos open inside the site, computer and phone views); slightly rounded edges (6 to 12 px, like the first version), no boxed grids, no pills; look = one continuous white page, light by default, wide uppercase Archivo, yellow kept for the main action and the closing sheet, black for the footer; every project shows its computer and phone captures together; the first aviation-themed portfolio is rejected, never bring it back; every reaction under 300 ms, longer only when the motion explains something; on phones, navigation stays at the bottom under the thumb, targets of 44 px or more.
+- Owner-pinned art direction brief "FRACTURE — A Living Interface": light theme Porcelain and dark theme Obsidian, theme switch as a sheet that wipes the colours in place, discreet particles, giant editorial typography. The site stays silent (no sound).
 
 ## Evidence on Hand
 

@@ -2,11 +2,10 @@ import { flushSync } from "react-dom";
 import { applyTheme, currentTheme } from "./theme";
 import type { Theme } from "./theme";
 
-const POINTS = 22;
 let active: { skipTransition: () => void } | null = null;
 
-/* Un éclat aux bords cassés qui part du bouton et couvre l'écran en 400 ms */
-export function toggleTheme(button: HTMLElement) {
+/* Le clair monte comme une feuille, le sombre descend comme un store : rien ne bouge, seules les couleurs changent */
+export function toggleTheme() {
   const next: Theme = currentTheme() === "dark" ? "light" : "dark";
   const doc = document as Document & {
     startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void };
@@ -16,26 +15,15 @@ export function toggleTheme(button: HTMLElement) {
     applyTheme(next);
     return;
   }
-  const r = button.getBoundingClientRect();
-  const x = r.left + r.width / 2;
-  const y = r.top + r.height / 2;
-  const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  const spikes = Array.from({ length: POINTS }, (_, i) => (i % 2 ? 1.12 : 1.7) + Math.random() * 0.4);
-  const shard = (k: number) =>
-    `polygon(${spikes
-      .map((s, i) => {
-        const a = (i / POINTS) * Math.PI * 2;
-        return `${(x + Math.cos(a) * reach * s * k).toFixed(1)}px ${(y + Math.sin(a) * reach * s * k).toFixed(1)}px`;
-      })
-      .join(",")})`;
   const root = document.documentElement;
+  const r = window.innerWidth < 768 ? 28 : 56;
+  const from = next === "light" ? `inset(100% 0 0 0 round ${r}px ${r}px 0 0)` : `inset(0 0 100% 0 round 0 0 ${r}px ${r}px)`;
+  const to = next === "light" ? `inset(0 0 0 0 round ${r}px ${r}px 0 0)` : `inset(0 0 0 0 round 0 0 ${r}px ${r}px)`;
   root.classList.add("vt-theme");
   const vt = doc.startViewTransition(() => flushSync(() => applyTheme(next)));
   active = vt;
   vt.ready
-    .then(() =>
-      root.animate({ clipPath: [shard(0), shard(1)] }, { duration: 400, easing: "cubic-bezier(0.4, 0, 0.6, 1)", pseudoElement: "::view-transition-new(root)" })
-    )
+    .then(() => root.animate({ clipPath: [from, to] }, { duration: 480, easing: "cubic-bezier(0.65, 0, 0.15, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" }))
     .catch(() => {});
   vt.finished
     .catch(() => {})
