@@ -50,6 +50,46 @@ const nl: Dict = {
     themeLight: "Licht",
     themeDark: "Donker",
   },
+  tryit: {
+    "title": "Probeer het, het werkt.",
+    "lead": "Drie onderdelen voor uw website. De getoonde code is de code die draait.",
+    "tabs": [
+      "U vinden",
+      "Reserveren",
+      "Uw kleuren"
+    ],
+    "hints": [
+      "Tik op de kaart van Toulouse: de kortste route wordt berekend via de echte straten.",
+      "Kies een dag en een tijd, net als uw klanten.",
+      "Typ de naam van uw zaak en kies een kleur."
+    ],
+    "see": "Bekijk de code",
+    "hide": "Verberg de code",
+    "map": {
+      "shop": "Uw zaak",
+      "walk": "lopen",
+      "from": "Vertrekpunt",
+      "move": "Vertrekpunt verplaatsen",
+      "off": "De kaart kon niet laden."
+    },
+    "book": {
+      "title": "Afspraak maken",
+      "day": "Dag",
+      "hour": "Tijd",
+      "done": "Gereserveerd.",
+      "hint": "Demo: er wordt niets verstuurd."
+    },
+    "sign": {
+      "name": "Naam van uw zaak",
+      "ph": "Chez Marcel",
+      "menu": "Menu",
+      "line": "Vandaag open tot 19 uur",
+      "btn": "Zo vindt u ons",
+      "color": "Kleur",
+      "free": "Andere kleur",
+      "read": "De tekstkleur past zich aan en blijft leesbaar. Contrast:"
+    }
+  },
   viewer: {
     close: "Sluiten",
     desk: "Computer",

@@ -4,7 +4,7 @@ import type { Theme } from "./theme";
 
 let active: { skipTransition: () => void } | null = null;
 
-/* Le clair monte comme une feuille, le sombre descend comme un store : rien ne bouge, seules les couleurs changent */
+/* Le jour se lève par le bas, la nuit tombe par le haut : rien ne bouge, la couleur passe en dégradé */
 export function toggleTheme() {
   const next: Theme = currentTheme() === "dark" ? "light" : "dark";
   const doc = document as Document & {
@@ -16,18 +16,24 @@ export function toggleTheme() {
     return;
   }
   const root = document.documentElement;
-  const r = window.innerWidth < 768 ? 28 : 56;
-  const from = next === "light" ? `inset(100% 0 0 0 round ${r}px ${r}px 0 0)` : `inset(0 0 100% 0 round 0 0 ${r}px ${r}px)`;
-  const to = next === "light" ? `inset(0 0 0 0 round ${r}px ${r}px 0 0)` : `inset(0 0 0 0 round 0 0 ${r}px ${r}px)`;
+  const jour = next === "light";
+  const voile = `linear-gradient(to ${jour ? "top" : "bottom"}, #000 33.3%, transparent 66.6%)`;
+  let anim: Animation | undefined;
   root.classList.add("vt-theme");
   const vt = doc.startViewTransition(() => flushSync(() => applyTheme(next)));
   active = vt;
   vt.ready
-    .then(() => root.animate({ clipPath: [from, to] }, { duration: 480, easing: "cubic-bezier(0.65, 0, 0.15, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" }))
+    .then(() => {
+      anim = root.animate(
+        { maskImage: [voile, voile], maskSize: ["100% 300%", "100% 300%"], maskPosition: jour ? ["0 0", "0 100%"] : ["0 100%", "0 0"] },
+        { duration: 950, easing: "cubic-bezier(0.45, 0, 0.35, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" }
+      );
+    })
     .catch(() => {});
   vt.finished
     .catch(() => {})
     .finally(() => {
+      anim?.cancel();
       if (active !== vt) return;
       active = null;
       root.classList.remove("vt-theme");

@@ -50,6 +50,46 @@ const es: Dict = {
     themeLight: "Claro",
     themeDark: "Oscuro",
   },
+  tryit: {
+    "title": "Pruébelo, funciona.",
+    "lead": "Tres herramientas que puedo poner en su web. El código que se ve es el que se ejecuta.",
+    "tabs": [
+      "Cómo llegar",
+      "Reservar",
+      "Sus colores"
+    ],
+    "hints": [
+      "Toque el mapa de Toulouse: el camino más corto se calcula por las calles reales.",
+      "Elija un día y una hora, como sus clientes.",
+      "Escriba el nombre de su negocio y elija un color."
+    ],
+    "see": "Ver el código",
+    "hide": "Ocultar el código",
+    "map": {
+      "shop": "Su negocio",
+      "walk": "a pie",
+      "from": "Punto de salida",
+      "move": "Mover el punto de salida",
+      "off": "No se pudo cargar el mapa."
+    },
+    "book": {
+      "title": "Pedir cita",
+      "day": "Día",
+      "hour": "Hora",
+      "done": "Reservado.",
+      "hint": "Demostración: no se envía nada."
+    },
+    "sign": {
+      "name": "Nombre de su negocio",
+      "ph": "Chez Marcel",
+      "menu": "Menú",
+      "line": "Abierto hoy hasta las 19 h",
+      "btn": "Encontrarnos",
+      "color": "Color",
+      "free": "Otro color",
+      "read": "El color del texto se adapta para que se lea bien. Contraste:"
+    }
+  },
   viewer: {
     close: "Cerrar",
     desk: "Ordenador",

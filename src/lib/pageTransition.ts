@@ -19,22 +19,30 @@ export function withPageTransition(update: () => void, after: () => void, from: 
   }
   current?.skipTransition();
   const back = rank(to) < rank(from);
+  const racine = document.documentElement;
+  const anims: Animation[] = [];
+  racine.classList.add("vt-page");
   const vt = doc.startViewTransition(run);
   current = vt;
   vt.ready
     .then(() => {
-      const root = document.documentElement;
-      const timing = { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" as const };
-      root.animate(
-        { clipPath: [back ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)", "inset(0)"], transform: [`translateX(${back ? -40 : 40}px)`, "none"] },
-        { ...timing, pseudoElement: "::view-transition-new(root)" }
+      const sens = back ? -1 : 1;
+      const doux = "cubic-bezier(0.22, 1, 0.36, 1)";
+      anims.push(
+        racine.animate({ opacity: [1, 0] }, { duration: 240, easing: "ease-out", fill: "both", pseudoElement: "::view-transition-old(root)" }),
+        racine.animate(
+          { opacity: [0, 1], transform: [`translateX(${sens * 28}px)`, "none"] },
+          { duration: 460, delay: 50, easing: doux, fill: "both", pseudoElement: "::view-transition-new(root)" }
+        )
       );
-      root.animate({ transform: ["none", `translateX(${back ? 40 : -40}px)`] }, { ...timing, pseudoElement: "::view-transition-old(root)" });
     })
     .catch(() => {});
   vt.finished
     .catch(() => {})
     .finally(() => {
-      if (current === vt) current = null;
+      anims.forEach((a) => a.cancel());
+      if (current !== vt) return;
+      current = null;
+      racine.classList.remove("vt-page");
     });
 }

@@ -50,6 +50,46 @@ const it: Dict = {
     themeLight: "Chiaro",
     themeDark: "Scuro",
   },
+  tryit: {
+    "title": "Provi, funziona.",
+    "lead": "Tre strumenti che posso mettere nel suo sito. Il codice mostrato è quello in funzione.",
+    "tabs": [
+      "Come arrivare",
+      "Prenotare",
+      "I suoi colori"
+    ],
+    "hints": [
+      "Tocchi la mappa di Tolosa: il percorso più breve si calcola sulle strade reali.",
+      "Scelga un giorno e un'ora, come i suoi clienti.",
+      "Scriva il nome della sua attività e scelga un colore."
+    ],
+    "see": "Vedi il codice",
+    "hide": "Nascondi il codice",
+    "map": {
+      "shop": "La sua attività",
+      "walk": "a piedi",
+      "from": "Punto di partenza",
+      "move": "Sposta il punto di partenza",
+      "off": "Impossibile caricare la mappa."
+    },
+    "book": {
+      "title": "Prenotare un appuntamento",
+      "day": "Giorno",
+      "hour": "Ora",
+      "done": "Prenotato.",
+      "hint": "Dimostrazione: non viene inviato nulla."
+    },
+    "sign": {
+      "name": "Nome della sua attività",
+      "ph": "Chez Marcel",
+      "menu": "Menu",
+      "line": "Aperto oggi fino alle 19",
+      "btn": "Dove siamo",
+      "color": "Colore",
+      "free": "Un altro colore",
+      "read": "Il colore del testo si adatta per restare leggibile. Contrasto:"
+    }
+  },
   viewer: {
     close: "Chiudi",
     desk: "Computer",

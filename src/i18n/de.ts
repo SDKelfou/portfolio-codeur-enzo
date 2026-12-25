@@ -50,6 +50,46 @@ const de: Dict = {
     themeLight: "Hell",
     themeDark: "Dunkel",
   },
+  tryit: {
+    "title": "Probieren Sie es aus.",
+    "lead": "Drei Werkzeuge für Ihre Website. Der gezeigte Code ist der, der hier läuft.",
+    "tabs": [
+      "Zu Ihnen finden",
+      "Reservieren",
+      "Ihre Farben"
+    ],
+    "hints": [
+      "Tippen Sie auf die Karte von Toulouse: Der kürzeste Weg wird über die echten Straßen berechnet.",
+      "Wählen Sie Tag und Uhrzeit, wie Ihre Kunden.",
+      "Geben Sie den Namen Ihres Betriebs ein und wählen Sie eine Farbe."
+    ],
+    "see": "Code ansehen",
+    "hide": "Code ausblenden",
+    "map": {
+      "shop": "Ihr Betrieb",
+      "walk": "zu Fuß",
+      "from": "Startpunkt",
+      "move": "Startpunkt verschieben",
+      "off": "Die Karte konnte nicht geladen werden."
+    },
+    "book": {
+      "title": "Termin buchen",
+      "day": "Tag",
+      "hour": "Uhrzeit",
+      "done": "Ist reserviert.",
+      "hint": "Demo: Es wird nichts gesendet."
+    },
+    "sign": {
+      "name": "Name Ihres Betriebs",
+      "ph": "Chez Marcel",
+      "menu": "Menü",
+      "line": "Heute bis 19 Uhr geöffnet",
+      "btn": "So finden Sie uns",
+      "color": "Farbe",
+      "free": "Andere Farbe",
+      "read": "Die Textfarbe passt sich an und bleibt lesbar. Kontrast:"
+    }
+  },
   viewer: {
     close: "Schließen",
     desk: "Computer",

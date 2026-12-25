@@ -48,6 +48,46 @@ const fr = {
     themeLight: "Clair",
     themeDark: "Sombre",
   },
+  tryit: {
+    "title": "Essayez, ça marche.",
+    "lead": "Trois outils que je peux mettre dans votre site. Le code affiché est celui qui tourne.",
+    "tabs": [
+      "Venir chez vous",
+      "Réserver",
+      "Vos couleurs"
+    ],
+    "hints": [
+      "Touchez la carte de Toulouse : le chemin le plus court se calcule dans les vraies rues.",
+      "Choisissez un jour et une heure, comme vos clients.",
+      "Écrivez le nom de votre commerce et choisissez une couleur."
+    ],
+    "see": "Voir le code",
+    "hide": "Cacher le code",
+    "map": {
+      "shop": "Votre commerce",
+      "walk": "à pied",
+      "from": "Point de départ",
+      "move": "Déplacer le point de départ",
+      "off": "La carte n'a pas pu se charger."
+    },
+    "book": {
+      "title": "Prendre rendez-vous",
+      "day": "Jour",
+      "hour": "Heure",
+      "done": "C'est réservé.",
+      "hint": "Démonstration : rien n'est envoyé."
+    },
+    "sign": {
+      "name": "Nom de votre commerce",
+      "ph": "Chez Marcel",
+      "menu": "Menu",
+      "line": "Ouvert aujourd'hui jusqu'à 19 h",
+      "btn": "Nous trouver",
+      "color": "Couleur",
+      "free": "Une autre couleur",
+      "read": "La couleur du texte s'adapte pour rester lisible. Contraste :"
+    }
+  },
   viewer: {
     close: "Fermer",
     desk: "Ordinateur",
