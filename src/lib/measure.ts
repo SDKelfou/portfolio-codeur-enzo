@@ -2,7 +2,7 @@
    Sur l'appareil, une seule chose : le jour de la dernière visite, sans numéro, effacé si l'accord est retiré.
    Toute nouvelle page est suivie d'office. Une section est suivie si elle a un id, un aria-labelledby ou un data-measure. */
 const PRIVATE = /^\/(gestion|suivi|fichiers|paiement|retractation)/;
-export const PARTS = "main section[id], main section[aria-labelledby], main [data-measure], main .bf-in[data-step]";
+export const PARTS = "main section[id], main section[aria-labelledby], main [data-measure], main .bf-in[data-step], footer[data-measure]";
 const IDLE = 60000;
 
 interface View {

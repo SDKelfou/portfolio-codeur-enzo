@@ -16,7 +16,7 @@ export default function Footer() {
   const showCta = !location.startsWith("/offres/") && !["/", "/configurateur", "/projets", "/tarifs", "/paiement", "/retractation", "/suivi"].includes(location);
 
   return (
-    <footer className="tone-inv sheet site-footer">
+    <footer className="tone-inv sheet site-footer" data-measure="pied">
       <div className="wrap">
         {showCta && (
           <div className="foot-cta">
