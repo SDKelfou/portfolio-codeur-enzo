@@ -5,6 +5,9 @@
   "outputDirectory": "dist",
   "installCommand": "npm install",
   "cleanUrls": true,
+  "regions": [
+    "cdg1"
+  ],
   "redirects": [
     {
       "source": "/methode",
