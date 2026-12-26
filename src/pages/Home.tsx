@@ -1,7 +1,7 @@
 import Layout from "../components/Layout";
 import Hero from "../components/Hero";
 import Work from "../components/Work";
-import Pricing from "../components/Pricing";
+import Steps from "../components/Steps";
 import Outro from "../components/Outro";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
@@ -13,7 +13,11 @@ export default function Home() {
     <Layout>
       <Hero />
       <Work />
-      <Pricing />
+      <section className="tone-base sec sec-first">
+        <div className="wrap">
+          <Steps />
+        </div>
+      </section>
       <Outro />
     </Layout>
   );

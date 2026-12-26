@@ -1,5 +1,5 @@
 import { Suspense, createElement, lazy, use, useEffect, useState } from "react";
-import { Route, Router, Switch, useLocation } from "wouter";
+import { Redirect, Route, Router, Switch, useLocation } from "wouter";
 import { ConsentProvider } from "./lib/consent";
 import { I18nProvider, langBase, splitPath } from "./i18n";
 import { usePageMeta } from "./lib/head";
@@ -50,7 +50,7 @@ function Routes() {
       <Route path="/suivi">{() => <Page k="track" />}</Route>
       <Route path="/retractation">{() => <Page k="withdraw" />}</Route>
       <Route path="/gestion" component={Private} />
-      <Route path="/contact">{() => <Page k="contact" />}</Route>
+      <Route path="/contact">{() => <Redirect to="/configurateur" replace />}</Route>
       <Route path="/configurateur">{() => <Page k="brief" />}</Route>
       <Route path="/fichiers">{() => <Page k="files" />}</Route>
       <Route path="/mentions-legales">{() => <Page k="legal" page="notice" />}</Route>

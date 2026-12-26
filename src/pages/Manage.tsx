@@ -727,13 +727,6 @@ export default function Manage() {
         {tab === 3 && (
           <>
             <Block title="Mon site">
-              <button type="button" role="switch" aria-checked={!data.site.hold} className="pn-switch" disabled={busy} onClick={() => act({ do: "site", hold: !data.site.hold })}>
-                <span>
-                  Commandes en ligne
-                  <small>{data.site.hold ? "Suspendues. Les devis déjà envoyés restent payables." : s.pay || demo ? "Ouvertes : un client peut commander tout seul." : "Elles s'ouvriront dès que le paiement sera branché."}</small>
-                </span>
-                <i aria-hidden="true" />
-              </button>
               <form
                 key={data.site.away ?? "la"}
                 className="pay-fields pay-fields-one man-form"

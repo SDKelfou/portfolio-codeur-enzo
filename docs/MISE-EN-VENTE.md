@@ -53,7 +53,7 @@ Si les aperçus sont protégés par une connexion Vercel, créer un secret dans 
 | `4000 0025 0000 3155` | La banque demande une confirmation, puis payé |
 | `4000 0000 0000 0002` | Refusé, rien n'est marqué payé |
 
-1. Payer une formule, puis essayer de la payer une deuxième fois : le site doit dire « déjà payé ».
+1. Créer un devis dans la gestion, le payer, puis essayer de le payer une deuxième fois : le site doit dire « déjà payé ».
 2. Créer un devis dans `/gestion`, ouvrir son lien, le payer.
 3. Payer puis fermer la page avant le retour : la commande doit quand même passer à « Payée ».
 4. Rembourser depuis Stripe : la commande passe à « Remboursée ».

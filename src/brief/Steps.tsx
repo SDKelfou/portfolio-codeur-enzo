@@ -21,7 +21,7 @@ export interface Shelf {
   drop: (key: string) => void;
   lost: number;
 }
-type Props = StepProps & { shelf: Shelf; pre: boolean; say: (s: string) => void };
+type Props = StepProps & { shelf: Shelf; pre: boolean; quick: boolean; say: (s: string) => void };
 
 const len = { sectorText: 120, goalText: 400, audienceText: 300, name: 80, styleText: 600 };
 
@@ -64,7 +64,7 @@ function Site(p: Props) {
               </b>
               <small>{(w.d.site as Record<string, string>)[s]}</small>
             </button>
-            {s === "app" ? (
+            {p.quick ? null : s === "app" ? (
               <a className="gal-try" href={bySlug([demo])[0].href} target="_blank" rel="noopener">
                 {w.ui.tryIt}
               </a>
@@ -92,7 +92,7 @@ function Site(p: Props) {
 }
 
 /* Tout raconter librement : à la fin du parcours, ou à tout moment avec « Écrire ». */
-export const Story = ({ a, w, set, sheet }: { a: Answers; w: Props["w"]; set: Props["set"]; sheet?: boolean }) => {
+export const Story = ({ a, w, set, sheet, quick }: { a: Answers; w: Props["w"]; set: Props["set"]; sheet?: boolean; quick?: boolean }) => {
   const area = useRef<HTMLTextAreaElement>(null);
   const story = str(a, "story");
   /* pendant la dictée, les derniers mots restent visibles */
@@ -119,7 +119,7 @@ export const Story = ({ a, w, set, sheet }: { a: Answers; w: Props["w"]; set: Pr
       {mic}
       {box}
       <ul className="bf-cues">
-        {w.cues.map((x) => (
+        {w.cues.slice(0, quick ? 3 : undefined).map((x) => (
           <li key={x}>{x}</li>
         ))}
       </ul>
@@ -179,24 +179,27 @@ const styleOf = (w: Props["w"], id: string) => {
   return { text, marks: marks.split("|") };
 };
 
+const FIRST = ["moderne", "naturel", "premium", "colore", "minimaliste", "cartoon"];
 function Styles(p: Props) {
   const { a, w, toggle } = p;
   const [cat, setCat] = useState("all");
   const [zoom, setZoom] = useState<string | null>(null);
   const mine = picked(a, "styles");
-  const seen = idsOf("styles").filter((s) => cat === "all" || CATS[cat].includes(s));
+  /* six styles très différents d'abord ; les autres d'un geste */
+  const [all, setAll] = useState(!p.quick || mine.some((s) => !FIRST.includes(s)));
+  const seen = all ? idsOf("styles").filter((s) => cat === "all" || CATS[cat].includes(s)) : FIRST;
   const go = (d: number) => setZoom((z) => (z ? seen[(seen.indexOf(z) + d + seen.length) % seen.length] : z));
   const swipe = useSwipe(go);
   const more = picked(a, "styleMore");
   return (
     <>
-      <div className="sort bf-sort" role="group" aria-label={w.f.styles}>
+      {all && <div className="sort bf-sort" role="group" aria-label={w.f.styles}>
         {Object.entries(w.cats).map(([k, x]) => (
           <button key={k} type="button" aria-pressed={cat === k} onClick={() => setCat(k)}>
             {x}
           </button>
         ))}
-      </div>
+      </div>}
       <ul className="gal gal-styles" key={cat}>
         {seen.map((s, i) => {
           const on = mine.includes(s);
@@ -221,7 +224,14 @@ function Styles(p: Props) {
           );
         })}
       </ul>
-      <Chips {...p} k="styleMore" />
+      {all ? (
+        <Chips {...p} k="styleMore" />
+      ) : (
+        <button type="button" className="btn btn-line gal-all" onClick={() => setAll(true)}>
+          <Plus size={18} aria-hidden="true" />
+          {w.ui.styles}
+        </button>
+      )}
       {(more.includes("mix") || more.includes("other")) && <Field {...p} k="styleText" long open maxLength={len.styleText} />}
       {zoom && (
         <Over
@@ -488,7 +498,7 @@ function Features(p: Props) {
         })}
       </ul>
       {!all && (
-        <button type="button" className="btn btn-line" onClick={() => setAll(true)}>
+        <button type="button" className="btn btn-line gal-all" onClick={() => setAll(true)}>
           {w.ui.more}
         </button>
       )}
@@ -789,5 +799,5 @@ function Contact({ a, w, set, bad }: Props & { bad?: { name: boolean; contact: b
 }
 
 export const SCREENS: Record<string, (p: Props & { bad?: { name: boolean; contact: boolean } }) => React.ReactNode> = {
-  sector: Sector, site: Site, story: (p) => <Story a={p.a} w={p.w} set={p.set} />, goal: Goal, audience: Audience, styles: Styles, render: Render, space: Space, effects: Effects, palette: Palettes, font: Fonts, pages: Pages, features: Features, shop: Shop, booking: Booking, works: Works, members: Members, editing: Editing, langs: Langs, content: Content, refs: Refs, media: Files, legal: Legal, budget: Budget, contact: Contact,
+  sector: Sector, site: Site, story: (p) => <Story a={p.a} w={p.w} set={p.set} quick={p.quick} />, goal: Goal, audience: Audience, styles: Styles, render: Render, space: Space, effects: Effects, palette: Palettes, font: Fonts, pages: Pages, features: Features, shop: Shop, booking: Booking, works: Works, members: Members, editing: Editing, langs: Langs, content: Content, refs: Refs, media: Files, legal: Legal, budget: Budget, contact: Contact,
 };

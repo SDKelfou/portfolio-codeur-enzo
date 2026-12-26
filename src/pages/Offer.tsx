@@ -10,8 +10,7 @@ import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { OFFERS, START, offerPath, price } from "../lib/offers";
 import { bySlug } from "../lib/projects";
-import { DEPOSITS, fill } from "../lib/pay";
-import { presetQuote } from "../lib/quoteEvents";
+import { fill } from "../lib/pay";
 
 function Sheet({ i }: { i: number }) {
   const { t, lang } = useI18n();
@@ -21,8 +20,8 @@ function Sheet({ i }: { i: number }) {
   const [first, ...like] = bySlug([...OFFERS[i].like]);
   usePageMeta(it.title, it.desc);
   const ask = (
-    <TLink href="/contact#contact" className="btn btn-acid" onClick={() => presetQuote({ offer: i })}>
-      {t.hero.cta}
+    <TLink href="/configurateur" className="btn btn-acid">
+      {t.nav.cta}
       <ArrowRight size={18} aria-hidden="true" />
     </TLink>
   );
@@ -43,11 +42,6 @@ function Sheet({ i }: { i: number }) {
             {i === 2 && <p className="plan-start tnum">{fill(t.offers.more, price(START[2], lang), price(START[3], lang))}</p>}
             <div className="offer-go">
               {ask}
-              {plan.price ? (
-                <TLink href={`/paiement?formule=${i}`} className="plan-pay">
-                  {fill(t.pay.book, `${DEPOSITS[i]}\u00a0€`)}
-                </TLink>
-              ) : null}
             </div>
           </div>
           <ul>

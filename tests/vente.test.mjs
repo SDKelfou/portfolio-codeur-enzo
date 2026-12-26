@@ -28,6 +28,8 @@ const newQuote = (x = {}) => manage({ do: "quote", title: "Site du restaurant", 
 before(async () => {
   assert.match(process.env.DATABASE_URL || "", /essai|test/, "base d'essai obligatoire");
   delete process.env.VERCEL_ENV;
+  /* la vente sans devis est fermée sur le site ; ces essais s'en servent comme raccourci vers une commande payée */
+  process.env.VENTE_DIRECTE = "oui";
   faux = await start();
   db = await import("../server/db.js");
   await db.sql("drop table if exists steps, step_files, step_parts, client_sessions, clients, journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
@@ -40,6 +42,12 @@ before(async () => {
 after(async () => {
   await db.close();
   await faux.stop();
+});
+
+test("sans devis accepté, rien à payer", async () => {
+  delete process.env.VENTE_DIRECTE;
+  assert.equal((await buy()).code, 503);
+  process.env.VENTE_DIRECTE = "oui";
 });
 
 test("commande complète : session, paiement, confirmation, e-mails", async () => {

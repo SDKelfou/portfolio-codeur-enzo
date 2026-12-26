@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Card, Grid, Home, Mail, User } from "@getpapillon/papicons";
+import { Card, Grid, Home, Pen, User } from "@getpapillon/papicons";
 import { useLocation } from "wouter";
 import { useI18n } from "../i18n";
 import TLink from "./TLink";
@@ -66,13 +66,13 @@ export default function Nav() {
             <LangSwitcher />
             <ThemeSwitch />
           </div>
-          <TLink href="/contact" className="nav-cta" aria-current={here("/contact")}>
+          <TLink href="/configurateur" className="nav-cta" aria-current={here("/configurateur")}>
             {t.nav.cta}
           </TLink>
         </div>
       </header>
       <nav className="tabbar" aria-label={t.nav.menu}>
-        {[{ href: "/", label: t.nav.home, Icon: Home }, ...links, { href: "/contact", label: t.nav.contact, Icon: Mail }].map(({ href, label, Icon }) => (
+        {[{ href: "/", label: t.nav.home, Icon: Home }, ...links, { href: "/configurateur", label: t.nav.cta, Icon: Pen }].map(({ href, label, Icon }) => (
           <TLink key={href} href={href} aria-current={here(href)}>
             <Icon size={22} aria-hidden="true" />
             {label}

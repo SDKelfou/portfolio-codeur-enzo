@@ -1,6 +1,3 @@
-export const DEPOSITS = [240, 300] as const;
-export const TOTALS = [799, 990] as const;
-
 export interface SiteState {
   ready: boolean;
   test: boolean;

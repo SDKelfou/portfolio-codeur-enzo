@@ -78,7 +78,7 @@ test("formule, alertes et questions ouvertes", () => {
 test("parcours court et dossier partagé", () => {
   const ids = STEPS.map((s) => s.id);
   assert.ok(QUICK.every((x) => ids.includes(x)));
-  assert.equal(QUICK.length, 9);
+  assert.equal(QUICK.length, 6);
   const a = clean({ sector: "shop", site: "shop", goal: "sell", story: "Un étal.", contactName: "Lou Martin", contact: "lou@example.com", assets: ["logo", "x"], drive: "drive.google.com/drive/folders/1a_B" });
   assert.equal(a.drive, "https://drive.google.com/drive/folders/1a_B");
   assert.deepEqual(a.assets, ["logo"]);

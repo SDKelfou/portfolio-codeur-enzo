@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 
 const SITE = "https://portfolio-codeur-enzo.vercel.app";
 const DIST = path.resolve("dist");
-const ROUTES = ["/", "/projets", "/tarifs", "/offres/essentiel", "/offres/direction-artistique", "/offres/creation-totale", "/paiement", "/retractation", "/gestion", "/contact", "/configurateur", "/fichiers", "/suivi", "/mentions-legales", "/confidentialite", "/cgv"];
+const ROUTES = ["/", "/projets", "/tarifs", "/offres/essentiel", "/offres/direction-artistique", "/offres/creation-totale", "/paiement", "/retractation", "/gestion", "/configurateur", "/fichiers", "/suivi", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
 const fontFile = fs.readdirSync(path.join(DIST, "assets")).find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
@@ -83,7 +83,7 @@ function jsonLd(lang, route, t) {
       ...(o.price ? { offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: o.price.replace(/[^\d]/g, ""), priceCurrency: "EUR" } } } : {}),
     });
   }
-  const crumb = n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/contact": t.nav.contact, "/configurateur": WORDS[lang].intro.h1.replace(/\.$/, "") }[route];
+  const crumb = n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/configurateur": WORDS[lang].intro.h1.replace(/\.$/, "") }[route];
   if (crumb) {
     blocks.push({
       "@context": "https://schema.org",
@@ -109,7 +109,7 @@ function jsonLd(lang, route, t) {
 /* Les morceaux dont la page a besoin partent en même temps que le script principal. */
 const assets = fs.readdirSync(path.join(DIST, "assets"));
 const chunk = (name, ext) => assets.find((f) => f.startsWith(`${name}-`) && f.endsWith(ext) && f.length === name.length + 9 + ext.length);
-const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/contact": "Contact", "/configurateur": "Brief", "/fichiers": "Files", "/suivi": "Track", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
+const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/configurateur": "Brief", "/fichiers": "Files", "/suivi": "Track", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
 /* une feuille se reconnaît à une règle qu'elle est seule à définir : son nom change avec le découpage */
 const sheet = (rule) => assets.find((f) => f.endsWith(".css") && !f.startsWith("index-") && fs.readFileSync(path.join(DIST, "assets", f), "utf8").includes(`${rule}{`));
 const SHEETS = { Brief: [".bf-field"], Files: [".bf-field"], Track: [".bf-field", ".tk-line"], Pay: [".tk-line"] };
@@ -265,7 +265,7 @@ ${fr.offers.note}
 ## Contact
 - E-mail: ${EMAIL}
 - ${fr.hero.reply}. ${fr.hero.based}.
-- Devis / quote: ${SITE}/contact
+- Devis / quote: ${SITE}/configurateur
 
 ## Pages
 ${ROUTES.filter((r) => !HIDDEN.includes(r)).map((r) => `- ${SITE}${r === "/" ? "" : r}`).join("\n")}

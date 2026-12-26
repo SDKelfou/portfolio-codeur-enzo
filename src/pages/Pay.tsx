@@ -5,7 +5,7 @@ import Layout from "../components/Layout";
 import TLink from "../components/TLink";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
-import { DEPOSITS, TOTALS, attemptKey, euro, fill, post, siteState } from "../lib/pay";
+import { attemptKey, euro, fill, post, siteState } from "../lib/pay";
 import type { SiteState } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
 import Hello from "../track/Hello";
@@ -43,9 +43,7 @@ async function follow(id: string): Promise<Done> {
 export default function Pay() {
   const { t, lang } = useI18n();
   const p = t.pay;
-  usePageMeta(`${p.meta} | enzo.dev`, p.sub);
-  const [pick, setPick] = useState(0);
-  const [care, setCare] = useState(false);
+  usePageMeta(`${p.meta} | enzo.dev`, p.quoteNo);
   const [ref, setRef] = useState("");
   const [found, setFound] = useState<Quote | null>(null);
   const [terms, setTerms] = useState(false);
@@ -74,13 +72,8 @@ export default function Pay() {
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get("formule") === "1") setPick(1);
-    if (q.get("option") === "1") setCare(true);
     const code = q.get("devis");
-    if (code) {
-      setPick(2);
-      setRef(code);
-    }
+    if (code) setRef(code);
     const order = q.get("commande");
     if (order) {
       setDone("checking");
@@ -100,12 +93,11 @@ export default function Pay() {
     return () => window.removeEventListener("pageshow", back);
   }, []);
 
-  const quote = pick === 2;
-  const ready = site && (quote ? (site.quotes ?? site.ready) : site.ready);
-  const value = quote ? (found?.amount ?? 0) : DEPOSITS[pick];
-  const label = quote ? `${p.ref} ${ref.trim()}` : t.offers.items[pick].name;
+  const ready = site && (site.quotes ?? site.ready);
+  const value = found?.amount ?? 0;
+  const label = `${p.ref} ${ref.trim()}`;
   const shown = value > 0 ? euro(value) : "";
-  const look = quote && ready && !found;
+  const look = ready && !found;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -121,7 +113,7 @@ export default function Pay() {
     try {
       const s = await post<{ url?: string; paid?: boolean; order?: string }>(
         "/api/checkout",
-        quote ? { kind: "quote", code: found?.code, key: attemptKey(found?.code ?? ""), terms, lang } : { kind: "offer", offer: pick, care, key: attemptKey("formule"), terms, lang }
+        { kind: "quote", code: found?.code, key: attemptKey(found?.code ?? ""), terms, lang }
       );
       if (s.paid && s.order) {
         setDone("checking");
@@ -161,9 +153,15 @@ export default function Pay() {
               </a>
             ) : (
               done !== "checking" && (
-                <TLink href={paid ? "/suivi" : "/contact"} className="btn btn-acid">
-                  {paid ? p.track : t.nav.contact}
-                </TLink>
+                paid ? (
+                  <TLink href="/suivi" className="btn btn-acid">
+                    {p.track}
+                  </TLink>
+                ) : (
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="btn btn-acid">
+                    {CONTACT_EMAIL}
+                  </a>
+                )
               )
             )}
             {o && <p className="pay-ref tnum">{fill(p.order, o.ref)}</p>}
@@ -181,25 +179,6 @@ export default function Pay() {
         <form className="wrap pay-grid" onSubmit={submit}>
           <div>
             <h1 className="display sec-title">{p.title}</h1>
-            <p className="sub-lead">{p.sub}</p>
-            <div className="pay-picks" role="radiogroup" aria-label={p.title}>
-              {[t.offers.items[0], t.offers.items[1]].map((o, i) => (
-                <label key={o.name} className="pay-pick">
-                  <input type="radio" name="commande" checked={pick === i} onChange={() => setPick(i)} />
-                  <i aria-hidden="true" />
-                  <b>{o.name}</b>
-                  <span>
-                    {t.offers.from} {o.price}
-                  </span>
-                </label>
-              ))}
-              <label className="pay-pick">
-                <input type="radio" name="commande" checked={quote} onChange={() => setPick(2)} />
-                <i aria-hidden="true" />
-                <b>{p.quote}</b>
-              </label>
-            </div>
-            {quote && (
               <div className="pay-fields pay-fields-one">
                 <label>
                   {p.ref}
@@ -228,23 +207,12 @@ export default function Pay() {
                   <p className="pay-small">{p.quoteNo}</p>
                 )}
               </div>
-            )}
           </div>
           <div className="pay-sum">
-            <p className="pay-line pay-now">
-              <span>{quote ? p.amount : p.today}</span>
-              <b className="display tnum">{shown || "–"}</b>
+            <p className="pay-line pay-now" hidden={!shown}>
+              <span>{p.amount}</span>
+              <b className="display tnum">{shown}</b>
             </p>
-            {!quote && (
-              <p className="pay-line">
-                <span>
-                  {p.later}
-                  <small>{p.rest}</small>
-                </span>
-                <b className="tnum">{euro(TOTALS[pick] - DEPOSITS[pick])}</b>
-              </p>
-            )}
-            {care && !quote && <p className="pay-small">{p.care}</p>}
             {test && <p className="pay-test">{p.test}</p>}
             <label className="pay-terms" hidden={Boolean(look)}>
               <input type="checkbox" required={!look} checked={terms} onChange={(e) => setTerms(e.target.checked)} />
@@ -270,10 +238,6 @@ export default function Pay() {
               {p.collected} {p.withdraw}
             </p>
           </div>
-          <TLink href="/contact" className="pay-free">
-            {p.first}
-            <ArrowRight size={18} aria-hidden="true" />
-          </TLink>
         </form>
       </section>
     </Layout>

@@ -10,6 +10,16 @@
   ],
   "redirects": [
     {
+      "source": "/contact",
+      "destination": "/configurateur",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|es|de|it|pt|nl)/contact",
+      "destination": "/:lang/configurateur",
+      "permanent": false
+    },
+    {
       "source": "/methode",
       "destination": "/#methode",
       "permanent": false

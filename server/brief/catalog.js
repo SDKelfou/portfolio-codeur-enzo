@@ -97,8 +97,8 @@ export const STEPS = [
   { id: "contact", chapter: 4, keys: ["contactName", "contact", "message"] },
 ];
 export const stepsFor = (a) => STEPS.filter((s) => !s.when || s.when(a));
-/* Parcours court : de quoi préparer un devis. Tout le reste se précise depuis la relecture. */
-export const QUICK = ["sector", "site", "goal", "styles", "palette", "story", "media", "legal", "contact"];
+/* Le parcours : six questions, de quoi donner un prix. Tout le reste est facultatif, depuis la relecture. */
+export const QUICK = ["sector", "site", "styles", "palette", "story", "contact"];
 
 /* Une question précise à l'intérieur d'un écran peut dépendre d'une réponse. */
 export const asks = (a, key) => {

@@ -13,8 +13,6 @@
 .bf-home-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.75rem; }
 .bf-home-go .btn { min-height: 3.6rem; padding-inline: 1.8rem; font-size: 1.1rem; }
 .bf-home-go p { flex-basis: 100%; color: var(--ink-2); }
-.bf-points { display: grid; gap: 0.5rem; margin-top: 1.75rem; }
-.bf-points li { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
 .bf-fan { display: flex; justify-content: center; padding-block: 1.5rem 2.5rem; overflow: clip; overflow-clip-margin: 2rem; }
 .bf-fan img { width: 38%; max-width: 15rem; height: auto; border-radius: 14px; box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.4); }
 .bf-fan img:first-child { margin-right: -9%; transform: rotate(-7deg) translateY(8%); }
@@ -472,7 +470,11 @@
 .rc-pics img, .rc-pics .refs-pdf { width: 100%; height: auto; aspect-ratio: 8 / 5; margin-bottom: 0.35rem; border-radius: 9px; object-fit: cover; object-position: top; }
 .rc-links { overflow-wrap: anywhere; }
 .rc-more { max-width: 52rem; margin-top: 1.75rem; }
-.rc-more h2 { font-size: 1.3rem; font-weight: 780; letter-spacing: -0.02em; }
+.rc-more { border-top: 1px solid var(--line-strong); }
+.rc-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 3.5rem; font-weight: 700; cursor: pointer; list-style: none; }
+.rc-more summary::-webkit-details-marker { display: none; }
+.rc-more summary svg { transition: transform 160ms var(--ease-out); }
+.rc-more[open] summary svg { transform: rotate(45deg); }
 .rc-more > p { margin-top: 0.3rem; line-height: 1.45; color: var(--ink-2); }
 .rc-more ul { display: grid; gap: 0 1.5rem; margin-top: 0.5rem; }
 .rc-more button { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.9rem; font-weight: 650; line-height: 1.2; text-align: left; cursor: pointer; }
@@ -606,3 +608,5 @@ html:has(.bf) { --tab-h: 0px; }
   .bf-bar span:not([data-on]) { flex: 1 1 0; min-width: 0; font-size: 0; }
   .bf-bar span[data-on] { flex: 0 0 auto; }
 }
+
+.gal-all { margin-top: 1.5rem; }

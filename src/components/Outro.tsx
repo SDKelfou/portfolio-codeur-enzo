@@ -14,18 +14,14 @@ export default function Outro() {
         <div className="outro-grid">
           <p className="outro-text">{t.about.text}</p>
           <div className="outro-go">
-            <TLink href="/contact#contact" className="btn btn-ink">
-              {t.hero.cta}
+            <TLink href="/configurateur" className="btn btn-ink">
+              {t.nav.cta}
               <ArrowRight size={18} aria-hidden="true" />
             </TLink>
             <a href={`mailto:${CONTACT_EMAIL}`} className="outro-mail">
               {CONTACT_EMAIL}
             </a>
             <p>{t.hero.reply}</p>
-            <TLink href="/configurateur" className="outro-draw">
-              {t.brief.go}
-              <ArrowRight size={18} aria-hidden="true" />
-            </TLink>
           </div>
         </div>
       </div>

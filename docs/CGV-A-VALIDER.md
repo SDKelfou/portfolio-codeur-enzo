@@ -22,7 +22,7 @@
 ## Questions pour le professionnel du droit
 
 1. Qui est le vendeur : Enzo ou Impérial Boutique ? Qui rembourse, qui facture, qui répond en cas de litige ?
-2. La réservation avec acompte avant le devis final est-elle valable, alors que le prix définitif n'est pas encore connu ?
+2. La réservation avec acompte avant le devis final est-elle valable, alors que le prix définitif n'est pas encore connu ? (Le site ne propose plus cette réservation : on ne paie qu'un devis accepté. Les passages des CGV qui en parlent peuvent être retirés à la validation.)
 3. Droit de rétractation des petites entreprises : la condition « hors établissement » suffit-elle, ou faut-il l'accorder aussi à distance ?
 4. L'exception pour les biens personnalisés s'applique-t-elle à un site sur mesure ? Le brouillon ne s'en sert pas.
 5. Faut-il ajouter les garanties légales (contenus et services numériques) et leur encadré obligatoire ?

@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import TLink from "../components/TLink";
-import { presetQuote } from "../lib/quoteEvents";
+import { makeWish } from "../lib/wish";
 import { enseigne } from "./enseigne";
 import type { Enseigne } from "./enseigne";
 import { METIERS } from "./metiers";
@@ -19,7 +19,7 @@ const CODES = [
   ["creneaux.ts", codeCreneaux],
   ["chemin.ts", codeChemin],
 ];
-const TRADE = [0, 1, 2, 2];
+const TRADE = ["food", "beauty", "shop", "shop"];
 const MOTS = /("[^"]*"|`[^`]*`)|\b(export|function|const|let|for|of|if|else|while|return|continue|break|type|new|number|string|boolean)\b|\b(\d[\d.]*)\b|([A-Za-zÀ-ÿ]+)(?=\()/g;
 
 function Code({ texte }: { texte: string }) {
@@ -172,8 +172,8 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
       </div>
 
       <div className="v-fin">
-        <TLink href="/contact#contact" className="btn btn-acid" onClick={() => presetQuote({ trade: TRADE[metier], ...(saisi.trim() ? { shop: nom } : {}) })}>
-          {x.cta}
+        <TLink href="/configurateur" className="btn btn-acid" onClick={() => makeWish({ sector: TRADE[metier], ...(saisi.trim() ? { name: nom } : {}) })}>
+          {t.nav.cta}
           <ArrowRight size={18} aria-hidden="true" />
         </TLink>
         {prix}

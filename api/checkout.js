@@ -19,8 +19,8 @@ export const POST = route("commande", async (request) => {
   if (!isKey(input.key)) throw new Refus(400, "invalid");
   await limit(ip(request), "commande", 20, 10);
   const lang = LANGS.includes(input.lang) ? input.lang : "fr";
-  /* un devis déjà envoyé reste payable : seules les nouvelles commandes sont suspendues */
-  if (input.kind === "offer" && (await siteSet()).hold) throw new Refus(503, "not_ready");
+  /* On ne paie qu'un devis accepté. La vente directe reste fermée, sauf pour les essais. */
+  if (input.kind === "offer" && (process.env.VENTE_DIRECTE !== "oui" || (await siteSet()).hold)) throw new Refus(503, "not_ready");
   const { who, headers } = await welcome(request);
   return json(await checkout(input, { key: input.key, lang, origin: siteHost(request), who }), 200, headers);
 });

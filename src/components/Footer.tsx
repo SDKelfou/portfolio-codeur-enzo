@@ -11,7 +11,7 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = !location.startsWith("/offres/") && !["/", "/contact", "/configurateur", "/projets", "/tarifs", "/paiement", "/retractation", "/suivi"].includes(location);
+  const showCta = !location.startsWith("/offres/") && !["/", "/configurateur", "/projets", "/tarifs", "/paiement", "/retractation", "/suivi"].includes(location);
 
   return (
     <footer className="tone-inv sheet site-footer">
@@ -20,8 +20,8 @@ export default function Footer() {
           <div className="foot-cta">
             <p className="display foot-cta-title">{t.endCta.text}</p>
             <div className="foot-cta-row">
-              <TLink href="/contact#contact" className="btn btn-acid">
-                {t.endCta.button}
+              <TLink href="/configurateur" className="btn btn-acid">
+                {t.nav.cta}
               </TLink>
               <a href={`mailto:${CONTACT_EMAIL}`} className="link break-all font-bold">
                 {CONTACT_EMAIL}

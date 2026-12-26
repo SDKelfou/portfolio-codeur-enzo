@@ -85,7 +85,19 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: 
     const blobs = await readFiles(files.map((f) => f.key));
     saveAs(await makeDocument(clean(a), w, lang, blobs), "mon-projet-de-site.html", "text/html");
   };
-  const mail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${r.docT}${str(a, "name") ? ` : ${str(a, "name")}` : ""}`)}&body=${encodeURIComponent(fill(r.mailBody, shortBrief(a).slice(0, 1500)))}`;
+  /* sans envoi direct, l'e-mail doit tout dire : qui, quoi, et le texte du client en entier autant que possible */
+  const summary = [
+    [str(a, "contactName").trim(), str(a, "contact").trim()].filter(Boolean).join(", "),
+    str(a, "story").trim().slice(0, 1200),
+    shortBrief(a)
+      .split("\n")
+      .filter((x) => x.startsWith("- ") && !x.startsWith("- Description libre"))
+      .join("\n")
+      .slice(0, 1200),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  const mail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${r.docT}${str(a, "name") ? ` : ${str(a, "name")}` : ""}`)}&body=${encodeURIComponent(fill(r.mailBody, summary))}`;
 
   return (
     <>
@@ -160,22 +172,6 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: 
           </section>
         );
       })}
-      {empty.length > 0 && (
-        <section className="rc-more">
-          <h2>{r.more}</h2>
-          <p>{r.moreS}</p>
-          <ul>
-            {empty.map((s) => (
-              <li key={s.id}>
-                <button type="button" onClick={() => edit(s.id)}>
-                  <Plus size={18} aria-hidden="true" />
-                  {(w.steps as Record<string, string[]>)[s.id][0]}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       <section className="rc-plan">
         <p>{r.plan}</p>
         <p className="display">
@@ -199,29 +195,22 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: 
             {error}
           </p>
         )}
-        {open !== false ? (
+        {open !== false && (
           <button type="button" className="btn btn-acid" onClick={send} disabled={Boolean(busy) || open === null} aria-busy={Boolean(busy)}>
             <span role="status">{busy || r.send}</span>
             {!busy && <ArrowRight size={18} aria-hidden="true" />}
           </button>
-        ) : (
-          <button type="button" className="btn btn-acid" onClick={save}>
-            <Paper size={18} aria-hidden="true" />
-            {r.save}
-          </button>
         )}
-        {open === false || error ? (
-          <a className="btn btn-line" href={mail}>
+        {(open === false || error) && (
+          <a className={open === false ? "btn btn-acid" : "btn btn-line"} href={mail}>
             <Mail size={18} aria-hidden="true" />
             {r.mail}
           </a>
-        ) : null}
-        {open !== false && (
-          <button type="button" className="ask-back" onClick={save}>
-            <Paper size={18} aria-hidden="true" />
-            {r.save}
-          </button>
         )}
+        <button type="button" className="ask-back" onClick={save}>
+          <Paper size={18} aria-hidden="true" />
+          {r.save}
+        </button>
         <p className="bf-hint">
           {r.rgpd}{" "}
           <TLink href="/confidentialite" className="link">
@@ -229,6 +218,25 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: 
           </TLink>
         </p>
       </div>
+      {empty.length > 0 && (
+        <details className="rc-more">
+          <summary>
+            {r.more} ({w.ui.optional})
+            <Plus size={20} aria-hidden="true" />
+          </summary>
+          <p>{r.moreS}</p>
+          <ul>
+            {empty.map((s) => (
+              <li key={s.id}>
+                <button type="button" onClick={() => edit(s.id)}>
+                  <Plus size={18} aria-hidden="true" />
+                  {(w.steps as Record<string, string[]>)[s.id][0]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </>
   );
 }

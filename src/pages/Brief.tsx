@@ -2,6 +2,8 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, Check, Cross, List, Pen } from "@getpapillon/papicons";
 import { QUICK, filled, stepsFor, suggestFeatures, suggestPages } from "../../server/brief/catalog.js";
 import Layout from "../components/Layout";
+import StepList from "../components/Steps";
+import { takeWish } from "../lib/wish";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { fill, reachable } from "../lib/pay";
@@ -232,11 +234,12 @@ export default function Brief() {
     if (step === "recap" || !step) fromRecap.current = null;
   }, [step]);
 
-  const begin = (fresh: boolean, short = false) => {
+  const begin = (fresh: boolean) => {
     if (fresh) {
       dropAll();
       writeDraft(null);
-      setDraft(freshDraft(short));
+      const { like, ...seen } = takeWish();
+      setDraft({ ...freshDraft(true), answers: { ...seen, ...(like ? { story: like } : {}) } });
       setPre({});
     }
     go(fresh ? "sector" : draft!.step || "sector");
@@ -274,32 +277,21 @@ export default function Brief() {
                       {w.intro.resume}
                       <ArrowRight size={18} aria-hidden="true" />
                     </button>
-                    <button type="button" className="ask-back" onClick={() => begin(true, true)}>
+                    <button type="button" className="ask-back" onClick={() => begin(true)}>
                       {w.intro.restart}
                     </button>
                     <p>{w.intro.kept}</p>
                   </>
                 ) : (
                   <>
-                    <button type="button" className="btn btn-acid" onClick={() => begin(true, true)}>
+                    <button type="button" className="btn btn-acid" onClick={() => begin(true)}>
                       {w.intro.start}
                       <ArrowRight size={18} aria-hidden="true" />
                     </button>
-                    <button type="button" className="ask-back" onClick={() => begin(true)}>
-                      {w.intro.detail}
-                    </button>
-                    <p>{w.intro.quick}</p>
                   </>
                 )}
               </div>
-              <ul className="bf-points">
-                {w.intro.points.map((x) => (
-                  <li key={x}>
-                    <Check size={18} aria-hidden="true" />
-                    {x}
-                  </li>
-                ))}
-              </ul>
+              <StepList />
             </div>
             <div className="bf-fan" role="img" aria-label={w.intro.alt}>
               {["naturel", "premium", "colore"].map((s) => (
@@ -354,7 +346,7 @@ export default function Brief() {
             <Site a={a} w={w} />
             <See w={w} open={() => setBig(true)} />
           </div>
-          {!isRecap && at > 3 && (
+          {!isRecap && !quick && at > 3 && (
             <button type="button" className="bf-sum" onClick={() => go("recap")}>
               <List size={22} aria-hidden="true" />
               <span>{w.ui.sum}</span>
@@ -379,7 +371,7 @@ export default function Brief() {
             <Hide w={w} onHide={() => look(true)} />
           </div>
         )}
-        {Screen ? <Screen a={a} w={w} set={set} toggle={toggle} next={soon} shelf={shelf} pre={Boolean(pre[current.id])} say={setNote} bad={bad} /> : <Recap a={a} w={w} draft={draft} shelf={shelf} edit={edit} onSent={onSent} see={() => setBig(true)} />}
+        {Screen ? <Screen a={a} w={w} set={set} toggle={toggle} next={soon} shelf={shelf} quick={quick} pre={Boolean(pre[current.id])} say={setNote} bad={bad} /> : <Recap a={a} w={w} draft={draft} shelf={shelf} edit={edit} onSent={onSent} see={() => setBig(true)} />}
       </div>
         {!isRecap && !draft.hide && (
           <aside className="bf-side">
@@ -405,7 +397,7 @@ export default function Brief() {
             <ArrowLeft size={20} aria-hidden="true" />
             {w.ui.back}
           </button>
-          {current?.id !== "story" && (
+          {!quick && current?.id !== "story" && (
             <button type="button" className="bf-pen" aria-label={`${w.ui.write}, ${w.steps.story[0]}`} onClick={() => setWriting(true)}>
               <Pen size={20} aria-hidden="true" />
               <span>{w.ui.write}</span>
@@ -418,7 +410,7 @@ export default function Brief() {
             </button>
           ) : (
             <button type="button" className={answered || step === "contact" ? "btn btn-acid" : "btn btn-line"} onClick={next}>
-              {fromRecap.current || detour ? w.ui.toRecap : step === "contact" ? w.ui.recap : answered ? w.ui.next : w.ui.skip}
+              {fromRecap.current || detour ? w.ui.toRecap : step === "contact" ? w.ui.next : answered ? w.ui.next : w.ui.skip}
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           )}

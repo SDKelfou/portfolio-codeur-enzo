@@ -11,7 +11,7 @@ export default function PricingPage() {
   usePageMeta(t.pages.pricing.title, t.pages.pricing.description);
   return (
     <Layout>
-      <Pricing page />
+      <Pricing />
       <Faq pick={PRICING_FAQ} />
       <Outro />
     </Layout>

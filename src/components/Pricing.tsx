@@ -1,23 +1,20 @@
 import { ArrowRight, Check } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
-import { DEPOSITS, fill } from "../lib/pay";
-import { presetQuote } from "../lib/quoteEvents";
+import { fill } from "../lib/pay";
 import { START, offerPath, price } from "../lib/offers";
-import Steps from "./Steps";
 import TLink from "./TLink";
 
-export default function Pricing({ page = false }: { page?: boolean }) {
+export default function Pricing() {
   const { t, lang } = useI18n();
   const o = t.offers;
   const c = t.care;
-  const Title = page ? "h1" : "h2";
   return (
-    <section id="tarifs" className={`tone-base sec pricing${page ? " pricing-page" : " sec-first"}`} aria-labelledby="pricing-heading">
+    <section id="tarifs" className="tone-base sec pricing pricing-page" aria-labelledby="pricing-heading">
       <div className="wrap">
         <div className="sec-top">
-          <Title id="pricing-heading" className="display sec-title">
+          <h1 id="pricing-heading" className="display sec-title">
             {o.title}
-          </Title>
+          </h1>
           <p className="sec-lead">{t.home.pricingLead}</p>
         </div>
         <ul className="plans">
@@ -44,20 +41,15 @@ export default function Pricing({ page = false }: { page?: boolean }) {
               <TLink href={offerPath(i)} className="plan-more" aria-label={`${t.formula.more}, ${it.name}`}>
                 {t.formula.more}
               </TLink>
-              <div className="plan-go">
-                <TLink href="/contact#contact" className={`btn ${i === 1 ? "btn-acid" : "btn-line"}`} onClick={() => presetQuote({ offer: i })}>
-                  {t.nav.cta}
-                  <ArrowRight size={18} aria-hidden="true" />
-                </TLink>
-                {it.price ? (
-                  <TLink href={`/paiement?formule=${i}`} className="plan-pay">
-                    {fill(t.pay.book, `${DEPOSITS[i]}\u00a0€`)}
-                  </TLink>
-                ) : null}
-              </div>
             </li>
           ))}
         </ul>
+        <div className="plans-go">
+          <TLink href="/configurateur" className="btn btn-acid">
+            {t.nav.cta}
+            <ArrowRight size={18} aria-hidden="true" />
+          </TLink>
+        </div>
         <div className="care">
           <h2 className="plan-name">{c.name}</h2>
           <p>
@@ -66,11 +58,7 @@ export default function Pricing({ page = false }: { page?: boolean }) {
           <p className="care-price">
             <b className="display tnum">{c.price}</b> {c.period}
           </p>
-          <TLink href="/contact#contact" className="btn btn-line" onClick={() => presetQuote({ care: true })}>
-            {c.cta}
-          </TLink>
         </div>
-        <Steps />
       </div>
     </section>
   );

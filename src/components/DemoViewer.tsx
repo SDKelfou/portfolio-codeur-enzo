@@ -3,7 +3,7 @@ import { ArrowRight, Cross } from "@getpapillon/papicons";
 import { useLocation } from "wouter";
 import { useI18n } from "../i18n";
 import { DEMOS, bySlug } from "../lib/projects";
-import { presetQuote } from "../lib/quoteEvents";
+import { makeWish } from "../lib/wish";
 import { onOpenDemo } from "../lib/viewer";
 
 export default function DemoViewer() {
@@ -132,11 +132,11 @@ export default function DemoViewer() {
           type="button"
           className="viewer-want"
           onClick={() => {
-            presetQuote({ like: p.name });
-            leave("/contact");
+            makeWish({ like: v.like.replace("{x}", p.name) });
+            leave("/configurateur");
           }}
         >
-          {v.want}
+          {t.nav.cta}
         </button>
         <button type="button" onClick={() => show(next)}>
           {t.simple.next}
