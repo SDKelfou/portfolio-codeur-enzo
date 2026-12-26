@@ -62,7 +62,7 @@ const head = (raw, info) => {
 
 export function shortBrief(raw, info = {}) {
   const { a, title, meta } = head(raw, info);
-  const rows = ["sector", "sectorText", "site", "goal", "goalText", "audience", "styles", "styleMore", "render", "motion", "palette", "colors", "font", "pages", "features", "langs", "avoid", "budget", "deadline", "launch", "priorities"].flatMap((k) => bullet(a, k));
+  const rows = ["sector", "sectorText", "site", "goal", "goalText", "audience", "styles", "styleMore", "render", "motion", "palette", "colors", "font", "pages", "features", "shopKind", "shopCount", "shopShip", "bookWhat", "bookHow", "langs", "logo", "texts", "photos", "domain", "company", "avoid", "budget", "deadline", "launch", "priorities"].flatMap((k) => bullet(a, k));
   if (a.story) rows.push(`- Description libre du client : ${a.story.split(/\s+/).length} mots, à lire dans le brief détaillé`);
   return [`# Brief court : ${title}`, meta, "", ...rows, `- Références : ${a.links?.length ?? 0} lien(s), ${a.files?.length ?? 0} fichier(s)`, `- Formule la plus proche : ${PLANS[planFor(a)]}`, `- Questions ouvertes : ${openQuestions(a).length}`, "", `Contact : ${[valueOf(a, "contactName"), valueOf(a, "contact")].filter(Boolean).join(", ") || "non précisé"}`, ""].join("\n");
 }

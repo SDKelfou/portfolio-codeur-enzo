@@ -3,11 +3,13 @@ import { useConsent } from "../lib/consent";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { offerPath } from "../lib/offers";
+import { useTracking } from "../lib/pay";
 import TLink from "./TLink";
 
 export default function Footer() {
   const { t } = useI18n();
   const { openBanner } = useConsent();
+  const tracking = useTracking();
   const f = t.footer;
   const [location] = useLocation();
 
@@ -42,9 +44,11 @@ export default function Footer() {
                 {o.name}
               </TLink>
             ))}
-            <TLink href="/suivi" className="link">
-              {f.track}
-            </TLink>
+            {tracking && (
+              <TLink href="/suivi" className="link">
+                {f.track}
+              </TLink>
+            )}
           </nav>
           <nav aria-label={f.legal} className="foot-links">
             <TLink href="/mentions-legales" className="link">

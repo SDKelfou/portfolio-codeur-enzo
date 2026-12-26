@@ -130,6 +130,32 @@ test("webhook : faux, vieux, répété ou en désordre", async () => {
   assert.equal(mails(r.order).length, 2);
 });
 
+test("webhook sans secret : seul un événement connu de Stripe compte", async () => {
+  const kept = process.env.STRIPE_WEBHOOK_SECRET;
+  delete process.env.STRIPE_WEBHOOK_SECRET;
+  try {
+    const send = (raw) => got(api.webhook.POST(req("/api/webhook", raw)));
+    const r = await buy();
+    const e = event("checkout.session.completed", pay(sid(r), "sans-secret@example.com"));
+    /* un avis inventé, même bien formé, ne marque rien payé */
+    assert.equal((await send(JSON.stringify(e))).code, 400);
+    for (const x of ["", "coucou", "null", JSON.stringify({ id: "evt_../../charges" }), JSON.stringify({ id: ["evt_12345678"] })]) assert.equal((await send(x)).code, 400);
+    assert.equal((await row(r.order)).status, "pending");
+    /* seul l'identifiant est lu : le contenu vient de Stripe */
+    state.events.set(e.id, e);
+    assert.equal((await send(JSON.stringify({ id: e.id, type: "charge.refunded", livemode: true }))).code, 200);
+    assert.equal((await row(r.order)).status, "paid");
+    assert.equal((await send(JSON.stringify(e))).repeat, true);
+    /* Stripe en panne : une erreur, pour qu'il renvoie l'avis plus tard */
+    state.stripeDown = true;
+    const down = await send(JSON.stringify({ id: "evt_plustard1" }));
+    state.stripeDown = false;
+    assert.ok(down.code >= 500);
+  } finally {
+    process.env.STRIPE_WEBHOOK_SECRET = kept;
+  }
+});
+
 test("montant différent : jamais marqué payé", async () => {
   const r = await buy();
   await hook(event("checkout.session.completed", { ...pay(sid(r)), amount_total: 100 }));
@@ -317,19 +343,24 @@ test("gestion : export sans formule piégée", async () => {
 
 test("gestion : essai des services", async () => {
   const run = async () => Object.fromEntries((await manage({ do: "check" })).checks.map((x) => [x.name, x]));
-  let c = await run();
-  assert.equal(c.Stripe.ok, false);
-  assert.match(c.Stripe.says, /Webhook à créer/);
-  assert.equal(c["E-mails"].ok, true);
   const { EVENTS } = await import("../server/stripe.js");
-  const url = `https://${H}/api/webhook?x-vercel-protection-bypass=secret`;
-  state.hooks = [{ url, status: "enabled", enabled_events: EVENTS.slice(1) }];
-  assert.match((await run()).Stripe.says, /checkout\.session\.completed/);
-  state.hooks[0].enabled_events = EVENTS;
+  const url = `https://${H}/api/webhook`;
+  state.hooks = [];
+  let c = await run();
+  /* rien à régler à la main : l'abonnement se crée avec la clé, une seule fois */
+  assert.match(c.Stripe.says, /créé/);
+  assert.deepEqual([state.hooks[0].url, state.hooks[0].enabled_events], [url, EVENTS]);
+  assert.match((await run()).Stripe.says, /en place/);
+  assert.equal(state.hooks.length, 1);
+  Object.assign(state.hooks[0], { url: `${url}?x-vercel-protection-bypass=secret`, status: "disabled", enabled_events: ["payout.paid"] });
+  assert.match((await run()).Stripe.says, /réparé/);
+  assert.equal(state.hooks[0].status, "enabled");
+  assert.ok(["payout.paid", ...EVENTS].every((e) => state.hooks[0].enabled_events.includes(e)));
   state.mailDown = true;
   c = await run();
   state.mailDown = false;
-  assert.deepEqual([c.Stripe.ok, c["E-mails"].ok], [true, false]);
+  assert.equal(c["E-mails"].ok, false);
+  assert.equal(c.Stripe.ok, true);
   assert.ok(!/sk_test_faux|re_faux|whsec_|bypass/.test(JSON.stringify(c)));
 });
 

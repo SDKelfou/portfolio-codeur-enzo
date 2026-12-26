@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 export interface SiteState {
   ready: boolean;
   test: boolean;
@@ -16,6 +18,16 @@ export function siteState() {
     .then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? r.json() : CLOSED))
     .catch(() => CLOSED);
   return state;
+}
+
+/* « Mon suivi » se montre quand il marche : base branchée, ou aperçu avec son exemple. */
+declare const __PREVIEW__: boolean;
+export function useTracking() {
+  const [on, setOn] = useState(__PREVIEW__);
+  useEffect(() => {
+    if (!__PREVIEW__) siteState().then((s) => setOn(s.leads));
+  }, []);
+  return on;
 }
 
 export async function post<T>(path: string, data: unknown): Promise<T & { error?: string }> {

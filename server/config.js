@@ -40,7 +40,7 @@ export function config(validated = TERMS_VALIDATED) {
     hook,
     opened,
     allowed,
-    pay: Boolean(db && hook && allowed),
+    pay: Boolean(db && allowed),
     leads: Boolean(db && legal),
     legal,
     mailKey: env("RESEND_API_KEY"),

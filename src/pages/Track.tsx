@@ -16,7 +16,6 @@ import Hello from "../track/Hello";
 import { Line, Tick } from "../track/Line";
 import Now from "../track/Now";
 import Talk from "../track/Talk";
-import { setClient } from "../track/types";
 import type { FileItem, Project, Space } from "../track/types";
 import { TRACK } from "../track/words";
 import "../brief/brief.css";
@@ -48,7 +47,6 @@ export default function Track() {
       const d: Space = await r.json();
       setSpace(d);
       setState("in");
-      setClient(d.projects.length > 0);
     } catch {
       setState((s) => (s === "in" ? s : "error"));
     }
@@ -175,6 +173,7 @@ export default function Track() {
                       </button>
                     )}
                   </div>
+                  <NoSite />
                 </>
               ) : state === "error" ? (
                 <p className="phero-lead">{w.fail}</p>
@@ -187,6 +186,7 @@ export default function Track() {
                 <>
                   <p className="phero-lead">{w.guest}</p>
                   <Enter mail={Boolean(space?.mail)} wait={state === "load"} done={entered} />
+                  <NoSite />
                 </>
               )}
             </>
@@ -392,6 +392,18 @@ function Review({ p, act }: { p: Project; act: Act }) {
         </p>
       )}
     </div>
+  );
+}
+
+/* visiteur arrivé ici sans projet : il repart vers la demande */
+function NoSite() {
+  const { t } = useI18n();
+  return (
+    <p className="tk-new">
+      <TLink href="/configurateur" className="link">
+        {t.nav.cta}
+      </TLink>
+    </p>
   );
 }
 

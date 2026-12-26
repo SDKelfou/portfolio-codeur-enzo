@@ -2465,6 +2465,40 @@ main:has(.outro:last-child) + .site-footer {
   color: #0e0e10;
   background: var(--acid);
 }
+.nav-me span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 1100px) {
+  .nav-me {
+    display: flex;
+    gap: 0.4rem;
+    width: auto;
+    padding: 0 0.7rem;
+    font-weight: 650;
+  }
+  .nav-me span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+.tk-new {
+  margin-top: 1.5rem;
+}
+.tk-new .link {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}
 
 .man-move {
   margin-top: 0.75rem;

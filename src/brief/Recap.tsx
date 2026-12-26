@@ -92,9 +92,11 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see, hole }: {
     str(a, "story").trim().slice(0, 1200),
     shortBrief(a)
       .split("\n")
-      .filter((x) => x.startsWith("- ") && !x.startsWith("- Description libre"))
+      .filter((x) => x.startsWith("- ") && !/^- (Description libre|Questions ouvertes|Références : 0 lien\(s\), 0)/.test(x))
       .join("\n")
-      .slice(0, 1200),
+      .slice(0, 2000),
+    str(a, "siret") && `- SIRET : ${str(a, "siret")}`,
+    a.drive && `- Dossier : ${a.drive}`,
   ]
     .filter(Boolean)
     .join("\n\n");

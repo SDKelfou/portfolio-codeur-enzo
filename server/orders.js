@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { MAX, MIN, OFFERS, TERMS_VERSION, config, pagePath } from "./config.js";
 import { sql, tx } from "./db.js";
 import { Refus } from "./http.js";
-import { stripe } from "./stripe.js";
+import { ensureHook, stripe } from "./stripe.js";
 import { clientLabel } from "./words.js";
 import { moveTalk } from "./client.js";
 import { alertMail, orderRef, paidMails, refundMails } from "./mails.js";
@@ -156,7 +156,8 @@ async function openSession(o, origin) {
   };
   let s;
   try {
-    s = await stripe("checkout/sessions", params, `commande-${o.id}`);
+    /* l'abonnement aux avis ne bloque jamais un paiement : la page de retour et l'entretien quotidien rattrapent */
+    [s] = await Promise.all([stripe("checkout/sessions", params, `commande-${o.id}`), ensureHook().catch((e) => console.error("webhook", e.message))]);
   } catch (e) {
     /* deux clics au même instant : le premier s'en occupe */
     if (e.stripe !== 409) await drop(o.id, "failed");

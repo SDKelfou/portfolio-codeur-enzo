@@ -46,22 +46,3 @@ export interface Space {
   suggest?: string | null;
   projects: Project[];
 }
-
-/* Cet appareil a déjà une commande : le raccourci vers le suivi apparaît dans l'en-tête. */
-const SEEN = "enzo-suivi";
-export const isClient = () => {
-  try {
-    return localStorage.getItem(SEEN) === "1";
-  } catch {
-    return false;
-  }
-};
-export const setClient = (on: boolean) => {
-  try {
-    if (on) localStorage.setItem(SEEN, "1");
-    else localStorage.removeItem(SEEN);
-  } catch {
-    /* navigation privée */
-  }
-  window.dispatchEvent(new Event("suivi"));
-};

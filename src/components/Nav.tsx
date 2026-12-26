@@ -5,7 +5,7 @@ import { useI18n } from "../i18n";
 import TLink from "./TLink";
 import ThemeSwitch from "./ThemeSwitch";
 import LangSwitcher from "./LangSwitcher";
-import { isClient } from "../track/types";
+import { useTracking } from "../lib/pay";
 
 export function Mark({ size = 22 }: { size?: number }) {
   return (
@@ -19,15 +19,8 @@ export function Mark({ size = 22 }: { size?: number }) {
 export default function Nav() {
   const { t } = useI18n();
   const [location] = useLocation();
+  const tracking = useTracking();
   const [scrolled, setScrolled] = useState(false);
-  const [client, setClient] = useState(false);
-
-  useEffect(() => {
-    const look = () => setClient(isClient());
-    look();
-    window.addEventListener("suivi", look);
-    return () => window.removeEventListener("suivi", look);
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -58,9 +51,10 @@ export default function Nav() {
             ))}
           </nav>
           <div className="nav-tools">
-            {client && (
-              <TLink href="/suivi" className="nav-me" aria-label={t.footer.track} aria-current={here("/suivi")}>
+            {tracking && (
+              <TLink href="/suivi" className="nav-me" aria-current={here("/suivi")}>
                 <User size={20} aria-hidden="true" />
+                <span>{t.footer.track}</span>
               </TLink>
             )}
             <LangSwitcher />

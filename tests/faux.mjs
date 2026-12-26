@@ -3,7 +3,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 
 export const HOOK = "whsec_essai";
-export const state = { sessions: new Map(), idem: new Map(), creates: 0, mails: [], stripeDown: false, mailDown: false, hooks: [] };
+export const state = { sessions: new Map(), idem: new Map(), creates: 0, mails: [], stripeDown: false, mailDown: false, hooks: [], events: new Map() };
 
 const read = async (req) => {
   let s = "";
@@ -25,8 +25,19 @@ export async function start() {
       return out(200, { id: "m" });
     }
     if (state.stripeDown) return out(500, { error: { type: "api_error" } });
-    if (req.url.startsWith("/v1/webhook_endpoints")) return out(200, { data: state.hooks });
     const p = Object.fromEntries(new URLSearchParams(raw));
+    if (req.url.startsWith("/v1/webhook_endpoints")) {
+      if (req.method === "GET") return out(200, { data: state.hooks });
+      const events = Object.keys(p).filter((k) => k.startsWith("enabled_events")).map((k) => p[k]);
+      const id = req.url.split("/")[3];
+      if (!id) state.hooks.push({ id: `we_${state.hooks.length}`, url: p.url, status: "enabled", enabled_events: events });
+      else Object.assign(state.hooks.find((h) => h.id === id), { status: "enabled" }, events.length && { enabled_events: events });
+      return out(200, { id: "we" });
+    }
+    if (req.url.startsWith("/v1/events/")) {
+      const e = state.events.get(req.url.split("/")[3]);
+      return e ? out(200, e) : out(404, { error: { code: "resource_missing" } });
+    }
     if (req.method === "POST" && req.url === "/v1/checkout/sessions") {
       const k = req.headers["idempotency-key"];
       const seen = state.idem.get(k);

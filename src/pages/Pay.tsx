@@ -10,7 +10,6 @@ import type { SiteState } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
 import Hello from "../track/Hello";
 import { Line, Tick } from "../track/Line";
-import { setClient } from "../track/types";
 import { nameOf } from "../../server/track.js";
 
 type Done = null | "checking" | "unsure" | { status: string; amount: number; ref: string; test: boolean; mine: boolean; rest: boolean };
@@ -79,7 +78,6 @@ export default function Pay() {
       setDone("checking");
       follow(order).then((s) => {
         setDone(s);
-        if (s && typeof s === "object" && s.status === "paid" && s.mine) setClient(true);
       });
     }
     siteState().then((s) => {

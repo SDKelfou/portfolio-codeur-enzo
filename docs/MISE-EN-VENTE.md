@@ -9,16 +9,20 @@ Serveur : `api/` (adresses), `server/` (commandes, Stripe, e-mails, base). Pages
 
 - [ ] **Base** : Vercel, projet, Storage, Neon, offre gratuite, région Europe, « Preview » seulement. Les demandes et les conversations fonctionnent dès ce moment.
 - [ ] **`ADMIN_PASSWORD`** : 14 caractères au moins.
-- [ ] **Stripe en test** : `STRIPE_SECRET_KEY` (`sk_test_`), puis `STRIPE_WEBHOOK_SECRET`.
+- [ ] **Stripe en test** : `STRIPE_SECRET_KEY` (`sk_test_`). C'est tout : le site crée et répare lui-même son webhook.
 - [ ] **E-mails** : un nom de domaine, puis `RESEND_API_KEY` et `EMAIL_FROM`. Peut attendre : la conversation marche sans.
 - [ ] Sans nom de domaine, pour essayer les e-mails vers vous seulement : `EMAIL_FROM` = `enzo.dev <onboarding@resend.dev>` et `NOTIFY_EMAIL` = l'adresse de votre compte Resend. Les clients ne recevront rien avant le vrai domaine.
 - [ ] Redéployer, puis `/gestion`, Réglages, « Tester les services ».
 - [ ] **Informations légales** : SIRET, adresse, téléphone, médiateur, CGV relues.
 - [ ] **Mise en ligne** : seulement après votre accord, avec les variables « Production » de la partie 3.
 
-S'il manque une clé, `/gestion` dit laquelle. Une clé collée avec des guillemets ou des espaces est acceptée quand même. Un nom de domaine relié dans Vercel est repris tout seul dans les liens, les e-mails et le référencement ; il reste à créer le webhook Stripe à cette nouvelle adresse.
+S'il manque une clé, `/gestion` dit laquelle. Une clé collée avec des guillemets ou des espaces est acceptée quand même. Un nom de domaine relié dans Vercel est repris tout seul dans les liens, les e-mails et le référencement.
 
 Rien n'est encaissé tant que ces étapes ne sont pas faites. Les clés se collent uniquement dans Vercel : Settings, Environment Variables. Jamais dans le code, un message ou un e-mail.
+
+## Publier sans aucune clé (site à montrer)
+
+Le site public fonctionne sans base ni paiement : toutes les pages, les exemples et « Demander mon site », qui finit par un e-mail déjà rédigé. « Mon suivi » reste caché, les brouillons juridiques aussi, et rien ne peut être payé.
 
 ## 1. Essai, sans argent réel (variables réservées à « Preview »)
 
@@ -26,7 +30,6 @@ Rien n'est encaissé tant que ces étapes ne sont pas faites. Les clés se colle
 |---|---|
 | `DATABASE_URL` | Une base Postgres (par exemple Neon, qui a une offre gratuite). Les tables se créent toutes seules. |
 | `STRIPE_SECRET_KEY` | Stripe en mode test, Développeurs, Clés API : elle commence par `sk_test_` |
-| `STRIPE_WEBHOOK_SECRET` | Stripe en mode test, Webhooks (voir plus bas) : `whsec_` |
 | `ADMIN_PASSWORD` | À inventer, 14 caractères au moins. Ouvre la page `/gestion` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Facultatif, pour écrire aux clients. Resend, après avoir validé un nom de domaine. Exemple : `enzo.dev <bonjour@mondomaine.fr>` |
 | `NOTIFY_EMAIL` | Facultatif : l'adresse qui reçoit les alertes |
@@ -36,14 +39,13 @@ Modèle des noms, sans valeur : `.env.example`. Les fichiers `.env` sont exclus 
 **Dans l'ordre**
 1. Neon : créer une base en Europe, copier l'adresse « pooled » dans `DATABASE_URL`.
 2. Inventer `ADMIN_PASSWORD`, redéployer, ouvrir `/gestion`. Les demandes de devis fonctionnent déjà à ce stade.
-3. Stripe : coller la clé de test, redéployer, puis `/gestion`, Réglages, « Tester les services ». La page donne l'adresse exacte du webhook à créer et les événements manquants.
-4. Coller le secret du webhook, redéployer, tester de nouveau.
-5. Facultatif. Resend : valider le domaine, coller la clé et l'adresse, redéployer, tester : un e-mail d'essai doit arriver.
+3. Stripe : coller la clé de test, redéployer, puis `/gestion`, Réglages, « Tester les services ». Le webhook se crée à ce moment-là, ou au premier paiement.
+4. Facultatif. Resend : valider le domaine, coller la clé et l'adresse, redéployer, tester : un e-mail d'essai doit arriver.
 
 Après chaque changement de variable, il faut redéployer l'aperçu.
 
-**Webhook Stripe.** Adresse : `https://<adresse de l'aperçu>/api/webhook`. Événements : `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`, `charge.dispute.created`.
-Si les aperçus sont protégés par une connexion Vercel, créer un secret dans Deployment Protection, Protection Bypass for Automation, puis ajouter `?x-vercel-protection-bypass=<secret>` à la fin de l'adresse.
+**Webhook Stripe.** Rien à créer à la main : le site s'abonne tout seul (`ensureHook`, `server/stripe.js`). Chaque avis reçu est redemandé à Stripe avec la clé avant d'être cru, donc aucun secret à copier. `STRIPE_WEBHOOK_SECRET` reste accepté si on préfère un webhook créé à la main.
+Aperçus protégés par une connexion Vercel : créer un secret dans Deployment Protection, Protection Bypass for Automation. Vercel le donne au site tout seul et l'adresse du webhook le reprend. Sans lui, un paiement d'essai est quand même confirmé par la page de retour.
 
 **À vérifier avec les cartes de test de Stripe** (date future et code à 3 chiffres au choix)
 
@@ -73,7 +75,7 @@ Si l'encaissement ne passe plus par Impérial Boutique, corriger l'article 4 des
 
 ## 3. Argent réel (variables réservées à « Production »)
 
-Une autre base, la clé `sk_live_`, un webhook créé en mode réel, un `ADMIN_PASSWORD`, un `CRON_SECRET` (longue suite au hasard, pour la vérification quotidienne) et, en dernier, `PAYMENTS_LIVE` avec la valeur `oui`.
+Une autre base, la clé `sk_live_`, un `ADMIN_PASSWORD`, un `CRON_SECRET` (longue suite au hasard, pour la vérification quotidienne) et, en dernier, `PAYMENTS_LIVE` avec la valeur `oui`.
 
 Garde-fous : une clé réelle est refusée hors du site public, une clé de test est refusée sur le site public, et sans `PAYMENTS_LIVE` le bouton de paiement reste un e-mail.
 
@@ -84,7 +86,7 @@ Garde-fous : une clé réelle est refusée hors du site public, une clé de test
 - Projet en images : « Envoyer à Claude » (téléphone) ou « Télécharger le dossier ». Un seul PDF : consigne, cahier des charges, aperçu du site imaginé par le client et images, sans son nom, son contact ni son SIRET.
 - « Vérifier l'entreprise » ouvre la fiche officielle à partir du SIRET : nom, forme juridique et adresse pour les mentions légales.
 - Notifications : `/gestion`, « Activer les notifications ». Sur iPhone, poser d'abord Gestion sur l'écran d'accueil. Aucun service tiers ni clé à créer, et le message ne contient aucune donnée de client.
-- La gestion a quatre rubriques. **Aujourd'hui** : ce qui vous attend, et rien d'autre. **Clients** : en cours, demandes, terminés, avec une seule recherche. **Argent** : devis, paiements, rétractations. **Réglages** : suspendre les commandes, annoncer une absence, notifications, sécurité.
+- La gestion a quatre rubriques. **Aujourd'hui** : ce qui vous attend, et rien d'autre. **Clients** : en cours, demandes, terminés, avec une seule recherche. **Argent** : devis, paiements, rétractations. **Réglages** : annoncer une absence, notifications, sécurité.
 - Suivi du client (`/suivi`) : il s'ouvre seul quand une commande est payée. Ouvrez un client, puis « Fiche » (à droite sur ordinateur) pour changer d'étape. Rien n'avance sans vous.
 - Chaque demande ouvre une conversation, avant tout paiement et sans numéro de téléphone. Le client la retrouve sur son appareil, ou ailleurs avec son lien personnel (30 jours). Quand il commande, la conversation suit.
 - Envoyer : plusieurs photos et vidéos d'un coup, documents, messages vocaux. Sur ordinateur, glisser les fichiers ou les coller marche aussi. Formats : PNG, JPG, WebP, HEIC, MP4, MOV, WebM, MP3, M4A, WAV, PDF, Word, Excel, ZIP et les autres. Les programmes sont refusés.

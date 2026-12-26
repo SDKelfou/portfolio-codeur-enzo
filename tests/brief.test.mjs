@@ -124,6 +124,9 @@ test("réponses obligatoires", () => {
   assert.deepEqual(open({ ...lost, site: "shop", shopKind: ["digital"], shopCount: "unsure" }), []);
   assert.deepEqual(missing({ shopKind: ["physical"], shopCount: "few" }, "shop"), ["shopShip"]);
   assert.deepEqual(open({ ...lost, story: "  ok  ", name: "   " }), ["sector", "story"]);
+  /* tout ce qui est obligatoire se retrouve dans le résumé, donc aussi dans l'e-mail */
+  const said = shortBrief({ ...lost, site: "shop", shopKind: ["physical"], shopCount: "few", shopShip: ["post"] });
+  for (const x of ["Logo", "Textes", "Photos", "Nom de domaine", "Entreprise", "Budget", "Délai", "Vend", "Nombre de produits", "Livraison"]) assert.ok(said.includes(`- ${x}`), x);
   /* le SIRET se demande, sans bloquer */
   assert.deepEqual(missing({ company: "company" }, "legal"), []);
   assert.deepEqual(mustOf({}, "effects"), []);

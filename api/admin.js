@@ -95,7 +95,7 @@ export const GET = route("gestion", async (request) => {
     journal,
     sessions: sessions[0].n,
     month: { total: sums[0].total / 100, n: sums[0].n },
-    setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: Boolean(c.hook), pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, mail: mailReady(), cron: Boolean(c.cron) },
+    setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: c.allowed, pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, mail: mailReady(), cron: Boolean(c.cron) },
   });
 });
 

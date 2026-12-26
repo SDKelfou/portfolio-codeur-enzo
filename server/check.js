@@ -1,6 +1,6 @@
 import { config } from "./config.js";
 import { siteLink } from "./link.js";
-import { EVENTS, stripe } from "./stripe.js";
+import { ensureHook } from "./stripe.js";
 
 /* Essaie vraiment chaque service et dit quoi corriger. Aucune clé n'est jamais renvoyée. */
 async function checkStripe(c) {
@@ -9,22 +9,16 @@ async function checkStripe(c) {
   if (!c.prod && c.live) return [false, "Clé réelle sur une version d'essai : remplacez-la par une clé de test."];
   if (c.prod && c.test) return [false, "Clé de test sur le site public : remplacez-la par la clé réelle."];
   if (!c.allowed) return [false, "Clé présente. Le paiement réel n'est pas encore ouvert."];
-  let list;
   try {
-    list = await stripe("webhook_endpoints?limit=100");
+    const did = await ensureHook(true);
+    if (did === "local") return [true, "Clé présente. Le suivi des paiements se règle tout seul une fois en ligne."];
+    return [true, `Clé acceptée. Suivi automatique des paiements ${did === "ok" ? "en place" : did}.`];
   } catch (e) {
     if (e.stripe === 401) return [false, "Stripe refuse cette clé. Copiez-la de nouveau."];
-    if (e.stripe === 403) return [Boolean(c.hook), "Stripe répond, mais cette clé restreinte ne permet pas de lire le webhook."];
+    if (e.stripe === 403) return [false, "Cette clé restreinte ne permet pas de régler le webhook. Prenez la clé secrète ordinaire."];
+    if (e.stripe === 400) return [false, `Stripe refuse de créer le webhook pour ${siteLink("/api/webhook")}.`];
     return [false, "Stripe ne répond pas. Réessayez dans un instant."];
   }
-  const want = siteLink("/api/webhook");
-  const hook = (list.data || []).find((h) => String(h.url).split("?")[0] === want);
-  if (!hook) return [false, `Clé valable. Webhook à créer dans Stripe, à cette adresse : ${want}`];
-  if (hook.status !== "enabled") return [false, "Le webhook existe, mais il est désactivé dans Stripe."];
-  const missing = (hook.enabled_events || []).includes("*") ? [] : EVENTS.filter((e) => !hook.enabled_events.includes(e));
-  if (missing.length) return [false, `Événements à cocher sur le webhook : ${missing.join(", ")}`];
-  if (!c.hook) return [false, "Webhook trouvé. Il manque son secret : STRIPE_WEBHOOK_SECRET."];
-  return [true, "Clé acceptée, webhook trouvé avec tous ses événements. Son secret se vérifie au premier paiement d'essai."];
 }
 
 async function checkMail(c) {
