@@ -1,0 +1,64 @@
+# Configurateur de projet : plan d'intégration
+
+État : socle prêt, non branché au site. La construction de la page attend l'accord sur ce plan.
+
+## Ce qui existe et sera réutilisé
+
+| Besoin | Déjà en place |
+| --- | --- |
+| Page à la demande, pré-rendue, 7 langues | `src/pages/registry.ts`, `src/App.tsx`, `src/entry-server.tsx`, `scripts/prerender.mjs` |
+| Boutons, choix, filtres animés, couleurs, polices | `.btn`, `.chips`, `.sort`, variables CSS, `public/exemples/fonts` |
+| Agrandissement d'une image | fenêtre et retour arrière de `DemoViewer.tsx` |
+| Demandes, référence `R-…`, limite d'envois, accusé de réception | `api/lead.js`, `server/http.js`, `server/mails.js` |
+| Espace de gestion, notes, statuts, devis prérempli | `api/admin.js`, `src/pages/Manage.tsx` |
+| Base PostgreSQL à schéma automatique | `server/db.js` |
+
+Une demande du configurateur est une demande ordinaire avec un brief en plus. Il n'y a pas de second système.
+
+## Parcours
+
+14 écrans pour tout le monde, jusqu'à 7 de plus seulement s'ils servent. Tout peut être passé, sauf le nom et le contact à la fin.
+
+1. Projet : activité et nom, objectif, public
+2. Style : galerie, rendu 2D ou 3D (puis détails 3D), animations, couleurs, typographie
+3. Site : pages, fonctions (puis boutique, réservation, réalisations, membres, mise à jour, langues)
+4. Contenu : ce qui existe déjà, références
+5. Envoi : budget et délai, contact, récapitulatif modifiable
+
+## Architecture
+
+- `server/brief/catalog.js` : questions, conditions, nettoyage des réponses. Partagé entre l'écran et le serveur. **Fait.**
+- `server/brief/write.js` : brief court, brief détaillé, version pour Claude, alertes, questions ouvertes. **Fait.**
+- `server/brief/fr.js` : textes français. **Fait.** Six autres langues à écrire dans `src/brief/i18n`.
+- `design/styles` : sources des 15 mini-sites et des rendus 3D ; captures dans `public/styles`. **Fait.**
+- `src/pages/Brief.tsx` : page `/configurateur`, chargée seulement quand on l'ouvre.
+- `api/brief.js` : reçoit le projet. `api/file.js` : reçoit une image à la fois, la rend à la gestion seulement. Total : 10 fonctions Vercel sur 12.
+- `server/files.js` : `put`, `get`, `remove`. Seul endroit à changer pour passer à un autre stockage.
+
+## Données
+
+- `leads` : colonne `brief jsonb` (réponses). Les textes du brief sont rédigés à la lecture, donc toujours à jour.
+- `lead_files` : `id, lead_id, key, name, type, size, data bytea, at`, supprimés avec la demande.
+- Statuts, pour toutes les demandes : nouvelle demande, à étudier, devis en préparation, devis envoyé, accepté, refusé.
+
+Images : allégées dans le navigateur (WebP, 1600 px, position GPS retirée), 8 au plus, format vérifié sur le contenu réel. PDF servis en téléchargement uniquement. Lien d'envoi signé et limité dans le temps.
+
+## Sans services configurés
+
+- Côté client : brouillon gardé sur l'appareil. À l'envoi, le site dit que l'envoi direct n'est pas ouvert et propose de télécharger le projet et d'écrire un e-mail. Jamais de faux « envoyé ».
+- Côté gestion : projets d'exemple marqués « Démonstration », uniquement sur l'aperçu, jamais en production.
+
+## Étapes
+
+1. Page et parcours complet en français, téléphone d'abord
+2. Références, sauvegarde sur l'appareil, récapitulatif, téléchargement
+3. Envoi, stockage, statuts, tests avec une vraie base PostgreSQL locale
+4. Gestion : lecture du brief, images, export Markdown et PDF, copie pour Claude, démonstration
+5. Six autres langues, liens depuis le site, accessibilité, vitesse, vérification complète
+
+## À configurer plus tard
+
+- Neon : enregistrement réel des projets et des images
+- Resend : e-mails d'alerte et accusés de réception
+- `ADMIN_PASSWORD` : gestion réelle
+- Validation du texte de confidentialité (brouillon) avant ouverture au public

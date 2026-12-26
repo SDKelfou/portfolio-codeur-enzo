@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f7e9d7}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from "three";
+const scene=new T.Scene(),W=1280,H=800,kind=location.hash.slice(1);const r=new T.WebGLRenderer({antialias:true});r.setSize(W,H);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.25;document.body.append(r.domElement);
+const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.62,...o});const add=(g,m,x,y,z,s=1,ry=0,p=scene)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.setScalar(s);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const rb=(w,h,d,rad=.14)=>{const s=new T.Shape(),a=w/2-rad,b=h/2-rad;s.absarc(a,b,rad,0,Math.PI/2);s.absarc(-a,b,rad,Math.PI/2,Math.PI);s.absarc(-a,-b,rad,Math.PI,1.5*Math.PI);s.absarc(a,-b,rad,1.5*Math.PI,2*Math.PI);const g=new T.ExtrudeGeometry(s,{depth:d-rad,bevelEnabled:true,bevelSize:rad*.5,bevelThickness:rad*.5,bevelSegments:6,curveSegments:10});g.translate(0,0,-(d-rad)/2);return g};
+const sun=new T.DirectionalLight("#fff0dc",3.2);sun.position.set(-6,11,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});sun.shadow.radius=7;sun.shadow.bias=-.0006;scene.add(sun);
+let cam;
+if(kind==="illus3d"){
+ scene.background=new T.Color("#ffd9c2");scene.add(new T.HemisphereLight("#fff","#ffb48a",1.7));cam=new T.PerspectiveCamera(27,W/H,.1,100);cam.position.set(9.5,8,13.5);cam.lookAt(0,1.05,0);
+ add(new T.CylinderGeometry(200,200,.1,64),mat("#ffd9c2"),0,-.55,0);add(new T.CylinderGeometry(4.4,4.4,.5,96),mat("#8fd694"),0,-.25,0);
+ add(rb(3.4,2.6,2.6),mat("#fff4e6"),0,1.35,0);add(rb(3.7,.3,2.9),mat("#ff7a59"),0,2.75,0);
+ for(let i=0;i<7;i++){const a=add(new T.CylinderGeometry(.29,.29,1.1,24,1,false,0,Math.PI),mat(i%2?"#fff":"#ff7a59"),-1.5+i*.5,2.1,1.62);a.rotation.set(1.1,Math.PI/2*0,0)}
+ add(rb(1.5,1.1,.12),mat("#7cc8ff",{roughness:.2}),-.7,1.2,1.32);add(rb(.85,1.7,.14),mat("#5b4bd6"),.95,.9,1.32);add(new T.SphereGeometry(.06),mat("#ffd93b"),1.22,.9,1.45);
+ for(const [x,z,s] of [[-3,-1,1],[3,-1.2,1.25],[-2.7,1.9,.7]]){add(new T.CylinderGeometry(.13,.17,1,16),mat("#a8683e"),x,.45*s,z,s);add(new T.SphereGeometry(.8,32,24),mat("#3fae6a"),x,1.55*s,z,s);add(new T.SphereGeometry(.5,32,24),mat("#59c57f"),x+.42*s,1.95*s,z+.2,s)}
+ for(const [x,y,z,s] of [[-3.3,4.1,-2,1],[3.2,4.5,-3,.8]])for(const d of [-.6,0,.6])add(new T.SphereGeometry(.55,32,24),mat("#fff"),x+d*s,y+(d?0:.22),z,s*(d?.85:1.1));
+ add(rb(.9,.6,.5,.12),mat("#ffd93b"),2.35,.45,2,1,-.5);for(const d of [-.28,.28])add(new T.SphereGeometry(.15,20,20),mat("#33304a"),2.35+d,.13,2.27);
+}else if(kind==="depth"){
+ scene.background=new T.Color("#dfe7ff");scene.add(new T.HemisphereLight("#fff","#b9c4ff",2.1));cam=new T.PerspectiveCamera(30,W/H,.1,100);cam.position.set(4.6,3,11);cam.lookAt(0,0,0);add(new T.PlaneGeometry(80,80),mat("#dfe7ff"),0,0,-2.2);
+ const g=new T.Group();scene.add(g);g.rotation.set(-.12,-.22,.05);const p=(w,h,c,x,y,z)=>add(rb(w,h,.12,.13),mat(c),x,y,z,1,0,g);
+ p(7.4,4.5,"#fff",0,0,-1);p(7.4,.5,"#f1f3ff",0,2.05,-.7);for(let i=0;i<3;i++)p(.75,.12,"#c3cbea",1.2+i*1,2.05,-.55);p(.9,.22,"#3754ff",-2.9,2.05,-.55);
+ p(3.1,.36,"#1b2350",-1.6,1,.1);p(2.4,.36,"#1b2350",-1.95,.5,.1);p(2.7,.14,"#a9b3d9",-1.8,.02,0);p(2.1,.14,"#a9b3d9",-2.1,-.25,0);p(1.4,.44,"#3754ff",-2.45,-.85,.45);p(2.9,3.1,"#ff8fb1",1.9,-.1,.5);add(new T.SphereGeometry(.72,48,32),mat("#ffd93b"),1.55,.35,1.35,1,0,g);p(1.9,.95,"#fff",2.9,-1.35,1.5);p(1.2,.16,"#1b2350",2.75,-1.17,1.65);p(.8,.13,"#c3cbea",2.55,-1.5,1.65);
+}else{
+ scene.background=new T.Color("#f6a77e");scene.fog=new T.Fog("#f6a77e",9,42);scene.add(new T.HemisphereLight("#ffe7d1","#5b3b8a",1.5));sun.color.set("#ffcf9a");sun.position.set(6,7,-10);sun.intensity=4;cam=new T.PerspectiveCamera(58,W/H,.1,100);cam.position.set(0,1.75,9);cam.lookAt(0,2.6,-6);
+ add(new T.PlaneGeometry(200,200),mat("#e8a98c",{roughness:.35}),0,0,0).rotation.x=-Math.PI/2;add(new T.CircleGeometry(4.6,96),new T.MeshBasicMaterial({color:"#fff3d6",fog:false}),0,6.4,-38);
+ for(let i=0;i<7;i++)for(const s of [-1,1]){const z=6-i*4.6;add(rb(.95,6.4,.95,.1),mat("#c9626a"),s*3.6,3.2,z);const t=add(new T.TorusGeometry(3.6,.42,20,64,Math.PI),mat("#c9626a"),0,6.3,z);t.visible=s>0}
+ for(let i=0;i<9;i++)add(new T.BoxGeometry(2.6,.18,1.3),mat("#ffe0c2"),0,.1+i*.17,1-i*2.1);add(new T.SphereGeometry(1,64,48),new T.MeshStandardMaterial({color:"#8f6bff",roughness:.12,metalness:.35}),0,3.2,-7);for(const [x,y,z,s] of [[-1.9,3.9,-4,.28],[1.8,2.4,-3,.36],[1.2,4.9,-9,.42]])add(new T.IcosahedronGeometry(1,0),mat("#ffd93b",{roughness:.3}),x,y,z,s,.5);
+}
+r.render(scene,cam);document.title="ok";
+</script>
