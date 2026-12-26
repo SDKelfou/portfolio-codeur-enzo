@@ -365,7 +365,7 @@ export async function bell(request, i) {
 /* Une étape cochée dans le parcours. Le client ne le voit pas. */
 export async function setPath(id, path) {
   const list = path && typeof path === "object" && !Array.isArray(path) ? Object.entries(path) : [];
-  const good = ([k, v]) => /^\+?[a-z]{2,12}$/.test(k) && (typeof v === "boolean" || (Number.isInteger(v) && v > 0 && v < 1000));
+  const good = ([k, v]) => /^\+?[a-z]{2,12}$/.test(k) && (typeof v === "boolean" || (Number.isInteger(v) && v > 0 && v < 2147483648));
   if (!list.length || list.length > 10 || !list.every(good)) throw new Refus(400, "invalid");
   const r = await roomRow(id);
   if (!r) throw new Refus(404, "unknown");

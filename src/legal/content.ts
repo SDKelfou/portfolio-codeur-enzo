@@ -58,7 +58,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
           "Paiement en ligne : les paiements sont traités par Stripe. Je ne reçois ni ne stocke vos données bancaires. Voir stripe.com/fr/privacy.",
           "Hébergement : Vercel enregistre des journaux techniques (adresse IP, navigateur) nécessaires à la sécurité et au bon fonctionnement du site.",
           "Nombre de visites : le site compte ses arrivées, jour par jour. C'est un simple total : aucune page, aucun appareil et aucune personne n'y sont associés. Pour éviter les abus, votre adresse IP est transformée en une empreinte, effacée après quelques jours.",
-          "Mesure d'audience (uniquement si vous l'acceptez) : Vercel Web Analytics produit des statistiques de visite agrégées et anonymes, sans cookie publicitaire et sans suivi d'un site à l'autre.",
+          "Mesure de lecture (uniquement si vous l'acceptez) : pages lues et ordre de lecture, jour et heure, temps passé, parties regardées, nombre de clics et liens touchés, langue, type d'appareil, site d'où vous venez, liens survolés à la souris et ville approximative (déduite de votre adresse IP, qui n'est pas gardée), ainsi que les signes de difficulté (clics répétés ou sans effet, retour aussitôt en arrière, défilement répété, zoom, erreurs, lenteurs). Un numéro tiré au hasard relie les pages d'une même visite ; il n'est pas gardé sur votre appareil et change à chaque visite. Votre appareil retient seulement le jour de votre dernière visite, sans numéro, jusqu'à ce que vous retiriez votre accord. Ni votre nom, ni votre adresse IP, ni ce que vous écrivez n'y figurent. Base légale : votre consentement. Durée de conservation : 25 mois. Des totaux, sans aucune ligne individuelle, peuvent être analysés avec l'assistant Claude (Anthropic).",
         ],
       },
       {
@@ -66,7 +66,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
         h: "Cookies et stockage local",
         p: [
           "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur et de vos choix de cookies, dans le stockage local de votre navigateur.",
-          "Mesure d'audience (optionnelle) : chargée uniquement après votre accord. Votre choix est conservé 6 mois, puis vous sera redemandé.",
+          "Mesure de lecture (optionnelle) : active uniquement après votre accord, et arrêtée dès que vous le retirez. Votre choix est conservé 6 mois, puis vous sera redemandé.",
           "Vous pouvez modifier votre choix à tout moment via le lien « Gérer les cookies » en bas de chaque page.",
         ],
       },
@@ -197,7 +197,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
           "Online payments are processed by Stripe. I never receive or store your card details. See stripe.com/privacy.",
           "Hosting: Vercel keeps technical logs (IP address, browser) required for security and operation of the site.",
           "Number of visits: the site counts arrivals, day by day. It is a plain total: no page, device or person is linked to it. To prevent abuse, your IP address is turned into a fingerprint, erased after a few days.",
-          "Audience measurement (only if you accept): Vercel Web Analytics produces aggregated, anonymous visit statistics, with no advertising cookies and no cross-site tracking.",
+          "Reading measurement (only if you accept): pages read and their order, day and time, time spent, parts viewed, number of clicks and links tapped, language, type of device, the site you came from, links hovered with a mouse and approximate city (derived from your IP address, which is not kept), along with signs of difficulty (repeated or ineffective clicks, going straight back, repeated scrolling, zooming, errors, slowness). A random number links the pages of a single visit; it is not kept on your device and changes with every visit. Your device only remembers the day of your last visit, with no number, until you withdraw your consent. It never includes your name, your IP address or anything you write. Legal basis: your consent. Retention: 25 months. Totals, with no individual record, may be analysed with the assistant Claude (Anthropic).",
         ],
       },
       {
@@ -205,7 +205,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
         h: "Cookies and local storage",
         p: [
           "Essential (always on, no consent required): your language, light/dark theme, accent colour and cookie choices are remembered in your browser's local storage.",
-          "Audience measurement (optional): loaded only after your consent. Your choice is kept for 6 months, then asked again.",
+          "Reading measurement (optional): active only after your consent, and stopped as soon as you withdraw it. Your choice is kept for 6 months, then asked again.",
           "You can change your choice at any time with the “Manage cookies” link at the bottom of every page.",
         ],
       },

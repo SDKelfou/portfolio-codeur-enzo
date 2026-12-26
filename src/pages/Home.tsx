@@ -13,7 +13,7 @@ export default function Home() {
     <Layout>
       <Hero />
       <Work />
-      <section className="tone-base sec sec-first">
+      <section className="tone-base sec sec-first" data-measure="etapes">
         <div className="wrap">
           <Steps />
         </div>

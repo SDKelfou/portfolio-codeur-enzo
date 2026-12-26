@@ -455,8 +455,8 @@ const nl: Dict = {
     top: "Naar boven",
   },
   cookies: {
-    title: "Uw privacy telt",
-    text: "Ik gebruik alleen cookies die nodig zijn om de site te laten werken en, als u dat toestaat, anonieme bezoekersmeting om hem te verbeteren.",
+    title: "Help mij deze site te verbeteren",
+    text: "Met uw toestemming meet ik wat u op deze site leest en aantikt, en wanneer. Zonder uw naam, zonder advertenties, zonder doorverkoop.",
     accept: "Alles accepteren",
     reject: "Alles weigeren",
     customize: "Aanpassen",
@@ -464,7 +464,7 @@ const nl: Dict = {
     necessary: "Noodzakelijk",
     necessaryDesc: "Onthouden uw taal, uw thema en uw cookiekeuzes. Altijd actief.",
     analytics: "Bezoekersmeting",
-    analyticsDesc: "Anonieme bezoekstatistieken (Vercel Analytics), zonder advertenties en zonder doorverkoop van gegevens.",
+    analyticsDesc: "Pagina's, klikken, bestede tijd, tijdstip, problemen, geschatte stad, herkomst en terugkerende bezoeken. Zonder uw naam, zonder advertenties, zonder doorverkoop.",
     more: "Meer informatie",
   },
   notFound: {

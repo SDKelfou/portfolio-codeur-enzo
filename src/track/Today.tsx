@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown } from "@getpapillon/papicons";
 import ThemeSwitch from "../components/ThemeSwitch";
 import { OWNER_NAME } from "../lib/site";
 import { euro } from "../lib/pay";
 
 /* L'accueil de la gestion : où en est le mois, et le prochain palier. Seulement de vrais chiffres. */
-export default function Today({ jobs, others, list, next, go, badge, total, trial, goal, asks, clients, online, visits, act, busy }: { jobs: number; others: number; list: () => void; next?: { name: string; title: string; n: number; total: number }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
+export default function Today({ jobs, others, list, next, soon, go, badge, total, trial, goal, asks, clients, online, visits, act, busy, widgets }: { widgets: ReactNode; jobs: number; others: number; list: () => void; next?: { name: string; title: string; n: number; total: number }; /* prêt, à envoyer plus tard */ soon?: { name: string; title: string; when: string; open: () => void }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
   /* le nombre de choses à faire, sur l'icône de l'application quand l'appareil le permet */
   useEffect(() => {
     if (!badge) return;
@@ -40,23 +41,24 @@ export default function Today({ jobs, others, list, next, go, badge, total, tria
           <ArrowRight size={26} aria-hidden="true" />
         </button>
       ) : (
-        <p>{others ? "Rien d'urgent." : "Tout est fait."}</p>
+        <p>{others || soon ? "Rien d'urgent." : "Tout est fait."}</p>
+      )}
+      {!next && soon && (
+        <button type="button" className="hq-next hq-soon" onClick={soon.open}>
+          <small>{soon.name}, {soon.when}</small>
+          <b>{soon.title}</b>
+          <ArrowRight size={26} aria-hidden="true" />
+        </button>
       )}
       {others > 0 && (
         <button type="button" className="hq-edit" onClick={list}>
           {next ? `${others} autre${others > 1 ? "s" : ""} à voir` : `${others} client${others > 1 ? "s" : ""} à voir`}
         </button>
       )}
+      {widgets}
       <details className="hq-more">
         <summary>
-          <span>
-            <b className="hq-sum tnum">{euro(total)}</b>
-            ce mois
-          </span>
-          <span>
-            <b className="hq-sum tnum">{visits.week[6]?.n ?? 0}</b>
-            visite{(visits.week[6]?.n ?? 0) > 1 ? "s" : ""} aujourd'hui
-          </span>
+          Mon mois en détail
           <ChevronDown size={22} aria-hidden="true" />
         </summary>
       <div className="hq-two">

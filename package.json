@@ -17,7 +17,6 @@
     "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
     "@getpapillon/papicons": "^0.2.3",
-    "@vercel/analytics": "^1.6.1",
     "pg": "^8.23.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",

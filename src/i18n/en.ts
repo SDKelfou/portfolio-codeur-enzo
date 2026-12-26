@@ -455,8 +455,8 @@ const en: Dict = {
     top: "Back to top",
   },
   cookies: {
-    title: "Your privacy matters",
-    text: "I only use cookies that are essential for the site to work and, if you accept, anonymous audience measurement to improve it.",
+    title: "Help me improve this site",
+    text: "With your consent, I measure what you read and tap on this site, and when. No name, no advertising, no resale.",
     accept: "Accept all",
     reject: "Reject all",
     customize: "Customise",
@@ -464,7 +464,7 @@ const en: Dict = {
     necessary: "Essential",
     necessaryDesc: "Remember your language, your theme and your cookie choices. Always on.",
     analytics: "Audience measurement",
-    analyticsDesc: "Anonymous visit statistics (Vercel Analytics), with no advertising and no resale of data.",
+    analyticsDesc: "Pages, clicks, time spent, time of day, difficulties met, approximate city, referring site and return visits. No name, no advertising, no resale.",
     more: "Learn more",
   },
   notFound: {

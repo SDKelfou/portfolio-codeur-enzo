@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FormEvent, ReactNode, Ref } from "react";
+import type { CSSProperties, FormEvent, ReactNode, Ref } from "react";
 import BriefView from "../brief/BriefView";
-import { Card, Gears, Home, Logout, User } from "@getpapillon/papicons";
+import { Card, Check, Cross, Gears, Home, Logout, Pie, User } from "@getpapillon/papicons";
 import { euro, fill, post } from "../lib/pay";
 import type { Lang } from "../i18n";
 import { weight } from "../track/send";
@@ -9,15 +9,20 @@ import Ask from "../components/Ask";
 import Bell from "../components/Bell";
 import Client, { LeadRoom, Rows, leadRow, leadTodo, leadWork, orderRow, orderWork, todoOf } from "../track/Client";
 import type { Lead, Order } from "../track/Client";
+import Widgets from "../track/Widgets";
+import Stats, { time } from "../track/Stats";
+import type { Numbers } from "../track/Stats";
 import Today from "../track/Today";
 import { questOf } from "../track/quest";
+import { depositOf, when } from "../track/Studio";
+import { doneWord, press } from "../track/feel";
 
 /* vrai seulement hors du site en ligne */
 declare const __PREVIEW__: boolean;
 
 interface Data {
   orders: (Order & { refunded: number; care: boolean; flag: string | null; test: boolean })[];
-  quotes: { id: string; lead: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }[];
+  quotes: { id: string; lead: string | null; order?: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }[];
   leads: Lead[];
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
   site: { hold: boolean; away: string | null; goal: number };
@@ -40,8 +45,8 @@ const NEEDS: Record<string, string> = {
   short_pass: "Pas encore activée. ADMIN_PASSWORD est trop court : 14 caractères au moins. Corrigez-le dans Vercel, puis redéployez.",
   base_down: "La base ne répond pas. Rechargez la page. Si cela continue, copiez de nouveau DATABASE_URL depuis Neon, puis redéployez.",
 };
-const TABS = ["Aujourd'hui", "Clients", "Argent", "Réglages"];
-const ICONS = [Home, User, Card, Gears];
+const TABS = ["Accueil", "Clients", "Argent", "Chiffres", "Réglages"];
+const ICONS = [Home, User, Card, Pie, Gears];
 const SORTS = ["En cours", "Demandes", "Terminés"];
 const longDay = (s: string) => new Date(`${s}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const flat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -49,6 +54,17 @@ const LANG: Record<string, string> = { fr: "français", en: "anglais", es: "espa
 const STATUS: Record<string, string> = { pending: "En attente", processing: "À vérifier", paid: "Payée", failed: "Refusée", refunded: "Remboursée", open: "En cours", late: "Expiré", cancelled: "Annulé" };
 const day = (s: string) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const reach = (c: string, code = "") => (c.includes("@") ? `mailto:${c}${code ? `?subject=${encodeURIComponent(code)}` : ""}` : `tel:${c.replace(/[^\d+]/g, "")}`);
+
+const lately = async (): Promise<Numbers> => {
+  const r = await fetch("/api/admin?stats=7");
+  if (!r.ok) throw new Error("stats");
+  return r.json();
+};
+const pretendLately = () => pretend(7);
+const pretend = async (days: number) => {
+  if (!__PREVIEW__) throw new Error("stats");
+  return (await import("../track/panelDemo")).demoStats(days);
+};
 
 function Block({ title, n, head, children }: { title: string; n?: number; head?: Ref<HTMLHeadingElement>; children: ReactNode }) {
   return (
@@ -98,11 +114,13 @@ export default function Manage() {
       setShow("open");
       setSort(data?.leads.some((l) => l.id === id) ? 1 : 0);
     }
+    setDir(1);
     setTab(1);
     setError("");
     setWho(id);
   };
   const leave = () => {
+    setDir(-1);
     setWho(null);
     setTab(back.current);
     requestAnimationFrame(() => window.scrollTo({ top: place.current, behavior: "instant" }));
@@ -114,8 +132,23 @@ export default function Manage() {
     window.history.replaceState(null, "", window.location.pathname);
     if (to === "clients") setTab(1);
     if (to === "demandes") (setTab(1), setSort(1));
+    if (to === "chiffres") setTab(3);
     if (to === "devis") (setTab(2), setFresh(true));
   }, []);
+  /* confirmation visible de chaque geste */
+  const [note, setNote] = useState<{ n: number; text: string; bad?: boolean } | null>(null);
+  const say = (text: string, bad = false) => {
+    if (!text) return;
+    setNote((x) => ({ n: (x?.n ?? 0) + 1, text, bad }));
+    if (!bad) navigator.vibrate?.(12);
+  };
+  useEffect(() => {
+    if (!note) return;
+    const id = window.setTimeout(() => setNote(null), note.bad ? 5000 : 2600);
+    return () => window.clearTimeout(id);
+  }, [note]);
+  /* sens du mouvement entre deux rubriques */
+  const [dir, setDir] = useState(1);
   const top = useRef<HTMLHeadingElement>(null);
   /* grand écran : liste et conversation côte à côte */
   const [wide, setWide] = useState(false);
@@ -170,6 +203,11 @@ export default function Manage() {
     setState("demo");
   };
 
+    const closed = Boolean(data && !demo && data.setup.prod && !data.setup.legal);
+  const wordFor = (body: Record<string, unknown>) => {
+    const l = data?.leads.find((x) => x.id === body.id);
+    return doneWord(body, closed, demo || !l || l.joined || Boolean(data?.setup.mail && l.contact.includes("@")));
+  };
   const act = async (body: Record<string, unknown>, ask?: string): Promise<boolean> => {
     if (ask && !window.confirm(ask)) return false;
     /* démonstration : tout reste en mémoire, rien ne part */
@@ -179,14 +217,18 @@ export default function Manage() {
       setMark(body.do === "lead.note" ? "Note gardée, le temps de la démonstration." : "");
       if (body.do === "lead.delete") (setOpen(null), setWho(null));
       setData((d) => d && demoAct(d, body));
+      say(wordFor(body));
       return true;
     }
     setBusy(true);
     const r = await post("/api/admin", body).catch(() => ({ error: "réseau" }));
     setBusy(false);
-    setError(!r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "contact" ? "Vérifiez l'e-mail ou le téléphone." : r.error === "phone" ? "Ce numéro ne semble pas valable." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.");
+    const why = !r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "contact" ? "Vérifiez l'e-mail ou le téléphone." : r.error === "phone" ? "Ce numéro ne semble pas valable." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.";
+    setError(why);
     setMark(!r.error && body.do === "lead.note" ? "Note gardée." : "");
     if (!r.error && body.do === "lead.delete") (setOpen(null), setWho(null));
+    if (r.error) say(why, true);
+    else say(wordFor(body));
     await load();
     return !r.error;
   };
@@ -207,9 +249,13 @@ export default function Manage() {
     const form = e.currentTarget;
     const f = new FormData(form);
     if (demo) {
-      await act({ do: "quote", title: f.get("title"), clientName: f.get("clientName"), amount: String(f.get("amount")).replace(",", ".") });
+      const lead = from;
+      await act({ do: "quote", leadId: from?.id, title: f.get("title"), clientName: f.get("clientName"), amount: String(f.get("amount")).replace(",", ".") });
       setLink(`${window.location.origin}/paiement?devis=EXEMPLE`);
       form.reset();
+      setFrom(null);
+      setFresh(false);
+      if (lead) visit(lead.id, 2);
       return;
     }
     setBusy(true);
@@ -229,6 +275,12 @@ export default function Manage() {
     if (!r.link) return setError("Devis non créé. Montant entre 50 et 10 000 €, e-mail valable, 90 jours au plus.");
     setError("");
     setLink(r.link);
+    say("Devis créé");
+    /* retour au parcours : il reste à lui envoyer */
+    if (from) {
+      await load();
+      visit(from.id, 2);
+    }
     setFrom(null);
     setFresh(false);
     form.reset();
@@ -239,6 +291,7 @@ export default function Manage() {
     try {
       await navigator.clipboard.writeText(what);
       setCopied(what);
+      say("Lien copié");
       window.setTimeout(() => setCopied(""), 1800);
     } catch {
       setCopied("");
@@ -246,6 +299,7 @@ export default function Manage() {
   };
 
   const go = (n: number) => {
+    setDir(n < tab ? -1 : 1);
     setTab(n);
     setWho(null);
     setError("");
@@ -401,15 +455,16 @@ export default function Manage() {
   const from_ = (o: Order) => data.leads.find((l) => l.id === o.lead);
   /* la prochaine chose à faire, tous clients confondus : répondre d'abord, avancer ensuite */
   const works = [
-    ...clients.filter((o) => !ended(o) && !o.paused).map((o) => orderWork(o, from_(o))),
-    ...data.leads.filter((l) => !["won", "lost"].includes(l.status) && !clients.some((o) => o.lead === l.id)).map(leadWork),
+    ...clients.filter((o) => !ended(o) && !o.paused).map((o) => orderWork(o, from_(o), data.quotes)),
+    ...data.leads.filter((l) => !["won", "lost"].includes(l.status) && !clients.some((o) => o.lead === l.id)).map((l) => leadWork(l, data.quotes)),
   ].map((x) => {
     const { list, now } = questOf(x);
     const last = x.steps.at(-1);
     const talk = last?.by === "client" && !last.mock && !last.stage;
-    return { id: x.id, name: x.name, title: talk ? "Répondre à son message" : (list[now]?.title ?? ""), talk, wait: !talk && (!list[now] || Boolean(list[now].wait)), at: last?.at ?? "", n: now, total: list.length };
+    return { id: x.id, name: x.name, title: talk ? "Répondre à son message" : (list[now]?.title ?? ""), talk, wait: !talk && (!list[now] || Boolean(list[now].wait)), hold: talk ? 0 : (list[now]?.hold ?? 0), late: list[now]?.late ?? 0, at: last?.at ?? "", n: now, total: list.length };
   });
-  const next = works.filter((x) => !x.wait).sort((x, y) => Number(y.talk) - Number(x.talk) || x.at.localeCompare(y.at))[0];
+  const next = works.filter((x) => !x.wait).sort((x, y) => Number(y.talk) - Number(x.talk) || y.late - x.late || x.at.localeCompare(y.at))[0];
+  const later = works.filter((x) => x.wait && x.hold).sort((x, y) => x.hold - y.hold)[0];
   const todos = [...clients.filter(todoOf).map((o) => orderRow(o)), ...data.leads.filter(leadTodo).map(leadRow)].sort(newest);
   const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + toRefund.length;
   const jobs = todos.length + flagged;
@@ -423,11 +478,32 @@ export default function Manage() {
   const shown = tab === 1 ? (who ?? (wide ? seen[0]?.id : undefined)) : undefined;
   const one = clients.find((o) => o.id === shown);
   const ask = one ? undefined : data.leads.find((l) => l.id === shown);
+  const open_ = data.leads.filter((l) => !["won", "lost"].includes(l.status)).length;
+  const widgets = [
+    { k: "mois", name: "gagnés ce mois", value: euro(data.month.total), to: () => go(2) },
+    { k: "visites", name: "visites aujourd'hui", value: String(data.visits.week.at(-1)?.n ?? 0), to: () => go(3) },
+    { k: "visites-mois", name: "visites ce mois", value: String(data.visits.month), to: () => go(3) },
+    { k: "demandes", name: "demandes ouvertes", value: String(open_), to: () => (setSort(1), go(1)) },
+    { k: "clients", name: "clients en cours", value: String(clients.filter((o) => !ended(o)).length), to: () => (setSort(0), go(1)) },
+    { k: "temps", name: "en moyenne sur le site", from: (x: Numbers) => (x.trips ? time(x.secs) : "–"), to: () => go(3) },
+    { k: "agace", name: "visites agacées, 7 jours", from: (x: Numbers) => (x.trips ? `${x.upset} %` : "–"), to: () => go(3) },
+  ];
   const quit = () => (demo ? (setData(null), setWho(null), setState("closed")) : act({ do: "logout" }));
 
   return (
-    <main className="tone-base man gx" aria-busy={busy} data-tab={tab} data-room={who ? "" : undefined}>
-      <nav className="man-tabs" aria-label="Rubriques">
+    <main className="tone-base man gx" aria-busy={busy} data-tab={tab} data-room={who ? "" : undefined} data-dir={dir} onPointerDownCapture={press} onClickCapture={(e) => e.detail === 0 && press({ target: e.target })}>
+      <div className="gx-notes" role="status">
+        <p className="gx-note" key={note?.n} data-bad={note?.bad || undefined} hidden={!note}>
+          {note && (
+            <>
+              <i aria-hidden="true">{note.bad ? <Cross size={18} /> : <Check size={18} />}</i>
+              <span>{note.text}</span>
+            </>
+          )}
+        </p>
+      </div>
+      <nav className="man-tabs" aria-label="Rubriques" style={{ "--n": tab } as CSSProperties}>
+        <i className="gx-drop" aria-hidden="true" />
         {TABS.map((x, n) => {
           const Icon = ICONS[n];
           const count = n === 0 ? jobs : n === 2 ? flagged : 0;
@@ -444,15 +520,15 @@ export default function Manage() {
           {demo ? "Quitter" : "Sortir"}
         </button>
       </nav>
-      <div className="gx-in">
-        {tab === 0 && <Today jobs={jobs} others={todos.filter((x) => x.id !== next?.id).length} list={() => (setSort(todos.some((x) => x.id !== next?.id && clients.some((o) => o.id === x.id)) ? 0 : 1), go(1))} next={next} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} />}
-        {tab > 1 && (
+      <div className="gx-in" key={tab}>
+        {tab === 0 && <Today jobs={jobs} others={todos.filter((x) => x.id !== next?.id).length} list={() => (setSort(todos.some((x) => x.id !== next?.id && clients.some((o) => o.id === x.id)) ? 0 : 1), go(1))} next={next} soon={later && { name: later.name, title: later.title, when: when(later.hold), open: () => visit(later.id, 2) }} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} widgets={<Widgets all={widgets} stats={demo ? pretendLately : lately} />} />}
+        {(tab === 2 || tab === 4) && (
           <header className="man-top">
             <h1 className="display sec-title">{TABS[tab]}</h1>
           </header>
         )}
         {tab === 0 && demoTag}
-        {tab !== 1 && !s.prod && !demo && <p className="pay-test">Version d'essai : rien n'est réellement débité.</p>}
+        {tab !== 1 && tab !== 3 && !s.prod && !demo && <p className="pay-test">Version d'essai : rien n'est réellement débité.</p>}
         {alert}
 
         {tab === 0 && (
@@ -539,13 +615,16 @@ export default function Manage() {
             {(who || wide) && (
               <div className="gx-room">
                 {one ? (
-                  <Client key={`${one.id}${start}`} start={start} quote={() => { const l = from_(one); if (l) prepare(l); else (setFrom(null), setFresh(true), go(2)); }} o={one} act={act} busy={busy} demo={demo} mail={s.mail} lead={data.leads.find((l) => l.id === one.lead)} close={leave} focus={Boolean(who)} project={data.leads.some((l) => l.id === one.lead && l.brief) ? () => setOpen(one.lead) : undefined} />
+                  <Client key={`${one.id}${start}`} start={start} quote={() => { const l = from_(one); if (l) prepare(l); else (setFrom(null), setFresh(true), go(2)); }} o={one} act={act} busy={busy} demo={demo} mail={s.mail} bills={data.quotes} shut={!demo && !s.pay} closed={closed} lead={data.leads.find((l) => l.id === one.lead)} close={leave} focus={Boolean(who)} project={data.leads.some((l) => l.id === one.lead && l.brief) ? () => setOpen(one.lead) : undefined} />
                 ) : ask ? (
                   <LeadRoom
                     key={`${ask.id}${start}`}
                     start={start}
                     quote={() => prepare(ask)}
                     l={ask}
+                    bills={data.quotes}
+                    shut={!demo && !s.pay}
+                    closed={closed}
                     act={act}
                     demo={demo}
                     close={leave}
@@ -591,7 +670,7 @@ export default function Manage() {
                 </label>
                 <label>
                   Montant à payer (€)
-                  <input name="amount" required inputMode="decimal" placeholder="240" />
+                  <input name="amount" required inputMode="decimal" placeholder="240" defaultValue={from ? depositOf(leadWork(from)) : undefined} />
                 </label>
                 <label>
                   Valable (jours)
@@ -725,7 +804,9 @@ export default function Manage() {
           </>
         )}
 
-        {tab === 3 && (
+        {tab === 3 && <Stats demo={demo ? pretend : undefined} say={say} />}
+        {tab === 3 && demoTag}
+        {tab === 4 && (
           <>
             <Block title="Mon site">
               <form

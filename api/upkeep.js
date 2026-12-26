@@ -26,6 +26,7 @@ export const GET = route("entretien", async (request) => {
   }
   const sent = await flush(20);
   await sql("delete from hits where at < now() - interval '2 days'");
+  await sql("delete from views where at < now() - interval '25 months'");
   await sql("delete from stripe_events where received_at < now() - interval '90 days'");
   await sql("delete from sessions where expires_at < now()");
   await sql("delete from client_sessions where expires_at < now()");

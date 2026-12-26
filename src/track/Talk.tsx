@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Dots, Folder, TextBubble } from "@getpapillon/papicons";
+import { Check, Dots, Folder, TextBubble } from "@getpapillon/papicons";
 import { nameOf } from "../../server/track.js";
 import type { Lang } from "../i18n";
 import { fill } from "../lib/pay";
@@ -18,7 +18,7 @@ import "./track.css";
 const KEEP = 30;
 /* Enzo touche une phrase, la complète s'il veut, puis envoie */
 const READY = ["Bien reçu, je m'en occupe.", "Ça avance bien, voici où j'en suis.", "Je vous montre la suite demain.", "Il me manque une information :"];
-export default function Talk({ id, name, stage, version, due, at, steps, seen, who, asks = [], side, lang, speak = lang, demo, off, away, drop, pick, send }: {
+export default function Talk({ id, name, stage, version, due, at, steps, seen, who, asks = [], side, lang, speak = lang, demo, off, away, out, drop, pick, send }: {
   id: string;
   /* nom du dossier téléchargé */
   name: string;
@@ -40,6 +40,8 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
   demo: boolean;
   off?: boolean;
   away?: string | null;
+  /* espace client fermé : dernier message qu'Enzo a envoyé par ses propres moyens */
+  out?: number;
   /* Enzo peut retirer un de ses messages */
   drop?: (step: number) => void;
   /* le client choisit une maquette */
@@ -153,7 +155,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
                   {tail && (
                     <p className="tk-time">
                       <time dateTime={s.at}>{hour(s.at)}</time>
-                      {!client && s === lastMine && (seen && seen >= s.at ? ", vu" : ", envoyé")}
+                      {!client && s === lastMine && <Sent state={out !== undefined && (s.id ?? 0) > out ? "à envoyer" : seen && seen >= s.at ? "vu" : "envoyé"} />}
                     </p>
                   )}
                 </div>
@@ -165,6 +167,8 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
       };
     }),
   ];
+  /* seuls les messages arrivés sous les yeux entrent en mouvement */
+  const [born] = useState(rows.length);
   const hide = all ? 0 : Math.max(0, rows.length - KEEP);
 
   const ready = !client && speak === "fr" ? READY : [];
@@ -233,7 +237,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
           )}
           <ol className="tk-feed">
             {rows.slice(hide).map((r, i, l) => (
-              <li key={r.key}>
+              <li key={r.key} data-new={hide + i >= born || undefined}>
                 {(!i || dayOf(l[i - 1].at) !== dayOf(r.at)) && <p className="tk-day">{dayOf(r.at)}</p>}
                 {r.node}
               </li>
@@ -270,6 +274,15 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
   );
 }
 
+/* Une coche : envoyé. Deux : lu par le client. */
+const Sent = ({ state }: { state: string }) => (
+  <span className="tk-sent" data-state={state} key={state}>
+    {", "}
+    {state}
+    {state !== "à envoyer" && <Check size={14} aria-hidden="true" />}
+    {state === "vu" && <Check size={14} aria-hidden="true" />}
+  </span>
+);
 /* Le choix part d'un toucher. Il se change en choisissant une autre maquette. */
 function Choose({ label, name, go }: { label: string; name: string; go: () => Promise<string> }) {
   const [busy, setBusy] = useState(false);

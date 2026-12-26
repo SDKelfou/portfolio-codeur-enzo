@@ -11,6 +11,7 @@
   "shortcuts": [
     { "name": "Mes demandes", "short_name": "Demandes", "url": "/gestion?ouvrir=demandes", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Mes clients", "short_name": "Clients", "url": "/gestion?ouvrir=clients", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Mes chiffres", "short_name": "Chiffres", "url": "/gestion?ouvrir=chiffres", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Nouveau devis", "short_name": "Devis", "url": "/gestion?ouvrir=devis", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ],
   "icons": [

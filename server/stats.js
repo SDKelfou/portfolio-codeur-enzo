@@ -1,0 +1,132 @@
+import { sql } from "./db.js";
+import { Refus, isKey } from "./http.js";
+
+/* Lectures du site : seulement des mots connus et des nombres, jamais un nom, une adresse IP ou un texte écrit. */
+const MORE = { no: 500, again: 1, gap: 999, taps: 999, rage: 99, dead: 99, back: 1, turns: 99, zoom: 1, err: 99, load: 60000, lag: 10000, shift: 10000 };
+const KEY = /^[a-z0-9.-]{1,40}$/;
+const count = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
+export async function keepView(x, live, place = "") {
+  if (!isKey(x.id) || !isKey(x.sid) || typeof x.page !== "string" || !/^\/[a-z0-9/-]{0,60}$/.test(x.page) || !/^[a-z]{2}$/.test(x.lang) || !["telephone", "tablette", "ordinateur"].includes(x.device)) throw new Refus(400, "invalid");
+  const parts = Object.fromEntries(Object.entries(x.parts && typeof x.parts === "object" ? x.parts : {}).filter(([k]) => KEY.test(k)).slice(0, 30).map(([k, v]) => [k, count(v, 3600)]));
+  const more = Object.fromEntries(Object.entries(MORE).map(([k, max]) => [k, count(x.more?.[k], max)]).filter(([, n]) => n));
+  const counts = (o) => Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([k]) => KEY.test(k)).slice(0, 30).map(([k, v]) => [k, count(v, 99)]));
+  const hot = counts(x.hot);
+  const eyed = counts(x.eyed);
+  const acts = (Array.isArray(x.acts) ? x.acts : []).filter((k) => typeof k === "string" && KEY.test(k)).slice(0, 20);
+  await sql(
+    `insert into views (id, sid, live, page, lang, device, source, secs, depth, parts, acts, more, hot, eyed, place) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+     on conflict (id) do update set secs = greatest(views.secs, excluded.secs), depth = greatest(views.depth, excluded.depth), parts = excluded.parts, acts = excluded.acts, more = excluded.more, hot = excluded.hot, eyed = excluded.eyed
+     where views.sid = excluded.sid and excluded.secs >= views.secs`,
+    [x.id, x.sid, live, x.page, x.lang, x.device, typeof x.source === "string" && KEY.test(x.source) ? x.source : "", count(x.secs, 3600), count(x.depth, 100), JSON.stringify(parts), JSON.stringify(acts), JSON.stringify(more), JSON.stringify(hot), JSON.stringify(eyed), place]
+  );
+}
+
+/* Des signes, pas des preuves. Les seuils de vitesse sont ceux de Google : « mauvais » au-delà. */
+const SIGNS = {
+  rage: (m) => m.rage > 0,
+  dead: (m) => m.dead > 1,
+  back: (m) => m.back > 0,
+  turns: (m) => m.turns > 5,
+  zoom: (m) => m.zoom > 0,
+  err: (m) => m.err > 0,
+  load: (m) => m.load > 4000,
+  lag: (m) => m.lag > 500,
+  shift: (m) => m.shift > 250,
+};
+const paris = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", weekday: "short", hourCycle: "h23" });
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/* lu jusqu'au bout : le bas de la page atteint, et au moins dix secondes dessus */
+const read = (v) => v.depth >= 90 && v.secs >= 10;
+const mean = (l) => (l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : 0);
+const part = (n, all) => (all ? Math.round((n / all) * 100) : 0);
+const tally = (list) => {
+  const m = new Map();
+  for (const k of list) m.set(k, (m.get(k) ?? 0) + 1);
+  return [...m].map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n);
+};
+
+export function sum(rows) {
+  const trips = Map.groupBy(rows, (v) => v.sid);
+  const all = [...trips.values()].map((l) => l.sort((a, b) => (a.more.no ?? 0) - (b.more.no ?? 0) || a.at - b.at));
+  const pages = [...Map.groupBy(rows, (v) => v.page)].map(([page, l]) => {
+    const keys = [...new Set(l.flatMap((v) => Object.keys(v.parts)))];
+    return {
+      page,
+      n: l.length,
+      secs: mean(l.map((v) => v.secs)),
+      read: part(l.filter(read).length, l.length),
+      depth: mean(l.map((v) => v.depth)),
+      out: part(all.filter((t) => t.at(-1).page === page).length, new Set(l.map((v) => v.sid)).size),
+      parts: keys
+        .map((k) => {
+          const on = l.filter((v) => v.parts[k]);
+          return { k, seen: part(on.length, l.length), secs: mean(on.map((v) => v.parts[k])) };
+        })
+        .sort((a, b) => b.seen - a.seen || b.secs - a.secs),
+    };
+  });
+  const hours = Array(24).fill(0);
+  const week = Array(7).fill(0);
+  for (const t of all) {
+    const p = Object.fromEntries(paris.formatToParts(t[0].at).map((x) => [x.type, x.value]));
+    hours[Number(p.hour)]++;
+    week[WEEK.indexOf(p.weekday)]++;
+  }
+  const signs = Object.entries(SIGNS)
+    .map(([k, f]) => ({ k, n: all.filter((t) => t.some((v) => f(v.more))).length }))
+    .filter((x) => x.n)
+    .sort((a, b) => b.n - a.n);
+  const spots = new Map();
+  for (const v of rows) for (const [k, n] of Object.entries(v.hot)) spots.set(`${v.page} ${k}`, (spots.get(`${v.page} ${k}`) ?? 0) + n);
+  const loads = rows.map((v) => v.more.load).filter(Boolean).sort((a, b) => a - b);
+  return {
+    hours,
+    week,
+    signs,
+    upset: part(all.filter((t) => t.some((v) => Object.values(SIGNS).some((f) => f(v.more)))).length, all.length),
+    spots: [...spots].map(([k, n]) => ({ page: k.split(" ")[0], k: k.split(" ")[1], n })).sort((a, b) => b.n - a.n).slice(0, 8),
+    taps: all.length ? Math.round((rows.reduce((n, v) => n + (v.more.taps ?? 0), 0) / all.length) * 10) / 10 : 0,
+    again: part(all.filter((t) => t[0].more.again).length, all.length),
+    /* trois visites sur quatre font mieux : la mesure retenue par Google */
+    load: loads.length ? loads[Math.floor((loads.length - 1) * 0.75)] : 0,
+    entries: tally(all.map((t) => t[0].page)).slice(0, 8),
+    flows: tally(all.flatMap((t) => [...new Set(t.slice(1).map((v, i) => `${t[i].page} ${v.page}`).filter((k) => k.split(" ")[0] !== k.split(" ")[1]))])).slice(0, 10).map((x) => ({ from: x.k.split(" ")[0], to: x.k.split(" ")[1], n: x.n })),
+    /* revenus après une semaine ou plus */
+    later: part(all.filter((t) => t[0].more.gap >= 7).length, all.length),
+    places: tally(all.map((t) => t[0].place).filter(Boolean)).slice(0, 12),
+    eyed: tally(all.flatMap((t) => [...new Set(t.flatMap((v) => Object.keys(v.eyed)))])).slice(0, 8),
+    /* la demande de site, du premier écran à l'envoi */
+    ask: [
+      ["open", (t) => t.some((v) => v.page === "/configurateur")],
+      ["start", (t) => t.some((v) => v.page === "/configurateur" && Object.keys(v.parts).some((k) => k !== "accueil"))],
+      ["recap", (t) => t.some((v) => v.parts.recap)],
+      ["sent", (t) => t.some((v) => v.acts.includes("demande"))],
+    ].map(([k, f]) => ({ k, n: all.filter(f).length })),
+    trips: all.length,
+    secs: mean(all.map((t) => t.reduce((n, v) => n + v.secs, 0))),
+    pagesPer: all.length ? Math.round((rows.length / all.length) * 10) / 10 : 0,
+    read: part(rows.filter(read).length, rows.length),
+    /* repartis en moins de dix secondes, après une seule page */
+    quick: part(all.filter((t) => t.length === 1 && t[0].secs < 10).length, all.length),
+    pages: pages.sort((a, b) => b.n - a.n),
+    sources: tally(all.map((t) => t[0].source || "direct")).slice(0, 12),
+    devices: tally(all.map((t) => t[0].device)),
+    langs: tally(all.map((t) => t[0].lang)),
+    acts: tally(all.flatMap((t) => [...new Set(t.flatMap((v) => v.acts))])).slice(0, 20),
+  };
+}
+
+export async function statsOf(span, live, paying) {
+  /* « tout » : depuis la toute première visite comptée */
+  const [first] = await sql("select greatest(7, (now() at time zone 'Europe/Paris')::date - min(day) + 1)::int as n from visits where live = $1", [live]);
+  const days = span || first.n || 7;
+  const since = `date_trunc('day', now() at time zone 'Europe/Paris') - ($1::int - 1) * interval '1 day'`;
+  const [visits, [old], rows, [money], [asks]] = await Promise.all([
+    sql(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(v.n, 0)::int as n from generate_series(${since}, now() at time zone 'Europe/Paris', interval '1 day') d left join visits v on v.day = d::date and v.live = $2 order by d`, [days, live]),
+    sql(`select coalesce(sum(n), 0)::int as n from visits where live = $2 and day < (${since})::date and day >= (${since})::date - $1::int`, [days, live]),
+    sql(`select sid, at, page, lang, device, source, secs, depth, parts, acts, more, hot, eyed, place from views where live = $2 and at >= (${since}) at time zone 'Europe/Paris' order by at desc limit 50000`, [days, live]),
+    sql(`select count(*) filter (where stage is not null)::int as n, coalesce(sum(amount - refunded), 0)::int as total from orders where status in ('paid','refunded') and live = $2 and paid_at >= (${since}) at time zone 'Europe/Paris'`, [days, paying]),
+    sql(`select count(*)::int as n from leads where created_at >= (${since}) at time zone 'Europe/Paris'`, [days]),
+  ]);
+  return { days, since: first.n || 0, visits, total: visits.reduce((n, v) => n + v.n, 0), before: old.n, asks: asks.n, clients: money.n, money: money.total / 100, ...sum(rows) };
+}

@@ -1,13 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { inject } from "@vercel/analytics";
 
 const STORAGE_KEY = "enzo-dev-consent";
+const VERSION = 2;
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 182;
 
 export interface Consent {
   analytics: boolean;
   date: number;
+  /* ce qui a été accepté : la version 2 décrit la mesure de lecture */
+  v?: number;
 }
 
 interface ConsentApi {
@@ -25,18 +27,12 @@ function readConsent(): Consent | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Consent;
     if (typeof parsed.analytics !== "boolean" || Date.now() - parsed.date > MAX_AGE_MS) return null;
+    /* un ancien accord ne vaut pas pour une nouvelle mesure ; un refus reste un refus */
+    if (parsed.analytics && parsed.v !== VERSION) return null;
     return parsed;
   } catch {
     return null;
   }
-}
-
-let analyticsLoaded = false;
-function loadAnalytics() {
-  if (analyticsLoaded || import.meta.env.DEV) return;
-  analyticsLoaded = true;
-  /* les numéros de commande et de devis restent hors des statistiques */
-  inject({ mode: "production", beforeSend: (e) => (e.url.includes("/gestion") ? null : { ...e, url: e.url.split("?")[0] }) });
 }
 
 export function ConsentProvider({ children }: { children: ReactNode }) {
@@ -48,23 +44,17 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
     const stored = readConsent();
     setConsent(stored);
     if (!stored) {
-      const t = window.setTimeout(() => setBannerOpen(true), 1200);
+      const t = window.setTimeout(() => setBannerOpen(true), 700);
       return () => window.clearTimeout(t);
     }
   }, []);
 
-  useEffect(() => {
-    if (consent?.analytics) loadAnalytics();
-  }, [consent]);
-
   const save = useCallback((analytics: boolean) => {
-    const next = { analytics, date: Date.now() };
+    const next = { analytics, date: Date.now(), v: VERSION };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
     }
-
-    if (!analytics && analyticsLoaded) window.location.reload();
     setConsent(next);
     setBannerOpen(false);
   }, []);

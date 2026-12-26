@@ -12,6 +12,7 @@ import { createQuote, newCode, refreshAll, paidByHand } from "../server/orders.j
 import { HOURS, cookie, guard, mark, ready, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
 import { saveSite, siteSet } from "../server/site.js";
+import { statsOf } from "../server/stats.js";
 import { STAGES } from "../server/track.js";
 import { clientMail, dateIn, eur, restTitle } from "../server/words.js";
 
@@ -64,6 +65,11 @@ async function exportOf(what) {
 export const GET = route("gestion", async (request) => {
   await guard(request);
   const c = config();
+  const days = new URL(request.url).searchParams.get("stats");
+  if (days !== null) {
+    if (!["0", "7", "28", "84"].includes(days)) throw new Refus(400, "invalid");
+    return json(await statsOf(Number(days), c.prod, c.live));
+  }
   await refreshAll();
   await flush();
   const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits] = await Promise.all([

@@ -224,6 +224,26 @@ create table if not exists visits (
   n integer not null default 1,
   primary key (day, live)
 );
+/* pages lues par les visiteurs qui ont accepté la mesure ; « sid » ne dure que le temps d'une visite */
+create table if not exists views (
+  id uuid primary key,
+  sid uuid not null,
+  live boolean not null,
+  at timestamptz not null default now(),
+  page text not null,
+  lang text not null,
+  device text not null,
+  source text not null default '',
+  secs integer not null default 0,
+  depth integer not null default 0,
+  parts jsonb not null default '{}',
+  acts jsonb not null default '[]',
+  more jsonb not null default '{}',
+  hot jsonb not null default '{}',
+  eyed jsonb not null default '{}',
+  place text not null default ''
+);
+create index if not exists views_at on views (live, at);
 create table if not exists hits (
   key text not null,
   slot bigint not null,

@@ -26,7 +26,7 @@ export default function CookieBanner() {
       <div
         className="cookie-in"
       >
-        <h2 id="cookie-title" className="sr-only">
+        <h2 id="cookie-title" className="cookie-title">
           {c.title}
         </h2>
         <p className="cookie-text">
@@ -41,7 +41,7 @@ export default function CookieBanner() {
             <label className="flex items-start justify-between gap-4">
               <span>
                 <span className="font-semibold">{c.necessary}</span>
-                <span className="block text-xs" style={{ color: "var(--ink-2)" }}>
+                <span className="block text-xs">
                   {c.necessaryDesc}
                 </span>
               </span>
@@ -50,7 +50,7 @@ export default function CookieBanner() {
             <label className="flex cursor-pointer items-start justify-between gap-4">
               <span>
                 <span className="font-semibold">{c.analytics}</span>
-                <span className="block text-xs" style={{ color: "var(--ink-2)" }}>
+                <span className="block text-xs">
                   {c.analyticsDesc}
                 </span>
               </span>
@@ -58,18 +58,21 @@ export default function CookieBanner() {
                 type="checkbox"
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#24222d]"
+                className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#0e0e10]"
               />
             </label>
           </div>
         )}
 
         <div className="cookie-actions">
-          <button type="button" onClick={() => save(false)} className="btn btn-line btn-sm">
+          <button type="button" onClick={() => save(false)} className="btn cookie-pick">
             {c.reject}
           </button>
+          <button type="button" onClick={() => save(true)} className="btn cookie-pick">
+            {c.accept}
+          </button>
           {details ? (
-            <button type="button" onClick={() => save(analytics)} className="btn btn-line btn-sm">
+            <button type="button" onClick={() => save(analytics)} className="cookie-more">
               {c.save}
             </button>
           ) : (
@@ -77,9 +80,6 @@ export default function CookieBanner() {
               {c.customize}
             </button>
           )}
-          <button type="button" onClick={() => save(true)} className="btn btn-line btn-sm">
-            {c.accept}
-          </button>
         </div>
       </div>
     </div>

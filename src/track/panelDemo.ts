@@ -1,3 +1,4 @@
+import type { Numbers } from "./Stats";
 import { MOCK, readDemo, actDemo, demoMocks } from "./demo";
 import type { Order } from "./Client";
 import type { Path } from "./quest";
@@ -5,7 +6,7 @@ import type { FileItem, Project, Step } from "./types";
 
 /* Clients inventés pour essayer le panneau sur un site d'essai. Jamais inclus dans le site en ligne. */
 type Row = Order & { refunded: number; care: boolean; flag: string | null; test: boolean };
-interface Quote { id: string; lead: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }
+interface Quote { id: string; lead: string | null; order?: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }
 interface Lead { id: string; status: string; note: string; steps: Step[]; path?: Path; joined: boolean }
 interface Some { orders: Row[]; quotes: Quote[]; leads: Lead[]; site: { hold: boolean; away: string | null; goal: number }; journal: { what: string; at: string }[]; month: { total: number; n: number } }
 
@@ -56,9 +57,9 @@ export function demoAct<T extends Some>(d: T, x: Record<string, unknown>): T {
       return one((o) => ({ ...o, ...(set as Partial<Row>) }));
     }
     case "rest":
-      return { ...d, quotes: [{ ...demoQuotes()[0], id: `q${n++}`, title: "Solde", client: d.orders.find((o) => o.id === x.id)?.name ?? "", amount: Number(x.amount) }, ...d.quotes] };
+      return { ...d, quotes: [{ ...demoQuotes()[0], id: `q${n++}`, order: String(x.id), code: `D-EXEMP-S${n}`, title: "Solde", client: d.orders.find((o) => o.id === x.id)?.name ?? "", amount: Number(x.amount) }, ...d.quotes] };
     case "quote":
-      return { ...d, quotes: [{ ...demoQuotes()[0], id: `q${n++}`, title: String(x.title), client: String(x.clientName), amount: Number(x.amount) }, ...d.quotes] };
+      return { ...d, quotes: [{ ...demoQuotes()[0], id: `q${n++}`, lead: (x.leadId as string) || null, code: `D-EXEMP-A${n}`, title: String(x.title), client: String(x.clientName), amount: Number(x.amount) }, ...d.quotes] };
     case "quote.cancel":
       return { ...d, quotes: d.quotes.map((q) => (q.id === x.id ? { ...q, state: "cancelled" } : q)) };
     case "quote.paid": {
@@ -77,4 +78,29 @@ export function demoAct<T extends Some>(d: T, x: Record<string, unknown>): T {
       return { ...d, leads: d.leads.filter((l) => l.id !== x.id) };
   }
   return d;
+}
+
+/* chiffres inventés, pour essayer l'écran */
+export function demoStats(span: number): Numbers {
+  const days = span || 120;
+  const visits = Array.from({ length: days }, (_, i) => ({ day: new Date(Date.now() - (days - 1 - i) * 864e5).toLocaleDateString("sv-SE"), n: 6 + ((i * 7) % 11) + (i % 7 === 5 ? 6 : 0) }));
+  const total = visits.reduce((n, v) => n + v.n, 0);
+  const trips = Math.round(total * 0.4);
+  const of = (p: number) => Math.round(trips * p);
+  return {
+    days, since: 120, visits, upset: 14, taps: 5.2, again: 18, later: 6, places: [{ k: "Toulouse, FR", n: of(0.55) }, { k: "Paris, FR", n: of(0.2) }, { k: "Bruxelles, BE", n: of(0.05) }], eyed: [{ k: "tarifs", n: of(0.07) }], ask: [{ k: "open", n: of(0.2) }, { k: "start", n: of(0.14) }, { k: "recap", n: of(0.06) }, { k: "sent", n: of(0.05) }], load: 1900,
+    hours: [1, 0, 0, 0, 0, 0, 1, 3, 6, 8, 9, 7, 12, 10, 6, 5, 7, 11, 16, 18, 14, 9, 5, 2], week: [18, 22, 20, 24, 21, 30, 15],
+    signs: [{ k: "dead", n: of(0.08) }, { k: "back", n: of(0.05) }, { k: "rage", n: of(0.03) }], spots: [{ page: "/", k: "realisations", n: 6 }, { page: "/tarifs", k: "tarifs", n: 3 }],
+    entries: [{ k: "/", n: of(0.82) }, { k: "/tarifs", n: of(0.18) }], flows: [{ from: "/", to: "/tarifs", n: of(0.4) }, { from: "/", to: "/projets", n: of(0.3) }, { from: "/tarifs", to: "/configurateur", n: of(0.15) }], total, before: Math.round(total * 0.85), asks: Math.max(2, Math.round(total / 40)), clients: Math.max(1, Math.round(total / 130)), money: 780, trips, secs: 96, pagesPer: 2.3, read: 34, quick: 22,
+    pages: [
+      { page: "/", n: of(0.9), secs: 41, read: 48, depth: 74, out: 31, parts: [{ k: "hero", seen: 100, secs: 9 }, { k: "realisations", seen: 81, secs: 21 }, { k: "etapes", seen: 55, secs: 8 }, { k: "outro", seen: 48, secs: 4 }] },
+      { page: "/tarifs", n: of(0.55), secs: 58, read: 29, depth: 61, out: 42, parts: [{ k: "tarifs", seen: 96, secs: 38 }, { k: "faq", seen: 33, secs: 19 }] },
+      { page: "/projets", n: of(0.4), secs: 47, read: 26, depth: 58, out: 24, parts: [{ k: "projets", seen: 90, secs: 40 }] },
+      { page: "/configurateur", n: of(0.2), secs: 124, read: 20, depth: 80, out: 55, parts: [{ k: "accueil", seen: 100, secs: 8 }, { k: "sector", seen: 72, secs: 12 }, { k: "recap", seen: 24, secs: 50 }] },
+    ],
+    sources: [{ k: "instagram", n: of(0.5) }, { k: "direct", n: of(0.35) }, { k: "google.com", n: of(0.15) }],
+    devices: [{ k: "telephone", n: of(0.8) }, { k: "ordinateur", n: of(0.2) }],
+    langs: [{ k: "fr", n: trips }],
+    acts: [{ k: "tarifs", n: of(0.45) }, { k: "projets", n: of(0.3) }, { k: "configurateur", n: of(0.2) }, { k: "demande", n: of(0.05) }],
+  };
 }

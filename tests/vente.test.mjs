@@ -990,6 +990,57 @@ test("visites : comptées par jour, sans robots ni gestion, rien de personnel", 
   assert.equal(now.month, was.month + 2);
 });
 
+test("lectures : avec accord seulement, bornées, sans rien de personnel", async () => {
+  const stats = async (d = 7, h = { cookie: admin }) => api.admin.GET(req(`/api/admin?stats=${d}`, undefined, h));
+  const sid = uid();
+  const view = { sid, id: uid(), page: "/tarifs", lang: "fr", device: "telephone", source: "instagram", secs: 12, depth: 95, parts: { faq: 5 }, acts: ["configurateur"], more: { no: 1, taps: 2 }, hot: {}, eyed: { projets: 1 } };
+  const send = (x, h) => api.visit.POST(req("/api/visit", { ...view, ...x }, { "user-agent": "Mozilla/5.0 (Android)", "x-vercel-ip-city": "Saint-%C3%89tienne", "x-vercel-ip-country": "FR", ...h }));
+  const was = await got(stats());
+  assert.equal(was.visits.length, 7);
+  assert.equal((await send({})).status, 200);
+  /* la suite de la même page met la ligne à jour, un envoi en retard ne la recule pas */
+  await send({ secs: 40, parts: { faq: 30, "Nom Secret": 4 }, more: { no: 1, again: 1, taps: 7, rage: 1, load: 2100, email: 5 }, hot: { faq: 3, "a@b.fr": 1 }, acts: ["configurateur", "demande", "a b"] });
+  await send({ secs: 3 });
+  /* une autre visite ne peut pas réécrire celle-ci */
+  await send({ sid: uid(), secs: 900 });
+  await send({ id: uid(), page: "/", secs: 99999, depth: 400, parts: {}, more: { no: 2, dead: 1e9 } });
+  await send({ id: uid(), page: "/" }, { cookie: admin });
+  await send({ id: uid(), page: "/" }, { "user-agent": "Googlebot/2.1" });
+  const now = await got(stats());
+  assert.equal(now.total, was.total, "une lecture n'est pas une visite de plus");
+  assert.equal(now.trips, was.trips + 1);
+  const page = now.pages.find((p) => p.page === "/tarifs");
+  assert.deepEqual([page.n, page.secs, page.read, page.depth, page.out], [1, 40, 100, 95, 0]);
+  assert.deepEqual(page.parts, [{ k: "faq", seen: 100, secs: 30 }]);
+  assert.equal(now.pages.find((p) => p.page === "/").secs, 3600);
+  assert.deepEqual(now.acts.map((x) => x.k).sort(), ["configurateur", "demande"]);
+  assert.deepEqual([now.taps, now.again, now.load, now.upset], [7, 100, 2100, 100]);
+  assert.deepEqual(now.signs.map((x) => x.k).sort(), ["dead", "rage"]);
+  assert.deepEqual(now.spots, [{ page: "/tarifs", k: "faq", n: 3 }]);
+  assert.deepEqual(now.flows, [{ from: "/tarifs", to: "/", n: 1 }]);
+  assert.deepEqual(now.entries, [{ k: "/tarifs", n: 1 }]);
+  assert.deepEqual([now.hours, now.week].map((l) => l.reduce((a, b) => a + b, 0)), [1, 1]);
+  assert.deepEqual([now.places, now.eyed.map((x) => x.k), now.later], [[{ k: "Saint-Étienne, FR", n: 1 }], ["projets"], 0]);
+  assert.deepEqual(now.ask.map((x) => x.n), [0, 0, 0, 1]);
+  assert.ok((await got(stats(0))).since >= 1);
+  assert.equal(now.sources[0].k, "instagram");
+  assert.ok(!JSON.stringify(now).includes(sid));
+  for (const x of [{ page: "/suivi?x=1" }, { page: "https://a.example" }, { id: "1" }, { lang: "français" }, { device: "Pixel 9" }]) assert.equal((await send(x)).status, 400);
+  assert.equal((await send({}, { origin: "https://ailleurs.example" })).status, 403);
+  assert.equal((await stats(7, {})).status, 401);
+  assert.equal((await stats(365)).status, 400);
+  for (const d of [28, 84]) assert.equal((await got(stats(d))).visits.length, d);
+});
+
+test("chaque partie d'une page publique est mesurée", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const dir = new URL("../src/", import.meta.url);
+  const off = ["Manage.tsx", "Pay.tsx", "Track.tsx", "Withdraw.tsx", "Files.tsx", "NotFound.tsx", "Ask.tsx"];
+  for (const d of ["pages/", "components/"])
+    for (const f of (await readdir(new URL(d, dir))).filter((x) => x.endsWith(".tsx") && !off.includes(x)))
+      for (const [tag] of (await readFile(new URL(d + f, dir), "utf8")).matchAll(/<section\b[^>]*>/g)) assert.match(tag, /\b(id|aria-labelledby|data-measure)=/, `${f} : ${tag}`);
+});
+
 test("parcours, lecture et sonnette du client", async () => {
   const l = await got(api.lead.POST(req("/api/lead", { key: uid(), name: "Lia", contact: "lia@example.com", trade: "Coiffure", lang: "fr" })));
   const me = bag(l);

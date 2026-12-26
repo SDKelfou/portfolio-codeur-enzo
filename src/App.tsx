@@ -1,9 +1,10 @@
 import { Suspense, createElement, lazy, use, useEffect, useState } from "react";
 import { Redirect, Route, Router, Switch, useLocation } from "wouter";
-import { ConsentProvider } from "./lib/consent";
-import { I18nProvider, langBase, splitPath } from "./i18n";
+import { ConsentProvider, useConsent } from "./lib/consent";
+import { I18nProvider, useI18n, langBase, splitPath } from "./i18n";
 import { usePageMeta } from "./lib/head";
 import { countVisit } from "./lib/visit";
+import { unwatch, watch } from "./lib/measure";
 import { armReveals } from "./lib/reveal";
 import DemoViewer from "./components/DemoViewer";
 import CookieBanner from "./components/CookieBanner";
@@ -64,6 +65,19 @@ function Routes() {
   );
 }
 
+/* chaque page, présente ou à venir, est mesurée ici si la personne a accepté */
+function Measure() {
+  const [path] = useLocation();
+  const { consent } = useConsent();
+  const { lang } = useI18n();
+  const yes = Boolean(consent?.analytics);
+  useEffect(() => {
+    if (yes) watch(path, lang);
+    else unwatch();
+  }, [yes, path, lang]);
+  return null;
+}
+
 function Shell({ ssrPath }: { ssrPath?: string }) {
   const [fullPath] = useLocation();
   const { lang } = splitPath(fullPath.replace(/\/+$/, "") || "/");
@@ -74,6 +88,7 @@ function Shell({ ssrPath }: { ssrPath?: string }) {
         <Router base={base} ssrPath={ssrPath}>
           <Routes />
           <DemoViewer />
+          <Measure />
         </Router>
         <CookieBanner />
       </ConsentProvider>

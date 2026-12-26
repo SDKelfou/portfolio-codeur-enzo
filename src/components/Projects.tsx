@@ -27,7 +27,7 @@ export default function Projects() {
   const list = cat < 0 ? DEMOS : KINDS[cat];
   const shown = cat < 0 && !all ? list.slice(0, FIRST) : list;
   return (
-    <section className="tone-base sec sec-first">
+    <section className="tone-base sec sec-first" data-measure="projets">
       <div className="wrap">
         <h2 className="sub-title">{w.real}</h2>
         <ul className="cards cards-2">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ArrowLeft, Calendar, Folder, Link, Mail, Phone, TextBubble } from "@getpapillon/papicons";
 import { nameOf } from "../../server/track.js";
 import type { Lang } from "../i18n";
@@ -122,7 +122,7 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
 }
 
 /* La conversation au centre, la fiche à côté. Sur téléphone et petit écran, deux onglets. */
-function Room({ name, sub, close, focus, start = 0, chat, work, side }: { name: string; sub: string; close: () => void; focus: boolean; start?: number; chat: ReactNode; work: ReactNode; side: ReactNode }) {
+function Room({ name, sub, close, focus, start = 0, chat, work, side, out }: { out?: ReactNode; name: string; sub: string; close: () => void; focus: boolean; start?: number; chat: ReactNode; work: ReactNode; side: ReactNode }) {
   const head = useRef<HTMLHeadingElement>(null);
   const [tab, setTab] = useState(start);
   useEffect(() => {
@@ -144,7 +144,7 @@ function Room({ name, sub, close, focus, start = 0, chat, work, side }: { name: 
           <p>{sub}</p>
         </div>
       </header>
-      <div className="cl-tabs" role="group" aria-label="Affichage">
+      <div className="cl-tabs" role="group" aria-label="Affichage" style={{ "--t": tab } as CSSProperties}>
         {["Messages", "Fiche", "Étapes"].map((x, n) => (
           <button key={x} type="button" aria-pressed={tab === n} onClick={() => setTab(n)}>
             {x}
@@ -156,7 +156,46 @@ function Room({ name, sub, close, focus, start = 0, chat, work, side }: { name: 
         <div className="cl-work">{work}</div>
         <div className="cl-info">{side}</div>
       </div>
+      {out}
     </div>
+  );
+}
+
+/* Espace client encore fermé : ce qui est écrit ici ne part pas tout seul. */
+const outOf = (x: Work) => Number(x.path.out) || 0;
+function Out({ x, phone, email, act, busy }: { x: Work; phone: string | null; email: string | null; act: Act; busy: boolean }) {
+  const left = x.steps.filter((s) => s.by === "me" && (s.id ?? 0) > outOf(x) && (s.word || s.link || s.files.length));
+  const id = left.at(-1)?.id;
+  const [later, setLater] = useState<number>();
+  if (!id || later === id) return null;
+  const text = left.flatMap((s) => [s.word, s.link && `${s.mock ? `Maquette ${s.mock} : ` : ""}${s.link}`]).filter(Boolean).join("\n\n");
+  const files = left.some((s) => s.files.length);
+  const body = encodeURIComponent(text);
+  return (
+    <section className="cl-out" aria-label="Message à envoyer">
+      <h2>Il reste à l'envoyer</h2>
+      <p>C'est noté ici, mais l'espace de vos clients n'est pas encore ouvert.{files && " Joignez aussi vos images."}</p>
+      <div>
+        {phone ? (
+          <a className="btn btn-acid" href={`sms:${phone.replace(/[^\d+]/g, "")}?&body=${body}`}>
+            Ouvrir mes SMS
+          </a>
+        ) : email ? (
+          <a className="btn btn-acid" href={`mailto:${email}?subject=${encodeURIComponent("Votre site internet")}&body=${body}`}>
+            Ouvrir mes e-mails
+          </a>
+        ) : null}
+        <Copy text={() => text}>Copier</Copy>
+      </div>
+      <div>
+        <button type="button" className="st-link" disabled={busy} onClick={() => act({ do: "path", id: x.id, path: { out: id } })}>
+          C'est envoyé
+        </button>
+        <button type="button" className="st-link" onClick={() => setLater(id)}>
+          Plus tard
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -224,20 +263,21 @@ const sheet = (l?: Lead) => {
     facts: (l ? [["Métier", l.trade], ["Besoins", l.goals], ["Formule", l.offer], ["Pour quand", l.deadline], ["Site actuel", l.site], ["Message", l.message]] : []) as [string, string][],
   };
 };
-export const leadWork = (l: Lead): Work => ({ id: l.id, name: l.name, stage: "ask", version: 0, steps: l.steps, lang: l.lang, rest: null, quoted: l.status === "sent", path: l.path ?? {}, ...sheet(l) });
+export interface Bill { code: string; link: string; amount: number; state: string; lead: string | null; order?: string | null }
+export const leadWork = (l: Lead, bills: Bill[] = []): Work => ({ id: l.id, name: l.name, stage: "ask", at: l.created_at, bill: bills.find((b) => b.lead === l.id && !b.order && b.state === "open"), version: 0, steps: l.steps, lang: l.lang, rest: null, quoted: l.status === "sent", path: l.path ?? {}, ...sheet(l) });
 /* ce qui était coché avant le paiement reste coché */
-export const orderWork = (o: Order, l?: Lead): Work => {
+export const orderWork = (o: Order, l?: Lead, bills: Bill[] = []): Work => {
   const x = sheet(l);
-  return { id: o.id, name: nameFor(o), stage: o.stage!, version: o.version, steps: o.steps, lang: o.lang, rest: o.rest, path: { ...l?.path, ...o.path }, ...x, facts: [...x.facts, ["Formule", o.label]] };
+  return { id: o.id, name: nameFor(o), at: o.at, bill: bills.find((b) => b.order === o.id && b.state === "open"), stage: o.stage!, version: o.version, steps: o.steps, lang: o.lang, rest: o.rest, path: { ...l?.path, ...o.path }, ...x, facts: [...x.facts, ["Formule", o.label]] };
 };
 /* phrases prêtes de la conversation : ce que ce projet demande */
 const askFor = (x: Work) => plugsOf(x).filter((p) => !x.path[p.k]).map((p) => ({ tag: p.tag, text: p.ask }));
 
 /* Un client : lui parler, faire avancer son site. Rien d'autre. */
-export default function Client({ o, act, busy, demo, mail, close, focus, start, project, lead, quote }: { o: Order; lead?: Lead; start?: number; quote?: () => void; act: Act; busy: boolean; demo: boolean; mail: boolean; close: () => void; focus: boolean; project?: () => void }) {
+export default function Client({ o, act, busy, demo, mail, close, focus, start, project, lead, bills, shut, closed, quote }: { o: Order; lead?: Lead; bills: Bill[]; shut: boolean; closed: boolean; start?: number; quote?: () => void; act: Act; busy: boolean; demo: boolean; mail: boolean; close: () => void; focus: boolean; project?: () => void }) {
   const ready = useWords();
   const todo = todoOf(o);
-  const x = orderWork(o, lead);
+  const x = orderWork(o, lead, bills);
   return (
     <Room
       name={nameFor(o)}
@@ -262,13 +302,15 @@ export default function Client({ o, act, busy, demo, mail, close, focus, start, 
             lang="fr"
             speak={o.lang as Lang}
             demo={demo}
+            out={closed ? outOf(x) : undefined}
             drop={active(o) ? (step) => act({ do: "step.delete", id: o.id, step }, NODROP) : undefined}
             off={!active(o)}
             send={sender(act, o.id, demo)}
           />
         )
       }
-      work={<Studio x={x} act={act} busy={busy} demo={demo} off={!active(o)} project={project} quote={quote} />}
+      work={<Studio x={x} act={act} busy={busy} demo={demo} off={!active(o)} shut={shut} project={project} quote={quote} />}
+      out={closed && active(o) ? <Out x={x} phone={o.phone} email={o.email} act={act} busy={busy} /> : undefined}
       side={
         <>
           {todo && <p className="cl-todo">{todo}</p>}
@@ -305,10 +347,11 @@ export default function Client({ o, act, busy, demo, mail, close, focus, start, 
 }
 
 /* Une demande : on se parle déjà, avant tout paiement. */
-export function LeadRoom({ l, act, demo, close, focus, start, project, tools, quote }: { l: Lead; start?: number; quote: () => void; act: Act; demo: boolean; close: () => void; focus: boolean; project?: () => void; tools: ReactNode }) {
+export function LeadRoom({ l, act, demo, close, focus, start, project, tools, bills, shut, closed, quote }: { l: Lead; bills: Bill[]; shut: boolean; closed: boolean; start?: number; quote: () => void; act: Act; demo: boolean; close: () => void; focus: boolean; project?: () => void; tools: ReactNode }) {
   const ready = useWords();
   const [said, setSaid] = useState("");
   const mail = l.contact.includes("@");
+  const x = leadWork(l, bills);
   const link = async () => {
     if (demo) return setSaid("Démonstration : ici, son lien personnel serait copié.");
     const r = await post<{ link?: string }>("/api/admin", { do: "access", id: l.id }).catch(() => ({ link: undefined }));
@@ -323,8 +366,9 @@ export function LeadRoom({ l, act, demo, close, focus, start, project, tools, qu
       close={close}
       focus={focus}
       start={start}
-      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} seen={l.seen} who={l.name} asks={askFor(leadWork(l))} side="me" lang="fr" speak={l.lang as Lang} demo={demo} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
-      work={<Studio x={leadWork(l)} act={act} busy={false} demo={demo} project={project} quote={quote} />}
+      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} seen={l.seen} who={l.name} asks={askFor(x)} side="me" lang="fr" speak={l.lang as Lang} demo={demo} out={closed ? outOf(x) : undefined} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
+      work={<Studio x={x} act={act} busy={false} demo={demo} shut={shut} project={project} quote={quote} />}
+      out={closed ? <Out x={x} phone={mail ? null : l.contact} email={mail ? l.contact : null} act={act} busy={false} /> : undefined}
       side={
         <>
           {leadTodo(l) && <p className="cl-todo">{leadTodo(l)}</p>}

@@ -455,8 +455,8 @@ const it: Dict = {
     top: "Torna su",
   },
   cookies: {
-    title: "La sua privacy conta",
-    text: "Uso solo cookie essenziali al funzionamento del sito e, se lo accetta, una misurazione anonima del pubblico per migliorarlo.",
+    title: "Mi aiuti a migliorare questo sito",
+    text: "Con il suo consenso, misuro che cosa legge e tocca su questo sito, e quando. Senza nome, senza pubblicità, senza rivendita.",
     accept: "Accetta tutto",
     reject: "Rifiuta tutto",
     customize: "Personalizza",
@@ -464,7 +464,7 @@ const it: Dict = {
     necessary: "Essenziali",
     necessaryDesc: "Memorizzano la sua lingua, il suo tema e le sue scelte sui cookie. Sempre attivi.",
     analytics: "Misurazione del pubblico",
-    analyticsDesc: "Statistiche anonime delle visite (Vercel Analytics), senza pubblicità né rivendita di dati.",
+    analyticsDesc: "Pagine, clic, tempo trascorso, ora, difficoltà incontrate, città approssimativa, sito di provenienza e ritorno sul sito. Senza nome, senza pubblicità, senza rivendita.",
     more: "Scopri di più",
   },
   notFound: {

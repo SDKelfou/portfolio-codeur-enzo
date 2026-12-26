@@ -1,3 +1,4 @@
+import { act } from "../lib/measure";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, Check, Cross, List, Pen } from "@getpapillon/papicons";
 import { QUICK, filled, missing, mustOf, stepsFor, suggestFeatures, suggestPages } from "../../server/brief/catalog.js";
@@ -259,6 +260,7 @@ export default function Brief() {
   };
   const onSent = (sent: NonNullable<Draft["sent"]>) => {
     setDraft((d) => d && { ...d, sent });
+    act("demande");
     if (!sent.left.length) {
       writeDraft(null);
       dropAll();
@@ -278,7 +280,7 @@ export default function Brief() {
   if (!step || !draft)
     return (
       <Layout>
-        <section className="tone-base phero bf-home">
+        <section className="tone-base phero bf-home" data-measure="accueil">
           <div className="wrap">
             <div>
               <h1 className="display phero-title">{w.intro.h1}</h1>

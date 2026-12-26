@@ -453,8 +453,8 @@ const fr = {
     top: "Haut de page",
   },
   cookies: {
-    title: "Votre vie privée compte",
-    text: "J'utilise uniquement des cookies essentiels au fonctionnement du site et, si vous l'acceptez, une mesure d'audience anonyme pour l'améliorer.",
+    title: "Aidez-moi à améliorer ce site",
+    text: "Avec votre accord, je mesure ce que vous lisez et touchez sur ce site, et quand. Ni votre nom, ni publicité, ni revente.",
     accept: "Tout accepter",
     reject: "Tout refuser",
     customize: "Personnaliser",
@@ -462,7 +462,7 @@ const fr = {
     necessary: "Essentiels",
     necessaryDesc: "Mémorisent votre langue, votre thème et vos choix de cookies. Toujours actifs.",
     analytics: "Mesure d'audience",
-    analyticsDesc: "Statistiques anonymes de visite (Vercel Analytics), sans publicité ni revente de données.",
+    analyticsDesc: "Pages, clics, temps passé, heure, difficultés rencontrées, ville approximative, site d'arrivée et retour sur le site. Sans votre nom, sans publicité, sans revente.",
     more: "En savoir plus",
   },
   notFound: {

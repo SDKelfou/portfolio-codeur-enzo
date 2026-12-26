@@ -1,3 +1,4 @@
+import { act, awake } from "../lib/measure";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Cross } from "@getpapillon/papicons";
 import { useLocation } from "wouter";
@@ -78,6 +79,7 @@ export default function DemoViewer() {
       ref={ref}
       className="viewer"
       data-phone={phone}
+      data-over={`exemple-${slug}`}
       style={{ "--k": scale } as React.CSSProperties}
       aria-label={p.name}
       onCancel={(e) => {
@@ -107,6 +109,7 @@ export default function DemoViewer() {
           onLoad={(e) => {
             setReady(true);
             const doc = e.currentTarget.contentDocument;
+            for (const w of ["scroll", "pointerdown", "pointermove"]) doc?.addEventListener(w, awake, { passive: true, capture: true });
             /* un lien de la démo vers le portfolio referme la démo au lieu d'ouvrir le portfolio dedans */
             doc?.addEventListener(
               "click",
@@ -132,6 +135,7 @@ export default function DemoViewer() {
           type="button"
           className="viewer-want"
           onClick={() => {
+            act("configurateur");
             makeWish({ like: v.like.replace("{x}", p.name) });
             leave("/configurateur");
           }}
