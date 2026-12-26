@@ -127,6 +127,15 @@ create table if not exists journal (
   what text not null,
   at timestamptz not null default now()
 );
+create table if not exists settings (
+  name text primary key,
+  value jsonb not null
+);
+create table if not exists devices (
+  id uuid primary key default gen_random_uuid(),
+  endpoint text not null unique,
+  created_at timestamptz not null default now()
+);
 create table if not exists hits (
   key text not null,
   slot bigint not null,

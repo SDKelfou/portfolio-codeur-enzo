@@ -6,6 +6,7 @@ import { list } from "../server/files.js";
 import { Refus, body, ip, isKey, isMail, json, limit, line, route, same, sameOrigin, text } from "../server/http.js";
 import { siteLink } from "../server/link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "../server/mails.js";
+import { goodEndpoint, publicKey, ring } from "../server/push.js";
 import { createQuote, refreshAll } from "../server/orders.js";
 import { HOURS, cookie, guard, mark, strong, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
@@ -130,6 +131,22 @@ export const POST = route("gestion", async (request) => {
     case "check":
       await limit("gestion", "essai", 10, 10);
       return json({ checks: await checkAll() });
+    case "push.key":
+      return json({ key: await publicKey() });
+    case "push.on": {
+      if (typeof i.endpoint !== "string" || !goodEndpoint(i.endpoint)) throw new Refus(400, "endpoint");
+      await sql("insert into devices (endpoint) values ($1) on conflict (endpoint) do nothing", [i.endpoint]);
+      /* les dix derniers appareils suffisent */
+      await sql("delete from devices where id not in (select id from devices order by created_at desc limit 10)");
+      await note("Notifications activées sur un appareil");
+      return json({ ok: true });
+    }
+    case "push.off":
+      await sql("delete from devices where endpoint = $1", [String(i.endpoint)]);
+      return json({ ok: true });
+    case "push.test":
+      await limit("gestion", "sonnerie", 10, 10);
+      return json({ sent: await ring() });
     case "export": {
       const file = await exportOf(i.what);
       await note(i.what === "leads" ? "Demandes exportées" : "Commandes exportées");

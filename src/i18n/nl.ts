@@ -21,7 +21,7 @@ const nl: Dict = {
     },
     pricing: {
       title: "Wat kost een website? Duidelijke prijzen vanaf 799\u00a0€ | Enzo",
-      description: "Prijs van een website: Essentieel vanaf 799\u00a0€, op maat vanaf 990\u00a0€, webshop op offerte. Hosting en domeinnaam: 30\u00a0€/maand.",
+      description: "Prijs van een website: Essentieel vanaf 799\u00a0€, op maat vanaf 990\u00a0€, webshop vanaf 2\u00a0490\u00a0€. Hosting en domeinnaam: 30\u00a0€/maand.",
     },
     notFound: {
       title: "Pagina niet gevonden | enzo.dev",
@@ -373,15 +373,17 @@ const nl: Dict = {
   method: {
     title: "Zo werken we samen",
   },
+  brief: { t: "Kiest u liever met beelden?", s: "Stijlen, kleuren, pagina's: ontwerp uw project stap voor stap.", go: "Mijn site ontwerpen" },
   offers: {
     noteLabel: "Wat betekent „op offerte”?",
     title: "Tarieven",
     from: "vanaf",
     popular: "Aanbevolen",
     onQuote: "Op offerte",
+    more: "Webshop vanaf {x}. App of SaaS vanaf {y}.",
     cta: "Dit pakket kiezen",
     pay: "Reserveren en online betalen",
-    note: "„Op offerte” betekent niet duurder: afhankelijk van uw behoefte kan de prijs lager of hoger uitvallen. Om met een kortere website onder 799\u00a0€ te blijven, heb ik uw stijl al vastgelegd nodig: lettertypes, kleuren en vormen die u mooi vindt, als pdf of in een andere vorm. Zonder dat is het art direction, inbegrepen vanaf het gelijknamige pakket.",
+    note: "„Op offerte” betekent niet duurder: afhankelijk van uw behoefte kan de prijs lager of hoger uitvallen. Om met een kortere website onder 799\u00a0€ te blijven, heb ik uw stijl al vastgelegd nodig: lettertypes, kleuren en vormen die u mooi vindt, als pdf of in een andere vorm. Zonder dat is het art direction, inbegrepen vanaf het gelijknamige pakket. Een webshop of app vraagt meer werk en begint hoger.",
     items: [
       {
         name: "Essentieel",

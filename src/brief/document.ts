@@ -21,8 +21,8 @@ export async function makeDocument(a: Answers, w: Words, lang: string, blobs: Ma
   return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(w.recap.docT)}</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:2rem 1.25rem;color:#0e0e10}h1{font-size:2rem;line-height:1.1;border-left:.5rem solid #fff010;padding-left:.8rem}dt{color:#555;margin-top:.9rem}dd{margin:0;font-weight:650}img{max-width:100%;border-radius:10px}figure{margin:1.25rem 0}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere;border-top:2px solid;padding-top:1rem}</style><h1>${esc(w.recap.docT)}</h1><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${links ? `<h2>${esc(w.f.links)}</h2><ul>${links}</ul>` : ""}${pics.join("")}<h2 lang="fr">${esc(w.recap.brief)}</h2><pre lang="fr">${esc(fullBrief(a, { lang }))}</pre></html>`;
 }
 
-export function saveAs(content: string, name: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: `${type};charset=utf-8` }));
+export function saveAs(content: BlobPart, name: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: type.startsWith("text/") ? `${type};charset=utf-8` : type }));
   const l = document.createElement("a");
   l.href = url;
   l.download = name;

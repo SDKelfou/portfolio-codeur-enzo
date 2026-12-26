@@ -35,13 +35,17 @@ Une demande du configurateur est une demande ordinaire avec un brief en plus. Il
 - `api/brief.js` : reçoit le projet. `api/file.js` : reçoit une image à la fois, la rend à la gestion seulement. Total : 10 fonctions Vercel sur 12.
 - `server/files.js` : `put`, `get`, `remove`. Seul endroit à changer pour passer à un autre stockage.
 
+## Prix de départ
+
+Un seul endroit : `START` dans `server/brief/catalog.js` (vitrine 799, direction artistique 990, boutique 2 490, application 4 900). Les textes de `PLANS` (`server/brief/write.js`) et les descriptions `pricing` des 7 traductions les répètent.
+
 ## Données
 
 - `leads` : colonne `brief jsonb` (réponses). Les textes du brief sont rédigés à la lecture, donc toujours à jour.
 - `lead_files` : `id, lead_id, key, name, type, size, data bytea, at`, supprimés avec la demande.
 - Statuts, pour toutes les demandes : nouvelle demande, à étudier, devis en préparation, devis envoyé, accepté, refusé.
 
-Images : allégées dans le navigateur (WebP, 1600 px, position GPS retirée), 8 au plus, format vérifié sur le contenu réel. PDF servis en téléchargement uniquement. Lien d'envoi signé et limité dans le temps.
+Images : allégées dans le navigateur (JPEG, 1600 px, position GPS retirée), 8 au plus, format vérifié sur le contenu réel. PDF servis en téléchargement uniquement. Lien d'envoi signé et limité dans le temps.
 
 ## Sans services configurés
 
@@ -59,6 +63,6 @@ Images : allégées dans le navigateur (WebP, 1600 px, position GPS retirée), 8
 ## À configurer plus tard
 
 - Neon : enregistrement réel des projets et des images
-- Resend : e-mails d'alerte et accusés de réception
+- Resend, facultatif : accusés de réception aux clients. Les alertes passent par les notifications du téléphone.
 - `ADMIN_PASSWORD` : gestion réelle
 - Validation du texte de confidentialité (brouillon) avant ouverture au public

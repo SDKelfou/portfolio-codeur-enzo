@@ -13,7 +13,7 @@ Rien n'est encaissé tant que ces étapes ne sont pas faites. Les clés se colle
 | `STRIPE_SECRET_KEY` | Stripe en mode test, Développeurs, Clés API : elle commence par `sk_test_` |
 | `STRIPE_WEBHOOK_SECRET` | Stripe en mode test, Webhooks (voir plus bas) : `whsec_` |
 | `ADMIN_PASSWORD` | À inventer, 14 caractères au moins. Ouvre la page `/gestion` |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Resend, après avoir validé un nom de domaine. Exemple : `enzo.dev <bonjour@mondomaine.fr>` |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Facultatif, pour écrire aux clients. Resend, après avoir validé un nom de domaine. Exemple : `enzo.dev <bonjour@mondomaine.fr>` |
 | `NOTIFY_EMAIL` | Facultatif : l'adresse qui reçoit les alertes |
 
 Modèle des noms, sans valeur : `.env.example`. Les fichiers `.env` sont exclus de GitHub.
@@ -23,7 +23,7 @@ Modèle des noms, sans valeur : `.env.example`. Les fichiers `.env` sont exclus 
 2. Inventer `ADMIN_PASSWORD`, redéployer, ouvrir `/gestion`. Les demandes de devis fonctionnent déjà à ce stade.
 3. Stripe : coller la clé de test, redéployer, puis `/gestion`, Réglages, « Tester les services ». La page donne l'adresse exacte du webhook à créer et les événements manquants.
 4. Coller le secret du webhook, redéployer, tester de nouveau.
-5. Resend : valider le domaine, coller la clé et l'adresse, redéployer, tester : un e-mail d'essai doit arriver.
+5. Facultatif. Resend : valider le domaine, coller la clé et l'adresse, redéployer, tester : un e-mail d'essai doit arriver.
 
 Après chaque changement de variable, il faut redéployer l'aperçu.
 
@@ -44,6 +44,13 @@ Si les aperçus sont protégés par une connexion Vercel, créer un secret dans 
 4. Rembourser depuis Stripe : la commande passe à « Remboursée ».
 5. Dans Stripe, Webhooks : chaque envoi doit afficher 200.
 
+## Le minimum, depuis un téléphone
+
+Pour recevoir les demandes dans le site, sans boîte mail :
+1. Vercel, projet, Storage, Create Database, Neon, offre gratuite, région Europe. Connecter au projet pour « Preview » seulement : `DATABASE_URL` se remplit tout seul.
+2. Settings, Environment Variables : `ADMIN_PASSWORD`, 14 caractères au moins, « Preview » seulement.
+3. Deployments : redéployer le dernier aperçu, ouvrir `/gestion`, activer les notifications.
+
 ## 2. Informations légales
 
 Compléter les lignes vides de `src/lib/site.ts` : nom légal, adresse, téléphone, SIRET, TVA, médiateur, hébergeur des données. Faire valider les CGV : voir `docs/CGV-A-VALIDER.md`. Le paiement réel reste fermé tant que `TERMS_VALIDATED` vaut `false` dans `server/terms.js`.
@@ -57,8 +64,10 @@ Garde-fous : une clé réelle est refusée hors du site public, une clé de test
 
 ## Gestion au quotidien
 
-- Demandes : à traiter, répondue, gagnée, perdue. Un rappel part par e-mail après 24 h sans réponse (seulement en ligne, avec `CRON_SECRET`).
-- « Préparer un devis » reprend le nom, le contact et la langue. Quand le devis est payé, la demande passe seule à « gagnée ».
+- Demandes : nouvelle, à étudier, devis en préparation, devis envoyé, accepté, refusé. Un rappel part par e-mail après 24 h sans réponse (seulement en ligne, avec `CRON_SECRET`).
+- « Préparer un devis » reprend le nom, le contact et la langue. Quand le devis est payé, la demande passe seule à « accepté ».
+- Projet en images : « Envoyer à Claude » (téléphone) ou « Télécharger le dossier ». Un seul PDF : consigne, cahier des charges, images, sans le nom ni le contact du client.
+- Notifications : `/gestion`, « Activer les notifications ». Sur iPhone, poser d'abord Gestion sur l'écran d'accueil. Aucun service tiers ni clé à créer, et le message ne contient aucune donnée de client.
 - Supprimer une demande efface aussi ses copies dans les e-mails enregistrés.
 - Changer `ADMIN_PASSWORD` déconnecte tous les appareils.
 

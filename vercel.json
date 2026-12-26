@@ -36,7 +36,7 @@
       ]
     },
     {
-      "source": "/projets/(.*)",
+      "source": "/(projets|styles)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

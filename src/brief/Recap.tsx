@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Mail, Paper } from "@getpapillon/papicons";
-import { filled, planFor, relevant, stepsFor } from "../../server/brief/catalog.js";
+import { START, filled, planFor, relevant, stepsFor } from "../../server/brief/catalog.js";
 import { shortBrief } from "../../server/brief/write.js";
 import { useI18n } from "../i18n";
 import { fill, reachable, siteState } from "../lib/pay";
@@ -11,6 +11,7 @@ import { readFiles } from "./files";
 import { label, picked, str } from "./model";
 import type { Answers, Draft } from "./model";
 import { Mini, colorsOf } from "./parts";
+import { price } from "../lib/offers";
 import { RENDERS } from "./Steps";
 import type { Shelf } from "./Steps";
 import { shownValue } from "./values";
@@ -46,7 +47,11 @@ export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers
   const files = a.files ?? [];
   const steps = stepsFor(a);
   const plan = planFor(a);
-  const offer = t.offers.items[plan];
+  /* boutique et application ont leur propre prix de départ */
+  const offer = {
+    name: plan === 2 ? label(w, "site", "shop") : plan === 3 ? label(w, "site", "app") : t.offers.items[plan === 4 ? 2 : plan].name,
+    price: START[plan] ? fill(w.ui.from, price(START[plan], lang)) : t.offers.onQuote,
+  };
 
   const send = async () => {
     if (!str(a, "contactName").trim() || !reachable(str(a, "contact"))) return edit("contact!");
@@ -154,7 +159,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers
         <p>{r.plan}</p>
         <p className="display">
           {offer.name}
-          <span>{offer.price ? ` ${t.offers.from} ${offer.price}` : ` ${t.offers.onQuote}`}</span>
+          <span>{` ${offer.price}`}</span>
         </p>
         <small>{r.planNote}</small>
       </section>

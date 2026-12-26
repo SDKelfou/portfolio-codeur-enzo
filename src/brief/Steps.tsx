@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Cross, Plus, Search, Trash } from "@getpapillon/papicons";
-import { CHOICES, PALETTES, asks, cleanUrl, is3d, suggestPages } from "../../server/brief/catalog.js";
+import { CHOICES, PALETTES, START, asks, cleanUrl, is3d, suggestPages } from "../../server/brief/catalog.js";
 import { fill, newKey } from "../lib/pay";
 import { openDemo } from "../lib/viewer";
+import { bySlug } from "../lib/projects";
+import { price } from "../lib/offers";
+import { useI18n } from "../i18n";
 import { Bad, prepare } from "./files";
 import { idsOf, label, picked, str } from "./model";
 import type { Answers, Colors, FileRef, LinkRef } from "./model";
@@ -30,6 +33,68 @@ const Sector = (p: Props) => (
       </div>
     )}
   </>
+);
+/* --- Vitrine, boutique ou application --- */
+const SITES: Record<string, [string, number]> = { showcase: ["atelier-lune", START[0]], shop: ["tapage", START[2]], app: ["nexus", START[3]] };
+function Site(p: Props) {
+  const { a, w, toggle, next } = p;
+  const { lang } = useI18n();
+  return (
+    <>
+      <ul className="gal gal-wide gal-site">
+        {Object.entries(SITES).map(([s, [demo, from]]) => (
+          <li key={s} data-on={a.site === s || undefined}>
+            <button
+              type="button"
+              className="gal-pick"
+              aria-pressed={a.site === s}
+              onClick={() => {
+                toggle("site", s);
+                if (a.site !== s) next();
+              }}
+            >
+              <span className="gal-img">
+                <img src={`/projets/${demo}.webp`} alt="" width={640} height={400} decoding="async" />
+                <Check size={20} aria-hidden="true" />
+              </span>
+              <b>
+                {label(w, "site", s)} <em className="tnum">{fill(w.ui.from, price(from, lang))}</em>
+              </b>
+              <small>{(w.d.site as Record<string, string>)[s]}</small>
+            </button>
+            {s === "app" ? (
+              <a className="gal-try" href={bySlug([demo])[0].href} target="_blank" rel="noopener">
+                {w.ui.tryIt}
+              </a>
+            ) : (
+              <button type="button" className="gal-try" onClick={(e) => openDemo(e, demo)}>
+                {w.ui.tryIt}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="bf-chip bf-solo"
+        aria-pressed={a.site === "unsure"}
+        onClick={() => {
+          toggle("site", "unsure");
+          if (a.site !== "unsure") next();
+        }}
+      >
+        <span>{label(w, "site", "unsure")}</span>
+      </button>
+    </>
+  );
+}
+
+/* Tout raconter librement : à la fin du parcours, ou à tout moment avec « Écrire ». */
+export const Story = ({ a, w, set, sheet }: { a: Answers; w: Props["w"]; set: Props["set"]; sheet?: boolean }) => (
+  <label className="bf-field bf-story" data-sheet={sheet || undefined}>
+    <span className={sheet ? undefined : "sr-only"}>{sheet ? w.ui.writeHint : w.f.story}</span>
+    <textarea rows={sheet ? 8 : 12} value={str(a, "story")} onChange={(e) => set("story", e.target.value || undefined)} maxLength={8000} placeholder={w.ph.story} />
+  </label>
 );
 const Goal = (p: Props) => (
   <>
@@ -666,5 +731,5 @@ function Contact({ a, w, set, bad }: Props & { bad?: { name: boolean; contact: b
 }
 
 export const SCREENS: Record<string, (p: Props & { bad?: { name: boolean; contact: boolean } }) => React.ReactNode> = {
-  sector: Sector, goal: Goal, audience: Audience, styles: Styles, render: Render, space: Space, effects: Effects, palette: Palettes, font: Fonts, pages: Pages, features: Features, shop: Shop, booking: Booking, works: Works, members: Members, editing: Editing, langs: Langs, content: Content, refs: Refs, budget: Budget, contact: Contact,
+  sector: Sector, site: Site, story: (p) => <Story a={p.a} w={p.w} set={p.set} />, goal: Goal, audience: Audience, styles: Styles, render: Render, space: Space, effects: Effects, palette: Palettes, font: Fonts, pages: Pages, features: Features, shop: Shop, booking: Booking, works: Works, members: Members, editing: Editing, langs: Langs, content: Content, refs: Refs, budget: Budget, contact: Contact,
 };

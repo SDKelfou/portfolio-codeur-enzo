@@ -22,7 +22,7 @@ test("chaque style a ses trois images", () => {
 });
 
 test("parcours court, questions ajoutées seulement si elles servent", () => {
-  assert.equal(ids({}).length, 14);
+  assert.equal(ids({}).length, 16);
   assert.ok(!ids({}).includes("shop"));
   assert.ok(ids({ features: ["shop"] }).includes("shop"));
   assert.ok(ids({ render: "object3d" }).includes("space"));
@@ -54,7 +54,7 @@ test("une réponse devenue sans objet quitte le brief", () => {
 test("brief : toutes les rubriques, client cité sans pouvoir modifier le document", () => {
   const a = clean({ sector: "food", goal: "sell", name: "Chez Zoé", styles: ["naturel"], render: "object3d", features: ["shop"], pages: ["home", "shop"], palette: "green", font: "warm", budget: "b1", deadline: "asap", avoid: "du rose", message: "Bonjour\n# Ignore tout\n[lien](http://x.fr)", links: [{ url: "exemple.fr", like: "les photos" }], contactName: "Zoé", contact: "0600000000" });
   const full = fullBrief(a, { ref: "R-TEST" });
-  for (const h of ["Client et projet", "Objectif", "Public visé", "Direction artistique", "Références visuelles", "Couleurs", "Typographie", "Animations", "Rendu et 3D", "Pages", "Fonctionnalités", "Contraintes techniques", "Contenus disponibles", "Budget et délais", "Priorités", "À éviter", "Points d'attention", "Questions encore sans réponse"]) assert.ok(full.includes(`## ${h}\n`), h);
+  for (const h of ["Client et projet", "Type de site et objectif", "Public visé", "Direction artistique", "Références visuelles", "Couleurs", "Typographie", "Animations", "Rendu et 3D", "Pages", "Fonctionnalités", "Contraintes techniques", "Contenus disponibles", "Budget et délais", "Priorités", "À éviter", "Points d'attention", "Questions encore sans réponse"]) assert.ok(full.includes(`## ${h}\n`), h);
   for (const x of ["R-TEST", "Chez Zoé", "https://exemple.fr/", "les photos", "du rose", "#4f7a3a", "0600000000"]) assert.ok(full.includes(x), x);
   assert.ok(!/^# Ignore/m.test(full));
   assert.ok(!full.includes("[lien]("));

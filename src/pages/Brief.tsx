@@ -1,5 +1,5 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, Check, Cross, List } from "@getpapillon/papicons";
+import { ArrowDown, ArrowLeft, ArrowRight, Check, Cross, List, Pen } from "@getpapillon/papicons";
 import { filled, stepsFor, suggestFeatures, suggestPages } from "../../server/brief/catalog.js";
 import Layout from "../components/Layout";
 import { useI18n } from "../i18n";
@@ -9,7 +9,8 @@ import { dropAll, dropFile, keepFile, readFiles } from "../brief/files";
 import { freshDraft, maxOf, picked, readDraft, str, writeDraft } from "../brief/model";
 import type { Answers, ChoiceKey, Draft } from "../brief/model";
 import { loadWords, readWords } from "../brief/words";
-import { SCREENS } from "../brief/Steps";
+import { Over } from "../brief/parts";
+import { SCREENS, Story } from "../brief/Steps";
 import Recap, { Done, upload } from "../brief/Recap";
 import "../brief/brief.css";
 
@@ -66,6 +67,7 @@ export default function Brief() {
   const [bad, setBad] = useState<{ name: boolean; contact: boolean }>();
   const [pre, setPre] = useState<Record<string, boolean>>({});
   const [again, setAgain] = useState("");
+  const [writing, setWriting] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const lastDraft = useRef<Draft | null>(null);
@@ -206,18 +208,27 @@ export default function Brief() {
     if (to === "contact!") setBad({ name: !str(a, "contactName").trim(), contact: !reachable(str(a, "contact")) });
     go(to.replace("!", ""));
   };
+  /* en bas de la relecture, le vrai bouton d'envoi est sous les yeux : le raccourci s'efface */
+  const [low, setLow] = useState(false);
+  useEffect(() => {
+    const zone = step === "recap" && document.querySelector(".rc-send");
+    if (!zone) return;
+    const o = new IntersectionObserver(([e]) => setLow(e.isIntersecting));
+    o.observe(zone);
+    return () => o.disconnect();
+  }, [step]);
   useEffect(() => {
     if (step === "recap" || !step) fromRecap.current = null;
   }, [step]);
 
-  const begin = (fresh: boolean) => {
+  const begin = (fresh: boolean, to = "sector") => {
     if (fresh) {
       dropAll();
       writeDraft(null);
       setDraft(freshDraft());
       setPre({});
     }
-    go(fresh ? "sector" : draft!.step || "sector");
+    go(fresh ? to : draft!.step || "sector");
   };
   const onSent = (sent: NonNullable<Draft["sent"]>) => {
     setDraft((d) => d && { ...d, sent });
@@ -258,10 +269,16 @@ export default function Brief() {
                     <p>{w.intro.kept}</p>
                   </>
                 ) : (
-                  <button type="button" className="btn btn-acid" onClick={() => begin(true)}>
-                    {w.intro.start}
-                    <ArrowRight size={18} aria-hidden="true" />
-                  </button>
+                  <>
+                    <button type="button" className="btn btn-acid" onClick={() => begin(true)}>
+                      {w.intro.start}
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </button>
+                    <button type="button" className="ask-back" onClick={() => begin(true, "story")}>
+                      <Pen size={18} aria-hidden="true" />
+                      {w.intro.write}
+                    </button>
+                  </>
                 )}
               </div>
               <ul className="bf-points">
@@ -352,8 +369,14 @@ export default function Brief() {
             <ArrowLeft size={20} aria-hidden="true" />
             {w.ui.back}
           </button>
+          {current?.id !== "story" && (
+            <button type="button" className="bf-pen" aria-label={`${w.ui.write}, ${w.steps.story[0]}`} onClick={() => setWriting(true)}>
+              <Pen size={20} aria-hidden="true" />
+              <span>{w.ui.write}</span>
+            </button>
+          )}
           {isRecap ? (
-            <button type="button" className="btn btn-line" onClick={() => document.querySelector(".rc-plan")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+            !low && <button type="button" className="btn btn-line" onClick={() => document.querySelector(".rc-plan")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
               {w.ui.next}
               <ArrowDown size={18} aria-hidden="true" />
             </button>
@@ -365,6 +388,21 @@ export default function Brief() {
           )}
         </div>
       </footer>
+      {writing && (
+        <Over
+          name={w.steps.story[0]}
+          w={w}
+          onClose={() => setWriting(false)}
+          bar={
+            <button type="button" className="btn btn-acid" onClick={() => history.back()}>
+              <Check size={18} aria-hidden="true" />
+              {w.ui.close}
+            </button>
+          }
+        >
+          <Story a={a} w={w} set={set} sheet />
+        </Over>
+      )}
     </main>
   );
 }

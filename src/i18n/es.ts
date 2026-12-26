@@ -21,7 +21,7 @@ const es: Dict = {
     },
     pricing: {
       title: "Precio de una página web: desde 799\u00a0€ | Enzo",
-      description: "¿Cuánto cuesta una página web? Esencial desde 799\u00a0€, a medida desde 990\u00a0€, tienda online bajo presupuesto. Alojamiento y dominio: 30\u00a0€/mes.",
+      description: "¿Cuánto cuesta una página web? Esencial desde 799\u00a0€, a medida desde 990\u00a0€, tienda online desde 2\u00a0490\u00a0€. Alojamiento y dominio: 30\u00a0€/mes.",
     },
     notFound: {
       title: "Página no encontrada | enzo.dev",
@@ -373,15 +373,17 @@ const es: Dict = {
   method: {
     title: "Cómo trabajamos juntos",
   },
+  brief: { t: "¿Prefiere elegir con imágenes?", s: "Estilos, colores, páginas: dibuje su proyecto paso a paso.", go: "Diseñar mi web" },
   offers: {
     noteLabel: "¿Qué significa «a presupuesto»?",
     title: "Tarifas",
     from: "desde",
     popular: "Recomendado",
     onQuote: "Con presupuesto",
+    more: "Tienda en línea desde {x}. Aplicación o SaaS desde {y}.",
     cta: "Elegir este plan",
     pay: "Reservar y pagar en línea",
-    note: "«Presupuesto a medida» no significa más caro: según su necesidad, el precio puede ser inferior o superior. Para bajar de 799\u00a0€ con una web más corta, necesito su estilo ya definido: tipografías, colores y formas que le gustan, en PDF o en cualquier otro formato. Sin ello, se trata de dirección artística, incluida a partir de la oferta del mismo nombre.",
+    note: "«Presupuesto a medida» no significa más caro: según su necesidad, el precio puede ser inferior o superior. Para bajar de 799\u00a0€ con una web más corta, necesito su estilo ya definido: tipografías, colores y formas que le gustan, en PDF o en cualquier otro formato. Sin ello, se trata de dirección artística, incluida a partir de la oferta del mismo nombre. Una tienda en línea o una aplicación lleva más trabajo y parte de un precio más alto.",
     items: [
       {
         name: "Esencial",

@@ -3,6 +3,7 @@
 /* Choix proposés. `max` : nombre de réponses acceptées. */
 export const CHOICES = {
   sector: { max: 1, ids: ["food", "beauty", "shop", "craft", "health", "advice", "culture", "sport", "tech", "home", "club", "other"] },
+  site: { max: 1, ids: ["showcase", "shop", "app", "unsure"] },
   goal: { max: 1, ids: ["present", "sell", "book", "leads", "showcase", "gather", "publish", "unsure"] },
   audience: { max: 7, ids: ["locals", "families", "young", "seniors", "pros", "tourists", "all"] },
   styles: { max: 4, ids: ["minimaliste", "moderne", "premium", "gaming", "futuriste", "corporate", "brutaliste", "artistique", "editorial", "ecommerce", "cartoon", "tech", "dark", "colore", "naturel"] },
@@ -37,7 +38,7 @@ export const CHOICES = {
 };
 
 /* Réponses libres : longueur maximale. */
-export const TEXTS = { sectorText: 120, goalText: 400, audienceText: 300, name: 80, styleText: 600, text3d: 400, pagesText: 300, featuresText: 800, shopText: 400, bookText: 300, worksText: 400, memberText: 400, langsText: 120, contentText: 400, current: 200, tools: 400, avoid: 600, priorityText: 400, contactName: 80, contact: 160, message: 2000 };
+export const TEXTS = { sectorText: 120, goalText: 400, audienceText: 300, name: 80, styleText: 600, text3d: 400, pagesText: 300, featuresText: 800, shopText: 400, bookText: 300, worksText: 400, memberText: 400, langsText: 120, contentText: 400, current: 200, tools: 400, avoid: 600, priorityText: 400, contactName: 80, contact: 160, message: 2000, story: 8000 };
 export const LINKS = 6;
 export const FILES = 8;
 
@@ -56,15 +57,16 @@ export const PALETTES = {
 
 const has = (a, k, ...ids) => ids.some((x) => [a[k] ?? []].flat().includes(x));
 export const is3d = (a) => has(a, "render", "illus3d", "object3d", "world3d");
-export const hasShop = (a) => has(a, "features", "shop", "pay") || has(a, "pages", "shop", "product", "cart", "checkout");
+export const hasShop = (a) => has(a, "site", "shop") || has(a, "features", "shop", "pay") || has(a, "pages", "shop", "product", "cart", "checkout");
 export const hasBooking = (a) => has(a, "features", "booking") || has(a, "pages", "booking");
 export const hasWorks = (a) => has(a, "goal", "showcase") || has(a, "features", "gallery") || has(a, "pages", "portfolio");
-export const hasMembers = (a) => has(a, "features", "login", "members", "accounts") || has(a, "pages", "account");
+export const hasMembers = (a) => has(a, "site", "app") || has(a, "features", "login", "members", "accounts") || has(a, "pages", "account");
 export const hasEditing = (a) => has(a, "features", "cms", "blog") || has(a, "pages", "blog");
 
 /* Une question par écran. `keys` : réponses attendues. `when` : posée seulement si elle sert. */
 export const STEPS = [
   { id: "sector", chapter: 0, keys: ["sector", "sectorText", "name"] },
+  { id: "site", chapter: 0, keys: ["site"] },
   { id: "goal", chapter: 0, keys: ["goal", "goalText"] },
   { id: "audience", chapter: 0, keys: ["audience", "audienceText"] },
   { id: "styles", chapter: 1, keys: ["styles", "styleMore", "styleText"] },
@@ -83,6 +85,7 @@ export const STEPS = [
   { id: "langs", chapter: 2, keys: ["langs", "langsText"], when: (a) => has(a, "features", "langs") },
   { id: "content", chapter: 3, keys: ["logo", "texts", "photos", "domain", "current", "tools", "contentText"] },
   { id: "refs", chapter: 3, keys: ["links", "files", "avoid"] },
+  { id: "story", chapter: 3, keys: ["story"] },
   { id: "budget", chapter: 4, keys: ["budget", "deadline", "launch", "priorities", "priorityText"] },
   { id: "contact", chapter: 4, keys: ["contactName", "contact", "message"] },
 ];
@@ -104,26 +107,33 @@ export const filled = (v) => (Array.isArray(v) ? v.length > 0 : v && typeof v ==
 
 /* Coche ce qui va de soi. Le client reste libre de tout changer. */
 const PAGES_BY_GOAL = { sell: ["shop", "product", "cart", "checkout"], book: ["services", "booking"], showcase: ["portfolio"], publish: ["blog"], leads: ["services", "faq"], present: ["about", "services"], gather: ["about", "account"] };
-export const suggestPages = (a) => ["home", ...(PAGES_BY_GOAL[a.goal] ?? ["about"]), "contact"];
+const PAGES_BY_SITE = { shop: ["shop", "product", "cart", "checkout"], app: ["services", "account", "dashboard"] };
+const pagesFor = (a) => (a.goal === "sell" && ["showcase", "app"].includes(a.site) ? "leads" : a.goal);
+export const suggestPages = (a) => [...new Set(["home", ...(PAGES_BY_SITE[a.site] ?? []), ...(PAGES_BY_GOAL[pagesFor(a)] ?? ["about"]), "contact"])];
 export const suggestFeatures = (a) => {
   const p = a.pages ?? [];
   const from = { shop: ["shop"], checkout: ["pay"], booking: ["booking"], contact: ["forms"], portfolio: ["gallery"], blog: ["blog"], account: ["login", "members"], dashboard: ["dashboard"] };
   return CHOICES.features.ids.filter((f) => p.some((x) => from[x]?.includes(f)));
 };
 
-/* Formule la plus proche, à titre indicatif : 0 Essentiel, 1 Direction artistique, 2 Création totale. */
-const HEAVY = ["shop", "pay", "booking", "login", "members", "accounts", "comments", "search", "filters", "notifs", "dashboard", "cms", "blog", "custom"];
+/* Prix de départ, en euros. Une boutique ou une application demande bien plus de travail qu'une vitrine. */
+export const START = [799, 990, 2490, 4900, 0];
+/* Formule la plus proche, à titre indicatif : 0 Essentiel, 1 Direction artistique, 2 Boutique, 3 Application, 4 Sur devis. */
+const HEAVY = ["booking", "login", "members", "accounts", "comments", "search", "filters", "notifs", "dashboard", "cms", "blog", "custom"];
 export function planFor(a) {
   const f = a.features ?? [];
   const p = a.pages ?? [];
-  if (f.some((x) => HEAVY.includes(x)) || p.some((x) => ["shop", "cart", "checkout", "booking", "account", "dashboard", "blog"].includes(x)) || has(a, "render", "object3d", "world3d") || (a.langs?.length ?? 0) > 2) return 2;
-  if (p.length > 5 || a.scope === "full" || has(a, "render", "depth", "illus3d") || a.motion === "strong" || (a.styles?.length ?? 0) > 0 && has(a, "styles", "premium", "futuriste", "gaming", "cartoon", "artistique")) return 1;
+  if (a.site === "app") return 3;
+  if (hasShop(a)) return 2;
+  if (f.includes("accounts") || f.includes("dashboard") || p.includes("dashboard")) return 3;
+  if (f.some((x) => HEAVY.includes(x)) || p.some((x) => ["booking", "account", "blog"].includes(x)) || has(a, "render", "object3d", "world3d") || (a.langs?.length ?? 0) > 2) return 4;
+  if (p.length > 5 || a.scope === "full" || has(a, "render", "depth", "illus3d") || a.motion === "strong" || has(a, "styles", "premium", "futuriste", "gaming", "cartoon", "artistique")) return 1;
   return 0;
 }
 
 const line = (v, max) => (typeof v === "string" ? v.replace(/[\p{Cc}\p{Cf}]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
 const long = (v, max) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[^\P{C}\n]/gu, "").trim().slice(0, max) : "");
-const LONG = new Set(["message", "styleText", "featuresText", "avoid", "goalText", "tools"]);
+const LONG = new Set(["message", "styleText", "featuresText", "avoid", "goalText", "tools", "story"]);
 const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : "");
 
 /* Seul un lien web ordinaire est gardé : jamais javascript: ni data: */

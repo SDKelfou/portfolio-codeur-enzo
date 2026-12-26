@@ -80,8 +80,8 @@ export async function prepare(file: File): Promise<Blob> {
     g.fillStyle = "#fff";
     g.fillRect(0, 0, c.width, c.height);
     g.drawImage(img, 0, 0, c.width, c.height);
-    let b = await toBlob(c, "image/webp", 0.84);
-    if (b?.type !== "image/webp") b = await toBlob(c, "image/jpeg", 0.86);
+    /* JPEG : le seul format qui entre tel quel dans le dossier PDF */
+    const b = await toBlob(c, "image/jpeg", 0.86);
     if (!b) throw new Bad("unread");
     if (b.size > TOP) throw new Bad("big");
     return b;

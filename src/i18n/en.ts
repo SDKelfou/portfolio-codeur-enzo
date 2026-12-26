@@ -21,7 +21,7 @@ const en: Dict = {
     },
     pricing: {
       title: "Website prices: clear rates from 799\u00a0€ | Enzo",
-      description: "How much does a website cost? Essential from 799\u00a0€, custom design from 990\u00a0€, online shop on quote. Hosting and domain name: 30\u00a0€/month.",
+      description: "How much does a website cost? Essential from 799\u00a0€, custom design from 990\u00a0€, online shop from 2\u00a0490\u00a0€. Hosting and domain name: 30\u00a0€/month.",
     },
     notFound: {
       title: "Page not found | enzo.dev",
@@ -373,15 +373,17 @@ const en: Dict = {
   method: {
     title: "How we work together",
   },
+  brief: { t: "Prefer to choose with pictures?", s: "Styles, colours, pages: design your project step by step.", go: "Design my site" },
   offers: {
     noteLabel: "What does “on quote” mean?",
     title: "Pricing",
     from: "from",
     popular: "Recommended",
     onQuote: "On quote",
+    more: "Online shop from {x}. App or SaaS from {y}.",
     cta: "Choose this plan",
     pay: "Book and pay online",
-    note: "“On quote” doesn't mean more expensive: depending on your needs, the price can be lower or higher. To go below 799\u00a0€ with a shorter business website, I need your style already defined: the fonts, colours and shapes you like, as a PDF or in any other form. Without it, that work is art direction, included from the offer of the same name.",
+    note: "“On quote” doesn't mean more expensive: depending on your needs, the price can be lower or higher. To go below 799\u00a0€ with a shorter business website, I need your style already defined: the fonts, colours and shapes you like, as a PDF or in any other form. Without it, that work is art direction, included from the offer of the same name. An online shop or an app takes more work and starts higher.",
     items: [
       {
         name: "Essential",

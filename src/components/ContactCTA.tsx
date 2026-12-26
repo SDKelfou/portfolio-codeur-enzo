@@ -298,6 +298,13 @@ export default function ContactCTA() {
             {step === 0 && (
               <>
                 <p className="outro-text">{s.startS}</p>
+                <p className="ask-draw">
+                  {t.brief.t}{" "}
+                  <TLink href="/configurateur" className="outro-draw">
+                    {t.brief.go}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </TLink>
+                </p>
                 <ul className="chips chips-pair">
                   {s.trades.map((x, i) => (
                     <li key={x} style={{ ["--i" as string]: i }}>

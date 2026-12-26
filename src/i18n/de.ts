@@ -21,7 +21,7 @@ const de: Dict = {
     },
     pricing: {
       title: "Was kostet eine Website? Klare Preise ab 799\u00a0€ | Enzo",
-      description: "Website-Kosten auf einen Blick: Essential ab 799\u00a0€, individuelles Design ab 990\u00a0€, Onlineshop auf Anfrage. Hosting und Domain: 30\u00a0€/Monat.",
+      description: "Website-Kosten auf einen Blick: Essential ab 799\u00a0€, individuelles Design ab 990\u00a0€, Onlineshop ab 2\u00a0490\u00a0€. Hosting und Domain: 30\u00a0€/Monat.",
     },
     notFound: {
       title: "Seite nicht gefunden | enzo.dev",
@@ -373,15 +373,17 @@ const de: Dict = {
   method: {
     title: "So arbeiten wir zusammen",
   },
+  brief: { t: "Lieber mit Bildern auswählen?", s: "Stile, Farben, Seiten: Entwerfen Sie Ihr Projekt Schritt für Schritt.", go: "Website entwerfen" },
   offers: {
     noteLabel: "Was bedeutet „auf Anfrage“?",
     title: "Preise",
     from: "ab",
     popular: "Empfohlen",
     onQuote: "Auf Anfrage",
+    more: "Online-Shop ab {x}. App oder SaaS ab {y}.",
     cta: "Dieses Paket wählen",
     pay: "Online buchen und bezahlen",
-    note: "„Auf Anfrage“ heißt nicht teurer: Je nach Bedarf kann der Preis niedriger oder höher sein. Um mit einer kürzeren Website unter 799\u00a0€ zu bleiben, brauche ich Ihren bereits festgelegten Stil: Schriften, Farben und Formen, die Ihnen gefallen, als PDF oder in anderer Form. Ohne diese Vorgaben ist das Gestaltungsarbeit, enthalten ab dem gleichnamigen Angebot.",
+    note: "„Auf Anfrage“ heißt nicht teurer: Je nach Bedarf kann der Preis niedriger oder höher sein. Um mit einer kürzeren Website unter 799\u00a0€ zu bleiben, brauche ich Ihren bereits festgelegten Stil: Schriften, Farben und Formen, die Ihnen gefallen, als PDF oder in anderer Form. Ohne diese Vorgaben ist das Gestaltungsarbeit, enthalten ab dem gleichnamigen Angebot. Ein Online-Shop oder eine App macht mehr Arbeit und beginnt bei einem höheren Preis.",
     items: [
       {
         name: "Essential",

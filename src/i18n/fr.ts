@@ -19,7 +19,7 @@ const fr = {
     },
     pricing: {
       title: "Prix d'un site internet : dès 799\u00a0€, tarifs clairs | Enzo",
-      description: "Combien coûte un site internet ? Essentiel dès 799\u00a0€, sur mesure dès 990\u00a0€, boutique en ligne sur devis. Hébergement et nom de domaine : 30\u00a0€/mois.",
+      description: "Combien coûte un site internet ? Essentiel dès 799\u00a0€, sur mesure dès 990\u00a0€, boutique en ligne dès 2\u00a0490\u00a0€. Hébergement et nom de domaine : 30\u00a0€/mois.",
     },
     notFound: {
       title: "Page introuvable | enzo.dev",
@@ -371,15 +371,17 @@ const fr = {
   method: {
     title: "Comment on travaille ensemble",
   },
+  brief: { t: "Vous préférez choisir en images ?", s: "Styles, couleurs, pages : dessinez votre projet pas à pas.", go: "Dessiner mon site" },
   offers: {
     noteLabel: "« Sur devis », ça veut dire quoi ?",
     title: "Tarifs",
     from: "à partir de",
     popular: "Recommandé",
     onQuote: "Sur devis",
+    more: "Boutique en ligne dès {x}. Application ou SaaS dès {y}.",
     cta: "Choisir cette formule",
     pay: "Réserver et payer en ligne",
-    note: "« Sur devis » ne veut pas dire plus cher : selon votre besoin, le prix peut être inférieur ou supérieur. Pour descendre sous 799\u00a0€ avec un site vitrine plus court, il me faut votre style déjà défini : polices, couleurs et formes que vous aimez, en PDF ou sous toute autre forme. Sans cela, il s'agit d'une direction artistique, comprise à partir de l'offre du même nom.",
+    note: "« Sur devis » ne veut pas dire plus cher : selon votre besoin, le prix peut être inférieur ou supérieur. Pour descendre sous 799\u00a0€ avec un site vitrine plus court, il me faut votre style déjà défini : polices, couleurs et formes que vous aimez, en PDF ou sous toute autre forme. Sans cela, il s'agit d'une direction artistique, comprise à partir de l'offre du même nom. Une boutique en ligne ou une application demande plus de travail et commence plus haut.",
     items: [
       {
         name: "Essentiel",

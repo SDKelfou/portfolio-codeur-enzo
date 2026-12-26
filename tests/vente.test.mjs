@@ -400,7 +400,7 @@ test("projet : enregistré une fois, corrigé si renvoyé, visible dans la gesti
   const l = await leadOf(key);
   assert.equal(l.brief.name, "Chez Zoé et Léo");
   assert.equal(l.status, "new");
-  assert.match(l.offer, /Création totale/);
+  assert.match(l.offer, /dès|sur devis/);
   assert.equal(mails(`lead-owner-${l.id}`).length, 1);
   assert.match(mails(`lead-owner-${l.id}`)[0].text, /Brief court[^]*Chez Zoé[^]*\/gestion/);
   await manage({ do: "lead", id: l.id, status: "study" });
@@ -417,7 +417,7 @@ test("projet : entrées fausses, robots et origine refusés", async () => {
   assert.equal((await draw({ key: "x" })).code, 400);
   assert.equal((await draw({ answers: "texte" })).code, 400);
   assert.equal((await draw({}, { origin: "https://pirate.fr" })).code, 403);
-  assert.equal((await got(api.brief.POST(req("/api/brief", "x".repeat(41000))))).code, 413);
+  assert.equal((await got(api.brief.POST(req("/api/brief", "x".repeat(61000))))).code, 413);
   const robot = uid();
   await draw({ key: robot, site: "spam" });
   assert.equal(await leadOf(robot), undefined);
@@ -470,6 +470,91 @@ test("fichiers : vraies images webp et jpeg acceptées, place totale limitée", 
   assert.equal(sniff(readFileSync("public/styles/premium.webp")), "image/webp");
   assert.equal(sniff(readFileSync("public/projets/og/bullo.jpg")), "image/jpeg");
   assert.throws(() => sniff(Buffer.from("ffd8ff0000000000000000000000", "hex")));
+});
+
+test("projet : type de site, description libre et prix de départ", async () => {
+  const { clean, planFor, relevant, stepsFor, suggestPages } = await import("../server/brief/catalog.js");
+  const { forClaude, fullBrief, shortBrief } = await import("../server/brief/write.js");
+  assert.deepEqual([{ site: "showcase" }, { site: "showcase", pages: ["home", "a", "b", "c", "d", "e"] }, { site: "shop" }, { site: "app" }, { site: "showcase", features: ["booking"] }, { features: ["pay", "shop"] }].map(planFor), [0, 1, 2, 3, 4, 2]);
+  assert.ok(stepsFor({ site: "shop" }).some((s) => s.id === "shop"), "les questions de boutique suivent");
+  assert.ok(!suggestPages({ site: "showcase", goal: "sell" }).includes("cart"), "pas de panier dans une vitrine");
+  const story = `Accueil :\nune grande photo.\n\n${"Texte. ".repeat(2000)}`;
+  const a = relevant(clean({ site: "shop", story, name: "Mousse" }));
+  assert.ok(a.story.length <= 8000 && a.story.startsWith("Accueil :\nune"), "retours à la ligne gardés");
+  assert.match(shortBrief(a), /dès 2 490 €/);
+  assert.match(fullBrief(a), /raconté par le client[^]*« Accueil : »[^]*une grande photo/);
+  assert.match(forClaude(a), /^# Fais ce site web/);
+  const long = await draw({ answers: idea({ site: "app", story: "é\n".repeat(4000), message: "ß".repeat(2000) }) });
+  assert.match(long.ref, /^R-/);
+});
+
+test("dossier PDF : un seul fichier, images comprises", async () => {
+  const { jpegSize, makePdf } = await import("../server/brief/pdf.js");
+  const { readFileSync } = await import("node:fs");
+  const bytes = readFileSync("public/projets/og/bullo.jpg");
+  assert.equal(jpegSize(readFileSync("public/og.png")), null);
+  const size = jpegSize(bytes);
+  assert.ok(size.w > 300 && size.h > 100);
+  const pdf = Buffer.from(makePdf({ title: "essai", text: `# Titre\n\n${"- Une ligne (é, œ, €, « ») 漢 avec \\ et des mots\n".repeat(120)}${"m".repeat(400)}`, images: [{ ...size, bytes, text: "Référence" }, { ...size, bytes, text: "Autre" }] }));
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  const s = pdf.toString("latin1");
+  assert.equal(s.split("/DCTDecode").length, 3);
+  const at = Number(s.match(/startxref\n(\d+)/)[1]);
+  assert.equal(s.slice(at, at + 4), "xref");
+  for (const [n, o] of [...s.slice(at).matchAll(/^(\d{10}) 00000 n/gm)].entries()) assert.ok(s.startsWith(`${n + 1} 0 obj`, Number(o[1])), `objet ${n + 1}`);
+});
+
+test("notifications : réservées à la gestion, signées, vides, appareils disparus oubliés", async () => {
+  const http = await import("node:http");
+  const { createPublicKey, verify } = await import("node:crypto");
+  const heard = [];
+  let code = 201;
+  const box = http.createServer((q, r) => {
+    let n = 0;
+    q.on("data", (c) => (n += c.length));
+    q.on("end", () => (heard.push({ h: q.headers, n }), r.writeHead(code).end()));
+  });
+  await new Promise((r) => box.listen(0, r));
+  const endpoint = `http://localhost:${box.address().port}/appareil`;
+  assert.equal((await got(api.admin.POST(req("/api/admin", { do: "push.on", endpoint })))).code, 401);
+  for (const bad of ["https://pirate.fr/x", "http://169.254.169.254/", "https://fcm.googleapis.com.pirate.fr/x", "https://fcm.googleapis.com:8443/x", 12]) assert.equal((await manage({ do: "push.on", endpoint: bad })).code, 400, String(bad));
+  const { key } = await manage({ do: "push.key" });
+  assert.equal(Buffer.from(key, "base64url").length, 65);
+  assert.equal((await manage({ do: "push.key" })).key, key, "la clé ne change pas");
+  await manage({ do: "push.on", endpoint });
+  const k = uid();
+  await draw({ key: k });
+  await draw({ key: k });
+  assert.equal(heard.length, 1, "une seule sonnerie par projet");
+  assert.equal(heard[0].n, 0, "aucune donnée du client");
+  const [, t, pub] = heard[0].h.authorization.match(/^vapid t=(.+), k=(.+)$/);
+  assert.equal(pub, key);
+  const raw = Buffer.from(key, "base64url");
+  const jwk = { kty: "EC", crv: "P-256", x: raw.subarray(1, 33).toString("base64url"), y: raw.subarray(33).toString("base64url") };
+  const [h, p, s] = t.split(".");
+  assert.ok(verify("sha256", Buffer.from(`${h}.${p}`), { key: createPublicKey({ key: jwk, format: "jwk" }), dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url")));
+  assert.equal(JSON.parse(Buffer.from(p, "base64url")).aud, new URL(endpoint).origin);
+  await ask({ key: uid(), contact: "sonne@example.com" });
+  assert.equal(heard.length, 2, "les demandes ordinaires sonnent aussi");
+  code = 410;
+  assert.equal((await manage({ do: "push.test" })).sent, 0);
+  assert.equal((await db.sql("select 1 from devices")).length, 0);
+  box.close();
+});
+
+test("sans service d'e-mails : la demande arrive quand même, rien ne s'entasse", async () => {
+  const was = process.env.RESEND_API_KEY;
+  delete process.env.RESEND_API_KEY;
+  try {
+    const key = uid();
+    const r = await draw({ key });
+    assert.match(r.ref, /^R-/);
+    assert.equal(r.mailed, false);
+    const { id } = await leadOf(key);
+    assert.equal((await db.sql("select 1 from mails where key like $1", [`lead-%-${id}`])).length, 0);
+  } finally {
+    process.env.RESEND_API_KEY = was;
+  }
 });
 
 test("anciennes demandes : les états changent de nom sans rien perdre", async () => {

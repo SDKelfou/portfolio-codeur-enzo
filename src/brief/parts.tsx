@@ -105,7 +105,7 @@ export const FONTS: Record<string, CSSProperties> = {
 const bright = (h: string) => {
   const n = parseInt(h.slice(1), 16);
   const c = [n >> 16, (n >> 8) & 255, n & 255].map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.36;
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.19;
 };
 export function colorsOf(a: Answers): string[] {
   const p = typeof a.palette === "string" ? a.palette : "";

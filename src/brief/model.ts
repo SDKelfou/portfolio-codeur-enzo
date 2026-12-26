@@ -73,17 +73,21 @@ export function useBackClose(open: boolean, close: () => void) {
   useEffect(() => {
     latest.current = close;
   });
+  /* les fenêtres peuvent se superposer : le retour ne ferme que celle du dessus */
+  const depth = useRef(0);
   useEffect(() => {
     if (!open) return;
-    history.pushState({ ...history.state, over: true }, "");
+    const mine = (history.state?.over ?? 0) + 1;
+    depth.current = mine;
+    history.pushState({ ...history.state, over: mine }, "");
     const pop = () => {
-      if (!history.state?.over) latest.current();
+      if ((history.state?.over ?? 0) < mine) latest.current();
     };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, [open]);
   return useCallback(() => {
-    if (history.state?.over) history.back();
+    if (history.state?.over === depth.current) history.back();
     else latest.current();
   }, []);
 }

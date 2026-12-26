@@ -8,6 +8,7 @@ import { Refus, body, ip, isKey, isMail, isPhone, json, limit, route, sameOrigin
 import { siteLink } from "../server/link.js";
 import { flush, mailReady, queue } from "../server/mails.js";
 import { newCode } from "../server/orders.js";
+import { ring } from "../server/push.js";
 import { clientMail } from "../server/words.js";
 
 /* Projet dessiné dans le configurateur : une demande ordinaire, avec ses réponses en plus. */
@@ -15,7 +16,7 @@ export const POST = route("projet", async (request) => {
   const c = config();
   if (!c.leads) throw new Refus(503, "not_ready");
   sameOrigin(request);
-  const i = await body(request, 40000);
+  const i = await body(request, 60000);
   if (i.site) return json({ ok: true });
   const a = relevant(clean(i.answers));
   const contact = a.contact || "";
@@ -40,16 +41,17 @@ export const POST = route("projet", async (request) => {
       await q("delete from lead_files where lead_id = $1 and not key = any($2)", [made.id, (a.files ?? []).map((f) => f.key)]);
       return made;
     }
-    await queue(q, {
+    /* sans service d'e-mails, la demande est simplement dans la gestion : rien ne s'entasse */
+    if (mailReady()) await queue(q, {
       key: `lead-owner-${made.id}`,
       to: c.owner,
       replyTo: mail ? contact : null,
       subject: `Nouveau projet : ${a.name || a.contactName}`,
       body: `${shortBrief(a, { ref: made.code, lang })}\nBrief complet et images : ${siteLink("/gestion")}`,
     });
-    if (greet) await queue(q, { key: `lead-client-${made.id}`, to: contact, replyTo: c.owner, ...clientMail("lead", lang, { ref: made.code, recap: [a.name, ...(lang === "fr" ? [v.trade, o("goal"), v.when] : [])].filter((x) => x && !/https?:|www\./i.test(x)).map((x) => `- ${x}`).join("\n") || "-" }) });
+    if (greet && mailReady()) await queue(q, { key: `lead-client-${made.id}`, to: contact, replyTo: c.owner, ...clientMail("lead", lang, { ref: made.code, recap: [a.name, ...(lang === "fr" ? [v.trade, o("goal"), v.when] : [])].filter((x) => x && !/https?:|www\./i.test(x)).map((x) => `- ${x}`).join("\n") || "-" }) });
     return made;
   });
-  await flush();
+  await Promise.all([flush(), d.fresh && ring()]);
   return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()), pass: pass(d.id), has: await received(d.id) });
 });

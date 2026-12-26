@@ -3,6 +3,7 @@ import { tx } from "../server/db.js";
 import { Refus, body, ip, isKey, isMail, json, limit, line, route, sameOrigin } from "../server/http.js";
 import { clientMail, dateIn } from "../server/words.js";
 import { flush, mailReady, queue } from "../server/mails.js";
+import { ring } from "../server/push.js";
 
 /* Rétractation en ligne : déclaration datée, puis accusé de réception par e-mail. */
 export const POST = route("retractation", async (request) => {
@@ -32,6 +33,6 @@ export const POST = route("retractation", async (request) => {
     }
     return w.created_at;
   });
-  await flush();
+  await Promise.all([flush(), ring()]);
   return json({ ok: true, at, mailed: mailReady() });
 });

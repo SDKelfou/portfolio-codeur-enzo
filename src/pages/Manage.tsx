@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode, Ref } from "react";
+import BriefView from "../brief/BriefView";
+import type { ProjectFile } from "../brief/BriefView";
+import type { Answers } from "../brief/model";
 import { euro, fill, post } from "../lib/pay";
+import Bell from "../components/Bell";
+
+/* vrai seulement hors du site en ligne */
+declare const __PREVIEW__: boolean;
 
 interface Lead {
   id: string;
@@ -18,6 +25,8 @@ interface Lead {
   lang: string;
   status: string;
   created_at: string;
+  brief?: Answers | null;
+  files?: ProjectFile[];
 }
 
 interface Data {
@@ -32,7 +41,7 @@ interface Data {
   setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; legal: boolean; mail: boolean; cron: boolean };
 }
 
-const LEADS: Record<string, string> = { new: "À traiter", answered: "Répondue", won: "Gagnée", lost: "Perdue" };
+const LEADS: Record<string, string> = { new: "Nouvelle", study: "À étudier", quoting: "Devis en préparation", sent: "Devis envoyé", won: "Accepté", lost: "Refusé" };
 const TABS = ["Demandes", "Devis", "Commandes", "Réglages"];
 const flat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const LANG: Record<string, string> = { fr: "français", en: "anglais", es: "espagnol", de: "allemand", it: "italien", pt: "portugais", nl: "néerlandais" };
@@ -55,7 +64,7 @@ function Block({ title, n, head, children }: { title: string; n?: number; head?:
 
 export default function Manage() {
   const [data, setData] = useState<Data | null>(null);
-  const [state, setState] = useState<"load" | "login" | "closed" | "error" | "in">("load");
+  const [state, setState] = useState<"load" | "login" | "closed" | "error" | "in" | "demo">("load");
   const [error, setError] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,6 +75,8 @@ export default function Manage() {
   const [find, setFind] = useState("");
   const [from, setFrom] = useState<Lead | null>(null);
   const [checks, setChecks] = useState<{ name: string; ok: boolean; says: string }[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [mark, setMark] = useState("");
   const top = useRef<HTMLHeadingElement>(null);
 
   const load = useCallback(async () => {
@@ -84,12 +95,42 @@ export default function Manage() {
     load();
   }, [load]);
 
+  /* la page reste à jour toute seule tant qu'elle est sous les yeux */
+  useEffect(() => {
+    if (state !== "in") return;
+    const look = () => document.visibilityState === "visible" && load();
+    const id = window.setInterval(look, 60000);
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [state, load]);
+
+  const demo = state === "demo";
+  const startDemo = async () => {
+    if (!__PREVIEW__) return;
+    const { demoLeads, ownTry } = await import("../brief/demo");
+    const mine = await ownTry();
+    setData({ orders: [], quotes: [], withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 0, n: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
+    setShow("all");
+    setState("demo");
+  };
+
   const act = async (body: Record<string, unknown>, ask?: string) => {
     if (ask && !window.confirm(ask)) return;
+    /* démonstration : tout reste en mémoire, rien ne part */
+    if (demo) {
+      setMark(body.do === "lead.note" ? "Note gardée, le temps de la démonstration." : "");
+      if (body.do === "lead.delete") setOpen(null);
+      return setData((d) => d && { ...d, leads: body.do === "lead.delete" ? d.leads.filter((l) => l.id !== body.id) : d.leads.map((l) => (l.id === body.id ? { ...l, ...(body.do === "lead" ? { status: String(body.status) } : { note: String(body.note) }) } : l)) });
+    }
     setBusy(true);
     const r = await post("/api/admin", body).catch(() => ({ error: "réseau" }));
     setBusy(false);
     setError(r.error ? "L'action n'a pas marché. Réessayez." : "");
+    setMark(!r.error && body.do === "lead.note" ? "Note gardée." : "");
+    if (!r.error && body.do === "lead.delete") setOpen(null);
     await load();
   };
 
@@ -180,12 +221,17 @@ export default function Manage() {
     </p>
   );
 
-  if (state !== "in" || !data)
+  if ((state !== "in" && !demo) || !data)
     return (
       <main className="tone-base man">
       <div className="wrap">
         <h1 className="display sec-title">Gestion</h1>
         {state === "closed" && <p className="sub-lead">Pas encore activée. Il faut une base de données et un mot de passe d'au moins 14 caractères dans Vercel.</p>}
+        {state === "closed" && __PREVIEW__ && (
+          <button type="button" className="btn btn-acid" onClick={startDemo}>
+            Essayer avec des exemples
+          </button>
+        )}
         {state === "error" && <p className="sub-lead">La gestion ne répond pas. Rechargez la page dans un instant.</p>}
         {state === "login" && (
           <form onSubmit={login} className="pay-narrow">
@@ -205,11 +251,73 @@ export default function Manage() {
     </main>
     );
 
+  const tools = (l: Lead) => (
+    <>
+      <label className="man-state">
+        État
+        <select value={l.status} onChange={(e) => act({ do: "lead", id: l.id, status: e.target.value })}>
+          {Object.entries(LEADS).map(([k, x]) => (
+            <option key={k} value={k}>
+              {x}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!demo && (
+        <button type="button" onClick={() => (setOpen(null), prepare(l))}>
+          Préparer un devis
+        </button>
+      )}
+      <button type="button" onClick={() => act({ do: "lead.delete", id: l.id }, `Supprimer définitivement la demande de ${l.name} ?`)}>
+        Supprimer
+      </button>
+      <details open={l.note ? true : undefined}>
+        <summary>Note privée</summary>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            act({ do: "lead.note", id: l.id, note: new FormData(e.currentTarget).get("note") });
+          }}
+        >
+          <textarea name="note" rows={2} maxLength={2000} defaultValue={l.note} aria-label={`Note sur ${l.name}`} />
+          <button type="submit" disabled={busy}>
+            Garder la note
+          </button>
+          <span role="status">{mark}</span>
+        </form>
+      </details>
+    </>
+  );
+  const demoTag = demo && <p className="proj-tag">Démonstration : des exemples inventés, aucun vrai client. Rien n'est enregistré.</p>;
+  const project = data.leads.find((l) => l.id === open);
+  if (project?.brief)
+    return (
+      <main className="tone-base man" aria-busy={busy}>
+        <div className="wrap">
+          {alert}
+          <BriefView
+            key={project.id}
+            p={{ ...project, brief: project.brief, files: project.files ?? [] }}
+            onClose={() => setOpen(null)}
+            tag={demo ? (project.id === "demo-moi" ? "Démonstration : votre essai sur cet appareil. Il n'a pas été envoyé." : "Démonstration : projet inventé.") : undefined}
+            tools={
+              <>
+                <p>
+                  {project.contact && (demo ? project.contact : <a href={reach(project.contact, project.code)}>{project.contact}</a>)}, {project.code}, {day(project.created_at)}
+                </p>
+                {tools(project)}
+              </>
+            }
+          />
+        </div>
+      </main>
+    );
+
   const s = data.setup;
   const setup: [boolean, string][] = [
     [s.stripe !== "none", s.stripe === "live" ? "Stripe, clé réelle" : s.stripe === "test" ? "Stripe, clé de test" : "Clé Stripe"],
     [s.webhook, "Suivi automatique des paiements"],
-    [s.mail, "Envoi des e-mails"],
+    [s.mail, "E-mails aux clients (facultatif)"],
     [s.cron, "Vérification quotidienne"],
     [s.legal, "Textes juridiques validés"],
     [s.pay, s.pay ? (s.prod ? "Paiement ouvert, argent réel" : "Paiement ouvert en test") : "Paiement ouvert"],
@@ -219,20 +327,21 @@ export default function Manage() {
   const toRefund = data.withdrawals.filter((w) => !w.done_at);
   const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length;
   const q = flat(find.trim());
-  const leads = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note].join(" ")).includes(q) : show === "all" || l.status === show));
+  const leads = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note, l.brief?.name ?? ""].join(" ")).includes(q) : show === "all" || l.status === show));
 
   return (
     <main className="tone-base man" aria-busy={busy}>
       <div className="wrap">
         <header className="man-top">
           <h1 className="display sec-title">Gestion</h1>
-          <button type="button" className="ask-back" onClick={() => act({ do: "logout" })}>
-            Se déconnecter
+          <button type="button" className="ask-back" onClick={() => (demo ? (setData(null), setState("closed")) : act({ do: "logout" }))}>
+            {demo ? "Quitter la démonstration" : "Se déconnecter"}
           </button>
         </header>
-        {!s.prod && <p className="pay-test">Version d'essai : rien n'est réellement débité.</p>}
+        {demoTag}
+        {!s.prod && !demo && <p className="pay-test">Version d'essai : rien n'est réellement débité.</p>}
         <nav className="sort man-tabs" aria-label="Rubriques">
-          {TABS.map((x, n) => (
+          {TABS.slice(0, demo ? 1 : undefined).map((x, n) => (
             <button key={x} type="button" aria-pressed={tab === n} onClick={() => go(n)}>
               {x}
               {n === 0 && fresh > 0 && <mark>{fresh}</mark>}
@@ -243,7 +352,8 @@ export default function Manage() {
         {alert}
 
         {tab === 0 && (
-          <Block title="Demandes de devis">
+          <Block title="Demandes">
+            {!demo && <Bell />}
             <input type="search" className="man-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Chercher un nom, un numéro, un métier" aria-label="Chercher une demande" />
             {!q && (
               <div className="sort man-states">
@@ -261,9 +371,10 @@ export default function Manage() {
                   <b>
                     {l.name}
                     {l.trade && `, ${l.trade}`}
+                    {l.brief && <mark>Projet en images</mark>}
                   </b>
                   <p>
-                    <a href={reach(l.contact, l.code)}>{l.contact}</a>
+                    {demo ? l.contact : <a href={reach(l.contact, l.code)}>{l.contact}</a>}
                   </p>
                   <p>
                     {l.code}, {day(l.created_at)}
@@ -286,41 +397,17 @@ export default function Manage() {
                       ) : null
                     )}
                   </dl>
-                  {l.message && <p className="man-words">{l.message}</p>}
-                  <label className="man-state">
-                    État
-                    <select value={l.status} onChange={(e) => act({ do: "lead", id: l.id, status: e.target.value })}>
-                      {Object.entries(LEADS).map(([k, x]) => (
-                        <option key={k} value={k}>
-                          {x}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button type="button" onClick={() => prepare(l)}>
-                    Préparer un devis
-                  </button>
-                  <button type="button" onClick={() => act({ do: "lead.delete", id: l.id }, `Supprimer définitivement la demande de ${l.name} ?`)}>
-                    Supprimer
-                  </button>
-                  <details open={l.note ? true : undefined}>
-                    <summary>Note privée</summary>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        act({ do: "lead.note", id: l.id, note: new FormData(e.currentTarget).get("note") });
-                      }}
-                    >
-                      <textarea name="note" rows={2} maxLength={2000} defaultValue={l.note} aria-label={`Note sur ${l.name}`} />
-                      <button type="submit" disabled={busy}>
-                        Garder la note
-                      </button>
-                    </form>
-                  </details>
+                  {l.message && !l.brief && <p className="man-words">{l.message}</p>}
+                  {l.brief && (
+                    <button type="button" className="btn btn-acid man-open" onClick={() => setOpen(l.id)}>
+                      Voir le projet
+                    </button>
+                  )}
+                  {tools(l)}
                 </li>
               ))}
             </ul>
-            {data.leads.length > 0 && (
+            {data.leads.length > 0 && !demo && (
               <button type="button" className="btn btn-line btn-sm" disabled={busy} onClick={() => save("leads")}>
                 Télécharger pour Excel
               </button>
@@ -494,12 +581,15 @@ export default function Manage() {
                   </li>
                 ))}
               </ul>
-              {data.mails.n > 0 && (
+              {s.mail && data.mails.n > 0 && (
                 <p className="pay-err">
                   {data.mails.n} e-mail(s) en attente{data.mails.dead > 0 && `, dont ${data.mails.dead} abandonné(s) après 12 essais`}
                   {data.mails.error && ` (${data.mails.error})`}.
                 </p>
               )}
+            </Block>
+            <Block title="Notifications">
+              <Bell full />
             </Block>
             <Block title="Sécurité">
               <p>

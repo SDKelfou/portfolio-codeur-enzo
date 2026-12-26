@@ -22,6 +22,10 @@ export default function Outro() {
               {CONTACT_EMAIL}
             </a>
             <p>{t.hero.reply}</p>
+            <TLink href="/configurateur" className="outro-draw">
+              {t.brief.go}
+              <ArrowRight size={18} aria-hidden="true" />
+            </TLink>
           </div>
         </div>
       </div>

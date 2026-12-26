@@ -3,6 +3,7 @@ import { tx } from "../server/db.js";
 import { Refus, body, ip, isKey, isMail, isPhone, json, limit, line, route, sameOrigin, text } from "../server/http.js";
 import { flush, mailReady, queue } from "../server/mails.js";
 import { newCode } from "../server/orders.js";
+import { ring } from "../server/push.js";
 import { clientMail } from "../server/words.js";
 
 /* Demande de devis : enregistrée d'abord, envoyée par e-mail ensuite. */
@@ -28,7 +29,7 @@ export const POST = route("demande", async (request) => {
       [newCode("R"), i.key, name, contact, v.trade, v.goals, v.offer, v.care, v.when, v.current, v.message, lang]
     );
     if (!made) return (await q("select id, code from leads where attempt_key = $1", [i.key]))[0];
-    await queue(q, {
+    if (mailReady()) await queue(q, {
       key: `lead-owner-${made.id}`,
       to: c.owner,
       replyTo: mail ? contact : null,
@@ -36,9 +37,9 @@ export const POST = route("demande", async (request) => {
       body: `${name}\n${contact}\n\nDemande : ${made.code}\nMétier : ${v.trade || "?"}\nBesoins : ${v.goals || "?"}\nPour quand : ${v.when || "?"}\nSite actuel : ${v.current || "aucun indiqué"}\nFormule : ${v.offer || "?"}\nHébergement et domaine : ${v.care ? "oui" : "non"}\nLangue : ${lang}\n\n${v.message || "(pas de message)"}`,
     });
     /* le message libre n'est pas recopié : la confirmation ne peut pas servir à envoyer de la publicité */
-    if (greet) await queue(q, { key: `lead-client-${made.id}`, to: contact, replyTo: c.owner, ...clientMail("lead", lang, { ref: made.code, recap: [v.trade, v.goals, v.when, v.offer].filter((x) => x && !/https?:|www\./i.test(x)).map((x) => `- ${x}`).join("\n") || "-" }) });
-    return made;
+    if (greet && mailReady()) await queue(q, { key: `lead-client-${made.id}`, to: contact, replyTo: c.owner, ...clientMail("lead", lang, { ref: made.code, recap: [v.trade, v.goals, v.when, v.offer].filter((x) => x && !/https?:|www\./i.test(x)).map((x) => `- ${x}`).join("\n") || "-" }) });
+    return { ...made, fresh: true };
   });
-  await flush();
+  await Promise.all([flush(), d.fresh && ring()]);
   return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()) });
 });

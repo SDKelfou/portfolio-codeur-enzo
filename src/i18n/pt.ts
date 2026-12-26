@@ -21,7 +21,7 @@ const pt: Dict = {
     },
     pricing: {
       title: "Preço de um site: valores claros desde 799\u00a0€ | Enzo",
-      description: "Quanto custa um site? Essencial desde 799\u00a0€, à medida desde 990\u00a0€, loja online sob orçamento. Alojamento e domínio: 30\u00a0€/mês.",
+      description: "Quanto custa um site? Essencial desde 799\u00a0€, à medida desde 990\u00a0€, loja online desde 2\u00a0490\u00a0€. Alojamento e domínio: 30\u00a0€/mês.",
     },
     notFound: {
       title: "Página não encontrada | enzo.dev",
@@ -373,15 +373,17 @@ const pt: Dict = {
   method: {
     title: "Como trabalhamos juntos",
   },
+  brief: { t: "Prefere escolher com imagens?", s: "Estilos, cores, páginas: desenhe o seu projeto passo a passo.", go: "Desenhar o meu site" },
   offers: {
     noteLabel: "O que quer dizer «sob orçamento»?",
     title: "Preços",
     from: "desde",
     popular: "Recomendado",
     onQuote: "Sob orçamento",
+    more: "Loja online desde {x}. Aplicação ou SaaS desde {y}.",
     cta: "Escolher este plano",
     pay: "Reservar e pagar online",
-    note: "«Sob orçamento» não quer dizer mais caro: conforme a sua necessidade, o preço pode ser inferior ou superior. Para ficar abaixo de 799\u00a0€ com um site mais curto, preciso do seu estilo já definido: tipos de letra, cores e formas de que gosta, em PDF ou noutro formato. Sem isso, trata-se de direção artística, incluída a partir da oferta com o mesmo nome.",
+    note: "«Sob orçamento» não quer dizer mais caro: conforme a sua necessidade, o preço pode ser inferior ou superior. Para ficar abaixo de 799\u00a0€ com um site mais curto, preciso do seu estilo já definido: tipos de letra, cores e formas de que gosta, em PDF ou noutro formato. Sem isso, trata-se de direção artística, incluída a partir da oferta com o mesmo nome. Uma loja online ou uma aplicação dá mais trabalho e parte de um preço mais alto.",
     items: [
       {
         name: "Essencial",

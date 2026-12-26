@@ -8,13 +8,13 @@ import TLink from "../components/TLink";
 import NotFound from "./NotFound";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
-import { OFFERS, offerPath } from "../lib/offers";
+import { OFFERS, START, offerPath, price } from "../lib/offers";
 import { bySlug } from "../lib/projects";
 import { DEPOSITS, fill } from "../lib/pay";
 import { presetQuote } from "../lib/quoteEvents";
 
 function Sheet({ i }: { i: number }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const f = t.formula;
   const it = f.items[i];
   const plan = t.offers.items[i];
@@ -40,6 +40,7 @@ function Sheet({ i }: { i: number }) {
               {plan.price ? <span className="from">{t.offers.from}</span> : null}
               <b className="display tnum">{plan.price || t.offers.onQuote}</b>
             </p>
+            {i === 2 && <p className="plan-start tnum">{fill(t.offers.more, price(START[2], lang), price(START[3], lang))}</p>}
             <div className="offer-go">
               {ask}
               {plan.price ? (

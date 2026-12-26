@@ -21,7 +21,7 @@ const it: Dict = {
     },
     pricing: {
       title: "Quanto costa un sito web? Prezzi chiari da 799\u00a0€ | Enzo",
-      description: "Prezzi di un sito web: Essenziale da 799\u00a0€, su misura da 990\u00a0€, negozio online su preventivo. Hosting e dominio: 30\u00a0€/mese.",
+      description: "Prezzi di un sito web: Essenziale da 799\u00a0€, su misura da 990\u00a0€, negozio online da 2\u00a0490\u00a0€. Hosting e dominio: 30\u00a0€/mese.",
     },
     notFound: {
       title: "Pagina non trovata | enzo.dev",
@@ -373,15 +373,17 @@ const it: Dict = {
   method: {
     title: "Come lavoriamo insieme",
   },
+  brief: { t: "Preferisce scegliere con le immagini?", s: "Stili, colori, pagine: disegni il suo progetto passo dopo passo.", go: "Disegnare il sito" },
   offers: {
     noteLabel: "Che cosa significa «su preventivo»?",
     title: "Tariffe",
     from: "da",
     popular: "Consigliato",
     onQuote: "Su preventivo",
+    more: "Negozio online da {x}. Applicazione o SaaS da {y}.",
     cta: "Scegli questo pacchetto",
     pay: "Prenota e paga online",
-    note: "«Su preventivo» non significa più caro: in base alle sue esigenze, il prezzo può essere inferiore o superiore. Per scendere sotto i 799\u00a0€ con un sito più breve, mi serve il suo stile già definito: font, colori e forme che preferisce, in PDF o in qualsiasi altra forma. Altrimenti si tratta di direzione artistica, inclusa a partire dall'offerta omonima.",
+    note: "«Su preventivo» non significa più caro: in base alle sue esigenze, il prezzo può essere inferiore o superiore. Per scendere sotto i 799\u00a0€ con un sito più breve, mi serve il suo stile già definito: font, colori e forme che preferisce, in PDF o in qualsiasi altra forma. Altrimenti si tratta di direzione artistica, inclusa a partire dall'offerta omonima. Un negozio online o un'applicazione richiede più lavoro e parte da un prezzo più alto.",
     items: [
       {
         name: "Essenziale",

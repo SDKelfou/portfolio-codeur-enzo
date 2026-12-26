@@ -147,6 +147,7 @@ function page(lang, route, { html, head }, { noindex = false } = {}) {
     .replace(/(<meta name="description" content=")[^"]*"/, `$1${esc(head.description)}"`)
     .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${esc(head.title)}"`)
     .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${esc(head.description)}"`)
+    .replace('<link rel="manifest" href="/manifest.webmanifest" />', (m) => (route === "/gestion" ? '<link rel="manifest" href="/gestion.webmanifest" crossorigin="use-credentials" />' : m))
     .replace("<!--head-extra-->", extra)
     .replace("<!--app-->", html);
 }
