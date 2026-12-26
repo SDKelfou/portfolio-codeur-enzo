@@ -1,45 +1,40 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowRight, Cross } from "@getpapillon/papicons";
-import { buildPrompt, dayPrompt, fixPrompt, gatherPrompt, helpPrompt, mocksPrompt, plugPrompt, replyPrompt, statsPrompt } from "../../server/brief/prompts.js";
+import { ArrowRight, Check, Cross } from "@getpapillon/papicons";
+import { buildPrompt, dayPrompt, fixPrompt, gatherPrompt, helpPrompt, mocksPrompt, nudgePrompt, plugPrompt, replyPrompt, statsPrompt } from "../../server/brief/prompts.js";
 import { openClaude } from "../lib/claude";
 import { pickOf, plugsOf, questOf } from "./quest";
 import type { Stop, Work } from "./quest";
+import { HIGH, INK, STILL, WIDE, frame } from "./sprite";
+import type { Mood } from "./sprite";
 import { named } from "./Stats";
 import type { Numbers } from "./Stats";
 
-export type Mood = "hello" | "work" | "sleep" | "call";
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Le compagnon, dessiné carré par carré. */
-const BODY = ["......#.....", "............", "..########..", ".##########.", ".##########.", ".##########.", ".##########.", "..########..", "...##..##..."];
+/* Le compagnon bouge tant qu'on le voit. Une image fixe si la personne préfère sans animation. */
 export function Buddy({ mood }: { mood: Mood }) {
-  return (
-    <svg className="pal-pic" data-mood={mood} viewBox="-1 -3 15 13" shapeRendering="crispEdges" aria-hidden="true">
-      <g className="pal-body">
-        {BODY.flatMap((r, y) => [...r].map((c, x) => c === "#" && <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} />))}
-        <rect className="pal-wire" x={6.3} y={1} width={0.4} height={1} />
-        <g className="pal-eyes">
-          <rect x={3} y={mood === "sleep" ? 5.4 : 4} width={1.4} height={mood === "sleep" ? 0.5 : 2} />
-          <rect x={7.6} y={mood === "sleep" ? 5.4 : 4} width={1.4} height={mood === "sleep" ? 0.5 : 2} />
-        </g>
-        <rect className="pal-left" x={0} y={5} width={1.02} height={2} />
-        <rect className="pal-right" x={11} y={mood === "hello" || mood === "call" ? 2 : 5} width={1.02} height={mood === "hello" || mood === "call" ? 3 : 2} />
-      </g>
-      {mood === "work" && (
-        <g className="pal-desk">
-          <rect x={2} y={6.4} width={8} height={2.6} />
-          <rect x={5.4} y={7.3} width={1.2} height={0.8} />
-        </g>
-      )}
-      {mood === "sleep" && (
-        <g className="pal-z">
-          <path d="M10.5 0h2v.5l-1.3 1h1.3v.5h-2v-.5l1.3-1h-1.3z" />
-          <path d="M12.3-2.4h1.4v.4l-.9.7h.9v.4h-1.4v-.4l.9-.7h-.9z" />
-        </g>
-      )}
-      {mood === "call" && <path className="pal-hey" d="M12.4-2.8h1.3v2.4h-1.3zM12.4 0h1.3v1.2h-1.3z" />}
-    </svg>
-  );
+  const at = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = at.current?.getContext("2d");
+    if (!c) return;
+    const draw = (t: number) => {
+      c.clearRect(0, 0, WIDE, HIGH);
+      frame(mood, t).forEach((r, y) => {
+        for (let x = 0; x < WIDE; x++) {
+          if (r[x] === ".") continue;
+          c.fillStyle = INK[r[x]];
+          c.fillRect(x, y, 1, 1);
+        }
+      });
+    };
+    if (calm()) return draw(STILL[mood]);
+    let t = 0;
+    draw(t);
+    const id = window.setInterval(() => document.visibilityState === "visible" && at.current?.offsetParent !== null && draw(++t), 125);
+    return () => window.clearInterval(id);
+  }, [mood]);
+  return <canvas ref={at} className="pal-pic" data-mood={mood} width={WIDE} height={HIGH} aria-hidden="true" />;
 }
 
 /* La bonne consigne pour l'étape où en est ce client. */
@@ -65,40 +60,71 @@ export function widgetList(works: Work[]) {
   return `Gestion : ${out}`;
 }
 
-function Row({ on, off, children, sub }: { on: () => void; off?: boolean; children: ReactNode; sub?: string }) {
+function Row({ on, off, ok, children, sub }: { on: () => void; off?: boolean; ok?: boolean; children: ReactNode; sub?: string }) {
   return (
-    <button type="button" onClick={on} disabled={off}>
+    <button type="button" onClick={on} disabled={off} data-ok={ok || undefined}>
       <span>
         <b>{children}</b>
-        {sub && <small>{sub}</small>}
+        {(ok || sub) && <small>{ok ? "Copié" : sub}</small>}
       </span>
-      <ArrowRight size={22} aria-hidden="true" />
+      {ok ? <Check size={22} aria-hidden="true" /> : <ArrowRight size={22} aria-hidden="true" />}
     </button>
   );
 }
+
+const many = (n: number) => `${n} chose${n > 1 ? "s" : ""} à faire`;
 
 export default function Pal({ works, first, jobs, busy, visit, numbers }: { works: Work[]; first?: string; jobs: number; busy: boolean; visit: (id: string) => void; numbers: () => Promise<Numbers> }) {
   const box = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(true);
+  const [nap, setNap] = useState(false);
   const [did, setDid] = useState("");
+  const [pose, setPose] = useState<Mood>("work");
+  const [mark, setMark] = useState("");
   const [raw, setRaw] = useState("");
   const [who, setWho] = useState("");
   const [stats, setStats] = useState<Numbers | null>(null);
-  const [beat, setBeat] = useState(0);
+
+  /* ce qui se passe vraiment chez les clients */
+  const all = works.map((w) => {
+    const q = questOf(w);
+    return { w, q, step: q.list[q.now], last: w.steps.at(-1) };
+  });
+  const wrote = all.filter((a) => a.last?.by === "client" && a.last.word);
+  const late = all.filter((a) => a.step?.late);
   const hour = new Date().getHours();
-  const rest: Mood = !jobs || hour >= 22 || hour < 6 ? "sleep" : "call";
-  const mood: Mood = busy || did ? "work" : open || hi ? "hello" : rest;
+  const night = hour >= 22 || hour < 6;
+  const rest: Mood = nap || night ? "sleep" : wrote.length ? "mail" : late.length ? "call" : jobs ? "ready" : "coffee";
+  const mood: Mood = busy ? "work" : raw || did ? pose : open ? "listen" : hi ? "hello" : rest;
+  const news = wrote.length ? (wrote.length > 1 ? `${wrote.length} clients vous ont écrit` : `${wrote[0].w.name} vous a écrit`) : late.length ? `${late[0].w.name} : ${late[0].step.title.toLowerCase()}, en retard` : jobs ? many(jobs) : "Tout est à jour";
 
   useEffect(() => {
-    const id = window.setTimeout(() => setHi(false), 4000);
+    const id = window.setTimeout(() => setHi(false), 6000);
     return () => window.clearTimeout(id);
   }, []);
-  /* un petit geste de temps en temps, jamais sans arrêt */
+  /* il s'endort après deux minutes sans rien toucher */
   useEffect(() => {
-    const id = window.setInterval(() => document.visibilityState === "visible" && setBeat((n) => n + 1), 14000);
-    return () => window.clearInterval(id);
+    let id = 0;
+    const wake = () => {
+      setNap(false);
+      window.clearTimeout(id);
+      id = window.setTimeout(() => setNap(true), 120000);
+    };
+    wake();
+    const on = ["pointerdown", "keydown", "scroll"];
+    on.forEach((n) => window.addEventListener(n, wake, { passive: true, capture: true }));
+    return () => {
+      window.clearTimeout(id);
+      on.forEach((n) => window.removeEventListener(n, wake, { capture: true }));
+    };
   }, []);
+  /* il fête la copie, puis se met au travail */
+  useEffect(() => {
+    if (pose !== "done") return;
+    const id = window.setTimeout(() => setPose(mark === "site" ? "read" : "work"), 3000);
+    return () => window.clearTimeout(id);
+  }, [pose, mark]);
   useEffect(() => {
     if (!open) return;
     box.current?.showModal();
@@ -110,18 +136,24 @@ export default function Pal({ works, first, jobs, busy, visit, numbers }: { work
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const x = works.find((w) => w.id === (who || first)) ?? works[0];
-  const quest = x && questOf(x);
-  const step = quest?.list[quest.now];
+  const it = all.find((a) => a.w.id === (who || first)) ?? all[0];
+  const x = it?.w;
+  const quest = it?.q;
+  const step = it?.step;
   const talked = x?.steps.some((s) => s.by === "client" && s.word);
+  const reset = () => (setDid(""), setRaw(""), setMark(""));
   const shut = () => box.current?.close();
-  const give = async (text: string, said: string, claude = true) => {
+  const give = async (name: string, text: string, said: string, claude = true) => {
     try {
       await navigator.clipboard.writeText(text);
       setRaw("");
       setDid(said);
+      setMark(name);
+      setPose("done");
       if (claude) openClaude();
     } catch {
+      setMark("");
+      setPose("oops");
       setDid("Votre navigateur bloque la copie. Copiez ce texte à la main.");
       setRaw(text);
     }
@@ -129,26 +161,29 @@ export default function Pal({ works, first, jobs, busy, visit, numbers }: { work
   const PASTE = "C'est copié. Collez dans Claude, il s'y met.";
   return (
     <>
-      <button type="button" className="pal" aria-label={`Demander de l'aide${jobs ? `, ${jobs} chose${jobs > 1 ? "s" : ""} à faire` : ""}`} aria-haspopup="dialog" onClick={() => (setDid(""), setRaw(""), setWho(""), setOpen(true))}>
-        <Buddy key={`${mood}${beat}`} mood={mood} />
+      <button type="button" className="pal" aria-label={`Demander de l'aide, ${news}`} aria-haspopup="dialog" onClick={() => (reset(), setWho(""), setHi(false), setOpen(true))}>
+        <Buddy mood={mood} />
+        {hi && !open && <span className="pal-say">{news}</span>}
       </button>
       {open && (
-        <dialog ref={box} className="pal-box" aria-labelledby="pal-t" onClose={() => (setOpen(false), setDid(""))} onClick={(e) => e.target === e.currentTarget && shut()}>
+        <dialog ref={box} className="pal-box" aria-labelledby="pal-t" onClose={() => (setOpen(false), reset())} onClick={(e) => e.target === e.currentTarget && shut()}>
           <div>
             <header>
-              <Buddy key={mood} mood={mood} />
-              <h2 id="pal-t">{did ? "Au travail" : "Je fais quoi ?"}</h2>
+              <Buddy mood={mood} />
+              <div>
+                <h2 id="pal-t">{raw ? "Copie bloquée" : did ? "Au travail" : "Je fais quoi ?"}</h2>
+                <p role="status">{did || news}</p>
+              </div>
               <button type="button" onClick={shut} aria-label="Fermer">
                 <Cross size={22} aria-hidden="true" />
               </button>
             </header>
-            <p role="status">{did}</p>
             {raw && <textarea readOnly rows={5} value={raw} aria-label="Texte à copier" onFocus={(e) => e.currentTarget.select()} />}
             {x && quest && (
               <>
                 <label>
                   Pour
-                  <select value={x.id} onChange={(e) => (setWho(e.target.value), setDid(""), setRaw(""))}>
+                  <select value={x.id} onChange={(e) => (setWho(e.target.value), reset())}>
                     {works.map((w) => (
                       <option key={w.id} value={w.id}>
                         {w.name}
@@ -156,25 +191,38 @@ export default function Pal({ works, first, jobs, busy, visit, numbers }: { work
                     ))}
                   </select>
                 </label>
+                {talked && (
+                  <Row ok={mark === "reply"} on={() => give("reply", replyPrompt({ ...x, next: step?.title }), PASTE)}>
+                    Répondre à son message
+                  </Row>
+                )}
                 {step && (
-                  <Row on={() => give(stepPrompt(x, step, quest.list[quest.now + 1]?.title), PASTE)} sub={`Étape ${quest.now + 1} sur ${quest.list.length}`}>
+                  <Row ok={mark === "step"} on={() => give("step", stepPrompt(x, step, quest.list[quest.now + 1]?.title), PASTE)} sub={`Étape ${quest.now + 1} sur ${quest.list.length}`}>
                     {step.title}
                   </Row>
                 )}
-                <Row off={!talked} on={() => give(replyPrompt({ ...x, next: step?.title }), PASTE)} sub={talked ? undefined : "Aucun message reçu"}>
-                  Répondre à ses messages
-                </Row>
+                {step?.wait && !step.hold && it.last?.by !== "client" && (
+                  <Row ok={mark === "nudge"} on={() => give("nudge", nudgePrompt({ ...x, next: step.title }), PASTE)}>
+                    Le relancer gentiment
+                  </Row>
+                )}
                 <Row on={() => (shut(), visit(x.id))}>Ouvrir sa fiche</Row>
               </>
             )}
             <h3>Mon activité</h3>
             {works.length > 0 && (
-              <Row on={() => give(dayPrompt(works.map((w) => { const q = questOf(w); const s = q.list[q.now]; return { name: w.name, title: s?.title ?? "Site en ligne", wait: Boolean(s?.wait), late: s?.late ?? 0, last: w.steps.at(-1)?.by === "client" }; })), PASTE)}>Organiser ma journée</Row>
+              <Row ok={mark === "day"} on={() => give("day", dayPrompt(all.map((a) => ({ name: a.w.name, title: a.step?.title ?? "Site en ligne", wait: Boolean(a.step?.wait), late: a.step?.late ?? 0, last: a.last?.by === "client" }))), PASTE)}>
+                Organiser ma journée
+              </Row>
             )}
-            <Row off={!stats} on={() => stats && give(statsPrompt(named(stats)), PASTE)} sub={stats ? undefined : "Chiffres pas encore prêts"}>
+            <Row off={!stats} ok={mark === "site"} on={() => stats && give("site", statsPrompt(named(stats)), PASTE)} sub={stats ? undefined : "Chiffres pas encore prêts"}>
               Analyser mon site
             </Row>
-            {works.length > 0 && <Row on={() => give(widgetList(works), "Liste copiée. Dans le widget, touchez + puis collez.", false)}>Copier mes clients pour le widget</Row>}
+            {works.length > 0 && (
+              <Row ok={mark === "list"} on={() => give("list", widgetList(works), "Liste copiée. Dans le widget, touchez + puis collez.", false)}>
+                Copier mes clients pour le widget
+              </Row>
+            )}
           </div>
         </dialog>
       )}
