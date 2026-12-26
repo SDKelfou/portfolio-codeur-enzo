@@ -30,9 +30,9 @@ before(async () => {
   delete process.env.VERCEL_ENV;
   faux = await start();
   db = await import("../server/db.js");
-  await db.sql("drop table if exists journal, sessions, hits, mails, withdrawals, leads, stripe_events, orders, quotes cascade");
+  await db.sql("drop table if exists journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
   await db.close();
-  api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep"].map(async (k) => [k, await import(`../api/${k}.js`)])));
+  api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep", "brief", "file"].map(async (k) => [k, await import(`../api/${k}.js`)])));
   const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: "un-mot-de-passe-long" })));
   assert.equal(r.code, 200);
   admin = r.cookie.split(";")[0];
@@ -287,7 +287,7 @@ test("gestion : devis lié à une demande, payé, demande gagnée", async () => 
   const d = await newQuote({ leadId: id, lang: "es", clientEmail: "suivi@example.com", clientName: "Ana", send: true });
   assert.match(d.link, /\/es\/paiement\?devis=D-/);
   assert.match(state.mails.at(-1).text, /Hola Ana,[^]*Válido hasta/);
-  assert.deepEqual([(await leadOf(key)).status, (await leadOf(key)).note], ["answered", "Rappeler lundi"]);
+  assert.deepEqual([(await leadOf(key)).status, (await leadOf(key)).note], ["sent", "Rappeler lundi"]);
   const r = await buy({ kind: "quote", code: d.code, lang: "es" });
   await hook(event("checkout.session.completed", pay(sid(r), "suivi@example.com")));
   assert.equal((await leadOf(key)).status, "won");
@@ -370,4 +370,130 @@ test("clé réelle hors production, clé de test en production : paiement fermé
   delete process.env.VERCEL_ENV;
   delete process.env.PAYMENTS_LIVE;
   Object.assign(process.env, old);
+});
+
+/* --- Configurateur --- */
+const png = (w = 40, h = 30, extra = 0) => {
+  const b = Buffer.alloc(33 + extra);
+  Buffer.from("89504e470d0a1a0a0000000d49484452", "hex").copy(b);
+  b.writeUInt32BE(w, 16);
+  b.writeUInt32BE(h, 20);
+  return b;
+};
+const idea = (x = {}) => ({ sector: "food", goal: "sell", name: "Chez Zoé", styles: ["naturel"], pages: ["home", "shop"], features: ["shop"], shopKind: ["physical"], contactName: "Zoé", contact: "zoe@example.com", ...x });
+const draw = (x = {}, h) => got(api.brief.POST(req("/api/brief", { key: uid(), lang: "fr", answers: idea(), ...x }, h)));
+const send = (p, key, bytes, h = {}) => got(api.file.POST(new Request(`https://${H}/api/file?key=${key}`, { method: "POST", headers: { host: H, origin: `https://${H}`, "x-real-ip": h.ip || `10.1.0.${n++}`, "x-pass": p, ...h }, body: bytes })));
+
+test("projets : la gestion se rouvre", async () => {
+  const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: process.env.ADMIN_PASSWORD })));
+  assert.equal(r.code, 200);
+  admin = r.cookie.split(";")[0];
+});
+
+test("projet : enregistré une fois, corrigé si renvoyé, visible dans la gestion", async () => {
+  const key = uid();
+  const a = await draw({ key });
+  assert.match(a.ref, /^R-/);
+  assert.equal(a.mailed, true);
+  const b = await draw({ key, answers: idea({ name: "Chez Zoé et Léo" }) });
+  assert.equal(b.ref, a.ref);
+  const l = await leadOf(key);
+  assert.equal(l.brief.name, "Chez Zoé et Léo");
+  assert.equal(l.status, "new");
+  assert.match(l.offer, /Création totale/);
+  assert.equal(mails(`lead-owner-${l.id}`).length, 1);
+  assert.match(mails(`lead-owner-${l.id}`)[0].text, /Brief court[^]*Chez Zoé[^]*\/gestion/);
+  await manage({ do: "lead", id: l.id, status: "study" });
+  assert.equal((await draw({ key })).code, 409);
+  const v = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  const seen = v.leads.find((x) => x.id === l.id);
+  assert.equal(seen.brief.sector, "food");
+  assert.deepEqual(seen.files, []);
+  assert.ok(v.leads.some((x) => !x.brief), "les demandes ordinaires restent là");
+});
+
+test("projet : entrées fausses, robots et origine refusés", async () => {
+  for (const x of [{ contactName: "" }, { contact: "rien" }]) assert.equal((await draw({ answers: idea(x) })).code, 400);
+  assert.equal((await draw({ key: "x" })).code, 400);
+  assert.equal((await draw({ answers: "texte" })).code, 400);
+  assert.equal((await draw({}, { origin: "https://pirate.fr" })).code, 403);
+  assert.equal((await got(api.brief.POST(req("/api/brief", "x".repeat(41000))))).code, 413);
+  const robot = uid();
+  await draw({ key: robot, site: "spam" });
+  assert.equal(await leadOf(robot), undefined);
+  const key = uid();
+  await draw({ key, answers: idea({ role: "admin", styles: ["pirate"], links: [{ url: "javascript:alert(1)" }] }) });
+  const { brief } = await leadOf(key);
+  assert.ok(!brief.role && !brief.styles && !brief.links);
+});
+
+test("fichiers : contenu vérifié, réservés au bon projet, lus par la gestion seulement", async () => {
+  const key = uid();
+  const [k1, k2, k3, k4] = [uid(), uid(), uid(), uid()];
+  const p = await draw({ key, answers: idea({ files: [k1, k2, k3, k4].map((k, i) => ({ key: k, name: `../<b>photo${i}.png` })) }) });
+  const other = await draw({ answers: idea() });
+  assert.equal((await send(p.pass, k1, png())).code, 200);
+  assert.equal((await send(p.pass, k1, png())).code, 200, "renvoi accepté sans doublon");
+  assert.equal((await send(p.pass, uid(), png())).code, 403, "fichier non annoncé");
+  assert.equal((await send(other.pass, k2, png())).code, 403, "autre projet");
+  assert.equal((await send(p.pass.replace(/.$/, "!"), k2, png())).code, 403);
+  assert.equal((await send("", k2, png())).code, 403);
+  const { pass } = await import("../server/files.js");
+  const { id } = await leadOf(key);
+  assert.equal((await send(pass(id, Date.now() - 1), k2, png())).code, 403, "droit expiré");
+  for (const bad of ["<svg xmlns='http://www.w3.org/2000/svg' onload='alert(1)'/>", "<html><script>alert(1)</script></html>", "GIF89a............", "MZ..............."]) assert.equal((await send(p.pass, k2, Buffer.from(bad))).code, 415, bad);
+  assert.equal((await send(p.pass, k2, png(60000, 60000))).code, 413, "image géante");
+  assert.equal((await send(p.pass, k2, png(40, 30, 4 * 1024 * 1024))).code, 413, "trop lourd");
+  assert.equal((await send(p.pass, k2, Buffer.from("%PDF-1.4 sans fin"))).code, 415);
+  assert.equal((await send(p.pass, k2, Buffer.from("%PDF-1.4\n1 0 obj\n%%EOF\n"))).code, 200);
+  const files = (await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })))).leads.find((x) => x.id === id).files;
+  assert.deepEqual(files.map((f) => f.type), ["image/png", "application/pdf"]);
+  assert.ok(!files[0].data);
+  assert.equal((await api.file.GET(req(`/api/file?id=${files[0].id}`))).status, 401);
+  const see = (f) => api.file.GET(req(`/api/file?id=${f.id}`, undefined, { cookie: admin }));
+  const img = await see(files[0]);
+  assert.equal(img.headers.get("content-type"), "image/png");
+  assert.equal(img.headers.get("x-content-type-options"), "nosniff");
+  assert.ok(Buffer.from(await img.arrayBuffer()).equals(png()));
+  assert.ok(!/[<>/]/.test(decodeURIComponent(img.headers.get("content-disposition").split("''")[1])));
+  assert.match((await see(files[1])).headers.get("content-disposition"), /^attachment/);
+  /* image retirée puis projet renvoyé : elle disparaît aussi du serveur */
+  const again = await draw({ key, answers: idea({ files: [{ key: k2, name: "doc" }] }) });
+  assert.deepEqual(again.has, [k2]);
+  await manage({ do: "lead.delete", id });
+  assert.equal((await db.sql("select 1 from lead_files where lead_id = $1", [id])).length, 0);
+});
+
+test("fichiers : vraies images webp et jpeg acceptées, place totale limitée", async () => {
+  const { sniff } = await import("../server/files.js");
+  const { readFileSync } = await import("node:fs");
+  assert.equal(sniff(readFileSync("public/styles/premium.webp")), "image/webp");
+  assert.equal(sniff(readFileSync("public/projets/og/bullo.jpg")), "image/jpeg");
+  assert.throws(() => sniff(Buffer.from("ffd8ff0000000000000000000000", "hex")));
+});
+
+test("anciennes demandes : les états changent de nom sans rien perdre", async () => {
+  const key = uid();
+  await ask({ key, contact: "ancien@example.com" });
+  await db.sql("alter table leads drop constraint leads_state");
+  await db.sql("drop table lead_files");
+  await db.sql("alter table leads drop column brief");
+  await db.sql("update leads set status = case when attempt_key = $1 then 'answered' when status in ('won','lost') then status else 'new' end", [key]);
+  await db.sql("alter table leads add constraint leads_status_check check (status in ('new','answered','won','lost'))");
+  const [{ n: before }] = await db.sql("select count(*)::int n from leads");
+  await db.close();
+  assert.equal((await leadOf(key)).status, "sent");
+  assert.equal((await db.sql("select count(*)::int n from leads"))[0].n, before);
+  assert.equal((await draw()).code, 200);
+  await db.close();
+  assert.equal((await leadOf(key)).status, "sent", "deuxième ouverture sans effet");
+});
+
+test("projet sans base de données : refusé clairement, jamais « reçu »", async () => {
+  const keep = process.env.DATABASE_URL;
+  delete process.env.DATABASE_URL;
+  const r = await draw();
+  assert.equal(r.code, 503);
+  assert.ok(!r.ok && !r.ref);
+  process.env.DATABASE_URL = keep;
 });

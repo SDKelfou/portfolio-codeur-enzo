@@ -29,7 +29,7 @@ Une demande du configurateur est une demande ordinaire avec un brief en plus. Il
 
 - `server/brief/catalog.js` : questions, conditions, nettoyage des réponses. Partagé entre l'écran et le serveur. **Fait.**
 - `server/brief/write.js` : brief court, brief détaillé, version pour Claude, alertes, questions ouvertes. **Fait.**
-- `server/brief/fr.js` : textes français. **Fait.** Six autres langues à écrire dans `src/brief/i18n`.
+- `server/brief/words-fr.js` : textes français. **Fait.** Six autres langues à écrire dans `src/brief/i18n`.
 - `design/styles` : sources des 15 mini-sites et des rendus 3D ; captures dans `public/styles`. **Fait.**
 - `src/pages/Brief.tsx` : page `/configurateur`, chargée seulement quand on l'ouvre.
 - `api/brief.js` : reçoit le projet. `api/file.js` : reçoit une image à la fois, la rend à la gestion seulement. Total : 10 fonctions Vercel sur 12.

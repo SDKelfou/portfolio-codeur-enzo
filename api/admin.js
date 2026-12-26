@@ -2,31 +2,18 @@ import crypto from "node:crypto";
 import { checkAll } from "../server/check.js";
 import { LANGS, config } from "../server/config.js";
 import { sql, tx } from "../server/db.js";
+import { list } from "../server/files.js";
 import { Refus, body, ip, isKey, isMail, json, limit, line, route, same, sameOrigin, text } from "../server/http.js";
 import { siteLink } from "../server/link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "../server/mails.js";
 import { createQuote, refreshAll } from "../server/orders.js";
+import { HOURS, cookie, guard, mark, strong, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
 import { clientMail, dateIn, eur } from "../server/words.js";
 
 /* Gestion : réservée à Enzo, protégée par ADMIN_PASSWORD. */
-const COOKIE = "__Host-gestion";
-const HOURS = 12;
-const STATES = { new: "à traiter", answered: "répondue", won: "gagnée", lost: "perdue" };
-const strong = () => config().admin.length >= 14;
-const cookie = (v, age) => ({ "Set-Cookie": `${COOKIE}=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict` });
-const token = (request) => (request.headers.get("cookie") || "").split(/;\s*/).find((x) => x.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) || "";
-/* La base ne garde qu'une empreinte. Changer le mot de passe ferme toutes les sessions. */
-const mark = (t) => crypto.createHmac("sha256", `gestion:${config().admin}`).update(t).digest("hex");
+const STATES = { new: "nouvelle demande", study: "à étudier", quoting: "devis en préparation", sent: "devis envoyé", won: "acceptée", lost: "refusée" };
 const note = (what, q = sql) => q("insert into journal (what) values ($1)", [what]);
-
-async function guard(request) {
-  if (!config().db || !strong()) throw new Refus(503, "not_ready");
-  const t = token(request);
-  if (!/^[\w-]{43}$/.test(t)) throw new Refus(401, "login");
-  const [s] = await sql("select mark from sessions where mark = $1 and expires_at > now()", [mark(t)]);
-  if (!s) throw new Refus(401, "login");
-}
 
 async function login(request, password) {
   if (!config().db || !strong()) throw new Refus(503, "not_ready");
@@ -61,7 +48,7 @@ const euros = (c) => (c / 100).toFixed(2).replace(".", ",");
 async function exportOf(what) {
   if (what === "leads") {
     const l = await sql("select * from leads order by created_at desc");
-    return csv(["Demande", "Date", "État", "Nom", "Contact", "Métier", "Besoins", "Pour quand", "Site actuel", "Formule", "Hébergement", "Message", "Note", "Langue"], l.map((x) => [x.code, x.created_at, STATES[x.status], x.name, x.contact, x.trade, x.goals, x.deadline, x.site, x.offer, x.care ? "oui" : "non", x.message, x.note, x.lang]));
+    return csv(["Demande", "Date", "État", "Nom", "Contact", "Métier", "Besoins", "Pour quand", "Site actuel", "Formule", "Hébergement", "Message", "Note", "Langue", "Configurateur"], l.map((x) => [x.code, x.created_at, STATES[x.status], x.name, x.contact, x.trade, x.goals, x.deadline, x.site, x.offer, x.care ? "oui" : "non", x.message, x.note, x.lang, x.brief ? "oui" : "non"]));
   }
   if (what === "orders") {
     const o = await sql("select * from orders where status in ('paid','refunded') order by paid_at desc");
@@ -75,22 +62,23 @@ export const GET = route("gestion", async (request) => {
   const c = config();
   await refreshAll();
   await flush();
-  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums] = await Promise.all([
+  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files] = await Promise.all([
     sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 200"),
     sql(`select q.*, to_char(q.valid_until, 'YYYY-MM-DD') as until, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
          exists (select 1 from orders o where o.quote_id = q.id and o.status in ('paid','refunded')) as paid
          from quotes q order by created_at desc limit 200`),
-    sql("select * from leads order by (status = 'new') desc, created_at desc limit 300"),
+    sql("select * from leads order by (status in ('new','study')) desc, created_at desc limit 300"),
     sql("select * from withdrawals order by (done_at is null) desc, created_at desc limit 50"),
     sql("select count(*)::int as n, count(*) filter (where tries >= 12)::int as dead, max(error) as error from mails where sent_at is null"),
     sql("select what, at from journal order by id desc limit 30"),
     sql("select count(*)::int as n from sessions where expires_at > now()"),
     sql("select coalesce(sum(amount - refunded), 0)::int as total, count(*)::int as n from orders where status in ('paid','refunded') and live = $1 and paid_at >= date_trunc('month', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'", [c.live]),
+    list(),
   ]);
   return json({
     orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at })),
     quotes: quotes.map((d) => ({ id: d.id, lead: d.lead_id, code: d.code, title: d.title, client: d.client_name, amount: d.amount / 100, until: d.until, link: siteLink(`/paiement?devis=${d.code}`), state: d.paid ? "paid" : d.cancelled_at ? "cancelled" : d.late ? "late" : "open", test: !d.live })),
-    leads: leads.map(({ attempt_key: _k, ...l }) => l),
+    leads: leads.map(({ attempt_key: _k, ...l }) => ({ ...l, files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
     mails: late[0],
     journal,
@@ -109,7 +97,7 @@ async function makeQuote(i) {
   const link = siteLink(`${lang === "fr" ? "" : `/${lang}`}/paiement?devis=${d.code}`);
   const send = Boolean(email && i.send === true);
   await tx(async (q) => {
-    if (leadId) await q("update leads set status = 'answered' where id = $1 and status = 'new'", [leadId]);
+    if (leadId) await q("update leads set status = $2 where id = $1 and status in ('new','study','quoting')", [leadId, send ? "sent" : "quoting"]);
     await note(`Devis ${d.code} créé, ${eur(d.amount)}`, q);
     if (send)
       await queue(q, {

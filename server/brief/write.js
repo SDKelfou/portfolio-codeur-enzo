@@ -1,5 +1,5 @@
 import { CHOICES, PALETTES, STEPS, asks, filled, hasShop, is3d, planFor, relevant, stepsFor } from "./catalog.js";
-import T from "./fr.js";
+import T from "./words-fr.js";
 
 /* Rédige le cahier des charges en français, à partir des réponses vérifiées. */
 export const PLANS = ["Essentiel, dès 799 €", "Direction artistique, dès 990 €", "Création totale, sur devis"];

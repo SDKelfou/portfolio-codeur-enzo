@@ -11,7 +11,7 @@ export const GET = route("entretien", async (request) => {
   if (!c.db) throw new Refus(503, "not_ready");
   const checked = await refreshAll(50);
   /* réponse promise sous 48 h : un rappel au bout de 24 h */
-  const late = await sql("select id, code, name, contact from leads where status = 'new' and created_at < now() - interval '1 day' and created_at > now() - interval '10 days'");
+  const late = await sql("select id, code, name, contact from leads where status in ('new','study') and created_at < now() - interval '1 day' and created_at > now() - interval '10 days'");
   await tx(async (q) => {
     for (const l of late) await alertMail(q, `remind-${l.id}`, `À répondre : ${l.name}`, `La demande ${l.code} attend une réponse depuis plus de 24 h.\n${l.name}\n${l.contact}`);
   });

@@ -4,12 +4,11 @@ import { ArrowLeft, ArrowRight, Check, Mail, Paper, Plus } from "@getpapillon/pa
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { onQuotePreset } from "../lib/quoteEvents";
-import { fill, newKey, post, siteState } from "../lib/pay";
+import { fill, newKey, post, reachable, siteState } from "../lib/pay";
 import TLink from "./TLink";
 
 const DRAFT = "enzo-demande";
 const LAST = 3;
-const reachable = (v: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) || (/^\+?[\d .()-]{8,20}$/.test(v.trim()) && v.replace(/\D/g, "").length >= 8);
 
 /* Une page rechargée ne fait rien perdre. Le nom et le contact ne sont jamais gardés. */
 interface Draft {

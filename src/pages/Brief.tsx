@@ -1,0 +1,370 @@
+import { use, useCallback, useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, Check, Cross, List } from "@getpapillon/papicons";
+import { filled, stepsFor, suggestFeatures, suggestPages } from "../../server/brief/catalog.js";
+import Layout from "../components/Layout";
+import { useI18n } from "../i18n";
+import { usePageMeta } from "../lib/head";
+import { fill, reachable } from "../lib/pay";
+import { dropAll, dropFile, keepFile, readFiles } from "../brief/files";
+import { freshDraft, maxOf, picked, readDraft, str, writeDraft } from "../brief/model";
+import type { Answers, ChoiceKey, Draft } from "../brief/model";
+import { loadWords, readWords } from "../brief/words";
+import { SCREENS } from "../brief/Steps";
+import Recap, { Done, upload } from "../brief/Recap";
+import "../brief/brief.css";
+
+const useShelf = (keys: string[], onLost: (keys: string[]) => void) => {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [types, setTypes] = useState<Record<string, string>>({});
+  const [lost, setLost] = useState(0);
+  const put = useCallback((key: string, b: Blob) => {
+    setUrls((v) => ({ ...v, [key]: URL.createObjectURL(b) }));
+    setTypes((v) => ({ ...v, [key]: b.type }));
+  }, []);
+  const restore = useCallback(async () => {
+    if (!keys.length) return;
+    const got = await readFiles(keys);
+    got.forEach((b, k) => put(k, b));
+    const gone = keys.filter((k) => !got.has(k));
+    if (gone.length) {
+      setLost(gone.length);
+      onLost(gone);
+    }
+    /* lancé une seule fois, au retour du client */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keys.join()]);
+  return {
+    urls,
+    types,
+    lost,
+    restore,
+    add: async (key: string, b: Blob) => {
+      await keepFile(key, b);
+      put(key, b);
+    },
+    drop: (key: string) => {
+      dropFile(key);
+      setUrls((v) => {
+        if (v[key]) URL.revokeObjectURL(v[key]);
+        const { [key]: _, ...rest } = v;
+        return rest;
+      });
+    },
+  };
+};
+
+export default function Brief() {
+  const { lang } = useI18n();
+  if (!readWords(lang)) use(loadWords(lang));
+  const w = readWords(lang);
+  usePageMeta(w.meta.title, w.meta.desc);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [step, setStep] = useState(""); // vide : écran d'accueil ; "recap" : relecture
+  const [back, setBack] = useState(false);
+  const [saved, setSaved] = useState(true);
+  const [note, setNote] = useState("");
+  const [bad, setBad] = useState<{ name: boolean; contact: boolean }>();
+  const [pre, setPre] = useState<Record<string, boolean>>({});
+  const [again, setAgain] = useState("");
+  const head = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
+  const lastDraft = useRef<Draft | null>(null);
+  const a: Answers = draft?.answers ?? {};
+  const shelf = useShelf(
+    (a.files ?? []).map((f) => f.key),
+    (gone) => setDraft((d) => d && { ...d, answers: { ...d.answers, files: (d.answers.files ?? []).filter((f) => !gone.includes(f.key)) } })
+  );
+
+  const steps = stepsFor(a);
+  const ids = [...steps.map((s) => s.id), "recap"];
+  /* une question disparue (réponse changée ailleurs) renvoie à la suivante */
+  const at = Math.max(0, ids.indexOf(step));
+  const current = steps[at];
+
+  /* Au chargement : reprendre là où on en était si la page a été rechargée. */
+  useEffect(() => {
+    const d = readDraft();
+    if (d) setDraft(d);
+    if (d && history.state?.bf) setStep(d.sent ? "recap" : history.state.bf);
+    else if (d?.sent) setStep("recap");
+  }, []);
+  const known = draft?.key;
+  useEffect(() => {
+    if (known) shelf.restore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [known]);
+
+  useEffect(() => {
+    lastDraft.current = draft;
+    if (!draft || (draft.sent && !draft.sent.left.length)) return;
+    const id = window.setTimeout(() => setSaved(writeDraft(draft)), 150);
+    return () => window.clearTimeout(id);
+  }, [draft]);
+  /* téléphone verrouillé ou onglet fermé juste après une réponse */
+  useEffect(() => {
+    const flush = () => {
+      const d = lastDraft.current;
+      if (d && !(d.sent && !d.sent.left.length)) writeDraft(d);
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+
+  /* Le bouton retour du téléphone revient à la question d'avant. */
+  useEffect(() => {
+    const pop = () => {
+      const to = history.state?.bf ?? "";
+      setBack(true);
+      setNote("");
+      setStep(to);
+    };
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+
+  useEffect(() => {
+    if (!moved.current) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    head.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  /* Pages et fonctions évidentes cochées d'avance, une seule fois, et c'est dit au client. */
+  useEffect(() => {
+    if (!draft) return;
+    if (step === "pages" && !a.pages) {
+      set("pages", suggestPages(a));
+      setPre((p) => ({ ...p, pages: true }));
+    }
+    if (step === "features" && !a.features) {
+      set("features", suggestFeatures(a));
+      setPre((p) => ({ ...p, features: true }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, draft?.key]);
+
+  const set = (k: string, v: Answers[string]) => {
+    setNote("");
+    setDraft((d) => d && { ...d, answers: { ...d.answers, [k]: v } });
+  };
+  const toggle = (k: ChoiceKey, id: string) => {
+    const mine = picked(a, k);
+    const max = maxOf(k);
+    if (max === 1) return set(k, a[k] === id ? undefined : id);
+    if (mine.includes(id)) return set(k, mine.filter((x) => x !== id));
+    if (mine.length >= max) return setNote(fill(w.ui.full, String(max)));
+    set(k, [...mine, id]);
+  };
+
+  const go = (to: string, replace = false) => {
+    moved.current = true;
+    setBack(false);
+    setNote("");
+    setDraft((d) => d && { ...d, step: to });
+    history[replace ? "replaceState" : "pushState"]({ bf: to, n: (history.state?.n ?? 0) + (replace ? 0 : 1), p: replace ? undefined : step }, "");
+    setStep(to);
+  };
+  /* questions déjà connues au moment où le client corrige une réponse depuis la relecture */
+  const fromRecap = useRef<Set<string> | null>(null);
+  const next = () => {
+    if (step === "contact") {
+      const wrong = { name: !str(a, "contactName").trim(), contact: !reachable(str(a, "contact")) };
+      setBad(wrong);
+      if (wrong.name || wrong.contact) return document.getElementById(wrong.name ? "bf-nom" : "bf-contact")?.focus();
+    }
+    if (fromRecap.current) {
+      /* une réponse modifiée peut ouvrir une nouvelle question : on la pose avant de revenir */
+      const added = ids.find((x) => !fromRecap.current!.has(x));
+      if (added) fromRecap.current.add(added);
+      return go(added ?? "recap");
+    }
+    go(ids[at + 1]);
+  };
+  const latest = useRef(next);
+  useEffect(() => {
+    latest.current = next;
+  });
+  /* la réponse touchée reste visible un instant avant la question suivante */
+  const soon = () => void window.setTimeout(() => latest.current(), 170);
+  const previous = () => {
+    if (at > 0 && (history.state?.p === ids[at - 1] || history.state?.p === "recap")) return history.back();
+    if (at > 0) {
+      go(ids[at - 1], true);
+      setBack(true);
+    } else leave();
+  };
+  const leave = () => {
+    const n = history.state?.n ?? 0;
+    if (n > 0) history.go(-n);
+    else setStep("");
+    window.scrollTo(0, 0);
+  };
+  const edit = (to: string) => {
+    fromRecap.current = new Set(ids);
+    if (to === "contact!") setBad({ name: !str(a, "contactName").trim(), contact: !reachable(str(a, "contact")) });
+    go(to.replace("!", ""));
+  };
+  useEffect(() => {
+    if (step === "recap" || !step) fromRecap.current = null;
+  }, [step]);
+
+  const begin = (fresh: boolean) => {
+    if (fresh) {
+      dropAll();
+      writeDraft(null);
+      setDraft(freshDraft());
+      setPre({});
+    }
+    go(fresh ? "sector" : draft!.step || "sector");
+  };
+  const onSent = (sent: NonNullable<Draft["sent"]>) => {
+    setDraft((d) => d && { ...d, sent });
+    if (!sent.left.length) {
+      writeDraft(null);
+      dropAll();
+    }
+    moved.current = true;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(".rc-done h1")?.focus({ preventScroll: true }));
+  };
+  const retry = async () => {
+    const s = draft!.sent!;
+    setAgain(w.recap.sending);
+    const left = await upload(s.pass, s.left, (n) => setAgain(fill(w.recap.up, String(n), String(s.left.length))));
+    setAgain("");
+    onSent({ ...s, left });
+  };
+
+  if (!step || !draft)
+    return (
+      <Layout>
+        <section className="tone-base phero bf-home">
+          <div className="wrap">
+            <div>
+              <h1 className="display phero-title">{w.intro.h1}</h1>
+              <p className="phero-lead">{w.intro.lead}</p>
+              <div className="bf-home-go">
+                {draft && !draft.sent ? (
+                  <>
+                    <button type="button" className="btn btn-acid" onClick={() => begin(false)}>
+                      {w.intro.resume}
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </button>
+                    <button type="button" className="ask-back" onClick={() => begin(true)}>
+                      {w.intro.restart}
+                    </button>
+                    <p>{w.intro.kept}</p>
+                  </>
+                ) : (
+                  <button type="button" className="btn btn-acid" onClick={() => begin(true)}>
+                    {w.intro.start}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <ul className="bf-points">
+                {w.intro.points.map((x) => (
+                  <li key={x}>
+                    <Check size={18} aria-hidden="true" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="bf-fan" role="img" aria-label={w.intro.alt}>
+              {["naturel", "premium", "colore"].map((s) => (
+                <img key={s} src={`/styles/${s}-m.webp`} alt="" width={468} height={960} fetchPriority={s === "premium" ? "high" : undefined} />
+              ))}
+            </div>
+          </div>
+        </section>
+      </Layout>
+    );
+
+  const isRecap = at === steps.length;
+  if (draft.sent && isRecap)
+    return (
+      <main className="tone-base bf">
+        <div className="wrap bf-in">
+          <Done a={a} w={w} sent={draft.sent} retry={retry} busy={again} />
+        </div>
+      </main>
+    );
+
+  const [title, hint] = (w.steps as Record<string, string[]>)[isRecap ? "recap" : current.id];
+  const Screen = isRecap ? null : SCREENS[current.id];
+  const answered = !isRecap && current.keys.some((k) => filled(a[k]));
+  const chapter = isRecap ? 4 : current.chapter;
+  return (
+    <main className="tone-base bf">
+      <header className="bf-top">
+        <div className="wrap">
+          <button
+            type="button"
+            className="bf-x"
+            aria-label={w.ui.leave}
+            onClick={leave}
+          >
+            <Cross size={22} aria-hidden="true" />
+          </button>
+          <p className="bf-bar" role="img" aria-label={isRecap ? w.ui.sum : fill(w.ui.step, String(at + 1), String(steps.length))}>
+            {w.chapters.map((c, n) => {
+              const mine = steps.filter((s) => s.chapter === n);
+              const done = isRecap ? 1 : n < chapter ? 1 : n > chapter ? 0 : (mine.findIndex((s) => s.id === current.id) + 1) / (mine.length + (n === 4 ? 1 : 0));
+              return (
+                <span key={c} data-on={n === chapter || undefined}>
+                  <i style={{ transform: `scaleX(${done})` }} />
+                  {c}
+                </span>
+              );
+            })}
+          </p>
+          {!isRecap && at > 3 && (
+            <button type="button" className="bf-sum" onClick={() => go("recap")}>
+              <List size={22} aria-hidden="true" />
+              <span>{w.ui.sum}</span>
+            </button>
+          )}
+        </div>
+      </header>
+      {!saved && (
+        <p className="wrap pay-err" role="alert">
+          {w.ui.unsaved}
+        </p>
+      )}
+      <div className="wrap bf-in" key={isRecap ? "recap" : current.id} data-move={moved.current ? (back ? "back" : "on") : undefined} data-step={isRecap ? "recap" : current.id}>
+        <h1 ref={head} tabIndex={-1} className="display bf-q">
+          {title}
+        </h1>
+        {hint && <p className="bf-lead">{hint}</p>}
+        {Screen ? <Screen a={a} w={w} set={set} toggle={toggle} next={soon} shelf={shelf} pre={Boolean(pre[current.id])} say={setNote} bad={bad} /> : <Recap a={a} w={w} draft={draft} shelf={shelf} edit={edit} onSent={onSent} />}
+      </div>
+      <footer className="bf-foot">
+        {note && (
+          <p role="status" className="bf-say">
+            {note}
+          </p>
+        )}
+        <div className="wrap">
+          <button type="button" className="ask-back" onClick={previous}>
+            <ArrowLeft size={20} aria-hidden="true" />
+            {w.ui.back}
+          </button>
+          {isRecap ? (
+            <button type="button" className="btn btn-line" onClick={() => document.querySelector(".rc-plan")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+              {w.ui.next}
+              <ArrowDown size={18} aria-hidden="true" />
+            </button>
+          ) : (
+            <button type="button" className={answered || step === "contact" ? "btn btn-acid" : "btn btn-line"} onClick={next}>
+              {fromRecap.current ? w.ui.toRecap : step === "contact" ? w.ui.recap : answered ? w.ui.next : w.ui.skip}
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </footer>
+    </main>
+  );
+}

@@ -44,3 +44,6 @@ export function attemptKey(what: string) {
 
 export const euro = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")}\u00a0€`;
 export const fill = (s: string, x: string, y = "") => s.replace("{x}", x).replace("{y}", y);
+
+/* Un e-mail ou un téléphone auquel on peut répondre */
+export const reachable = (v: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) || (/^\+?[\d .()-]{8,20}$/.test(v.trim()) && v.replace(/\D/g, "").length >= 8);

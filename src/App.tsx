@@ -50,6 +50,7 @@ function Routes() {
       <Route path="/retractation">{() => <Page k="withdraw" />}</Route>
       <Route path="/gestion" component={Private} />
       <Route path="/contact">{() => <Page k="contact" />}</Route>
+      <Route path="/configurateur">{() => <Page k="brief" />}</Route>
       <Route path="/mentions-legales">{() => <Page k="legal" page="notice" />}</Route>
       <Route path="/confidentialite">{() => <Page k="legal" page="privacy" />}</Route>
       <Route path="/cgv">{() => <Page k="legal" page="terms" />}</Route>

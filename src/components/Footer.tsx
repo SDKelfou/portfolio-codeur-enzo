@@ -11,7 +11,7 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = !location.startsWith("/offres/") && !["/", "/contact", "/projets", "/tarifs", "/paiement", "/retractation"].includes(location);
+  const showCta = !location.startsWith("/offres/") && !["/", "/contact", "/configurateur", "/projets", "/tarifs", "/paiement", "/retractation"].includes(location);
 
   return (
     <footer className="tone-inv sheet site-footer">

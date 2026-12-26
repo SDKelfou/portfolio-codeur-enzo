@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { CHOICES, PALETTES, STEPS, TEXTS, clean, cleanUrl, planFor, relevant, stepsFor, suggestFeatures, suggestPages } from "../server/brief/catalog.js";
 import { forClaude, fullBrief, openQuestions, shortBrief, warnings } from "../server/brief/write.js";
-import T from "../server/brief/fr.js";
+import T from "../server/brief/words-fr.js";
 
 const ids = (a) => stepsFor(a).map((s) => s.id);
 

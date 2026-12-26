@@ -9,6 +9,8 @@ import Catalogue from "./pages/Catalogue";
 import PricingPage from "./pages/PricingPage";
 import Offer from "./pages/Offer";
 import Contact from "./pages/Contact";
+import Brief from "./pages/Brief";
+import { registerWords } from "./brief/words";
 import Pay from "./pages/Pay";
 import Withdraw from "./pages/Withdraw";
 import Legal from "./pages/Legal";
@@ -24,11 +26,20 @@ import de from "./i18n/de";
 import it from "./i18n/it";
 import pt from "./i18n/pt";
 import nl from "./i18n/nl";
+import wfr from "../server/brief/words-fr.js";
+import wen from "./brief/i18n/words-en";
+import wes from "./brief/i18n/words-es";
+import wde from "./brief/i18n/words-de";
+import wit from "./brief/i18n/words-it";
+import wpt from "./brief/i18n/words-pt";
+import wnl from "./brief/i18n/words-nl";
 export { LANGS, localizedPath } from "./i18n";
 
+export const WORDS = { fr: wfr, en: wen, es: wes, de: wde, it: wit, pt: wpt, nl: wnl };
 export const DICTS = { fr, en, es, de, it, pt, nl };
 for (const [k, v] of Object.entries(DICTS)) registerDict(k as Lang, v);
-for (const [k, c] of Object.entries({ home: Home, work: Catalogue, pricing: PricingPage, offer: Offer, contact: Contact, pay: Pay, withdraw: Withdraw, legal: Legal, lost: NotFound })) setPage(k as PageKey, c as never);
+for (const [k, v] of Object.entries(WORDS)) registerWords(k as Lang, v);
+for (const [k, c] of Object.entries({ home: Home, work: Catalogue, pricing: PricingPage, offer: Offer, contact: Contact, brief: Brief, pay: Pay, withdraw: Withdraw, legal: Legal, lost: NotFound })) setPage(k as PageKey, c as never);
 export { OFFERS } from "./lib/offers";
 
 export function render(url: string) {

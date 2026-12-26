@@ -1,0 +1,237 @@
+import { useEffect, useState } from "react";
+import { ArrowRight, Check, Mail, Paper } from "@getpapillon/papicons";
+import { filled, planFor, relevant, stepsFor } from "../../server/brief/catalog.js";
+import { shortBrief } from "../../server/brief/write.js";
+import { useI18n } from "../i18n";
+import { fill, reachable, siteState } from "../lib/pay";
+import { CONTACT_EMAIL } from "../lib/site";
+import TLink from "../components/TLink";
+import { makeDocument, saveAs } from "./document";
+import { readFiles } from "./files";
+import { label, picked, str } from "./model";
+import type { Answers, Draft } from "./model";
+import { Mini, colorsOf } from "./parts";
+import { RENDERS } from "./Steps";
+import type { Shelf } from "./Steps";
+import { shownValue } from "./values";
+import type { Words } from "./words";
+
+const clean = (a: Answers) => relevant(a) as Answers;
+
+export async function upload(pass: string, keys: string[], tell: (n: number) => void) {
+  const blobs = await readFiles(keys);
+  const left: string[] = [];
+  let n = 0;
+  for (const k of keys) {
+    tell(++n);
+    const b = blobs.get(k);
+    if (!b) continue;
+    const ok = await fetch(`/api/file?key=${k}`, { method: "POST", headers: { "x-pass": pass, "Content-Type": b.type }, body: b }).then((r) => r.ok, () => false);
+    if (!ok) left.push(k);
+  }
+  return left;
+}
+
+export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers; w: Words; draft: Draft; shelf: Shelf; edit: (step: string) => void; onSent: (s: NonNullable<Draft["sent"]>) => void }) {
+  const { t, lang } = useI18n();
+  const r = w.recap;
+  const [open, setOpen] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [trap, setTrap] = useState("");
+  useEffect(() => {
+    siteState().then((s) => setOpen(s.leads));
+  }, []);
+
+  const files = a.files ?? [];
+  const steps = stepsFor(a);
+  const plan = planFor(a);
+  const offer = t.offers.items[plan];
+
+  const send = async () => {
+    if (!str(a, "contactName").trim() || !reachable(str(a, "contact"))) return edit("contact!");
+    setError("");
+    setBusy(r.sending);
+    try {
+      const res = await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: draft.key, lang, answers: a, site: trap }) });
+      const d = await res.json();
+      if (res.status === 503) {
+        setOpen(false);
+        return setBusy("");
+      }
+      if (!d.ok || !d.pass) {
+        setBusy("");
+        return setError(res.status === 429 ? r.slow : res.status === 409 ? r.dup : r.fail);
+      }
+      const todo = files.map((f) => f.key).filter((k) => !d.has.includes(k));
+      const left = await upload(d.pass, todo, (n) => setBusy(fill(r.up, String(n), String(todo.length))));
+      onSent({ ref: d.ref, pass: d.pass, mailed: Boolean(d.mailed), left });
+    } catch {
+      setBusy("");
+      setError(r.fail);
+    }
+  };
+  const save = async () => {
+    const blobs = await readFiles(files.map((f) => f.key));
+    saveAs(await makeDocument(clean(a), w, lang, blobs), "mon-projet-de-site.html", "text/html");
+  };
+  const mail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${r.docT}${str(a, "name") ? ` : ${str(a, "name")}` : ""}`)}&body=${encodeURIComponent(fill(r.mailBody, shortBrief(a).slice(0, 1500)))}`;
+
+  return (
+    <>
+      <figure className="rc-view">
+        <Mini colors={colorsOf(a)} font={str(a, "font") || "wide"} name={str(a, "name")} w={w} pages={picked(a, "pages").slice(1).map((p) => label(w, "pages", p))} />
+        <figcaption>{w.ui.mood}</figcaption>
+      </figure>
+      {steps.map((s) => {
+        const rows = s.keys.filter((k) => k !== "links" && k !== "files").map((k) => [(w.f as Record<string, string>)[k], shownValue(a, w, k, lang), k]).filter(([, v]) => v);
+        const title = (w.steps as Record<string, string[]>)[s.id][0];
+        const refs = s.id === "refs" && (filled(a.links) || files.length > 0);
+        return (
+          <section key={s.id} className="rc" aria-label={title}>
+            <div className="rc-head">
+              <h2>{title}</h2>
+              <button type="button" onClick={() => edit(s.id)} aria-label={`${r.edit}, ${title}`}>
+                {r.edit}
+              </button>
+            </div>
+            {s.id === "styles" && picked(a, "styles").length > 0 && (
+              <ul className="rc-pics">
+                {picked(a, "styles").map((x) => (
+                  <li key={x}>
+                    <img src={`/styles/${x}.webp`} alt="" width={640} height={400} loading="lazy" />
+                    {label(w, "styles", x)}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s.id === "render" && RENDERS[str(a, "render")] && (
+              <ul className="rc-pics">
+                <li>
+                  <img src={`${RENDERS[str(a, "render")]}.webp`} alt="" width={640} height={400} loading="lazy" />
+                  {label(w, "render", str(a, "render"))}
+                </li>
+              </ul>
+            )}
+            {refs && (
+              <ul className="rc-pics">
+                {files.map((f) => (
+                  <li key={f.key}>
+                    {shelf.types[f.key]?.startsWith("image/") ? <img src={shelf.urls[f.key]} alt="" /> : <span className="refs-pdf">PDF</span>}
+                    {f.like || f.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {(a.links ?? []).length > 0 && s.id === "refs" && (
+              <ul className="rc-links">
+                {a.links!.map((l) => (
+                  <li key={l.url}>
+                    {l.url.replace(/^https?:\/\//, "")}
+                    {l.like && ` : ${l.like}`}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {rows.length > 0 ? (
+              <dl>
+                {rows
+                  .filter(([, , k]) => !(k === "render" || k === "styles"))
+                  .map(([k, v, id]) => (
+                    <div key={id}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+              </dl>
+            ) : (
+              !refs && <p className="rc-none">{r.empty}</p>
+            )}
+          </section>
+        );
+      })}
+      <section className="rc-plan">
+        <p>{r.plan}</p>
+        <p className="display">
+          {offer.name}
+          <span>{offer.price ? ` ${t.offers.from} ${offer.price}` : ` ${t.offers.onQuote}`}</span>
+        </p>
+        <small>{r.planNote}</small>
+      </section>
+      <div className="rc-send">
+        <label className="ask-trap" aria-hidden="true">
+          Site
+          <input value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" />
+        </label>
+        {open === false && (
+          <p className="bf-note" role="status">
+            {r.offline}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="pay-err">
+            {error}
+          </p>
+        )}
+        {open !== false ? (
+          <button type="button" className="btn btn-acid" onClick={send} disabled={Boolean(busy) || open === null} aria-busy={Boolean(busy)}>
+            <span role="status">{busy || r.send}</span>
+            {!busy && <ArrowRight size={18} aria-hidden="true" />}
+          </button>
+        ) : (
+          <button type="button" className="btn btn-acid" onClick={save}>
+            <Paper size={18} aria-hidden="true" />
+            {r.save}
+          </button>
+        )}
+        {open === false || error ? (
+          <a className="btn btn-line" href={mail}>
+            <Mail size={18} aria-hidden="true" />
+            {r.mail}
+          </a>
+        ) : null}
+        {open !== false && (
+          <button type="button" className="ask-back" onClick={save}>
+            <Paper size={18} aria-hidden="true" />
+            {r.save}
+          </button>
+        )}
+        <p className="bf-hint">
+          {r.rgpd}{" "}
+          <TLink href="/confidentialite" className="link">
+            {t.footer.privacy}
+          </TLink>
+        </p>
+      </div>
+    </>
+  );
+}
+
+export function Done({ a, w, sent, retry, busy }: { a: Answers; w: Words; sent: NonNullable<Draft["sent"]>; retry: () => void; busy: string }) {
+  const { t } = useI18n();
+  const r = w.recap;
+  return (
+    <div className="ask-ok rc-done">
+      <Check size={44} aria-hidden="true" />
+      <h1 tabIndex={-1} className="display ask-q">
+        {r.okT}
+      </h1>
+      <p className="outro-text">{r.okS}</p>
+      <p className="pay-ref tnum">{fill(r.ref, sent.ref)}</p>
+      {sent.mailed && str(a, "contact") && <p>{fill(t.form.mailed, str(a, "contact").trim())}</p>}
+      {sent.left.length > 0 ? (
+        <div role="alert">
+          <p className="pay-err">{fill(r.partial, String(sent.left.length))}</p>
+          <button type="button" className="btn btn-acid" onClick={retry} disabled={Boolean(busy)}>
+            {busy || r.retry}
+          </button>
+        </div>
+      ) : (
+        (a.files ?? []).length > 0 && <p role="status">{r.done}</p>
+      )}
+      <TLink href="/" className={sent.left.length ? "btn btn-line" : "btn btn-acid"}>
+        {t.nav.home}
+      </TLink>
+    </div>
+  );
+}

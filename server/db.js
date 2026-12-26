@@ -19,8 +19,28 @@ create table if not exists leads (
   message text not null default '',
   note text not null default '',
   lang text not null default 'fr',
-  status text not null default 'new' check (status in ('new','answered','won','lost')),
+  status text not null default 'new' constraint leads_state check (status in ('new','study','quoting','sent','won','lost')),
+  brief jsonb,
   created_at timestamptz not null default now()
+);
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'leads_state') then
+    alter table leads drop constraint if exists leads_status_check;
+    update leads set status = 'sent' where status = 'answered';
+    alter table leads add constraint leads_state check (status in ('new','study','quoting','sent','won','lost'));
+    alter table leads add column if not exists brief jsonb;
+  end if;
+end $$;
+create table if not exists lead_files (
+  id uuid primary key default gen_random_uuid(),
+  lead_id uuid not null references leads(id) on delete cascade,
+  key text not null,
+  name text not null,
+  type text not null check (type in ('image/webp','image/jpeg','image/png','application/pdf')),
+  size integer not null check (size between 1 and 4194304),
+  data bytea not null,
+  created_at timestamptz not null default now(),
+  unique (lead_id, key)
 );
 create table if not exists quotes (
   id uuid primary key default gen_random_uuid(),

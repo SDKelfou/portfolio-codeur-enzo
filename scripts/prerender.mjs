@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 
 const SITE = "https://portfolio-codeur-enzo.vercel.app";
 const DIST = path.resolve("dist");
-const ROUTES = ["/", "/projets", "/tarifs", "/offres/essentiel", "/offres/direction-artistique", "/offres/creation-totale", "/paiement", "/retractation", "/gestion", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
+const ROUTES = ["/", "/projets", "/tarifs", "/offres/essentiel", "/offres/direction-artistique", "/offres/creation-totale", "/paiement", "/retractation", "/gestion", "/contact", "/configurateur", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
 const fontFile = fs.readdirSync(path.join(DIST, "assets")).find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
@@ -22,7 +22,7 @@ if (inline && !fs.readFileSync("vercel.json", "utf8").includes(hash)) {
   throw new Error(`vercel.json CSP must allow the inline theme script: ${hash}`);
 }
 const mod = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
-const { render, DICTS, LANGS, OFFERS, PROJECTS, localizedPath } = mod;
+const { render, DICTS, WORDS, LANGS, OFFERS, PROJECTS, localizedPath } = mod;
 /* Utiles aux clients, inutiles dans Google */
 const HIDDEN = ["/paiement", "/retractation", "/gestion"];
 /* Page privée, en français seulement */
@@ -83,7 +83,7 @@ function jsonLd(lang, route, t) {
       ...(o.price ? { offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: o.price.replace(/[^\d]/g, ""), priceCurrency: "EUR" } } } : {}),
     });
   }
-  const crumb = n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/contact": t.nav.contact }[route];
+  const crumb = n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/contact": t.nav.contact, "/configurateur": WORDS[lang].intro.h1.replace(/\.$/, "") }[route];
   if (crumb) {
     blocks.push({
       "@context": "https://schema.org",
@@ -109,9 +109,9 @@ function jsonLd(lang, route, t) {
 /* Les morceaux dont la page a besoin partent en même temps que le script principal. */
 const assets = fs.readdirSync(path.join(DIST, "assets"));
 const chunk = (name, ext) => assets.find((f) => f.startsWith(`${name}-`) && f.endsWith(ext) && f.length === name.length + 9 + ext.length);
-const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/contact": "Contact", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
+const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/contact": "Contact", "/configurateur": "Brief", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
 function preloads(lang, route) {
-  const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout"].filter(Boolean);
+  const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout", route === "/configurateur" ? `words-${lang}` : null].filter(Boolean);
   return need.flatMap((n) => {
     const js = chunk(n, ".js");
     if (!js) throw new Error(`Morceau introuvable : ${n}`);
