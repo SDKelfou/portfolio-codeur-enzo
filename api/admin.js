@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { config } from "../server/config.js";
+import { TERMS_VALIDATED } from "../server/terms.js";
 import { sql, tx } from "../server/db.js";
 import { Refus, body, ip, isKey, isMail, json, limit, line, route, same, sameOrigin, text } from "../server/http.js";
 import { eur, flush, mailReady, orderRef, queue, siteLink } from "../server/mails.js";
@@ -8,6 +9,7 @@ import { createQuote, refreshAll } from "../server/orders.js";
 /* Gestion : réservée à Enzo, protégée par ADMIN_PASSWORD. */
 const COOKIE = "__Host-gestion";
 const HOURS = 12;
+const validatedTexts = TERMS_VALIDATED;
 const strong = () => config().admin.length >= 14;
 const seal = (until) => crypto.createHmac("sha256", `gestion:${config().admin}`).update(String(until)).digest("hex");
 const cookie = (v, age) => ({ "Set-Cookie": `${COOKIE}=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict` });
@@ -40,7 +42,7 @@ export const GET = route("gestion", async (request) => {
     leads: leads.map(({ attempt_key: _k, ...l }) => l),
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
     mailsWaiting: late[0].n,
-    setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: Boolean(c.hook), pay: c.pay, prod: c.prod, opened: c.opened, mail: mailReady(), cron: Boolean(c.cron) },
+    setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: Boolean(c.hook), pay: c.pay, prod: c.prod, opened: c.opened, legal: validatedTexts, mail: mailReady(), cron: Boolean(c.cron) },
   });
 });
 

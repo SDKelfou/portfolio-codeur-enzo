@@ -1,7 +1,7 @@
 import Layout from "../components/Layout";
 import TLink from "../components/TLink";
 import { useI18n } from "../i18n";
-import { getLegal } from "../legal/content";
+import { getLegal, isDraft } from "../legal";
 import type { LegalPageKey } from "../legal/content";
 import { usePageMeta } from "../lib/head";
 
@@ -14,7 +14,11 @@ export default function Legal({ page }: { page: LegalPageKey }) {
     <Layout>
       <article className="wrap max-w-4xl pb-24 pt-36 sm:pt-44">
         <h1 className="font-display text-[clamp(1.45rem,7.4vw,4.1rem)] leading-[0.92] tracking-[-0.025em]">{doc.title}</h1>
-        <p className="meta mt-4">{t.legalPage.updated}</p>
+        {isDraft ? (
+          <p className="pay-test mt-4">{lang === "fr" ? "Brouillon non validé, sans valeur contractuelle." : "Unvalidated draft, not contractually binding."}</p>
+        ) : (
+          <p className="meta mt-4">{t.legalPage.updated}</p>
+        )}
         {t.legalPage.fallback && lang !== "en" && (
           <p className="surface mt-8 p-4 text-sm" style={{ color: "var(--ink-2)" }}>
             {t.legalPage.fallback}

@@ -263,7 +263,9 @@ test("clé réelle hors production, clé de test en production : paiement fermé
   process.env.PAYMENTS_LIVE = "oui";
   assert.equal(await ready(), false);
   process.env.STRIPE_SECRET_KEY = "sk_live_faux";
-  assert.equal(await ready(), true);
+  const { config } = await import("../server/config.js");
+  assert.deepEqual([config(false).pay, config(false).leads], [false, false], "textes non validés : tout reste fermé en ligne");
+  assert.equal(config(true).pay, true);
   delete process.env.VERCEL_ENV;
   delete process.env.PAYMENTS_LIVE;
   Object.assign(process.env, old);

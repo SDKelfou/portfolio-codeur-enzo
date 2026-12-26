@@ -18,15 +18,23 @@ Après chaque changement de variable, il faut redéployer l'aperçu.
 **Webhook Stripe.** Adresse : `https://<adresse de l'aperçu>/api/webhook`. Événements : `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`, `charge.dispute.created`.
 Si les aperçus sont protégés par une connexion Vercel, créer un secret dans Deployment Protection, Protection Bypass for Automation, puis ajouter `?x-vercel-protection-bypass=<secret>` à la fin de l'adresse.
 
-**À vérifier avec les cartes de test de Stripe**
-- `4242 4242 4242 4242` : payé, visible dans `/gestion`, deux e-mails reçus.
-- `4000 0000 0000 0002` : refusé, rien n'est marqué payé.
-- `4000 0025 0000 3155` : la banque demande une confirmation.
-- Rembourser depuis Stripe : la commande passe à « Remboursée ».
+**À vérifier avec les cartes de test de Stripe** (date future et code à 3 chiffres au choix)
+
+| Carte | Résultat attendu |
+|---|---|
+| `4242 4242 4242 4242` | Payé, visible dans `/gestion` |
+| `4000 0025 0000 3155` | La banque demande une confirmation, puis payé |
+| `4000 0000 0000 0002` | Refusé, rien n'est marqué payé |
+
+1. Payer une formule, puis essayer de la payer une deuxième fois : le site doit dire « déjà payé ».
+2. Créer un devis dans `/gestion`, ouvrir son lien, le payer.
+3. Payer puis fermer la page avant le retour : la commande doit quand même passer à « Payée ».
+4. Rembourser depuis Stripe : la commande passe à « Remboursée ».
+5. Dans Stripe, Webhooks : chaque envoi doit afficher 200.
 
 ## 2. Informations légales
 
-Compléter les lignes vides de `src/lib/site.ts` : nom légal, adresse, téléphone, SIRET, TVA, médiateur, hébergeur des données. Faire relire les CGV par un professionnel.
+Compléter les lignes vides de `src/lib/site.ts` : nom légal, adresse, téléphone, SIRET, TVA, médiateur, hébergeur des données. Faire valider les CGV : voir `docs/CGV-A-VALIDER.md`. Le paiement réel reste fermé tant que `TERMS_VALIDATED` vaut `false` dans `server/terms.js`.
 Si l'encaissement ne passe plus par Impérial Boutique, corriger l'article 4 des CGV, la confidentialité et le texte `collected` des traductions.
 
 ## 3. Argent réel (variables réservées à « Production »)

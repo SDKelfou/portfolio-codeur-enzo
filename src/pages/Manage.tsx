@@ -8,7 +8,7 @@ interface Data {
   leads: { id: string; name: string; contact: string; trade: string; goals: string; offer: string; care: boolean; message: string; lang: string; status: string; created_at: string }[];
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
   mailsWaiting: number;
-  setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; mail: boolean; cron: boolean };
+  setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; legal: boolean; mail: boolean; cron: boolean };
 }
 
 const STATUS: Record<string, string> = { pending: "En attente", processing: "À vérifier", paid: "Payée", failed: "Refusée", refunded: "Remboursée", open: "En cours", late: "Expiré", cancelled: "Annulé" };
@@ -142,6 +142,7 @@ export default function Manage() {
     [s.webhook, "Suivi automatique des paiements"],
     [s.mail, "Envoi des e-mails"],
     [s.cron, "Vérification quotidienne"],
+    [s.legal, "Textes juridiques validés"],
     [s.pay, s.pay ? (s.prod ? "Paiement ouvert, argent réel" : "Paiement ouvert en test") : "Paiement ouvert"],
   ];
 

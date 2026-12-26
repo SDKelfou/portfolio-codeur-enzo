@@ -1,3 +1,5 @@
+import { TERMS_VALIDATED, TERMS_VERSION } from "./terms.js";
+
 /* Réglages lus dans les variables Vercel. Aucune clé n'est écrite dans le code. */
 
 const env = (k) => (process.env[k] || "").trim();
@@ -6,7 +8,7 @@ const base = (k, real) => (!process.env.VERCEL && env(k)) || real;
 
 export const PROD_HOST = "portfolio-codeur-enzo.vercel.app";
 export const LANGS = ["fr", "en", "es", "de", "it", "pt", "nl"];
-export const TERMS_VERSION = "2026-12-26";
+export { TERMS_VERSION };
 
 /* Seuls prix acceptés, en centimes : le navigateur n'envoie que le numéro de la formule. */
 export const OFFERS = [
@@ -16,16 +18,18 @@ export const OFFERS = [
 export const MIN = 5000;
 export const MAX = 1000000;
 
-export function config() {
+export function config(validated = TERMS_VALIDATED) {
   const key = env("STRIPE_SECRET_KEY");
   const live = /^(sk|rk)_live_/.test(key);
   const test = /^(sk|rk)_test_/.test(key);
   const prod = env("VERCEL_ENV") === "production";
   const db = env("DATABASE_URL") || env("POSTGRES_URL");
   const hook = env("STRIPE_WEBHOOK_SECRET");
+  /* en ligne, rien ne s'ouvre avant la validation des textes juridiques */
+  const legal = !prod || validated;
   const opened = env("PAYMENTS_LIVE") === "oui";
   /* En ligne : argent réel, et seulement après ouverture volontaire. Partout ailleurs : mode test, jamais d'argent réel. */
-  const allowed = prod ? live && opened : test;
+  const allowed = prod ? live && opened && legal : test;
   return {
     key,
     live,
@@ -36,7 +40,8 @@ export function config() {
     opened,
     allowed,
     pay: Boolean(db && hook && allowed),
-    leads: Boolean(db),
+    leads: Boolean(db && legal),
+    legal,
     mailKey: env("RESEND_API_KEY"),
     mailFrom: env("EMAIL_FROM"),
     owner: env("NOTIFY_EMAIL") || "enzo.entreprise@hotmail.com",
