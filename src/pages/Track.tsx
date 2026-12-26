@@ -1,0 +1,599 @@
+import { use, useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import { ArrowRight, Check, Folder, Mail } from "@getpapillon/papicons";
+import { LINE, nameOf, placeOf } from "../../server/track.js";
+import Layout from "../components/Layout";
+import TLink from "../components/TLink";
+import { Site } from "../brief/Live";
+import Mic from "../brief/Mic";
+import { loadWords, readWords } from "../brief/words";
+import { useI18n } from "../i18n";
+import { usePageMeta } from "../lib/head";
+import { euro, fill, post } from "../lib/pay";
+import { CONTACT_EMAIL } from "../lib/site";
+import { Line, Tick } from "../track/Line";
+import { setClient } from "../track/types";
+import type { Project, Space } from "../track/types";
+import { TRACK } from "../track/words";
+import "../brief/brief.css";
+import "../track/track.css";
+
+/* vrai seulement hors du site en ligne */
+declare const __PREVIEW__: boolean;
+
+type State = "load" | "closed" | "error" | "in" | "won" | "demo";
+type Act = (x: Record<string, unknown>) => Promise<string>;
+
+export default function Track() {
+  const { t, lang } = useI18n();
+  if (!readWords(lang)) use(loadWords(lang));
+  const w = TRACK[lang];
+  usePageMeta(`${w.title} | enzo.dev`, w.guest);
+  const [state, setState] = useState<State>("load");
+  const [space, setSpace] = useState<Space | null>(null);
+  const [pick, setPick] = useState("");
+  const [link, setLink] = useState("");
+  const head = useRef<HTMLHeadingElement>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch("/api/order");
+      if (r.status === 503 || r.status === 404 || !r.headers.get("content-type")?.includes("json")) return setState((s) => (s === "load" ? "closed" : s));
+      if (!r.ok) return setState((s) => (s === "in" ? s : "error"));
+      const d: Space = await r.json();
+      setSpace(d);
+      setState("in");
+      setClient(d.projects.length > 0);
+    } catch {
+      setState((s) => (s === "in" ? s : "error"));
+    }
+  }, []);
+  useEffect(() => {
+    const read = () => setLink(window.location.hash.slice(1));
+    read();
+    load();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [load]);
+  /* l'étape change toute seule pendant que la page est ouverte */
+  useEffect(() => {
+    if (state !== "in") return;
+    const look = () => document.visibilityState === "visible" && load();
+    const id = window.setInterval(look, 60000);
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [state, load]);
+
+  const demo = state === "demo" || state === "won";
+  const show = async (won: boolean) => {
+    if (!__PREVIEW__) return;
+    const d = await import("../track/demo");
+    setSpace(d.demoSpace(won ? d.resetDemo() : d.readDemo()));
+    setState(won ? "won" : "demo");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const act: Act = async (x) => {
+    if (__PREVIEW__ && demo) {
+      const d = await import("../track/demo");
+      setSpace(d.demoSpace(d.actDemo(x)));
+      return "";
+    }
+    const r = await post("/api/order", x).catch(() => ({ error: "fail" }));
+    if (!r.error || r.error === "stage" || r.error === "login") await load();
+    return !r.error ? "" : r.error === "stage" ? w.stage : r.error === "slow_down" ? w.slow : w.fail;
+  };
+  const entered = async () => {
+    history.replaceState(null, "", window.location.pathname);
+    setLink("");
+    await load();
+    requestAnimationFrame(() => head.current?.focus());
+  };
+
+  const list = space?.projects ?? [];
+  const p = list.find((x) => x.id === pick) ?? list[0];
+
+  if (state === "won")
+    return (
+      <Layout>
+        <section className="tone-base pay">
+          <div className="wrap pay-done tk-won" role="status">
+            <Tick />
+            <h1 className="display sec-title">{t.pay.doneT}</h1>
+            <p className="hero-sub">{fill(t.pay.doneS, euro(240))}</p>
+            <Line stage="learn" lang={lang} />
+            <button type="button" className="btn btn-acid" onClick={() => show(false)}>
+              {t.pay.track}
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+            <p className="pay-small">{w.demo}</p>
+          </div>
+        </section>
+      </Layout>
+    );
+
+  return (
+    <Layout>
+      <section className="tone-base tk" aria-busy={state === "load"}>
+        <div className="wrap">
+          {demo && (
+            <div className="tk-demo">
+              <p>{w.demo}</p>
+              <button type="button" className="btn btn-ink btn-sm" onClick={() => (p?.stage === "online" ? show(true) : act({ do: "next" }))}>
+                {p?.stage === "online" ? w.demoAgain : w.demoNext}
+              </button>
+            </div>
+          )}
+          {list.length > 1 && !link && (
+            <div className="sort tk-list">
+              {list.map((x) => (
+                <button key={x.id} type="button" aria-pressed={x === p} onClick={() => setPick(x.id)}>
+                  {x.label}, {x.ref}
+                </button>
+              ))}
+            </div>
+          )}
+          {link || !p || !space ? (
+            <>
+              <h1 ref={head} tabIndex={-1} className="display phero-title">
+                {link ? w.newT : w.title}
+              </h1>
+              {link ? (
+                <Fresh pass={link} done={entered} />
+              ) : state === "closed" ? (
+                <>
+                  <p className="phero-lead">{w.closed}</p>
+                  <div className="tk-row">
+                    <a className="btn btn-acid" href={`mailto:${CONTACT_EMAIL}`}>
+                      {w.write}
+                    </a>
+                    {__PREVIEW__ && (
+                      <button type="button" className="btn btn-line" onClick={() => show(true)}>
+                        {w.demoGo}
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : state === "error" ? (
+                <p className="phero-lead">{w.fail}</p>
+              ) : space?.email ? (
+                <>
+                  <p className="phero-lead">{w.none}</p>
+                  <Out done={load} />
+                </>
+              ) : (
+                <>
+                  <p className="phero-lead">{w.guest}</p>
+                  <Enter mail={Boolean(space?.mail)} wait={state === "load"} done={entered} />
+                </>
+              )}
+            </>
+          ) : (
+            <View key={p.id} p={p} act={act} head={head} space={space} demo={demo} done={entered} reload={load} />
+          )}
+        </div>
+      </section>
+    </Layout>
+  );
+}
+
+function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Act; head: React.Ref<HTMLHeadingElement>; space: Space; demo: boolean; done: () => void; reload: () => void }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const bw = readWords(lang);
+  const off = p.status !== "paid";
+  const date = (s: string) => new Date(s).toLocaleDateString(lang, { day: "numeric", month: "long" });
+  const online = p.stage === "online" ? p.steps.findLast((s) => s.stage === "online" && s.link)?.link : "";
+  const ahead = off || p.stage === "online" ? [] : LINE.slice(placeOf(p.stage) + 1);
+  return (
+    <>
+      <p className="tk-ref">
+        {fill(w.order, p.ref)}, {p.label}
+      </p>
+      <div role="status">
+        <h1 ref={head} tabIndex={-1} className="display phero-title tk-now" key={`${p.stage}${p.version}`}>
+          {off ? w.refunded : nameOf(lang, p.stage, p.version)}
+        </h1>
+        <p className="phero-lead">{off ? w.refundedS : w.say[p.stage]}</p>
+        {p.due && !off && <p className="tk-due">{fill(w.due, date(`${p.due}T12:00`))}</p>}
+      </div>
+      {!off && <Line stage={p.stage} lang={lang} />}
+      {!off && p.stage === "review" && <Review p={p} act={act} />}
+      {online && !off && (
+        <a className="btn btn-acid tk-go" href={online} target="_blank" rel="noopener noreferrer">
+          {w.visit}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      )}
+      {p.rest && (
+        <div className="tk-ask">
+          <h2>{w.rest}</h2>
+          <p>{fill(w.restS, euro(p.rest.amount))}</p>
+          {demo ? null : (
+            <TLink href={`/paiement?devis=${p.rest.code}`} className="btn btn-acid">
+              {fill(w.restGo, euro(p.rest.amount))}
+            </TLink>
+          )}
+        </div>
+      )}
+      {!space.email && space.suggest && <Keep email={space.suggest} done={done} />}
+      <div className="tk-grid">
+        <div>
+          <h2>{w.story}</h2>
+          <ol className="tk-story">
+            <li data-by="me">
+              <b>{nameOf(lang, "paid")}</b>
+              <time dateTime={p.at}>{date(p.at)}</time>
+            </li>
+            <li data-by="me">
+              <b>{nameOf(lang, "learn")}</b>
+              <time dateTime={p.at}>{date(p.at)}</time>
+            </li>
+            {p.steps.map((s, i) => (
+              <li key={`${s.at}${i}`} data-by={s.by}>
+                <b>{s.stage ? nameOf(lang, s.stage, s.version) : s.by === "me" ? w.me : w.you}</b>
+                <time dateTime={s.at}>{date(s.at)}</time>
+                {s.word && <p>{s.word}</p>}
+                {s.link && (
+                  <a href={s.link} target="_blank" rel="noopener noreferrer">
+                    {s.stage === "review" ? fill(w.see, String(s.version)) : w.open}
+                  </a>
+                )}
+              </li>
+            ))}
+            {ahead.map((k) => (
+              <li key={k} data-todo>
+                <b>{w.short[LINE.indexOf(k)]}</b>
+                <span>{w.todo}</span>
+              </li>
+            ))}
+          </ol>
+          {!off && <Say act={(word) => act({ do: "say", id: p.id, word })} />}
+        </div>
+        <div className="tk-side">
+          {p.brief ? (
+            <figure className="tk-draw" data-stage={p.stage}>
+              <Site a={p.brief} w={bw} on="tel" />
+              <figcaption>{w.draw}</figcaption>
+            </figure>
+          ) : (
+            !off && ["learn", "sketch"].includes(p.stage) && (
+              <div>
+                <h2>{w.drawNo}</h2>
+                <p>{w.drawS}</p>
+                <TLink href="/configurateur" className="btn btn-line">
+                  {w.drawGo}
+                </TLink>
+              </div>
+            )
+          )}
+          {p.files && !off && p.stage !== "online" && (
+            <TLink href={p.files} className="btn btn-line">
+              <Folder size={18} aria-hidden="true" />
+              {w.files}
+            </TLink>
+          )}
+          <div>
+            <h2>{w.pays}</h2>
+            <ul className="tk-pays">
+              {p.pays.map((x) => (
+                <li key={x.ref}>
+                  <span>
+                    {x.label}
+                    <small>
+                      {x.ref}, {date(x.at)}
+                      {x.refunded > 0 && `, ${fill(w.back$, euro(x.refunded))}`}
+                    </small>
+                  </span>
+                  <b className="tnum">{euro(x.amount)}</b>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+      {space.email && !demo && (
+        <div className="tk-foot">
+          <p>{space.email}</p>
+          <Out done={reload} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function Review({ p, act }: { p: Project; act: Act }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const [mode, setMode] = useState<"" | "ok" | "fix">("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const v = String(p.version);
+  const link = p.steps.findLast((s) => s.stage === "review" && s.link)?.link;
+  const go = async (x: Record<string, unknown>) => {
+    setBusy(true);
+    setError(await act({ id: p.id, version: p.version, ...x }));
+    setBusy(false);
+  };
+  return (
+    <div className="tk-ask">
+      {link && (
+        <a className="btn btn-acid" href={link} target="_blank" rel="noopener noreferrer">
+          {fill(w.see, v)}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      )}
+      {mode === "ok" ? (
+        <div className="tk-step">
+          <p>
+            <b>{fill(w.sure, v)}</b>
+          </p>
+          <div className="tk-row">
+            <button type="button" className="btn btn-ink" disabled={busy} aria-busy={busy} onClick={() => go({ do: "ok" })} autoFocus>
+              <Check size={18} aria-hidden="true" />
+              {w.sureYes}
+            </button>
+            <button type="button" className="btn btn-line" onClick={() => setMode("")}>
+              {w.back}
+            </button>
+          </div>
+        </div>
+      ) : mode === "fix" ? (
+        <Write label={w.what} send={(word) => go({ do: "fix", word })} busy={busy} back={() => setMode("")} />
+      ) : (
+        <div className="tk-row">
+          <button type="button" className="btn btn-line" onClick={() => setMode("ok")}>
+            <Check size={18} aria-hidden="true" />
+            {w.yes}
+          </button>
+          <button type="button" className="btn btn-line" onClick={() => setMode("fix")}>
+            {w.no}
+          </button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="pay-err">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Write({ label, send, busy, back }: { label: string; send: (word: string) => void; busy: boolean; back: () => void }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const [word, setWord] = useState("");
+  return (
+    <form
+      className="tk-step"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (word.trim()) send(word);
+      }}
+    >
+      <div className="bf-say-in">
+        <label className="bf-field">
+          <span>{label}</span>
+          <textarea rows={4} value={word} onChange={(e) => setWord(e.target.value)} maxLength={4000} required autoFocus />
+        </label>
+        <Mic w={readWords(lang)} name={label} value={word} set={setWord} max={4000} />
+      </div>
+      <div className="tk-row">
+        <button type="submit" className="btn btn-ink" disabled={busy} aria-busy={busy}>
+          {w.send}
+        </button>
+        <button type="button" className="btn btn-line" onClick={back}>
+          {w.back}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Say({ act }: { act: (word: string) => Promise<string> }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState("");
+  const send = async (word: string) => {
+    setBusy(true);
+    const e = await act(word);
+    setBusy(false);
+    setSaid(e || w.sent);
+    if (!e) setOpen(false);
+  };
+  return (
+    <div className="tk-say">
+      {open ? (
+        <Write label={w.msg} send={send} busy={busy} back={() => setOpen(false)} />
+      ) : (
+        <button type="button" className="btn btn-line" onClick={() => (setSaid(""), setOpen(true))}>
+          <Mail size={18} aria-hidden="true" />
+          {w.write}
+        </button>
+      )}
+      <p role="status">{said}</p>
+    </div>
+  );
+}
+
+const errorOf = (w: (typeof TRACK)["fr"], e: string) => (e === "login" ? w.bad : e === "slow_down" ? w.slow : e === "exists" ? w.exists : e === "link" ? w.old : e === "short" ? w.passS : w.fail);
+
+/* L'e-mail est posé dans le formulaire pour que le téléphone propose d'enregistrer les deux. */
+function Pass({ email, go, extra }: { email: string; go: string; extra: Record<string, unknown> & { done: () => void } }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const { done, ...rest } = extra;
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const password = String(new FormData(e.currentTarget).get("password"));
+    setBusy(true);
+    const r = await post("/api/order", { do: "join", password, ...rest }).catch(() => ({ error: "fail" }));
+    setBusy(false);
+    if (r.error) return setError(errorOf(w, r.error));
+    done();
+  };
+  return (
+    <form className="tk-form" onSubmit={send}>
+      <input type="email" name="email" value={email} autoComplete="username" readOnly hidden />
+      <div className="pay-fields pay-fields-one">
+        <label>
+          {w.pass}
+          <input type="password" name="password" required minLength={8} maxLength={200} autoComplete="new-password" />
+          <small>{w.passS}</small>
+        </label>
+      </div>
+      {error && (
+        <p role="alert" className="pay-err">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="btn btn-ink" disabled={busy} aria-busy={busy}>
+        {go}
+      </button>
+    </form>
+  );
+}
+
+function Keep({ email, done }: { email: string; done: () => void }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  return (
+    <div className="tk-ask">
+      <h2>{w.keepT}</h2>
+      <p>{fill(w.keepS, email)}</p>
+      <Pass email={email} go={w.keep} extra={{ done }} />
+      <Lost first={w.have} done={done} email={email} />
+    </div>
+  );
+}
+
+/* Une adresse déjà connue : le client entre avec son mot de passe, sans quitter la page. */
+function Lost({ first, email, done }: { first: string; email: string; done: () => void }) {
+  return (
+    <details className="tk-more">
+      <summary>{first}</summary>
+      <Enter mail={false} wait={false} done={done} email={email} bare />
+    </details>
+  );
+}
+
+function Fresh({ pass, done }: { pass: string; done: () => void }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    post<{ email?: string }>("/api/order", { do: "peek", pass }).then(
+      (r) => (r.email ? setEmail(r.email) : setError(errorOf(w, r.error ?? ""))),
+      () => setError(w.fail)
+    );
+  }, [pass, w]);
+  if (error)
+    return (
+      <>
+        <p role="alert" className="phero-lead">
+          {error}
+        </p>
+        <div className="tk-row">
+          <a className="btn btn-acid" href={`mailto:${CONTACT_EMAIL}`}>
+            {w.write}
+          </a>
+          <button type="button" className="btn btn-line" onClick={done}>
+            {w.enter}
+          </button>
+        </div>
+      </>
+    );
+  if (!email) return null;
+  return (
+    <>
+      <p className="phero-lead">{fill(w.newS, email)}</p>
+      <Pass email={email} go={w.enter} extra={{ pass, done }} />
+    </>
+  );
+}
+
+function Enter({ mail, wait, done, email = "", bare }: { mail: boolean; wait: boolean; done: () => void; email?: string; bare?: boolean }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const [who, setWho] = useState(email);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [said, setSaid] = useState("");
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const password = String(new FormData(e.currentTarget).get("password"));
+    setBusy(true);
+    const r = await post("/api/order", { do: "login", email: who, password }).catch(() => ({ error: "fail" }));
+    setBusy(false);
+    if (r.error) return setError(errorOf(w, r.error));
+    setError("");
+    done();
+  };
+  const forgot = async () => {
+    setBusy(true);
+    const r = await post<{ mail?: boolean }>("/api/order", { do: "forgot", email: who }).catch(() => ({ error: "fail", mail: false }));
+    setBusy(false);
+    setSaid(r.error ? (r.error === "email" ? w.bad : errorOf(w, r.error)) : r.mail ? w.lostOk : w.lostNo);
+  };
+  return (
+    <form className="tk-form" onSubmit={send}>
+      <div className="pay-fields pay-fields-one">
+        <label>
+          {w.mail}
+          <input type="email" name="email" value={who} onChange={(e) => setWho(e.target.value)} required maxLength={160} autoComplete="username" inputMode="email" />
+        </label>
+        <label>
+          {w.pass}
+          <input type="password" name="password" required maxLength={200} autoComplete="current-password" />
+        </label>
+      </div>
+      {error && (
+        <p role="alert" className="pay-err">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="btn btn-acid" disabled={busy || wait} aria-busy={busy}>
+        {w.enter}
+      </button>
+      {!bare && (
+        <details className="tk-more">
+          <summary>{w.lost}</summary>
+          {mail ? (
+            <button type="button" className="btn btn-line" onClick={forgot} disabled={busy || !who}>
+              {w.lostGo}
+            </button>
+          ) : (
+            <p>
+              {w.lostNo} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            </p>
+          )}
+          <p role="status">{said}</p>
+        </details>
+      )}
+    </form>
+  );
+}
+
+function Out({ done }: { done: () => void }) {
+  const { lang } = useI18n();
+  return (
+    <button
+      type="button"
+      className="ask-back"
+      onClick={async () => {
+        await post("/api/order", { do: "logout" }).catch(() => null);
+        done();
+      }}
+    >
+      {TRACK[lang].out}
+    </button>
+  );
+}

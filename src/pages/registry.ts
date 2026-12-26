@@ -12,6 +12,7 @@ const LOADERS = {
   contact: () => import("./Contact"),
   brief: () => Promise.all([import("./Brief"), loadWords(splitPath(window.location.pathname).lang)]).then(([m]) => m),
   files: () => Promise.all([import("./Files"), loadWords(splitPath(window.location.pathname).lang)]).then(([m]) => m),
+  track: () => Promise.all([import("./Track"), loadWords(splitPath(window.location.pathname).lang)]).then(([m]) => m),
   pay: () => import("./Pay"),
   withdraw: () => import("./Withdraw"),
   legal: () => import("./Legal"),
@@ -24,7 +25,7 @@ const coming: Partial<Record<PageKey, Promise<void>>> = {};
 
 export const pageFor = (path: string): PageKey => {
   const p = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
-  const known: Record<string, PageKey> = { "/": "home", "/projets": "work", "/tarifs": "pricing", "/contact": "contact", "/configurateur": "brief", "/fichiers": "files", "/paiement": "pay", "/retractation": "withdraw", "/mentions-legales": "legal", "/confidentialite": "legal", "/cgv": "legal" };
+  const known: Record<string, PageKey> = { "/": "home", "/projets": "work", "/tarifs": "pricing", "/contact": "contact", "/configurateur": "brief", "/fichiers": "files", "/suivi": "track", "/paiement": "pay", "/retractation": "withdraw", "/mentions-legales": "legal", "/confidentialite": "legal", "/cgv": "legal" };
   return known[p] ?? (p.startsWith("/offres/") ? "offer" : "lost");
 };
 

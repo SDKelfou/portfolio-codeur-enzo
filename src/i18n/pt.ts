@@ -147,6 +147,8 @@ const pt: Dict = {
     mail: "Escrever a desistência por e-mail",
   },
   pay: {
+    track: "Acompanhar o meu site",
+    restS: "Recebi o seu pagamento de {x}. Obrigado!",
     find: "Mostrar o meu orçamento",
     quoteNo: "O número começa por D-. Está no e-mail do orçamento.",
     unknown: "Este número de orçamento não existe. Verifique-o ou escreva-me.",
@@ -589,6 +591,7 @@ const pt: Dict = {
     button: "Pedir um orçamento grátis",
   },
   footer: {
+    track: "O meu projeto",
     tagline: "Sites rápidos e à medida.",
     legal: "Aviso legal",
     privacy: "Privacidade",

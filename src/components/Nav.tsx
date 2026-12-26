@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Card, Grid, Home, Mail } from "@getpapillon/papicons";
+import { Card, Grid, Home, Mail, User } from "@getpapillon/papicons";
 import { useLocation } from "wouter";
 import { useI18n } from "../i18n";
 import TLink from "./TLink";
 import ThemeSwitch from "./ThemeSwitch";
 import LangSwitcher from "./LangSwitcher";
+import { isClient } from "../track/types";
 
 export function Mark({ size = 22 }: { size?: number }) {
   return (
@@ -19,6 +20,14 @@ export default function Nav() {
   const { t } = useI18n();
   const [location] = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const [client, setClient] = useState(false);
+
+  useEffect(() => {
+    const look = () => setClient(isClient());
+    look();
+    window.addEventListener("suivi", look);
+    return () => window.removeEventListener("suivi", look);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -49,6 +58,11 @@ export default function Nav() {
             ))}
           </nav>
           <div className="nav-tools">
+            {client && (
+              <TLink href="/suivi" className="nav-me" aria-label={t.footer.track} aria-current={here("/suivi")}>
+                <User size={20} aria-hidden="true" />
+              </TLink>
+            )}
             <LangSwitcher />
             <ThemeSwitch />
           </div>

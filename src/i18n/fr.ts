@@ -145,6 +145,8 @@ const fr = {
     mail: "Écrire ma rétractation par e-mail",
   },
   pay: {
+    track: "Suivre mon site",
+    restS: "J'ai bien reçu votre paiement de {x}. Merci !",
     find: "Afficher mon devis",
     quoteNo: "Le numéro commence par D-. Il est dans l'e-mail du devis.",
     unknown: "Ce numéro de devis n'existe pas. Vérifiez-le, ou écrivez-moi.",
@@ -587,6 +589,7 @@ const fr = {
     button: "Demander un devis gratuit",
   },
   footer: {
+    track: "Mon suivi",
     tagline: "Sites web rapides et sur mesure.",
     legal: "Mentions légales",
     privacy: "Confidentialité",

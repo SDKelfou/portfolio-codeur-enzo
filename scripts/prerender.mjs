@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 
 const SITE = "https://portfolio-codeur-enzo.vercel.app";
 const DIST = path.resolve("dist");
-const ROUTES = ["/", "/projets", "/tarifs", "/offres/essentiel", "/offres/direction-artistique", "/offres/creation-totale", "/paiement", "/retractation", "/gestion", "/contact", "/configurateur", "/fichiers", "/mentions-legales", "/confidentialite", "/cgv"];
+const ROUTES = ["/", "/projets", "/tarifs", "/offres/essentiel", "/offres/direction-artistique", "/offres/creation-totale", "/paiement", "/retractation", "/gestion", "/contact", "/configurateur", "/fichiers", "/suivi", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
 const fontFile = fs.readdirSync(path.join(DIST, "assets")).find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
@@ -24,7 +24,7 @@ if (inline && !fs.readFileSync("vercel.json", "utf8").includes(hash)) {
 const mod = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 const { render, DICTS, WORDS, LANGS, OFFERS, PROJECTS, localizedPath } = mod;
 /* Utiles aux clients, inutiles dans Google */
-const HIDDEN = ["/paiement", "/retractation", "/gestion", "/fichiers"];
+const HIDDEN = ["/paiement", "/retractation", "/gestion", "/fichiers", "/suivi"];
 /* Page privée, en français seulement */
 const FR_ONLY = ["/gestion"];
 
@@ -109,16 +109,18 @@ function jsonLd(lang, route, t) {
 /* Les morceaux dont la page a besoin partent en même temps que le script principal. */
 const assets = fs.readdirSync(path.join(DIST, "assets"));
 const chunk = (name, ext) => assets.find((f) => f.startsWith(`${name}-`) && f.endsWith(ext) && f.length === name.length + 9 + ext.length);
-const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/contact": "Contact", "/configurateur": "Brief", "/fichiers": "Files", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
+const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/contact": "Contact", "/configurateur": "Brief", "/fichiers": "Files", "/suivi": "Track", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
+const SHEETS = { Brief: ["brief"], Files: ["brief"], Track: ["brief", "Line"], Pay: ["Line"] };
 function preloads(lang, route) {
-  const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout", ["/configurateur", "/fichiers"].includes(route) ? `words-${lang}` : null].filter(Boolean);
+  const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout", ["/configurateur", "/fichiers", "/suivi"].includes(route) ? `words-${lang}` : null].filter(Boolean);
   return need.flatMap((n) => {
     const js = chunk(n, ".js");
     if (!js) throw new Error(`Morceau introuvable : ${n}`);
     /* la feuille de style propre à la page doit arriver avant le premier affichage */
-    const css = chunk(["Brief", "Files"].includes(n) ? "brief" : n, ".css");
-    if (["Brief", "Files"].includes(n) && !css) throw new Error("Feuille de style du configurateur introuvable");
-    return [css && `<link rel="stylesheet" crossorigin href="/assets/${css}" />`, `<link rel="modulepreload" crossorigin href="/assets/${js}" />`].filter(Boolean);
+    const css = (SHEETS[n] ?? []).map((s) => chunk(s, ".css"));
+    if (css.includes(undefined)) throw new Error(`Feuille de style introuvable : ${n}`);
+    if (!SHEETS[n] && chunk(n, ".css")) css.push(chunk(n, ".css"));
+    return [...css.map((c) => `<link rel="stylesheet" crossorigin href="/assets/${c}" />`), `<link rel="modulepreload" crossorigin href="/assets/${js}" />`];
   });
 }
 

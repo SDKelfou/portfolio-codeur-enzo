@@ -147,6 +147,8 @@ const it: Dict = {
     mail: "Scrivere il recesso via e-mail",
   },
   pay: {
+    track: "Seguire il mio sito",
+    restS: "Ho ricevuto il Suo pagamento di {x}. Grazie!",
     find: "Mostra il mio preventivo",
     quoteNo: "Il numero inizia con D-. È nell'e-mail del preventivo.",
     unknown: "Questo numero di preventivo non esiste. Lo controlli o mi scriva.",
@@ -589,6 +591,7 @@ const it: Dict = {
     button: "Richiedi un preventivo gratuito",
   },
   footer: {
+    track: "Il mio progetto",
     tagline: "Siti web veloci e su misura.",
     legal: "Note legali",
     privacy: "Privacy",

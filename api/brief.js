@@ -1,3 +1,4 @@
+import { attachLead, visitor } from "../server/client.js";
 import { LANGS, config } from "../server/config.js";
 import { clean, planFor, relevant } from "../server/brief/catalog.js";
 import { PLANS, shortBrief } from "../server/brief/write.js";
@@ -28,6 +29,7 @@ export const POST = route("projet", async (request) => {
   const v = { trade: [o("sector"), a.sectorText].filter(Boolean).join(", "), goals: [o("goal"), a.name].filter(Boolean).join(", "), offer: PLANS[planFor(a)], when: o("deadline") };
   /* une confirmation par jour et par adresse, comptée seulement si la demande est vraiment nouvelle */
   let greet = false;
+  const who = await visitor(request);
   const d = await tx(async (q) => {
     /* même envoi répété après une coupure : le projet est mis à jour, jamais doublé */
     const [made] = await q(
@@ -42,6 +44,7 @@ export const POST = route("projet", async (request) => {
       await q("delete from lead_files where lead_id = $1 and not key = any($2)", [made.id, (a.files ?? []).map((f) => f.key)]);
       return made;
     }
+    await attachLead(q, who, made.id);
     greet = mail && (await limit(contact.toLowerCase(), "accuse", 1, 1440, q).then(() => true, (e) => (e instanceof Refus ? false : Promise.reject(e))));
     /* sans service d'e-mails, la demande est simplement dans la gestion : rien ne s'entasse */
     if (mailReady()) await queue(q, {

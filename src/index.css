@@ -2221,7 +2221,7 @@ main:has(.outro:last-child) + .site-footer {
   padding-block: 8vh;
 }
 
-.pay-done svg:first-child:not(.btn svg) {
+.pay-done > svg {
   padding: 0.6rem;
   border-radius: 12px;
   color: #0e0e10;
@@ -2929,4 +2929,52 @@ form.ask-in > * {
     justify-content: flex-start;
     gap: 2.25rem;
   }
+}
+
+.nav-me {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+.nav-me[aria-current] {
+  color: #0e0e10;
+  background: var(--acid);
+}
+
+.man-move {
+  margin-top: 0.75rem;
+}
+
+.man-move summary.btn {
+  display: inline-flex;
+  margin-block: 0.75rem;
+  list-style: none;
+}
+
+.man-block .man-move form button {
+  margin-right: 0;
+  text-decoration: none;
+}
+
+.man-said {
+  margin-block: 0.75rem;
+  padding-left: 1rem;
+  border-left: 5px solid var(--acid);
+  white-space: pre-line;
+}
+
+.man-said span {
+  display: block;
+  color: var(--ink-2);
+}
+
+.man-block li p > a,
+.man-block p > a {
+  display: inline-block;
+  min-height: 2.75rem;
+  align-content: center;
 }

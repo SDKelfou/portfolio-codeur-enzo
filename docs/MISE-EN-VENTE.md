@@ -69,6 +69,11 @@ Garde-fous : une clé réelle est refusée hors du site public, une clé de test
 - Projet en images : « Envoyer à Claude » (téléphone) ou « Télécharger le dossier ». Un seul PDF : consigne, cahier des charges, aperçu du site imaginé par le client et images, sans son nom, son contact ni son SIRET.
 - « Vérifier l'entreprise » ouvre la fiche officielle à partir du SIRET : nom, forme juridique et adresse pour les mentions légales.
 - Notifications : `/gestion`, « Activer les notifications ». Sur iPhone, poser d'abord Gestion sur l'écran d'accueil. Aucun service tiers ni clé à créer, et le message ne contient aucune donnée de client.
+- Suivi du client (`/suivi`) : il s'ouvre seul quand une commande est payée. Commandes, « Suite » : choisir l'étape, ajouter un lien, un mot ou une date. Rien n'avance sans vous.
+- La V1 : mettre son lien, le client valide ou demande des changements depuis son suivi. Vous recevez une notification et la commande porte un repère jaune.
+- « Demander le solde » ajoute le paiement final dans son suivi.
+- Payé par virement ou en espèces : Devis, « Déjà payé autrement ». Puis Commandes, « Lien pour choisir un mot de passe », à envoyer au client.
+- Mot de passe oublié sans service d'e-mails : le même lien. Il marche 30 jours, une seule fois, et déconnecte ses anciens appareils.
 - Supprimer une demande efface aussi ses copies dans les e-mails enregistrés.
 - Changer `ADMIN_PASSWORD` déconnecte tous les appareils.
 

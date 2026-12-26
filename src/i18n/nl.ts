@@ -147,6 +147,8 @@ const nl: Dict = {
     mail: "Mijn herroeping per e-mail schrijven",
   },
   pay: {
+    track: "Mijn website volgen",
+    restS: "Ik heb uw betaling van {x} ontvangen. Dank u wel!",
     find: "Mijn offerte tonen",
     quoteNo: "Het nummer begint met D-. Het staat in de offerte-e-mail.",
     unknown: "Dit offertenummer bestaat niet. Controleer het of schrijf mij.",
@@ -589,6 +591,7 @@ const nl: Dict = {
     button: "Gratis offerte aanvragen",
   },
   footer: {
+    track: "Mijn project",
     tagline: "Snelle websites op maat.",
     legal: "Juridische vermeldingen",
     privacy: "Privacy",

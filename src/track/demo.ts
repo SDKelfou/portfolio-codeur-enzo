@@ -1,0 +1,50 @@
+import type { Answers } from "../brief/model";
+import type { Project, Space, Stage, Step } from "./types";
+
+/* Commande inventée, gardée sur cet appareil : ce qu'on change dans la gestion se voit dans le suivi. Jamais incluse dans le site en ligne. */
+const KEY = "enzo-demo-suivi";
+const LINK = "/exemples/cafe-mistral/";
+const step = (stage: Step["stage"], by: Step["by"] = "me", x: Partial<Step> = {}): Step => ({ stage, by, version: 0, word: "", link: "", at: new Date().toISOString(), ...x });
+
+const start = (): Project => ({
+  id: "demo", ref: "C-00000", label: "Site Essentiel", status: "paid", test: true, at: new Date().toISOString(), stage: "learn", version: 0, due: null, steps: [],
+  pays: [{ ref: "C-00000", label: "Site Essentiel", amount: 240, refunded: 0, at: new Date().toISOString() }], rest: null, files: null,
+  brief: { name: "Café Exemple", sector: "food", goal: "present", styles: ["naturel"], palette: "green", font: "warm", render: "depth", pages: ["home", "menu", "gallery", "about", "contact"], features: ["booking", "map"] } as unknown as Answers,
+});
+
+export function readDemo(): Project {
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY) ?? "");
+    if (p?.id === "demo") return p;
+  } catch {
+    /* rien de gardé */
+  }
+  return start();
+}
+const keep = (p: Project) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(p));
+  } catch {
+    /* navigation privée */
+  }
+  return p;
+};
+export const resetDemo = () => keep(start());
+export const demoSpace = (p: Project): Space => ({ mail: false, email: "client@example.com", projects: [p] });
+
+const NEXT: Record<Stage, Stage> = { learn: "sketch", sketch: "build", build: "review", fix: "review", review: "review", launch: "online", online: "online" };
+export function actDemo(x: Record<string, unknown>): Project {
+  const p = readDemo();
+  const word = String(x.word ?? "");
+  const due = x.due ? String(x.due) : null;
+  if (x.do === "next") return actDemo({ do: "step", stage: p.stage === "review" ? "online" : NEXT[p.stage] });
+  if (x.do === "step") {
+    const stage = (x.stage || "") as Stage | "";
+    const version = p.version + (stage === "review" ? 1 : 0);
+    const link = String(x.link || (stage === "review" || stage === "online" ? LINK : ""));
+    return keep({ ...p, stage: stage || p.stage, version, due: stage || due ? due : p.due, steps: [...p.steps, step(stage, "me", { version, word, link })] });
+  }
+  if (x.do === "rest") return keep({ ...p, rest: { code: "demo", amount: Number(x.amount) } });
+  const stage = x.do === "ok" ? "launch" : x.do === "fix" ? "fix" : "";
+  return keep({ ...p, stage: stage || p.stage, due: stage ? null : p.due, steps: [...p.steps, step(stage, "client", { version: p.version, word })] });
+}

@@ -11,7 +11,7 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = !location.startsWith("/offres/") && !["/", "/contact", "/configurateur", "/projets", "/tarifs", "/paiement", "/retractation"].includes(location);
+  const showCta = !location.startsWith("/offres/") && !["/", "/contact", "/configurateur", "/projets", "/tarifs", "/paiement", "/retractation", "/suivi"].includes(location);
 
   return (
     <footer className="tone-inv sheet site-footer">
@@ -42,6 +42,9 @@ export default function Footer() {
                 {o.name}
               </TLink>
             ))}
+            <TLink href="/suivi" className="link">
+              {f.track}
+            </TLink>
           </nav>
           <nav aria-label={f.legal} className="foot-links">
             <TLink href="/mentions-legales" className="link">

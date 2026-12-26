@@ -30,7 +30,7 @@ before(async () => {
   delete process.env.VERCEL_ENV;
   faux = await start();
   db = await import("../server/db.js");
-  await db.sql("drop table if exists journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
+  await db.sql("drop table if exists steps, client_sessions, clients, journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
   await db.close();
   api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep", "brief", "file", "drive"].map(async (k) => [k, await import(`../api/${k}.js`)])));
   const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: "un-mot-de-passe-long" })));
@@ -267,15 +267,15 @@ test("demande : numéro, délai, site actuel, langue du client", async () => {
 
 test("e-mails clients : complets dans les 7 langues", async () => {
   const { clientMail, clientLabel } = await import("../server/words.js");
-  const v = { ref: "X1", recap: "a", amount: "1", label: "b", date: "c", link: "d", detail: "", name: "e", email: "f" };
+  const v = { ref: "X1", recap: "a", amount: "1", label: "b", date: "c", link: "d", detail: "", name: "e", email: "f", track: "g", title: "h", word: "" };
   const seen = new Set();
   for (const lang of ["fr", "en", "es", "de", "it", "pt", "nl"])
-    for (const k of ["lead", "paid", "refund", "offer", "withdraw"]) {
+    for (const k of ["lead", "paid", "refund", "offer", "withdraw", "step", "access"]) {
       const m = clientMail(k, lang, v);
       assert.ok(m.subject && !/[{}]|undefined/.test(m.subject + m.body), `${lang} ${k}`);
       seen.add(m.body);
     }
-  assert.equal(seen.size, 35);
+  assert.equal(seen.size, 49);
   assert.equal(clientLabel({ kind: "offer", offer: 1, lang: "nl" }), "Website Art direction, aanbetaling");
 });
 
@@ -602,4 +602,161 @@ test("dossier du client : lien personnel, vérifié, vu dans la gestion", async 
   assert.deepEqual([mine.drive.url, mine.drive.assets, mine.drive.note], [url, ["logo"], "Tout y est."]);
   assert.match(mine.ask, /\/en\/fichiers#/);
   assert.equal((await got(api.drive.POST(req("/api/drive", { pass: l.drop, url }, { origin: "https://ailleurs.example" })))).code, 403);
+});
+
+const space = (cookie, body) => got(body ? api.order.POST(req("/api/order", body, cookie ? { cookie } : {})) : api.order.GET(req("/api/order", undefined, cookie ? { cookie } : {})));
+const bag = (r) => r.cookie?.split(";")[0];
+const paidBy = async (email, x = {}, h) => {
+  const r = await buy(x, h);
+  await hook(event("checkout.session.completed", pay(sid(r), email)));
+  return r;
+};
+
+test("suivi : ouvert sur l'appareil qui paie, fermé partout ailleurs", async () => {
+  const r = await buy();
+  const mine = bag(r);
+  assert.match(r.cookie, /^__Host-client=[\w-]{43}; .*HttpOnly; Secure; SameSite=Strict/);
+  assert.equal((await space(mine)).projects.length, 0, "rien avant le paiement");
+  await hook(event("checkout.session.completed", pay(sid(r), "suivi1@example.com")));
+  const s = await space(mine);
+  assert.deepEqual([s.projects.length, s.projects[0].stage, s.projects[0].status, s.suggest], [1, "learn", "paid", "suivi1@example.com"]);
+  assert.deepEqual([(await space()).projects.length, (await space(bag(await buy()))).projects.length], [0, 0]);
+  const see = (cookie) => got(api.order.GET(req(`/api/order?id=${r.order}`, undefined, cookie ? { cookie } : {})));
+  assert.deepEqual([(await see(mine)).mine, (await see()).mine], [true, false]);
+  assert.match(mails(`paid-client-${r.order}`)[0].text, /Suivre votre commande : https:\/\/\S+\/suivi/);
+});
+
+test("compte : mot de passe, connexion ailleurs, commandes réunies", async () => {
+  const r = await paidBy("Compte@Example.com");
+  const mine = bag(r);
+  assert.equal((await space(mine, { do: "join", password: "court" })).error, "short");
+  assert.equal((await space(null, { do: "join", password: "assez-long" })).code, 401);
+  const j = await space(mine, { do: "join", password: "assez-long" });
+  assert.equal(j.code, 200);
+  assert.equal((await space(mine)).projects.length, 0, "l'ancien laissez-passer est mort");
+  assert.deepEqual([(await space(bag(j))).email, (await space(bag(j))).projects.length], ["compte@example.com", 1]);
+  for (const x of [{ email: "compte@example.com", password: "faux-faux" }, { email: "inconnu@example.com", password: "assez-long" }, { email: "compte@example.com" }]) assert.deepEqual([(await space(null, { do: "login", ...x })).code, (await space(null, { do: "login", ...x })).error], [401, "login"]);
+  /* deuxième achat sur un autre appareil : le compte existant ne peut pas être pris, seulement rejoint */
+  const b = await paidBy("compte@example.com", { offer: 1 });
+  assert.equal((await space(bag(b), { do: "join", password: "voleur-voleur" })).error, "exists");
+  const l = await space(bag(b), { do: "login", email: " COMPTE@example.com ", password: "assez-long" });
+  assert.equal((await space(bag(l))).projects.length, 2);
+  /* achat fait en étant connecté */
+  const c = await buy({}, { cookie: bag(l) });
+  assert.equal(c.cookie, null);
+  await hook(event("checkout.session.completed", pay(sid(c), "autre@example.com")));
+  assert.equal((await space(bag(l))).projects.length, 3);
+  const [raw] = await db.sql("select secret from clients where email = 'compte@example.com'");
+  assert.ok(!raw.secret.includes("assez"));
+  await space(bag(l), { do: "logout" });
+  assert.equal((await space(bag(l))).projects.length, 0);
+});
+
+test("connexion au suivi : essais limités", async () => {
+  const codes = [];
+  for (let k = 0; k < 12; k++) codes.push((await got(api.order.POST(req("/api/order", { do: "login", email: "x@example.com", password: "nonnonnon" }, { ip: "10.7.7.7" })))).code);
+  assert.deepEqual([codes[0], codes.at(-1)], [401, 429]);
+  assert.equal((await got(api.order.POST(req("/api/order", { do: "login" }, { origin: "https://pirate.fr" })))).code, 403);
+});
+
+test("étapes : annoncées par Enzo, V1 corrigée puis validée par le client seul", async () => {
+  const r = await paidBy("etapes@example.com", { lang: "es" });
+  const me = bag(r), id = r.order;
+  const other = bag(await paidBy("autre2@example.com"));
+  const now = async () => (await space(me)).projects[0];
+  assert.equal((await space(me, { do: "ok", id, version: 1 })).error, "stage", "rien à valider");
+  assert.equal((await manage({ do: "step", id, stage: "sketch", word: "Premiers schémas", link: "exemple.fr/schemas", due: "2027-01-14" })).code, 200);
+  let p = await now();
+  assert.deepEqual([p.stage, p.due, p.steps.at(-1).link, p.steps.at(-1).by], ["sketch", "2027-01-14", "https://exemple.fr/schemas", "me"]);
+  assert.match(mails(`step-${id}`)[0].text, /Dibujo los esquemas[^]*Premiers schémas[^]*\/es\/suivi/);
+  for (const [x, e] of [[{ stage: "review" }, "need_link"], [{ stage: "review", link: "javascript:alert(1)" }, "link"], [{ stage: "pirate" }, "invalid"], [{}, "empty"], [{ stage: "build", due: "demain" }, "invalid"]]) assert.equal((await manage({ do: "step", id, ...x })).error, e);
+  assert.equal((await got(api.admin.POST(req("/api/admin", { do: "step", id, stage: "online" }, { cookie: me })))).code, 401, "le client n'avance pas seul");
+  await manage({ do: "step", id, stage: "review", link: "https://v1.example.com" });
+  p = await now();
+  assert.deepEqual([p.stage, p.version, p.due], ["review", 1, null]);
+  assert.equal((await space(other, { do: "ok", id, version: 1 })).code, 404, "un autre client ne valide pas");
+  assert.equal((await space(null, { do: "ok", id, version: 1 })).code, 401);
+  assert.equal((await space(me, { do: "fix", id, version: 1, word: " " })).error, "empty");
+  assert.equal((await space(me, { do: "fix", id, version: 1, word: "Titre plus grand" })).code, 200);
+  assert.equal((await now()).stage, "fix");
+  assert.ok(mails(`answer-${id}`).some((m) => m.text.includes("Titre plus grand")));
+  await manage({ do: "step", id, stage: "review", link: "https://v2.example.com" });
+  assert.equal((await space(me, { do: "ok", id, version: 1 })).error, "stage", "ancienne version");
+  const both = await Promise.all([space(me, { do: "ok", id, version: 2 }), space(me, { do: "ok", id, version: 2 })]);
+  assert.deepEqual(both.map((x) => x.code).sort(), [200, 409], "une seule validation");
+  assert.equal((await now()).stage, "launch");
+  await space(me, { do: "say", id, word: "Merci !" });
+  const g = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  const o = g.orders.find((x) => x.id === id);
+  assert.deepEqual([o.stage, o.steps.at(-1).word, o.steps.at(-1).by, o.rest], ["launch", "Merci !", "client", 559]);
+  await manage({ do: "step", id, stage: "online", link: "https://client.example.com" });
+  assert.equal((await now()).stage, "online");
+});
+
+test("solde : payé depuis le suivi, sans ouvrir un deuxième projet", async () => {
+  const r = await paidBy("solde@example.com");
+  const me = bag(r);
+  await manage({ do: "rest", id: r.order, amount: 500 });
+  const d = await manage({ do: "rest", id: r.order, amount: 559 });
+  assert.deepEqual((await space(me)).projects[0].rest, { code: d.code, amount: 559 });
+  const b = await buy({ kind: "quote", code: d.code }, { cookie: me });
+  await hook(event("checkout.session.completed", pay(sid(b), "solde@example.com")));
+  const s = await space(me);
+  assert.equal(s.projects.length, 1);
+  assert.deepEqual([s.projects[0].rest, s.projects[0].pays.map((x) => x.amount), s.projects[0].steps.at(-1).stage], [null, [240, 559], "balance"]);
+  assert.match(s.projects[0].pays[1].label, /Solde, commande C-/);
+  const o = await got(api.order.GET(req(`/api/order?id=${b.order}`, undefined, { cookie: me })));
+  assert.deepEqual([o.rest, o.mine], [true, true]);
+});
+
+test("lien d'accès : une seule fois, mot de passe changé, appareils fermés", async () => {
+  const r = await paidBy("oubli@example.com");
+  const j = await space(bag(r), { do: "join", password: "ancien-mot" });
+  const { link } = await manage({ do: "access", id: r.order });
+  const pass = link.split("#")[1];
+  assert.equal((await space(null, { do: "peek", pass })).email, "oubli@example.com");
+  for (const bad of ["", "x.y.z", pass.replace(/.$/, "!"), pass.replace(r.order, uid())]) assert.equal((await space(null, { do: "peek", pass: bad })).code, 403, bad);
+  const n = await space(null, { do: "join", pass, password: "nouveau-mot" });
+  assert.equal((await space(bag(n))).projects.length, 1);
+  assert.equal((await space(bag(j))).projects.length, 0, "ancien appareil fermé");
+  assert.equal((await space(null, { do: "join", pass, password: "encore-un" })).code, 403, "lien déjà utilisé");
+  assert.equal((await space(null, { do: "login", email: "oubli@example.com", password: "ancien-mot" })).code, 401);
+  assert.deepEqual([(await space(null, { do: "forgot", email: "oubli@example.com" })).mail, (await space(null, { do: "forgot", email: "personne@example.com" })).mail], [true, true]);
+  assert.equal(mails("access-").length, 1);
+});
+
+test("suivi : projet dessiné après l'achat, remboursement", async () => {
+  const r = await paidBy("dessin@example.com");
+  const me = bag(r);
+  const a = { sector: "food", name: "Chez Lou", contactName: "Lou", contact: "lou-prive@example.com", siret: "73282932000074", company: "company" };
+  assert.equal((await got(api.brief.POST(req("/api/brief", { key: uid(), answers: a, lang: "fr" }, { cookie: me })))).code, 200);
+  const p = (await space(me)).projects[0];
+  assert.equal(p.brief.name, "Chez Lou");
+  assert.ok(!JSON.stringify(p.brief).includes("lou-prive") && !p.brief.siret);
+  assert.match(p.files, /^\/fichiers#/);
+  await db.sql("update orders set status = 'refunded', refunded = amount where id = $1", [r.order]);
+  assert.equal((await space(me)).projects[0].status, "refunded");
+  assert.equal((await space(me, { do: "say", id: r.order, word: "Bonjour" })).code, 409);
+});
+
+test("payé hors du site : le suivi s'ouvre, une seule fois", async () => {
+  const no = await newQuote({ clientName: "Sans adresse" });
+  const [a] = await db.sql("select id from quotes where code = $1", [no.code ?? no.link.split("devis=")[1]]);
+  assert.equal((await manage({ do: "quote.paid", id: a.id })).error, "email");
+  const d = await newQuote({ clientName: "Virement", clientEmail: "Virement@example.com" });
+  const [k] = await db.sql("select id from quotes where code = $1", [d.link.split("devis=")[1]]);
+  const r = await Promise.all([manage({ do: "quote.paid", id: k.id }), manage({ do: "quote.paid", id: k.id })]);
+  assert.deepEqual(r.map((x) => x.code).sort(), [200, 409]);
+  const [o] = await db.sql("select id, status, stage from orders where quote_id = $1", [k.id]);
+  assert.deepEqual([o.status, o.stage], ["paid", "learn"]);
+  const { link } = await manage({ do: "access", id: o.id });
+  const n = await space(null, { do: "join", pass: link.split("#")[1], password: "mon-virement" });
+  assert.equal((await space(bag(n))).projects.length, 1);
+  assert.equal((await buy({ kind: "quote", code: d.link.split("devis=")[1] })).url, undefined, "plus payable en ligne");
+  /* un paiement en cours bloque la validation à la main */
+  const e = await newQuote({ clientEmail: "encours@example.com" });
+  const code = e.link.split("devis=")[1];
+  await buy({ kind: "quote", code });
+  const [m] = await db.sql("select id from quotes where code = $1", [code]);
+  assert.equal((await manage({ do: "quote.paid", id: m.id })).error, "busy");
 });

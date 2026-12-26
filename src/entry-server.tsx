@@ -12,6 +12,7 @@ import Contact from "./pages/Contact";
 import Brief from "./pages/Brief";
 import { registerWords } from "./brief/words";
 import Pay from "./pages/Pay";
+import Track from "./pages/Track";
 import Files from "./pages/Files";
 import Withdraw from "./pages/Withdraw";
 import Legal from "./pages/Legal";
@@ -40,7 +41,7 @@ export const WORDS = { fr: wfr, en: wen, es: wes, de: wde, it: wit, pt: wpt, nl:
 export const DICTS = { fr, en, es, de, it, pt, nl };
 for (const [k, v] of Object.entries(DICTS)) registerDict(k as Lang, v);
 for (const [k, v] of Object.entries(WORDS)) registerWords(k as Lang, v);
-for (const [k, c] of Object.entries({ home: Home, work: Catalogue, pricing: PricingPage, offer: Offer, contact: Contact, brief: Brief, files: Files, pay: Pay, withdraw: Withdraw, legal: Legal, lost: NotFound })) setPage(k as PageKey, c as never);
+for (const [k, c] of Object.entries({ home: Home, work: Catalogue, pricing: PricingPage, offer: Offer, contact: Contact, brief: Brief, files: Files, track: Track, pay: Pay, withdraw: Withdraw, legal: Legal, lost: NotFound })) setPage(k as PageKey, c as never);
 export { OFFERS } from "./lib/offers";
 
 export function render(url: string) {

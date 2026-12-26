@@ -6,7 +6,10 @@ import type { Answers } from "../brief/model";
 import { euro, fill, post } from "../lib/pay";
 import type { Lang } from "../i18n";
 import Ask from "../components/Ask";
+import type { Project } from "../track/types";
 import Bell from "../components/Bell";
+import Move, { waits } from "../track/Move";
+import type { Tracked } from "../track/Move";
 
 /* vrai seulement hors du site en ligne */
 declare const __PREVIEW__: boolean;
@@ -34,7 +37,7 @@ interface Lead {
 }
 
 interface Data {
-  orders: { id: string; ref: string; label: string; amount: number; refunded: number; status: string; care: boolean; name: string | null; email: string | null; phone: string | null; flag: string | null; test: boolean; at: string }[];
+  orders: (Tracked & { ref: string; label: string; amount: number; refunded: number; status: string; care: boolean; flag: string | null; test: boolean; at: string; lead: string | null })[];
   quotes: { id: string; lead: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }[];
   leads: Lead[];
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
@@ -53,6 +56,8 @@ const STATUS: Record<string, string> = { pending: "En attente", processing: "À 
 const hours = (s: string) => (Date.now() - new Date(s).getTime()) / 36e5;
 const day = (s: string) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const reach = (c: string, code = "") => (c.includes("@") ? `mailto:${c}${code ? `?subject=${encodeURIComponent(code)}` : ""}` : `tel:${c.replace(/[^\d+]/g, "")}`);
+
+const demoOrder = (p: Project): Data["orders"][number] => ({ ...p, amount: 240, refunded: 0, care: false, name: "Client exemple", email: "client@example.com", phone: null, flag: null, lang: "fr", account: true, lead: null, rest: 559 });
 
 function Block({ title, n, head, children }: { title: string; n?: number; head?: Ref<HTMLHeadingElement>; children: ReactNode }) {
   return (
@@ -116,26 +121,35 @@ export default function Manage() {
     if (!__PREVIEW__) return;
     const { demoLeads, ownTry } = await import("../brief/demo");
     const mine = await ownTry();
-    setData({ orders: [], quotes: [], withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 0, n: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
+    const { readDemo } = await import("../track/demo");
+    setData({ orders: [demoOrder(readDemo())], quotes: [], withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 0, n: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
     setShow("all");
     setState("demo");
   };
 
-  const act = async (body: Record<string, unknown>, ask?: string) => {
-    if (ask && !window.confirm(ask)) return;
+  const act = async (body: Record<string, unknown>, ask?: string): Promise<boolean> => {
+    if (ask && !window.confirm(ask)) return false;
+    if (__PREVIEW__ && demo && (body.do === "step" || body.do === "rest")) {
+      const { actDemo } = await import("../track/demo");
+      const p = actDemo(body);
+      setData((d) => d && { ...d, orders: [demoOrder(p)] });
+      return true;
+    }
     /* démonstration : tout reste en mémoire, rien ne part */
     if (demo) {
       setMark(body.do === "lead.note" ? "Note gardée, le temps de la démonstration." : "");
       if (body.do === "lead.delete") setOpen(null);
-      return setData((d) => d && { ...d, leads: body.do === "lead.delete" ? d.leads.filter((l) => l.id !== body.id) : d.leads.map((l) => (l.id === body.id ? { ...l, ...(body.do === "lead" ? { status: String(body.status) } : { note: String(body.note) }) } : l)) });
+      setData((d) => d && { ...d, leads: body.do === "lead.delete" ? d.leads.filter((l) => l.id !== body.id) : d.leads.map((l) => (l.id === body.id ? { ...l, ...(body.do === "lead" ? { status: String(body.status) } : { note: String(body.note) }) } : l)) });
+      return true;
     }
     setBusy(true);
     const r = await post("/api/admin", body).catch(() => ({ error: "réseau" }));
     setBusy(false);
-    setError(r.error ? "L'action n'a pas marché. Réessayez." : "");
+    setError(!r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.");
     setMark(!r.error && body.do === "lead.note" ? "Note gardée." : "");
     if (!r.error && body.do === "lead.delete") setOpen(null);
     await load();
+    return !r.error;
   };
 
   const login = async (e: FormEvent) => {
@@ -334,7 +348,7 @@ export default function Manage() {
 
   const fresh = data.leads.filter((l) => l.status === "new").length;
   const toRefund = data.withdrawals.filter((w) => !w.done_at);
-  const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length;
+  const flagged = data.orders.filter((o) => o.flag || o.status === "processing" || waits(o)).length;
   const q = flat(find.trim());
   const leads = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note, l.brief?.name ?? ""].join(" ")).includes(q) : show === "all" || l.status === show));
 
@@ -350,13 +364,13 @@ export default function Manage() {
         {demoTag}
         {!s.prod && !demo && <p className="pay-test">Version d'essai : rien n'est réellement débité.</p>}
         <nav className="sort man-tabs" aria-label="Rubriques">
-          {TABS.slice(0, demo ? 1 : undefined).map((x, n) => (
+          {TABS.map((x, n) => (demo && n % 2 ? null : (
             <button key={x} type="button" aria-pressed={tab === n} onClick={() => go(n)}>
               {x}
               {n === 0 && fresh > 0 && <mark>{fresh}</mark>}
               {n === 2 && toRefund.length + flagged > 0 && <mark>{toRefund.length + flagged}</mark>}
             </button>
-          ))}
+          )))}
         </nav>
         {alert}
 
@@ -513,6 +527,9 @@ export default function Manage() {
                         <button type="button" onClick={() => copy(d.link)}>
                           {copied === d.link ? "Copié" : "Copier le lien"}
                         </button>
+                        <button type="button" onClick={async () => (await act({ do: "quote.paid", id: d.id }, `Vous avez bien reçu ${euro(d.amount)} pour ${d.code}, hors du site ? La commande et le suivi du client s'ouvrent.`)) && go(2)}>
+                          Déjà payé autrement
+                        </button>
                         <button type="button" onClick={() => act({ do: "quote.cancel", id: d.id }, `Annuler le devis ${d.code} ? Il ne pourra plus être payé.`)}>
                           Annuler
                         </button>
@@ -545,7 +562,12 @@ export default function Manage() {
               </Block>
             )}
             <Block title="Commandes">
-              <p>
+              {demo && (
+                <p>
+                  Faites avancer cette commande, puis ouvrez <a href="/suivi">le suivi du client</a> : il change en même temps.
+                </p>
+              )}
+              <p hidden={demo}>
                 Ce mois-ci : <strong className="tnum">{euro(data.month.total)}</strong> encaissés{s.prod ? "" : " en essai"}, {data.month.n} commande{data.month.n > 1 ? "s" : ""}.
               </p>
               {data.orders.length === 0 && <p>Aucune commande.</p>}
@@ -567,11 +589,17 @@ export default function Manage() {
                         {o.care && ", veut l'hébergement et le domaine"}
                       </p>
                     )}
+                    {o.lead && data.leads.some((l) => l.id === o.lead && l.brief) && (
+                      <button type="button" onClick={() => setOpen(o.lead)}>
+                        Voir le projet
+                      </button>
+                    )}
+                    {o.stage && o.status === "paid" && <Move o={o} act={act} busy={busy} demo={demo} mail={s.mail} />}
                   </li>
                 ))}
               </ul>
               <p className="pay-small">Pour rembourser, ouvrez Stripe. La commande se met à jour ici toute seule.</p>
-              {data.orders.length > 0 && (
+              {data.orders.length > 0 && !demo && (
                 <button type="button" className="btn btn-line btn-sm" disabled={busy} onClick={() => save("orders")}>
                   Télécharger pour Excel
                 </button>

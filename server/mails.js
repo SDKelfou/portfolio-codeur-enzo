@@ -1,4 +1,5 @@
-import { config } from "./config.js";
+import { config, pagePath } from "./config.js";
+import { siteLink } from "./link.js";
 import { sql } from "./db.js";
 import { clientLabel, clientMail, dateIn, eur } from "./words.js";
 
@@ -56,14 +57,14 @@ export async function paidMails(q, o) {
       key: `paid-client-${o.id}`,
       to: o.customer_email,
       replyTo: c.owner,
-      ...clientMail("paid", o.lang, { ref, amount: eur(o.amount, o.lang), label: clientLabel(o), date: dateIn(o.paid_at, o.lang) }),
+      ...clientMail("paid", o.lang, { ref, amount: eur(o.amount, o.lang), label: clientLabel(o), date: dateIn(o.paid_at, o.lang), track: siteLink(pagePath(o.lang, "/suivi")) }),
     });
   await queue(q, {
     key: `paid-owner-${o.id}`,
     to: c.owner,
     replyTo: o.customer_email,
     subject: `Payé : ${eur(o.amount)}, ${ref}`,
-    body: `${o.flag ? `À VÉRIFIER : ${o.flag}\n\n` : ""}Commande ${ref}\n${o.label}\n${eur(o.amount)}\nHébergement et domaine souhaités : ${o.care ? "oui" : "non"}\n\nClient : ${o.customer_name || "?"}\nE-mail : ${o.customer_email || "?"}\nTéléphone : ${o.customer_phone || "?"}\nLangue : ${o.lang}\n\nÀ faire : lui écrire sous 48 h.`,
+    body: `${o.flag ? `À VÉRIFIER : ${o.flag}\n\n` : ""}Commande ${ref}\n${o.label}\n${eur(o.amount)}\nHébergement et domaine souhaités : ${o.care ? "oui" : "non"}\n\nClient : ${o.customer_name || "?"}\nE-mail : ${o.customer_email || "?"}\nTéléphone : ${o.customer_phone || "?"}\nLangue : ${o.lang}\n\nÀ faire : lui écrire sous 48 h, puis faire avancer son suivi dans la gestion, onglet Commandes.`,
   });
 }
 

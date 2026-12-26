@@ -147,6 +147,8 @@ const en: Dict = {
     mail: "Write my withdrawal by email",
   },
   pay: {
+    track: "Track my website",
+    restS: "I have received your payment of {x}. Thank you!",
     find: "Show my quote",
     quoteNo: "The number starts with D-. It is in your quote email.",
     unknown: "This quote number doesn't exist. Check it, or write to me.",
@@ -589,6 +591,7 @@ const en: Dict = {
     button: "Request a free quote",
   },
   footer: {
+    track: "My project",
     tagline: "Fast, custom websites.",
     legal: "Legal notice",
     privacy: "Privacy",

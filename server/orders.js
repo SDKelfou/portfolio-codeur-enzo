@@ -24,15 +24,36 @@ export async function findQuote(code, q = sql, lock = "") {
   return { ...d, state, order: o };
 }
 
-export async function createQuote({ title, detail, clientName, clientEmail, amount, days, leadId = null, lang = "fr" }) {
+export async function createQuote({ title, detail, clientName, clientEmail, amount, days, leadId = null, orderId = null, lang = "fr" }, q = sql) {
   const cents = Math.round(Number(amount) * 100);
   if (title.length < 3 || !(cents >= MIN && cents <= MAX) || !(Number.isInteger(days) && days >= 1 && days <= 90)) throw new Refus(400, "invalid");
-  const [d] = await sql(
-    `insert into quotes (code, title, detail, client_name, client_email, amount, valid_until, live, lead_id, lang)
-     values ($1,$2,$3,$4,$5,$6,(now() at time zone 'Europe/Paris')::date + $7::int,$8,$9,$10) returning *`,
-    [newCode(), title, detail, clientName, clientEmail, cents, days, config().live, leadId, lang]
+  const [d] = await q(
+    `insert into quotes (code, title, detail, client_name, client_email, amount, valid_until, live, lead_id, lang, order_id)
+     values ($1,$2,$3,$4,$5,$6,(now() at time zone 'Europe/Paris')::date + $7::int,$8,$9,$10,$11) returning *`,
+    [newCode(), title, detail, clientName, clientEmail, cents, days, config().live, leadId, lang, orderId]
   );
   return d;
+}
+
+/* Virement, espèces, chèque : Enzo confirme lui-même avoir été payé, et le suivi du client s'ouvre. */
+export async function paidByHand(id) {
+  return tx(async (q) => {
+    const [d] = await q("select * from quotes where id = $1 and cancelled_at is null and live = $2 for update", [id, config().live]);
+    if (!d) throw new Refus(404, "unknown");
+    if (!d.client_email) throw new Refus(400, "email");
+    /* une page de paiement est peut-être ouverte chez le client : il ne doit pas payer deux fois */
+    const [o] = await q("select status from orders where quote_id = $1 and status in ('pending','processing','paid','refunded')", [id]);
+    if (o) throw new Refus(409, "busy");
+    const first = !d.order_id;
+    const [p] = await q(
+      `insert into orders (live, kind, quote_id, label, amount, care, lang, terms_version, status, paid_at, customer_name, customer_email, stage, lead_id, client_id)
+       values ($1,'quote',$2,$3,$4,false,$5,'hors ligne','paid',now(),$6,$7,$8,$9,(select client_id from orders where id = $10)) returning *`,
+      [d.live, d.id, `Devis ${d.code} : ${d.title}`.slice(0, 200), d.amount, d.lang, d.client_name || null, d.client_email.toLowerCase(), first ? "learn" : null, first ? d.lead_id : null, d.order_id]
+    );
+    if (first && d.lead_id) await q("update leads set status = 'won' where id = $1", [d.lead_id]);
+    if (!first) await q("insert into steps (order_id, by, stage) values ($1, 'me', 'balance')", [d.order_id]);
+    return p;
+  });
 }
 
 function wanted(input, quote) {
@@ -72,7 +93,7 @@ async function reuse(o, w) {
   return null;
 }
 
-export async function checkout(input, { key, lang, origin }) {
+export async function checkout(input, { key, lang, origin, who = null }) {
   const isOffer = input.kind === "offer" && Number.isInteger(input.offer) && Object.hasOwn(OFFERS, input.offer);
   if (!isOffer && input.kind !== "quote") throw new Refus(400, "invalid");
   if (input.terms !== true) throw new Refus(400, "terms");
@@ -83,11 +104,15 @@ export async function checkout(input, { key, lang, origin }) {
       if (quote?.state === "closed") throw new Refus(410, "quote_closed");
       const w = wanted(input, quote);
       const [prev] = await q("select * from orders where attempt_key = $1 or ($2::uuid is not null and id = $2) order by ($2::uuid is not null and id = $2) desc limit 1", [key, quote?.order?.id ?? null]);
-      if (prev) return { prev, w };
+      if (prev) {
+        /* un devis ouvert sur l'ordinateur puis payé au téléphone : le suivi s'ouvre là où on paie */
+        if (who) await q("update orders set buyer = $2, client_id = $3 where id = $1 and status = 'pending'", [prev.id, who.mark, who.client]);
+        return { prev, w };
+      }
       const [o] = await q(
-        `insert into orders (live, kind, offer, quote_id, label, amount, care, lang, attempt_key, terms_version)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict do nothing returning *`,
-        [config().live, w.kind, w.offer, w.quote_id, w.label, w.amount, w.care, lang, key, TERMS_VERSION]
+        `insert into orders (live, kind, offer, quote_id, label, amount, care, lang, attempt_key, terms_version, buyer, client_id)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict do nothing returning *`,
+        [config().live, w.kind, w.offer, w.quote_id, w.label, w.amount, w.care, lang, key, TERMS_VERSION, who?.mark ?? null, who?.client ?? null]
       );
       return o ? { made: o, w } : {};
     });
@@ -163,7 +188,16 @@ export async function settle(s, run) {
         ? await q("select number from orders where id <> $1 and live = $2 and status = 'paid' and kind = 'offer' and $3 = 'offer' and offer = $4 and lower(customer_email) = lower($5) and paid_at > now() - interval '7 days' limit 1", [id, o.live, o.kind, o.offer, k.customer_email])
         : [];
       const [p] = await q("update orders set status = 'paid', paid_at = now(), flag = coalesce(flag, $2) where id = $1 returning *", [id, twin ? `doublon possible de ${orderRef(twin.number)}` : null]);
-      if (o.quote_id) await q("update leads set status = 'won' where id = (select lead_id from quotes where id = $1)", [o.quote_id]);
+      const [d] = o.quote_id ? await q("select lead_id, order_id from quotes where id = $1", [o.quote_id]) : [];
+      if (d?.lead_id) await q("update leads set status = 'won' where id = $1", [d.lead_id]);
+      if (d?.order_id) {
+        /* solde : il rejoint le suivi du site, il n'en ouvre pas un autre */
+        await q("update orders set client_id = coalesce((select client_id from orders where id = $2), client_id) where id = $1", [id, d.order_id]);
+        await q("insert into steps (order_id, by, stage) values ($1, 'client', 'balance')", [d.order_id]);
+      } else {
+        await q("update orders set stage = 'learn', lead_id = $2 where id = $1", [id, d?.lead_id ?? null]);
+        p.stage = "learn";
+      }
       await paidMails(q, p);
     } else if (s.payment_status !== "paid" && s.status === "complete" && o.status === "pending") {
       await q("update orders set status = 'processing' where id = $1", [id]);

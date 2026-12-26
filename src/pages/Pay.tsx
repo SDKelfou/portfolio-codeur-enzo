@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, Check, Lock, Mail } from "@getpapillon/papicons";
+import { ArrowRight, Lock, Mail } from "@getpapillon/papicons";
 import Layout from "../components/Layout";
 import TLink from "../components/TLink";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { DEPOSITS, TOTALS, attemptKey, euro, fill, post, siteState } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
+import { Line, Tick } from "../track/Line";
+import { setClient } from "../track/types";
+import { nameOf } from "../../server/track.js";
 
-type Done = null | "checking" | "unsure" | { status: string; amount: number; ref: string; test: boolean };
+type Done = null | "checking" | "unsure" | { status: string; amount: number; ref: string; test: boolean; mine: boolean; rest: boolean };
 interface Quote {
   code: string;
   title: string;
@@ -79,7 +82,10 @@ export default function Pay() {
     const order = q.get("commande");
     if (order) {
       setDone("checking");
-      follow(order).then(setDone);
+      follow(order).then((s) => {
+        setDone(s);
+        if (s && typeof s === "object" && s.status === "paid" && s.mine) setClient(true);
+      });
     }
     siteState().then((s) => {
       setReady(s.ready);
@@ -135,29 +141,30 @@ export default function Pay() {
     const o = typeof done === "object" ? done : null;
     const paid = o?.status === "paid";
     const lost = o?.status === "failed" || o?.status === "expired";
-    const title = done === "checking" ? p.wait : paid ? p.doneT : p.meta;
-    const words = done === "checking" ? "" : !o ? p.unsure : paid ? fill(p.doneS, euro(o.amount)) : lost ? p.failed : o.status === "refunded" ? p.refunded : p.processing;
+    const title = done === "checking" ? p.wait : paid ? (o.rest ? `${nameOf(lang, "balance")}.` : p.doneT) : p.meta;
+    const words = done === "checking" ? "" : !o ? p.unsure : paid ? fill(o.rest ? p.restS : p.doneS, euro(o.amount)) : lost ? p.failed : o.status === "refunded" ? p.refunded : p.processing;
     return (
       <Layout>
         <section className="tone-base pay">
-          <div className="wrap pay-done" role="status">
-            {paid && <Check size={44} aria-hidden="true" />}
+          <div className="wrap pay-done tk-won" role="status">
+            {paid && <Tick />}
             <h1 className="display sec-title">{title}</h1>
             {words && <p className="hero-sub">{words}</p>}
-            {o && <p className="pay-ref tnum">{fill(p.order, o.ref)}</p>}
-            {paid && error && <p className="pay-small">{error}</p>}
-            {o?.test && <p className="pay-test">{p.test}</p>}
+            {paid && !o.rest && <Line stage="learn" lang={lang} />}
             {lost ? (
               <a href={window.location.pathname} className="btn btn-acid">
                 {p.retry}
               </a>
             ) : (
               done !== "checking" && (
-                <TLink href={paid ? "/" : "/contact"} className="btn btn-acid">
-                  {paid ? t.nav.home : t.nav.contact}
+                <TLink href={paid ? "/suivi" : "/contact"} className="btn btn-acid">
+                  {paid ? p.track : t.nav.contact}
                 </TLink>
               )
             )}
+            {o && <p className="pay-ref tnum">{fill(p.order, o.ref)}</p>}
+            {paid && error && <p className="pay-small">{error}</p>}
+            {o?.test && <p className="pay-test">{p.test}</p>}
           </div>
         </section>
       </Layout>

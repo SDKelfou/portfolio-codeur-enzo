@@ -87,6 +87,41 @@ create table if not exists orders (
 );
 create unique index if not exists orders_one_per_quote on orders (quote_id) where status in ('pending','processing','paid','refunded');
 alter table leads add column if not exists drive jsonb;
+create table if not exists clients (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  secret text not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists client_sessions (
+  mark text primary key,
+  client_id uuid references clients(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+alter table quotes add column if not exists order_id uuid references orders(id) on delete set null;
+alter table orders add column if not exists buyer text;
+alter table orders add column if not exists client_id uuid references clients(id) on delete set null;
+alter table orders add column if not exists lead_id uuid references leads(id) on delete set null;
+alter table orders add column if not exists stage text check (stage in ('learn','sketch','build','review','fix','launch','online'));
+alter table orders add column if not exists version integer not null default 0;
+alter table orders add column if not exists due date;
+create table if not exists steps (
+  id bigint generated always as identity primary key,
+  order_id uuid not null references orders(id) on delete cascade,
+  by text not null check (by in ('me','client')),
+  stage text not null default '',
+  version integer not null default 0,
+  word text not null default '',
+  link text not null default '',
+  at timestamptz not null default now()
+);
+create index if not exists steps_order on steps (order_id, id);
+create index if not exists orders_client on orders (client_id);
+create index if not exists orders_buyer on orders (buyer);
+/* commandes payées avant l'arrivée du suivi */
+update orders o set stage = 'learn', lead_id = coalesce(o.lead_id, (select lead_id from quotes where id = o.quote_id))
+  where stage is null and status = 'paid' and not exists (select 1 from quotes d where d.id = o.quote_id and d.order_id is not null);
 create index if not exists orders_intent on orders (payment_intent);
 create index if not exists orders_recent on orders (created_at desc);
 create table if not exists stripe_events (

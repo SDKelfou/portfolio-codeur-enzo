@@ -147,6 +147,8 @@ const de: Dict = {
     mail: "Widerruf per E-Mail schreiben",
   },
   pay: {
+    track: "Mein Projekt verfolgen",
+    restS: "Ihre Zahlung von {x} ist eingegangen. Vielen Dank!",
     find: "Mein Angebot anzeigen",
     quoteNo: "Die Nummer beginnt mit D-. Sie steht in der Angebots-E-Mail.",
     unknown: "Diese Angebotsnummer gibt es nicht. Prüfen Sie sie oder schreiben Sie mir.",
@@ -589,6 +591,7 @@ const de: Dict = {
     button: "Kostenloses Angebot anfragen",
   },
   footer: {
+    track: "Mein Projekt",
     tagline: "Schnelle, maßgeschneiderte Websites.",
     legal: "Impressum",
     privacy: "Datenschutz",

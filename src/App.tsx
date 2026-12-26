@@ -47,6 +47,7 @@ function Routes() {
       <Route path="/tarifs">{() => <Page k="pricing" />}</Route>
       <Route path="/offres/:slug">{({ slug }) => <Page k="offer" slug={slug} />}</Route>
       <Route path="/paiement">{() => <Page k="pay" />}</Route>
+      <Route path="/suivi">{() => <Page k="track" />}</Route>
       <Route path="/retractation">{() => <Page k="withdraw" />}</Route>
       <Route path="/gestion" component={Private} />
       <Route path="/contact">{() => <Page k="contact" />}</Route>
