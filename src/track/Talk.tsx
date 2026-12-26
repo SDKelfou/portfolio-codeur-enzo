@@ -118,7 +118,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
   const lastMine = steps.findLast((x) => x.by === side && said(x));
   const rows: { key: string; at: string; node: ReactNode }[] = [
     { key: "paid", at, node: <Mark text={nameOf(speak, stage === "ask" ? "ask" : "paid")} at={hour(at)} /> },
-    ...(client ? [{ key: "hello", at, node: <Bot who={b.who} lines={stage === "ask" ? b.lead : b.paid} /> }] : []),
+    ...(client ? [{ key: "hello", at, node: <Bot who={b.who} lines={(stage === "ask" ? b.lead : b.paid).slice(1)} /> }] : []),
     ...steps.map((s, i) => {
       const mine = s.by === side;
       const tail = !(near(s, steps[i + 1]) && !steps[i + 1].stage);
@@ -168,6 +168,19 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
   const hide = all ? 0 : Math.max(0, rows.length - KEEP);
 
   const ready = !client && speak === "fr" ? READY : [];
+  const quick = client
+    ? b.q.map((q, i) =>
+        stage === "ask" && i % 2 === 0 ? null : (
+          <button key={q} type="button" onClick={() => answer(i)}>
+            {q}
+          </button>
+        )
+      )
+    : [...ready.map((x) => ({ tag: x, text: x })), ...asks.map((x) => ({ tag: `Demander : ${x.tag.toLowerCase()}`, text: x.text }))].map((x) => (
+        <button key={x.tag} type="button" onClick={() => setWord(x.text)}>
+          {x.tag}
+        </button>
+      ));
   return (
     <section
       className="tk-talk"
@@ -188,7 +201,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
       <header className="tk-top">
         <div>
           <h2>{client ? b.talk : "Conversation"}</h2>
-          {client && !off && <p className="tk-soft">{gone || b.talkS}</p>}
+          {client && !off && gone && <p className="tk-soft">{gone}</p>}
         </div>
         <button type="button" onClick={() => setShelf(true)}>
           <Folder size={20} aria-hidden="true" />
@@ -247,22 +260,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
       </div>
       {!off && (
         <div className="tk-foot-in">
-          <div className="tk-quick" role="group" aria-label={client ? b.ask : "Phrases prêtes"}>
-            {client
-              ? b.q.map((q, i) =>
-                  stage === "ask" && i % 2 === 0 ? null : (
-                    <button key={q} type="button" onClick={() => answer(i)}>
-                      {q}
-                    </button>
-                  )
-                )
-              : [...ready.map((x) => ({ tag: x, text: x })), ...asks.map((x) => ({ tag: `Demander : ${x.tag.toLowerCase()}`, text: x.text }))].map((x) => (
-                  <button key={x.tag} type="button" onClick={() => setWord(x.text)}>
-                    {x.tag}
-                  </button>
-                ))}
-          </div>
-          <Compose room={id} enzo={!client} demo={demo} lang={lang} label={client ? w.msg : "Votre message"} word={word} setWord={setWord} dropped={dropped} clear={() => setDropped([])} send={send_} />
+          <Compose room={id} enzo={!client} demo={demo} lang={lang} label={client ? w.msg : "Votre message"} word={word} setWord={setWord} dropped={dropped} clear={() => setDropped([])} quick={quick} send={send_} />
         </div>
       )}
       {over && <p className="tk-over">{f.drop}</p>}

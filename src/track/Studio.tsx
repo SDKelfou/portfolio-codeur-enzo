@@ -9,7 +9,6 @@ import type { Plug } from "./plugs";
 import { pickOf, plugsOf, questOf } from "./quest";
 import type { Path, Work } from "./quest";
 import { Stop, upload } from "./send";
-import Veil from "./Veil";
 import type { FileItem, Step } from "./types";
 
 type Act = (b: Record<string, unknown>) => Promise<boolean>;
@@ -47,17 +46,18 @@ export function Copy({ text, children, main, done = "Copié", then }: { text: ()
   );
 }
 
-/* Copier et ouvrir Claude d'un seul toucher. Le texte reste flou : le lire est un choix. */
+/* Copier et ouvrir Claude d'un seul toucher. Lire le texte reste un choix. */
 function Ask({ text, main = true }: { text: () => string; main?: boolean }) {
   return (
     <>
       <Copy main={main} text={text} then={openClaude} done="Copié, collez dans Claude">
         Copier et ouvrir Claude
       </Copy>
-      <Veil label="Lire ce qui est copié">
+      <details className="st-alt">
+        <summary>Voir le texte</summary>
+        <Copy text={text}>Copier seulement</Copy>
         <pre className="st-text">{text()}</pre>
-      </Veil>
-      <Copy text={text}>Copier seulement</Copy>
+      </details>
     </>
   );
 }
@@ -124,20 +124,20 @@ function Plugged({ p, x, act, busy }: { p: Plug; x: Work; act: Act; busy: boolea
   return (
     <>
       <Say x={x} act={act} busy={busy} text={p.ask} label="Ce qu'il faut lui demander" />
-      <div className="st-know">
-        <h3>Ce que vous faites</h3>
+      <details className="st-else st-know">
+        <summary>Comment faire</summary>
         <ul>
           {p.todo.map((t) => (
             <li key={t}>{t}</li>
           ))}
         </ul>
-      </div>
+        {p.when === "after" && <Ask main={false} text={() => plugPrompt(x, p)} />}
+      </details>
       <details className="st-else">
-        <summary>Et si le client ne peut pas ?</summary>
+        <summary>Il ne peut pas ?</summary>
         <p>{p.else.say}</p>
         <Say x={x} act={act} busy={busy} text={p.else.ask} label="L'autre solution, en un message" />
       </details>
-      {p.when === "after" && <Ask main={false} text={() => plugPrompt(x, p)} />}
     </>
   );
 }
@@ -183,7 +183,7 @@ export default function Studio({ x, act, busy, demo, off, project, quote }: { x:
     hello: () => <Say x={x} act={act} busy={busy} label="Votre premier message" text={`Bonjour ! Merci pour votre demande. Je la lis avec attention et je vous prépare trois idées de maquettes. Vous n'avez rien à faire pour l'instant.`} />,
     ask: () => (
       <>
-        <p>Tout est dans le texte : qui vous êtes, votre portfolio, sa fiche et la consigne. Collez-le dans Claude.</p>
+        <p>Un bouton, puis collez dans Claude.</p>
         <Ask text={() => mocksPrompt(x)} />
         {project && (
           <button type="button" className="st-link" onClick={project}>
@@ -226,7 +226,7 @@ export default function Studio({ x, act, busy, demo, off, project, quote }: { x:
     deal: () =>
       lead ? (
         <>
-          <p>{x.quoted ? "Devis envoyé. Quand l'acompte est payé, son suivi s'ouvre tout seul." : "Envoyez le devis avant de construire le site complet. Le travail commence quand l'acompte est payé."}</p>
+          <p>{x.quoted ? "Devis envoyé. La suite s'ouvre au paiement." : "Le devis d'abord, le site complet ensuite."}</p>
           {quote && (
             <button type="button" className={`btn ${x.quoted ? "btn-line" : "btn-acid"}`} onClick={quote}>
               {x.quoted ? "Faire un autre devis" : "Préparer le devis"}
@@ -243,7 +243,7 @@ export default function Studio({ x, act, busy, demo, off, project, quote }: { x:
       ),
     build: () => (
       <>
-        <p>{pick ? `Le texte reprend la maquette ${pick}, ses messages et tout ce qu'il faut préparer.` : "Le texte reprend sa fiche, ses messages et tout ce qu'il faut préparer."}</p>
+        <p>{pick ? `D'après la maquette ${pick}.` : "Un bouton, puis collez dans Claude."}</p>
         <Ask text={() => buildPrompt(all)} />
         {!s.done && tick("Le site est construit")}
       </>
@@ -292,7 +292,7 @@ export default function Studio({ x, act, busy, demo, off, project, quote }: { x:
         ))}
       </ol>
       <p role="status" className="st-won" hidden={!won}>
-        {won && `${won} : c'est fait. Voici la suite.`}
+        {won && "C'est fait. Voici la suite."}
       </p>
       <div className="st-panel" key={s.k}>
         <h2>{s.title}</h2>
@@ -318,7 +318,6 @@ export default function Studio({ x, act, busy, demo, off, project, quote }: { x:
       </div>
       <details className="st-adapt">
         <summary>Adapter ce parcours</summary>
-        <p>Les étapes viennent de sa demande. Ajoutez ou retirez ce qu'il faut.</p>
         <ul>
           {PLUGS.map((p) => (
             <li key={p.k}>

@@ -550,3 +550,47 @@ body:has(.tk-app) .tabbar { display: none; }
 @media (max-width: 999px) {
   body:has(.gx[data-room]) { padding-bottom: 0; }
 }
+
+/* Alléger : une chose à voir, le reste derrière un toucher */
+.tk-box { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; }
+.tk-box > :is(.tk-chosen, .tk-bar, .tk-rec) { grid-column: 1 / -1; }
+.tk-box > .tk-plus { grid-column: 1; }
+.tk-box textarea { padding: 0.8rem 3rem 0.8rem 0.35rem; }
+.tk-plus, .tk-send { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0.2rem; border-radius: 9px; cursor: pointer; }
+.tk-plus svg { transition: transform 180ms var(--ease-out); }
+.tk-plus[aria-expanded="true"] svg { transform: rotate(45deg); }
+.tk-send { color: #0e0e10; background: var(--acid); }
+.tk-send:disabled { color: var(--ink-3); background: var(--bg-2); cursor: default; }
+.tk-bar[hidden], [data-rec] > .tk-plus { display: none; }
+.tk-write > .tk-quick { padding-bottom: 0.2rem; }
+.man-rows [data-todo] { font-weight: 700; color: inherit; }
+.gx-flag { margin-top: 1.25rem; }
+.hq > .hq-edit { margin-top: 0.6rem; }
+.hq-more { margin-top: 1.75rem; max-width: 60rem; }
+.hq-more > summary { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 1rem; padding: 0; list-style: none; cursor: pointer; }
+.hq-more > summary::-webkit-details-marker { display: none; }
+.hq-more > summary span { display: grid; gap: 0.3rem; font-weight: 400; }
+.hq-more .hq-sum { font-size: clamp(2.1rem, 10vw, 3.4rem); }
+.hq-more > summary svg { transition: transform 180ms var(--ease-out); }
+.hq-more[open] > summary svg { transform: rotate(180deg); }
+.gx-pay summary { display: flex; align-items: center; gap: 1rem; min-height: 2.75rem; list-style: none; cursor: pointer; }
+.gx-pay summary::-webkit-details-marker { display: none; }
+.gx-pay summary b { flex: none; min-width: 5.5rem; }
+.gx-pay summary span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.cl-more, .tk-fold { width: 100%; border-top: 1px solid var(--line-strong); }
+.cl-more > summary, .tk-fold > summary { min-height: 3.25rem; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.cl-more > summary::before, .tk-fold > summary::before { content: "+"; width: 1.3rem; font-weight: 800; }
+.cl-more[open] > summary::before, .tk-fold[open] > summary::before { content: "−"; }
+.cl-more > div { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1rem; padding-bottom: 1rem; }
+.st-alt { width: 100%; max-width: 38rem; }
+.st-alt summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.st-alt[open] .btn { margin-bottom: 1rem; }
+.st-know[open] > ul { margin-bottom: 1.25rem; }
+.st-else + .st-else { margin-top: -1rem; border-top: 0; }
+.st-adapt { border: 0; }
+.gx[data-tab="0"] .gx-in { min-height: 100dvh; color: #efeee9; background: #0e0e10; }
+.gx[data-tab="0"] :is(.proj-tag, .pay-test) { margin-top: 0; padding: 0; font-size: 0.92rem; font-weight: 400; color: #b9b8b2; background: none; border: 0; }
+.gx[data-tab="0"] .man-bell .btn-line, .gx[data-tab="0"] .gx-flag { color: #efeee9; border-color: #6d6c69; }
+.st-adapt > summary, .st-else > summary { display: flex; align-items: center; list-style: none; cursor: pointer; }
+.st-adapt > summary::before, .st-else > summary::before { content: "+"; width: 1.3rem; font-weight: 800; }
+.st-adapt[open] > summary::before, .st-else[open] > summary::before { content: "−"; }

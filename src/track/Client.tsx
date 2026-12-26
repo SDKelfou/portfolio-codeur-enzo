@@ -7,10 +7,9 @@ import type { Answers } from "../brief/model";
 import type { Drive, ProjectFile } from "../brief/BriefView";
 import { euro, post } from "../lib/pay";
 import { loadWords, readWords } from "../brief/words";
-import { Line } from "./Line";
 import Move, { Money } from "./Move";
 import Studio, { Copy } from "./Studio";
-import { plugsOf, questOf } from "./quest";
+import { plugsOf } from "./quest";
 import type { Path, Work } from "./quest";
 import Talk from "./Talk";
 import Veil from "./Veil";
@@ -82,25 +81,19 @@ export interface Person {
   at: string;
   /* dernier mot du client, sans réponse */
   fresh: boolean;
-  done: number;
-  total: number;
 }
-const part = (x: Work) => {
-  const { list, now } = questOf(x);
-  return { done: now, total: list.length };
-};
 const wordOf = (steps: Step[]) => {
   const s = steps.findLast((x) => x.word || x.mock || x.files.length);
   return s ? `${s.by === "me" ? "Vous : " : ""}${s.word || (s.mock ? `Maquette ${s.mock}` : "") || `${s.files.length} fichier${s.files.length > 1 ? "s" : ""}`}` : "";
 };
-export const orderRow = (o: Order, l?: Lead): Person => ({ fresh: o.steps.at(-1)?.by === "client", ...part(orderWork(o, l)), id: o.id, name: nameFor(o), todo: todoOf(o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
+export const orderRow = (o: Order): Person => ({ fresh: o.steps.at(-1)?.by === "client", id: o.id, name: nameFor(o), todo: todoOf(o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
 export const leadTodo = (l: Lead) => {
   const last = l.steps.at(-1);
   if (last?.by === "client") return last.mock ? `A choisi la maquette ${last.mock}` : "Vous a écrit";
   if (l.status !== "new" && l.status !== "study") return "";
   return Date.now() - new Date(l.created_at).getTime() > 1728e5 && !l.steps.length ? "Demande en retard : à répondre" : l.steps.length ? "" : "Demande à étudier";
 };
-export const leadRow = (l: Lead): Person => ({ fresh: l.steps.at(-1)?.by === "client", ...part(leadWork(l)), id: l.id, name: l.name, todo: leadTodo(l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
+export const leadRow = (l: Lead): Person => ({ fresh: l.steps.at(-1)?.by === "client", id: l.id, name: l.name, todo: leadTodo(l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
 const ago = (s: string) => {
   const d = new Date(s);
   return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
@@ -120,9 +113,7 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
             </i>
             <b>{p.name}</b>
             <time dateTime={p.at}>{ago(p.at)}</time>
-            <span>{p.last}</span>
-            {p.todo && <mark>{p.todo}</mark>}
-            <progress max={p.total} value={p.done} aria-label={`${p.done} étapes faites sur ${p.total}`} />
+            <span data-todo={p.todo ? "" : undefined}>{p.todo || p.last}</span>
           </button>
         </li>
       ))}
@@ -202,7 +193,6 @@ function Reach({ phone, email, code, demo, children }: { phone: string | null; e
             E-mail
           </a>
         )}
-        {(phone || email) && <Copy text={() => [phone, email].filter(Boolean).join("\n")}>Copier ses coordonnées</Copy>}
         {children}
       </div>
       <p role="status" hidden={!tried}>
@@ -283,26 +273,31 @@ export default function Client({ o, act, busy, demo, mail, close, focus, start, 
         <>
           {todo && <p className="cl-todo">{todo}</p>}
           {o.paused && <p className="cl-todo">En pause : le client le voit, et il n'y a plus de rappel.</p>}
-          {active(o) && <Move o={o} act={act} busy={busy} demo={demo} mail={mail} />}
-          <Line stage={o.stage!} lang="fr" />
           <p className="tk-soft">
             {o.label}, {euro(o.amount)}
           </p>
           {o.note && <p className="man-words cl-note">{o.note}</p>}
           <Reach phone={o.phone} email={o.email} code={o.ref} demo={demo}>
-            {active(o) && o.stage !== "online" && (
-              <a className="btn btn-line" href={calendar(o)} target="_blank" rel="noopener noreferrer">
-                <Calendar size={18} aria-hidden="true" />
-                Rappel tous les jours
-              </a>
-            )}
             {project && (
               <button type="button" className="btn btn-line" onClick={project}>
                 Son projet
               </button>
             )}
           </Reach>
+          <details className="cl-more">
+            <summary>Gérer ce client</summary>
+            <div>
+          {active(o) && <Move o={o} act={act} busy={busy} demo={demo} mail={mail} />}
+            {active(o) && o.stage !== "online" && (
+              <a className="btn btn-line" href={calendar(o)} target="_blank" rel="noopener noreferrer">
+                <Calendar size={18} aria-hidden="true" />
+                Rappel tous les jours
+              </a>
+            )}
+          <Copy text={() => [o.phone, o.email].filter(Boolean).join("\n")}>Copier ses coordonnées</Copy>
           <Keep o={o} act={act} busy={busy} demo={demo} />
+            </div>
+          </details>
         </>
       }
     />
@@ -358,23 +353,28 @@ export function LeadRoom({ l, act, demo, close, focus, start, project, tools, qu
               Voir le projet
             </button>
           )}
+          <Reach phone={mail ? null : l.contact} email={mail ? l.contact : null} code={l.code} demo={demo} />
+          {!l.joined && <p className="tk-soft">Pas encore venue ici. Envoyez-lui son lien, dans « Gérer cette demande ».</p>}
+          <details className="cl-more">
+            <summary>Gérer cette demande</summary>
+            <div>
           {drive?.startsWith("https://") && (
             <a href={drive} target="_blank" rel="noopener noreferrer" className="btn btn-line">
               <Folder size={18} aria-hidden="true" />
               Ouvrir son dossier reçu
             </a>
           )}
-          <Reach phone={mail ? null : l.contact} email={mail ? l.contact : null} code={l.code} demo={demo}>
             <button type="button" className="btn btn-line" onClick={link}>
               <Link size={18} aria-hidden="true" />
               Copier son lien
             </button>
-          </Reach>
-          {!l.joined && <p className="tk-soft">Cette personne n'a pas encore ouvert la conversation. Envoyez-lui son lien : elle pourra vous répondre ici.</p>}
           <p role="status" className="man-link">
             {said}
           </p>
+          <Copy text={() => l.contact}>Copier ses coordonnées</Copy>
           <div className="cl-keep">{tools}</div>
+            </div>
+          </details>
         </>
       }
     />
@@ -387,7 +387,6 @@ function Keep({ o, act, busy, demo }: { o: Order; act: (x: Record<string, unknow
   const save = async (x: Record<string, unknown>, done: string, ask?: string) => setSaid((await act({ id: o.id, ...x }, ask)) ? done : "");
   return (
     <section className="cl-keep">
-      <h2>Gérer ce client</h2>
       <details>
         <summary>Note privée</summary>
         <form

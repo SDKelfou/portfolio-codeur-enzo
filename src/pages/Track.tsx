@@ -310,8 +310,8 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
               </div>
             )}
             {p.pays.length > 0 && (
-              <div>
-                <h2>{w.pays}</h2>
+              <details className="tk-fold">
+                <summary>{w.pays}</summary>
                 <ul className="tk-pays">
                   {p.pays.map((x) => (
                     <li key={x.ref}>
@@ -326,7 +326,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             )}
           </div>
         </div>

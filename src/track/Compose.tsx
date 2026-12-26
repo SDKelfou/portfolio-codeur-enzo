@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
-import { ArrowUp, Check, Cross, Gallery, Paper, Play, Volume } from "@getpapillon/papicons";
+import type { FormEvent, ReactNode } from "react";
+import { ArrowUp, Check, Cross, Gallery, Paper, Play, Plus, Volume } from "@getpapillon/papicons";
 import Mic from "../brief/Mic";
 import { readWords } from "../brief/words";
 import type { Lang } from "../i18n";
@@ -18,11 +18,12 @@ interface Item {
   got?: FileItem;
   bad?: boolean;
 }
+const ADD: Record<Lang, string> = { fr: "Ajouter", en: "Add", es: "Añadir", de: "Hinzufügen", it: "Aggiungi", pt: "Adicionar", nl: "Toevoegen" };
 const LONG = 5 * 60;
 const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 
 /* Écrire, choisir des photos, joindre un fichier, parler. Les envois commencent dès le choix. */
-export default function Compose({ room, enzo, demo, lang, label, word, setWord, dropped, clear, send }: {
+export default function Compose({ room, enzo, demo, lang, label, word, setWord, dropped, clear, quick, send }: {
   room: string;
   enzo: boolean;
   demo: boolean;
@@ -33,6 +34,8 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
   /* fichiers déposés sur la conversation */
   dropped: File[];
   clear: () => void;
+  /* phrases prêtes ou questions, rangées avec les fichiers */
+  quick?: ReactNode;
   send: (x: { word: string; files: FileItem[] }) => Promise<string>;
 }) {
   const w = FILES[lang];
@@ -41,6 +44,7 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [secs, setSecs] = useState(-1);
+  const [more, setMore] = useState(false);
   const line = useRef<Promise<unknown>>(Promise.resolve());
   const stops = useRef(new Map<string, AbortController>());
   const rec = useRef<{ r: MediaRecorder; keep: boolean } | null>(null);
@@ -154,6 +158,7 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
     for (const i of items) URL.revokeObjectURL(i.url);
     setWord("");
     setItems([]);
+    setMore(false);
   };
   const input = (accept?: string) => (
     <input
@@ -174,7 +179,10 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
           {error}
         </p>
       )}
-      <div className="tk-box">
+      <div className="tk-box" data-rec={secs >= 0 || undefined}>
+        <button type="button" className="tk-plus" aria-label={ADD[lang]} aria-expanded={more} onClick={() => setMore(!more)}>
+          <Plus size={22} aria-hidden="true" />
+        </button>
         {items.length > 0 && (
           <ul className="tk-chosen">
             {items.map((i) => {
@@ -231,7 +239,12 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
             <Mic w={readWords(lang)} name={label} value={word} set={setWord} max={4000} />
           </div>
         )}
-        <div className="tk-bar">
+        {secs < 0 && (
+          <button type="submit" className="tk-send" disabled={!can} aria-busy={busy || up.length > 0} aria-label={t.send}>
+            <ArrowUp size={22} aria-hidden="true" />
+          </button>
+        )}
+        <div className="tk-bar" hidden={secs < 0 && !more}>
           {secs >= 0 ? (
             <>
               <button type="button" onClick={() => quit(false)}>
@@ -255,17 +268,19 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
                 <span>{w.file}</span>
                 {input()}
               </label>
-              <button type="button" onClick={speak}>
+              <button type="button" onClick={() => (setMore(false), speak())}>
                 <Volume size={20} aria-hidden="true" />
                 <span>{w.voice}</span>
-              </button>
-              <button type="submit" disabled={!can} aria-busy={busy || up.length > 0} aria-label={t.send}>
-                <ArrowUp size={22} aria-hidden="true" />
               </button>
             </>
           )}
         </div>
       </div>
+      {more && secs < 0 && quick && (
+        <div className="tk-quick" onClick={() => setMore(false)}>
+          {quick}
+        </div>
+      )}
       <p role="status" className="sr-only">
         {up.length > 0 && fill(w.sending, `${items.length - up.length}/${items.length}`)}
       </p>

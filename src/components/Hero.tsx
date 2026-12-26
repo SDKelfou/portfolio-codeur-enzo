@@ -15,12 +15,9 @@ export default function Hero() {
             </h1>
           }
           prix={
-            <>
-              <p className="hero-price">
-                <TLink href="/tarifs">{h.price}</TLink>
-              </p>
-              <p className="hero-sub">{h.sub}</p>
-            </>
+            <p className="hero-price">
+              <TLink href="/tarifs">{h.price}</TLink>
+            </p>
           }
         />
       </div>

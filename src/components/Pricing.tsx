@@ -31,7 +31,7 @@ export default function Pricing() {
               </p>
               {i === 2 && <p className="plan-start tnum">{fill(t.offers.more, price(START[2], lang), price(START[3], lang))}</p>}
               <ul className="plan-feats">
-                {it.features.map((f) => (
+                {it.features.slice(0, 3).map((f) => (
                   <li key={f}>
                     <Check size={18} aria-hidden="true" />
                     {f}

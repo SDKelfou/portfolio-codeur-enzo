@@ -73,7 +73,7 @@ export default function Manage() {
   const [copied, setCopied] = useState("");
   const [tab, setTab] = useState(0);
   const [show, setShow] = useState("open");
-  const [sort, setSort] = useState(0);
+  const [pick, setSort] = useState(-1);
   const [adding, setAdding] = useState(false);
   const [find, setFind] = useState("");
   const [from, setFrom] = useState<Lead | null>(null);
@@ -356,7 +356,7 @@ export default function Manage() {
     const said = typeof l.brief?.drive === "string" ? { url: l.brief.drive, assets: (l.brief.assets as string[] | undefined) ?? [] } : null;
     return <Ask name={l.name} contact={l.contact} lang={l.lang as Lang} link={l.ask ?? `${window.location.origin}/fichiers`} drive={l.drive ?? said} demo={demo} />;
   };
-  const demoTag = demo && <p className="proj-tag">Démonstration : des exemples inventés, aucun vrai client. Rien n'est enregistré.</p>;
+  const demoTag = demo && <p className="proj-tag">Exemples inventés, rien n'est enregistré.</p>;
   const project = data.leads.find((l) => l.id === open);
   if (project?.brief)
     return (
@@ -395,6 +395,8 @@ export default function Manage() {
   const toRefund = data.withdrawals.filter((w) => !w.done_at);
   const clients = data.orders.filter((o) => o.stage && (o.status === "paid" || o.status === "refunded"));
   const ended = (o: Order) => o.archived || o.stage === "online" || o.status === "refunded";
+  /* rien en cours : on ouvre directement les demandes */
+  const sort = pick >= 0 ? pick : clients.some((o) => !ended(o)) || !data.leads.some((l) => !["won", "lost"].includes(l.status)) ? 0 : 1;
   const newest = (x: { at: string }, y: { at: string }) => y.at.localeCompare(x.at);
   const from_ = (o: Order) => data.leads.find((l) => l.id === o.lead);
   /* la prochaine chose à faire, tous clients confondus : répondre d'abord, avancer ensuite */
@@ -408,14 +410,13 @@ export default function Manage() {
     return { id: x.id, name: x.name, title: talk ? "Répondre à son message" : (list[now]?.title ?? ""), talk, wait: !talk && (!list[now] || Boolean(list[now].wait)), at: last?.at ?? "", n: now, total: list.length };
   });
   const next = works.filter((x) => !x.wait).sort((x, y) => Number(y.talk) - Number(x.talk) || x.at.localeCompare(y.at))[0];
-  const todos = [...clients.filter(todoOf).map((o) => orderRow(o, from_(o))), ...data.leads.filter(leadTodo).map(leadRow)].sort(newest);
+  const todos = [...clients.filter(todoOf).map((o) => orderRow(o)), ...data.leads.filter(leadTodo).map(leadRow)].sort(newest);
   const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + toRefund.length;
-  const owed = data.quotes.filter((d) => d.state === "open");
   const jobs = todos.length + flagged;
   const q = flat(find.trim());
   const asks = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note, l.brief?.name ?? ""].join(" ")).includes(q) : show === "all" || (show === "open" ? !["won", "lost"].includes(l.status) : l.status === show)));
   const seen = [
-    ...(q || sort !== 1 ? clients.filter((o) => (q ? flat([o.name, o.email, o.phone, o.ref, o.note, o.label].join(" ")).includes(q) : ended(o) === (sort === 2))).map((o) => orderRow(o, from_(o))) : []),
+    ...(q || sort !== 1 ? clients.filter((o) => (q ? flat([o.name, o.email, o.phone, o.ref, o.note, o.label].join(" ")).includes(q) : ended(o) === (sort === 2))).map((o) => orderRow(o)) : []),
     ...(q || sort === 1 ? asks.map(leadRow) : []),
   ].sort(newest);
   /* sur grand écran, la première conversation est déjà ouverte */
@@ -444,67 +445,31 @@ export default function Manage() {
         </button>
       </nav>
       <div className="gx-in">
-        {tab === 0 && <Today jobs={jobs} next={next} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} />}
+        {tab === 0 && <Today jobs={jobs} others={todos.filter((x) => x.id !== next?.id).length} list={() => (setSort(todos.some((x) => x.id !== next?.id && clients.some((o) => o.id === x.id)) ? 0 : 1), go(1))} next={next} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} />}
         {tab > 1 && (
           <header className="man-top">
             <h1 className="display sec-title">{TABS[tab]}</h1>
           </header>
         )}
-        {tab !== 1 && demoTag}
+        {tab === 0 && demoTag}
         {tab !== 1 && !s.prod && !demo && <p className="pay-test">Version d'essai : rien n'est réellement débité.</p>}
         {alert}
 
         {tab === 0 && (
           <>
-            <Block title={jobs ? "À faire" : "Tout est à jour"} n={jobs}>
-              {!demo && <Bell />}
-              {demo && (
-                <p>
-                  Ouvrez un client, écrivez-lui, faites avancer son site. Puis ouvrez <a href="/suivi#exemple">ce que voit « Client exemple »</a>.
-                </p>
-              )}
-              {jobs === 0 && <p>Personne n'attend de réponse.</p>}
-              <Rows list={todos} open={(id) => visit(id)} />
-              {flagged > 0 && (
-                <ul className="man-rows">
-                  <li>
-                    <button type="button" onClick={() => go(2)}>
-                      <b>Argent</b>
-                      <mark>{toRefund.length ? "Rétractation à traiter" : "Paiement à vérifier"}</mark>
-                    </button>
-                  </li>
-                </ul>
-              )}
-            </Block>
-            <Block title="En bref">
-              <dl className="pn-sum">
-                {[
-                  ["Clients en cours", clients.filter((o) => !ended(o)).length],
-                  ["Demandes ouvertes", data.leads.filter((l) => !["won", "lost"].includes(l.status)).length],
-                  ["Devis en attente", euro(owed.reduce((n, d) => n + d.amount, 0))],
-                ].map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd className="tnum">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="pn-go">
-                <button type="button" className="btn btn-acid" onClick={() => (setSort(1), setAdding(true), setFind(""), go(1))}>
-                  Ajouter un client
-                </button>
-                <button type="button" className="btn btn-line" onClick={() => (setFrom(null), setFresh(true), go(2), requestAnimationFrame(() => top.current?.focus()))}>
-                  Faire un devis
-                </button>
-              </div>
-            </Block>
+            {!demo && <Bell />}
+            {flagged > 0 && (
+              <button type="button" className="btn btn-line gx-flag" onClick={() => go(2)}>
+                {toRefund.length ? "Rétractation à traiter" : "Paiement à vérifier"}
+              </button>
+            )}
           </>
         )}
         {tab === 1 && (
           <div className="gx-desk">
             <section className="gx-list" aria-label="Clients">
               {!one && !ask ? <h1>Clients</h1> : <h2>Clients</h2>}
-              <input type="search" className="man-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Chercher un nom, un métier" aria-label="Chercher un client ou une demande" />
+              {data.orders.length + data.leads.length > 5 && <input type="search" className="man-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Chercher un nom, un métier" aria-label="Chercher un client ou une demande" />}
               {!q && (
                 <div className="sort man-states">
                   {SORTS.map((x, n) => (
@@ -553,7 +518,7 @@ export default function Manage() {
                       </button>
                     </form>
                   </details>
-                  <label className="man-state">
+                  {data.leads.some((l) => ["won", "lost"].includes(l.status)) && <label className="man-state">
                     Afficher
                     <select value={show} onChange={(e) => setShow(e.target.value)}>
                       {["open", ...Object.keys(LEADS), "all"].map((k) => (
@@ -562,7 +527,7 @@ export default function Manage() {
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </label>}
                   {data.leads.length > 0 && !demo && (
                     <button type="button" className="btn btn-line btn-sm" disabled={busy} onClick={() => save("leads")}>
                       Télécharger pour Excel
@@ -676,11 +641,14 @@ export default function Manage() {
               <ul>
                 {data.quotes.map((d) => (
                   <li key={d.id} data-done={d.state !== "open" || undefined}>
-                    <b>
-                      {euro(d.amount)}, {d.title}
-                    </b>
+                    <details className="gx-pay">
+                      <summary>
+                        <b className="tnum">{euro(d.amount)}</b>
+                        <span>{d.client || d.title}</span>
+                      </summary>
+                      <p>{d.title}</p>
                     <p>
-                      {d.code}, {d.client || "client non précisé"}, {STATUS[d.state]}
+                      {d.code}, {STATUS[d.state]}
                       {d.state === "open" && ` jusqu'au ${new Date(`${d.until}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`}
                       {d.test && ", test"}
                     </p>
@@ -697,6 +665,7 @@ export default function Manage() {
                         </button>
                       </>
                     )}
+                    </details>
                   </li>
                 ))}
               </ul>
@@ -719,32 +688,34 @@ export default function Manage() {
               </Block>
             )}
             <Block title="Paiements">
-              <p>
-                Ce mois-ci : <strong className="tnum">{euro(data.month.total)}</strong> encaissés{s.prod ? "" : " en essai"}, {data.month.n} commande{data.month.n > 1 ? "s" : ""}.
-              </p>
               {data.orders.length === 0 && <p>Aucune commande.</p>}
               <ul>
                 {data.orders.map((o) => (
                   <li key={o.id} data-done={["failed", "refunded"].includes(o.status) || undefined}>
-                    <b>
-                      {euro(o.amount)}, {STATUS[o.status]}
-                    </b>
-                    <p>
-                      {o.ref}, {o.label}, {day(o.at)}
-                      {o.test && ", test"}
-                    </p>
+                    <details className="gx-pay" open={o.flag ? true : undefined}>
+                      <summary>
+                        <b className="tnum">{euro(o.amount)}</b>
+                        <span>{o.name || o.label}</span>
+                      </summary>
+                      <p>
+                        {STATUS[o.status]}, {day(o.at)}
+                        {o.test && ", test"}
+                      </p>
+                      <p>
+                        {o.ref}, {o.label}
+                      </p>
                     {o.flag && <p className="pay-err">À vérifier : {o.flag}</p>}
                     {o.refunded > 0 && <p>{fill("Remboursé : {x}", euro(o.refunded))}</p>}
                     {o.email && (
                       <p>
-                        {o.name}, <a href={`mailto:${o.email}`}>{o.email}</a> {o.phone && <a href={`tel:${o.phone}`}>{o.phone}</a>}
+                        <a href={`mailto:${o.email}`}>{o.email}</a> {o.phone && <a href={`tel:${o.phone}`}>{o.phone}</a>}
                         {o.care && ", veut l'hébergement et le domaine"}
                       </p>
                     )}
+                    </details>
                   </li>
                 ))}
               </ul>
-              <p className="pay-small">Pour rembourser, ouvrez Stripe. La commande se met à jour ici toute seule.</p>
               {data.orders.length > 0 && !demo && (
                 <button type="button" className="btn btn-line btn-sm" disabled={busy} onClick={() => save("orders")}>
                   Télécharger pour Excel

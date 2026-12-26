@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check } from "@getpapillon/papicons";
+import { ArrowRight, Check, ChevronDown } from "@getpapillon/papicons";
 import ThemeSwitch from "../components/ThemeSwitch";
 import { OWNER_NAME } from "../lib/site";
 import { euro } from "../lib/pay";
 
 /* L'accueil de la gestion : où en est le mois, et le prochain palier. Seulement de vrais chiffres. */
-export default function Today({ jobs, next, go, badge, total, trial, goal, asks, clients, online, visits, act, busy }: { jobs: number; next?: { name: string; title: string; n: number; total: number }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
+export default function Today({ jobs, others, list, next, go, badge, total, trial, goal, asks, clients, online, visits, act, busy }: { jobs: number; others: number; list: () => void; next?: { name: string; title: string; n: number; total: number }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
   /* le nombre de choses à faire, sur l'icône de l'application quand l'appareil le permet */
   useEffect(() => {
     if (!badge) return;
@@ -35,21 +35,34 @@ export default function Today({ jobs, next, go, badge, total, trial, goal, asks,
       <h1>{hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour"} {OWNER_NAME}</h1>
       {next ? (
         <button type="button" className="hq-next" onClick={go}>
-          <small>
-            Prochaine étape, {next.name}
-          </small>
+          <small>{next.name}</small>
           <b>{next.title}</b>
           <ArrowRight size={26} aria-hidden="true" />
-          <progress max={next.total} value={next.n} aria-label={`${next.n} étapes faites sur ${next.total}`} />
         </button>
       ) : (
-        <p>Tout est fait. Le bon moment pour montrer votre portfolio à un commerce.</p>
+        <p>{others ? "Rien d'urgent." : "Tout est fait."}</p>
       )}
+      {others > 0 && (
+        <button type="button" className="hq-edit" onClick={list}>
+          {next ? `${others} autre${others > 1 ? "s" : ""} à voir` : `${others} client${others > 1 ? "s" : ""} à voir`}
+        </button>
+      )}
+      <details className="hq-more">
+        <summary>
+          <span>
+            <b className="hq-sum tnum">{euro(total)}</b>
+            ce mois
+          </span>
+          <span>
+            <b className="hq-sum tnum">{visits.week[6]?.n ?? 0}</b>
+            visite{(visits.week[6]?.n ?? 0) > 1 ? "s" : ""} aujourd'hui
+          </span>
+          <ChevronDown size={22} aria-hidden="true" />
+        </summary>
       <div className="hq-two">
       <div className="hq-month">
-        <p className="hq-sum tnum">{euro(total)}</p>
         <p>
-          {trial ? "encaissés ce mois, en essai" : "encaissés ce mois"}
+          {trial ? "Encaissés ce mois, en essai" : "Encaissés ce mois"}
           {goal > 0 && `, sur ${euro(goal)}`}
         </p>
         {goal > 0 && <progress max={1} value={part} aria-label="Objectif du mois" />}
@@ -76,9 +89,8 @@ export default function Today({ jobs, next, go, badge, total, trial, goal, asks,
         )}
       </div>
       <div className="hq-visits">
-        <p className="hq-sum tnum">{seen.n}</p>
         <p aria-live="polite">
-          visite{seen.n > 1 ? "s" : ""} {day === 6 ? "aujourd'hui" : name(seen.day, "long")}
+          {seen.n} visite{seen.n > 1 ? "s" : ""} {day === 6 ? "aujourd'hui" : name(seen.day, "long")}
         </p>
         <div className="hq-bars" role="group" aria-label="Visites des sept derniers jours">
           {visits.week.map((v, i) => (
@@ -102,6 +114,7 @@ export default function Today({ jobs, next, go, badge, total, trial, goal, asks,
         ))}
         {goalNext && <li data-next>Prochain palier : {goalNext.toLowerCase()}</li>}
       </ul>
+      </details>
     </header>
   );
 }
