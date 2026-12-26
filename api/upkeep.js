@@ -18,7 +18,7 @@ export const GET = route("entretien", async (request) => {
     for (const l of late) await alertMail(q, `remind-${l.id}`, `À répondre : ${l.name}`, `La demande ${l.code} attend une réponse depuis plus de 24 h.\n${l.name}\n${l.contact}`);
   });
   /* un client en cours sans nouvelle depuis la veille : le téléphone d'Enzo sonne */
-  const quiet = await sql(`select o.number from orders o where o.status = 'paid' and o.stage in ('learn','sketch','build','fix','launch')
+  const quiet = await sql(`select o.number from orders o where o.status = 'paid' and not o.paused and o.archived_at is null and o.stage in ('learn','sketch','build','fix','launch')
     and coalesce((select max(at) from steps s where s.order_id = o.id and s.by = 'me'), o.paid_at) < now() - interval '20 hours' order by o.number`);
   if (quiet.length) {
     await ring();

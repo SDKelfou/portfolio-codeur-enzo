@@ -2,6 +2,7 @@ import type { Answers } from "../brief/model";
 
 export type Stage = "learn" | "sketch" | "build" | "review" | "fix" | "launch" | "online";
 export interface Step {
+  id?: number;
   stage: Stage | "balance" | "";
   version: number;
   by: "me" | "client";
@@ -20,6 +21,7 @@ export interface Project {
   stage: Stage;
   version: number;
   due: string | null;
+  paused?: boolean;
   steps: Step[];
   pays: { ref: string; label: string; amount: number; refunded: number; at: string }[];
   rest: { code: string; amount: number } | null;
@@ -29,6 +31,7 @@ export interface Project {
 export interface Space {
   mail: boolean;
   email: string | null;
+  away?: string | null;
   suggest?: string | null;
   projects: Project[];
 }

@@ -795,3 +795,49 @@ test("entretien : client sans nouvelle signalé, image abandonnée effacée", as
   await manage({ do: "step", id: r.order, stage: "", word: "J'avance" });
   assert.equal((await run()).quiet, before);
 });
+
+test("panneau : fiche client, pause, retrait d'un message, effacement", async () => {
+  const r = await paidBy("fiche@example.com");
+  const me = bag(r), id = r.order;
+  const see = async () => (await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })))).orders.find((x) => x.id === id);
+  assert.equal((await got(api.admin.POST(req("/api/admin", { do: "client", id, name: "Pirate" }, { cookie: me })))).code, 401);
+  assert.equal((await manage({ do: "client", id, phone: "abc" })).error, "phone");
+  assert.equal((await manage({ do: "client", id, email: "faux" })).error, "contact");
+  assert.equal((await manage({ do: "client", id, name: "Léa Martin", phone: "06 12 34 56 78", email: "Fiche@Example.com" })).code, 200);
+  await manage({ do: "client", id, note: "Rappeler lundi" });
+  await manage({ do: "client", id, paused: true });
+  let o = await see();
+  assert.deepEqual([o.name, o.phone, o.email, o.note, o.paused], ["Léa Martin", "06 12 34 56 78", "fiche@example.com", "Rappeler lundi", true]);
+  let p = (await space(me)).projects[0];
+  assert.equal(p.paused, true);
+  assert.equal(JSON.stringify(p).includes("Rappeler lundi"), false, "la note reste privée");
+  await manage({ do: "step", id, stage: "", word: "Oups" });
+  await space(me, { do: "say", id, word: "Bonjour" });
+  o = await see();
+  const [mine, theirs] = o.steps.slice(-2);
+  assert.equal((await manage({ do: "step.delete", id, step: theirs.id })).code, 404, "jamais un message du client");
+  assert.equal((await manage({ do: "step.delete", id, step: mine.id })).code, 200);
+  p = (await space(me)).projects[0];
+  assert.equal(JSON.stringify(p.steps).includes("Oups"), false);
+  assert.equal((await manage({ do: "client.forget", id })).code, 200);
+  o = await see();
+  assert.deepEqual([o.steps.length, o.archived, o.status, o.note], [0, true, "paid", ""]);
+  assert.equal((await space(me)).projects?.length ?? 0, 0, "l'accès est coupé");
+});
+
+test("panneau : commandes suspendues, absence, client ajouté à la main", async () => {
+  const state = () => got(api.checkout.GET(req("/api/checkout")));
+  assert.equal((await manage({ do: "site", away: "demain" })).code, 400);
+  await manage({ do: "site", hold: true });
+  await manage({ do: "site", away: "2099-01-05" });
+  let s = await state();
+  assert.deepEqual([s.ready, s.away], [false, "2099-01-05"]);
+  await manage({ do: "site", hold: false });
+  await manage({ do: "site", away: "2020-01-05" });
+  s = await state();
+  assert.deepEqual([s.ready, s.away], [true, null], "une date passée s'efface");
+  assert.equal((await manage({ do: "lead.new", name: "Paul", contact: "rien" })).error, "contact");
+  const l = await manage({ do: "lead.new", name: "Paul Rivet", contact: "06 11 22 33 44", trade: "Fleuriste" });
+  const g = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  assert.ok(g.leads.some((x) => x.name === "Paul Rivet" && x.status === "study"));
+});

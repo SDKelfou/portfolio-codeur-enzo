@@ -3,6 +3,8 @@ import type { Lang } from "../i18n";
 /* L'assistant : des réponses écrites d'avance, sans intelligence artificielle. Il le dit toujours. */
 const fr = {
   who: "Assistant automatique",
+  away: "Enzo est absent jusqu'au {x}. Vous aurez sa réponse à son retour.",
+  pauseT: "Projet en pause", pauseS: "Votre projet est en pause. Rien n'est perdu : écrivez à Enzo pour le reprendre.",
   lead: ["Bonjour, je suis l'assistant automatique d'Enzo.", "Votre demande est bien arrivée. Enzo la lit en personne.", "Vous aurez sa réponse sous 48\u00a0h. Rien d'autre à faire pour vous."],
   paid: ["Bonjour, je suis l'assistant automatique d'Enzo.", "Votre paiement est bien arrivé, votre projet est ouvert.", "Vous verrez tout ici : les étapes, les maquettes, les messages. À toute heure."],
   got: "Votre message est bien arrivé. Enzo vous répond ici, sous 48\u00a0h.",
@@ -31,6 +33,8 @@ export const BOT: Record<Lang, BotWords> = {
   fr,
   en: {
     who: "Automatic assistant",
+    away: "Enzo is away until {x}. You will have an answer on that date.",
+    pauseT: "Project paused", pauseS: "Your project is paused. Nothing is lost: write to Enzo to resume it.",
     lead: ["Hello, I'm Enzo's automatic assistant.", "Your request has arrived. Enzo reads every one personally.", "You will have an answer within 48 hours. Nothing else for you to do."],
     paid: ["Hello, I'm Enzo's automatic assistant.", "Your payment has arrived and your project is open.", "You will see everything here: stages, mock-ups, messages. At any hour."],
     got: "Your message has arrived. Enzo will reply here within 48 hours.",
@@ -55,6 +59,8 @@ export const BOT: Record<Lang, BotWords> = {
   },
   es: {
     who: "Asistente automático",
+    away: "Enzo está ausente hasta el {x}. Tendrá su respuesta a la vuelta.",
+    pauseT: "Proyecto en pausa", pauseS: "Su proyecto está en pausa. No se pierde nada: escriba a Enzo para retomarlo.",
     lead: ["Hola, soy el asistente automático de Enzo.", "Su solicitud ha llegado. Enzo la lee personalmente.", "Le responde en 48 horas. No tiene que hacer nada más."],
     paid: ["Hola, soy el asistente automático de Enzo.", "Su pago ha llegado y su proyecto está abierto.", "Aquí lo verá todo: etapas, maquetas, mensajes. A cualquier hora."],
     got: "Su mensaje ha llegado. Enzo le responde aquí, en 48 horas.",
@@ -79,6 +85,8 @@ export const BOT: Record<Lang, BotWords> = {
   },
   de: {
     who: "Automatischer Assistent",
+    away: "Enzo ist bis zum {x} abwesend. Die Antwort kommt nach der Rückkehr.",
+    pauseT: "Projekt pausiert", pauseS: "Ihr Projekt ist pausiert. Nichts geht verloren: Schreiben Sie Enzo, um es fortzusetzen.",
     lead: ["Guten Tag, ich bin Enzos automatischer Assistent.", "Ihre Anfrage ist angekommen. Enzo liest sie persönlich.", "Die Antwort kommt innerhalb von 48 Stunden. Mehr müssen Sie nicht tun."],
     paid: ["Guten Tag, ich bin Enzos automatischer Assistent.", "Ihre Zahlung ist angekommen, Ihr Projekt ist eröffnet.", "Hier sehen Sie alles: Schritte, Entwürfe, Nachrichten. Rund um die Uhr."],
     got: "Ihre Nachricht ist angekommen. Enzo antwortet hier innerhalb von 48 Stunden.",
@@ -103,6 +111,8 @@ export const BOT: Record<Lang, BotWords> = {
   },
   it: {
     who: "Assistente automatico",
+    away: "Enzo è assente fino al {x}. Riceverà la risposta al rientro.",
+    pauseT: "Progetto in pausa", pauseS: "Il Suo progetto è in pausa. Nulla è perso: scriva a Enzo per riprenderlo.",
     lead: ["Buongiorno, sono l'assistente automatico di Enzo.", "La Sua richiesta è arrivata. Enzo la legge di persona.", "Le risponde entro 48 ore. Non deve fare altro."],
     paid: ["Buongiorno, sono l'assistente automatico di Enzo.", "Il Suo pagamento è arrivato, il Suo progetto è aperto.", "Qui vedrà tutto: tappe, bozze, messaggi. A qualsiasi ora."],
     got: "Il Suo messaggio è arrivato. Enzo Le risponde qui, entro 48 ore.",
@@ -127,6 +137,8 @@ export const BOT: Record<Lang, BotWords> = {
   },
   pt: {
     who: "Assistente automático",
+    away: "O Enzo está ausente até {x}. Terá a resposta no regresso.",
+    pauseT: "Projeto em pausa", pauseS: "O seu projeto está em pausa. Nada se perde: escreva ao Enzo para o retomar.",
     lead: ["Olá, sou o assistente automático do Enzo.", "O seu pedido chegou. O Enzo lê-o pessoalmente.", "Responde em 48 horas. Não precisa de fazer mais nada."],
     paid: ["Olá, sou o assistente automático do Enzo.", "O seu pagamento chegou e o seu projeto está aberto.", "Aqui verá tudo: etapas, maquetes, mensagens. A qualquer hora."],
     got: "A sua mensagem chegou. O Enzo responde aqui, em 48 horas.",
@@ -151,6 +163,8 @@ export const BOT: Record<Lang, BotWords> = {
   },
   nl: {
     who: "Automatische assistent",
+    away: "Enzo is afwezig tot {x}. U krijgt daarna antwoord.",
+    pauseT: "Project gepauzeerd", pauseS: "Uw project is gepauzeerd. Er gaat niets verloren: schrijf Enzo om het te hervatten.",
     lead: ["Goedendag, ik ben de automatische assistent van Enzo.", "Uw aanvraag is binnen. Enzo leest hem persoonlijk.", "U krijgt binnen 48 uur antwoord. Verder hoeft u niets te doen."],
     paid: ["Goedendag, ik ben de automatische assistent van Enzo.", "Uw betaling is binnen, uw project is geopend.", "Hier ziet u alles: stappen, ontwerpen, berichten. Op elk moment."],
     got: "Uw bericht is binnen. Enzo antwoordt hier, binnen 48 uur.",

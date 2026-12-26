@@ -4,11 +4,12 @@ import { cleanUrl } from "./brief/catalog.js";
 import { config, pagePath } from "./config.js";
 import { sql, tx } from "./db.js";
 import { dropPass } from "./files.js";
-import { Refus, ip, isKey, isMail, limit, line, text } from "./http.js";
+import { Refus, ip, isKey, isMail, isPhone, limit, line, text } from "./http.js";
 import { siteLink } from "./link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "./mails.js";
 import { ring } from "./push.js";
 import { nameOf } from "./track.js";
+import { siteSet } from "./site.js";
 import { clientLabel, clientMail } from "./words.js";
 
 /* Espace du client. L'appareil qui paie voit son suivi tout de suite ; un mot de passe le rend disponible partout. */
@@ -51,7 +52,7 @@ export async function attachLead(q, who, lead) {
 const SHOWN = ["name", "sector", "sectorText", "goal", "site", "styles", "palette", "colors", "font", "render", "pages", "features", "langs"];
 
 export async function space(who) {
-  const base = { mail: mailReady(), email: who?.email ?? null };
+  const base = { mail: mailReady(), email: who?.email ?? null, away: (await siteSet()).away };
   if (!who) return { ...base, projects: [] };
   const list = await sql(
     `select o.*, to_char(o.due, 'YYYY-MM-DD') as day, l.brief from orders o left join leads l on l.id = o.lead_id
@@ -85,6 +86,7 @@ export async function space(who) {
         stage: o.stage,
         version: o.version,
         due: o.day,
+        paused: o.paused,
         steps: steps.filter((s) => s.order_id === o.id).map(({ order_id: _o, ...s }) => s),
         pays: [pay(o), ...rests.filter((r) => r.parent === o.id).map(pay)],
         rest: due && o.status === "paid" ? { code: due.code, amount: due.amount / 100 } : null,
@@ -244,6 +246,52 @@ export async function answer(request, i) {
     if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${orderRef(o.number)}`, `${o.customer_name || "Client"}, ${o.label}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : word || "Une image, à voir dans la gestion."}`);
   });
   await Promise.all([flush(), ring()]);
+}
+
+/* Fiche d'un client, tenue par Enzo : ses coordonnées, une note, la pause, le rangement. */
+export async function manage(i) {
+  const set = {};
+  if (i.name !== undefined) set.customer_name = line(i.name, 80) || null;
+  if (i.phone !== undefined) {
+    set.customer_phone = line(i.phone, 24) || null;
+    if (set.customer_phone && !isPhone(set.customer_phone)) throw new Refus(400, "phone");
+  }
+  if (i.email !== undefined) {
+    set.customer_email = line(i.email, 160).toLowerCase() || null;
+    if (set.customer_email && !isMail(set.customer_email)) throw new Refus(400, "contact");
+  }
+  if (i.note !== undefined) set.note = text(i.note, 4000);
+  if (typeof i.paused === "boolean") set.paused = i.paused;
+  if (typeof i.archived === "boolean") set.archived_at = i.archived ? new Date() : null;
+  const keys = Object.keys(set);
+  if (!keys.length) throw new Refus(400, "invalid");
+  const [o] = await sql(`update orders set ${keys.map((k, n) => `${k} = $${n + 2}`).join(", ")}, updated_at = now() where id = $1 and stage is not null returning number`, [i.id, ...Object.values(set)]);
+  if (!o) throw new Refus(404, "unknown");
+  return orderRef(o.number);
+}
+
+/* Un message d'Enzo parti trop vite. Ceux du client et les étapes restent. */
+export async function unsay(id, step) {
+  return tx(async (q) => {
+    const [s] = Number.isSafeInteger(step) ? await q("delete from steps where id = $1 and order_id = $2 and by = 'me' and stage = '' returning pic", [step, id]) : [];
+    if (!s) throw new Refus(404, "unknown");
+    if (s.pic) await q("delete from step_files where id = $1", [s.pic]);
+  });
+}
+
+/* Messages, images et accès effacés. Le paiement reste : la loi demande de le garder. */
+export async function forget(id) {
+  return tx(async (q) => {
+    const [o] = await q("select number, client_id from orders where id = $1 and stage is not null for update", [id]);
+    if (!o) throw new Refus(404, "unknown");
+    await q("delete from steps where order_id = $1", [id]);
+    await q("delete from step_files where order_id = $1", [id]);
+    await q("delete from mails where key like $1 or key like $2 or key like $3", [`step-${id}-%`, `answer-${id}-%`, `access-${id}-%`]);
+    await q("update orders set client_id = null, buyer = null, note = '', paused = false, archived_at = coalesce(archived_at, now()), updated_at = now() where id = $1", [id]);
+    /* un autre site en cours garde son accès */
+    if (o.client_id) await q("delete from clients c where id = $1 and not exists (select 1 from orders o where o.client_id = c.id and o.stage is not null)", [o.client_id]);
+    return orderRef(o.number);
+  });
 }
 
 /* Avancée annoncée depuis la gestion. */

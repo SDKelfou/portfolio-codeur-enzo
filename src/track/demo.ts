@@ -4,7 +4,7 @@ import type { Project, Space, Stage, Step } from "./types";
 /* Commande inventée, gardée sur cet appareil : ce qu'on change dans la gestion se voit dans le suivi. Jamais incluse dans le site en ligne. */
 const KEY = "enzo-demo-suivi";
 const LINK = "/exemples/cafe-mistral/";
-const step = (stage: Step["stage"], by: Step["by"] = "me", x: Partial<Step> = {}): Step => ({ stage, by, version: 0, word: "", link: "", pic: "", at: new Date().toISOString(), ...x });
+const step = (stage: Step["stage"], by: Step["by"] = "me", x: Partial<Step> = {}): Step => ({ id: Date.now() + Math.floor(Math.random() * 1000), stage, by, version: 0, word: "", link: "", pic: "", at: new Date().toISOString(), ...x });
 
 const start = (): Project => ({
   id: "demo", ref: "C-00000", label: "Site Essentiel", status: "paid", test: true, at: new Date().toISOString(), stage: "learn", version: 0, due: null, steps: [],
@@ -55,6 +55,9 @@ export function actDemo(x: Record<string, unknown>): Project {
     const link = String(x.link || (stage === "review" || stage === "online" ? LINK : ""));
     return keep({ ...p, stage: stage || p.stage, version, due: stage || due ? due : p.due, steps: [...p.steps, step(stage, "me", { version, word, link, pic })] });
   }
+  if (x.do === "step.delete") return keep({ ...p, steps: p.steps.filter((s) => s.id !== x.step) });
+  if (x.do === "client.forget") return keep({ ...p, steps: [] });
+  if (x.do === "client") return keep({ ...p, paused: typeof x.paused === "boolean" ? x.paused : p.paused });
   if (x.do === "rest") return keep({ ...p, rest: { code: "demo", amount: Number(x.amount) } });
   const stage = x.do === "ok" ? "launch" : x.do === "fix" ? "fix" : "";
   return keep({ ...p, stage: stage || p.stage, due: stage ? null : p.due, steps: [...p.steps, step(stage, "client", { version: p.version, word, pic })] });

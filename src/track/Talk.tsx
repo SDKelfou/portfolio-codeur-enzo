@@ -8,6 +8,7 @@ import Mic from "../brief/Mic";
 import { readWords } from "../brief/words";
 import { fill } from "../lib/pay";
 import { BOT } from "./bot";
+import { backOn } from "./Hello";
 import type { Stage, Step } from "./types";
 import { TRACK } from "./words";
 import "./track.css";
@@ -24,7 +25,9 @@ async function sendPic(blob: Blob, order: string, demo: boolean, enzo: boolean) 
 }
 
 const KEEP = 8;
-export default function Talk({ id, stage, version, due, at, steps, side, lang, speak = lang, demo, off, send }: {
+/* Enzo touche une phrase, la complète s'il veut, puis envoie */
+const READY = ["Bien reçu, je m'en occupe.", "Ça avance bien, voici où j'en suis.", "Je vous montre la suite demain.", "Il me manque une information :"];
+export default function Talk({ id, stage, version, due, at, steps, side, lang, speak = lang, demo, off, away, drop, send }: {
   id: string;
   stage: Stage;
   version: number;
@@ -37,6 +40,9 @@ export default function Talk({ id, stage, version, due, at, steps, side, lang, s
   speak?: Lang;
   demo: boolean;
   off?: boolean;
+  away?: string | null;
+  /* Enzo peut retirer un de ses messages */
+  drop?: (step: number) => void;
   send: (x: { word: string; pic: string }) => Promise<string>;
 }) {
   const w = TRACK[lang];
@@ -49,6 +55,7 @@ export default function Talk({ id, stage, version, due, at, steps, side, lang, s
   const [asked, setAsked] = useState<{ q: string; a: string }[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const client = side === "client";
+  const gone = away ? fill(b.away, backOn(away, lang)) : "";
   const when = (s: string) => new Date(s).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   useEffect(() => () => void (pic && URL.revokeObjectURL(pic.url)), [pic]);
 
@@ -82,13 +89,13 @@ export default function Talk({ id, stage, version, due, at, steps, side, lang, s
   };
   const answer = (i: number) => {
     const date = due ? ` ${fill(w.due, new Date(`${due}T12:00`).toLocaleDateString(lang, { day: "numeric", month: "long" }))}.` : "";
-    const a = [`${nameOf(lang, stage, version)}. ${w.say[stage]}${date}`, b.next[stage], b.change, b.reach][i];
+    const a = [`${nameOf(lang, stage, version)}. ${w.say[stage]}${date}`, b.next[stage], b.change, gone || b.reach][i];
     setAsked((x) => [...x.filter((y) => y.q !== b.q[i]), { q: b.q[i], a }]);
     requestAnimationFrame(() => end.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }));
   };
 
   const last = steps.at(-1);
-  const reply = last?.by === "client" && last.stage !== "balance" ? (last.stage === "fix" ? b.changed : last.stage === "launch" ? b.approved : b.got) : "";
+  const reply = last?.by === "client" && last.stage !== "balance" ? (last.stage === "fix" ? b.changed : last.stage === "launch" ? b.approved : gone || b.got) : "";
   const rows: { key: string; node: ReactNode }[] = [
     { key: "paid", node: <Mark text={nameOf(speak, "paid")} at={when(at)} /> },
     ...(client ? [{ key: "hello", node: <div className="tk-hello"><p className="tk-who">{b.who}</p>{b.paid.map((x) => <p key={x} className="tk-bubble" data-by="bot">{x}</p>)}</div> }] : []),
@@ -116,6 +123,11 @@ export default function Talk({ id, stage, version, due, at, steps, side, lang, s
                 <a href={s.link} target="_blank" rel="noopener noreferrer" className="tk-link">
                   {s.stage === "review" ? fill(w.see, String(s.version)) : w.open}
                 </a>
+              )}
+              {drop && s.by === "me" && !s.stage && s.id !== undefined && (
+                <button type="button" className="tk-drop" onClick={() => drop(s.id!)}>
+                  Retirer
+                </button>
               )}
             </div>
           )}
@@ -172,6 +184,15 @@ export default function Talk({ id, stage, version, due, at, steps, side, lang, s
               {b.q.map((q, i) => (
                 <button key={q} type="button" onClick={() => answer(i)}>
                   {q}
+                </button>
+              ))}
+            </div>
+          )}
+          {!client && speak === "fr" && (
+            <div className="tk-quick" role="group" aria-label="Phrases prêtes">
+              {READY.map((x) => (
+                <button key={x} type="button" onClick={() => setWord(x)}>
+                  {x}
                 </button>
               ))}
             </div>

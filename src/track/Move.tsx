@@ -31,9 +31,7 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
     setSeen(now);
     setTo(begin);
   }
-  const [link, setLink] = useState("");
   const [told, setTold] = useState(false);
-  const [said, setSaid] = useState("");
   const v = to === "review" ? o.version + 1 : Math.max(1, o.version);
 
   const send = async (e: FormEvent<HTMLFormElement>) => {
@@ -44,13 +42,6 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
   const page = `${window.location.origin}${o.lang === "fr" ? "" : `/${o.lang}`}/suivi`;
   const text = `${nameOf(o.lang as Lang, now, o.version)}\n${page}`;
   const reach = o.phone ? `sms:${o.phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(text)}` : `mailto:${o.email}?subject=${encodeURIComponent("enzo.dev")}&body=${encodeURIComponent(text)}`;
-  const access = async () => {
-    const r = await post<{ link?: string }>("/api/admin", { do: "access", id: o.id }).catch(() => ({ link: undefined }));
-    if (!r.link) return setSaid("Le lien n'a pas pu être créé. Réessayez.");
-    setLink(r.link);
-    await navigator.clipboard.writeText(r.link).then(() => setSaid("Lien copié. Envoyez-le seulement à ce client."), () => setSaid("Envoyez ce lien seulement à ce client."));
-  };
-
   return (
     <div className="man-move">
       {told && (
@@ -91,6 +82,23 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
           </button>
         </form>
       </details>
+    </div>
+  );
+}
+
+/* L'argent qui reste et la porte d'entrée du client. */
+export function Money({ o, act, busy, demo }: { o: Tracked; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean; demo: boolean }) {
+  const [link, setLink] = useState("");
+  const [said, setSaid] = useState("");
+  const access = async () => {
+    const r = await post<{ link?: string }>("/api/admin", { do: "access", id: o.id }).catch(() => ({ link: undefined }));
+    if (!r.link) return setSaid("Le lien n'a pas pu être créé. Réessayez.");
+    setLink(r.link);
+    await navigator.clipboard.writeText(r.link).then(() => setSaid("Lien copié. Envoyez-le seulement à ce client."), () => setSaid("Envoyez ce lien seulement à ce client."));
+  };
+
+  return (
+    <>
       <details>
         <summary>Solde et accès</summary>
         <form
@@ -120,6 +128,6 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
         {link && <p className="man-link">{link}</p>}
       </details>
       <p role="status">{said}</p>
-    </div>
+    </>
   );
 }

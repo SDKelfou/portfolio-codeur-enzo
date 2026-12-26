@@ -106,6 +106,9 @@ alter table orders add column if not exists lead_id uuid references leads(id) on
 alter table orders add column if not exists stage text check (stage in ('learn','sketch','build','review','fix','launch','online'));
 alter table orders add column if not exists version integer not null default 0;
 alter table orders add column if not exists due date;
+alter table orders add column if not exists note text not null default '';
+alter table orders add column if not exists paused boolean not null default false;
+alter table orders add column if not exists archived_at timestamptz;
 create table if not exists steps (
   id bigint generated always as identity primary key,
   order_id uuid not null references orders(id) on delete cascade,

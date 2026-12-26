@@ -1,16 +1,17 @@
 import crypto from "node:crypto";
 import { checkAll } from "../server/check.js";
-import { accessLink, advance } from "../server/client.js";
+import { accessLink, advance, forget, manage, unsay } from "../server/client.js";
 import { LANGS, OFFERS, config } from "../server/config.js";
 import { sql, tx } from "../server/db.js";
 import { dropPass, list } from "../server/files.js";
-import { Refus, body, ip, isKey, isMail, json, limit, line, route, same, sameOrigin, text } from "../server/http.js";
+import { Refus, body, ip, isKey, isMail, isPhone, json, limit, line, route, same, sameOrigin, text } from "../server/http.js";
 import { siteLink } from "../server/link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "../server/mails.js";
 import { goodEndpoint, publicKey, ring } from "../server/push.js";
-import { createQuote, refreshAll, paidByHand } from "../server/orders.js";
+import { createQuote, newCode, refreshAll, paidByHand } from "../server/orders.js";
 import { HOURS, cookie, guard, mark, strong, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
+import { saveSite, siteSet } from "../server/site.js";
 import { STAGES } from "../server/track.js";
 import { clientMail, dateIn, eur, restTitle } from "../server/words.js";
 
@@ -65,7 +66,7 @@ export const GET = route("gestion", async (request) => {
   const c = config();
   await refreshAll();
   await flush();
-  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps] = await Promise.all([
+  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site] = await Promise.all([
     sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 200"),
     sql(`select q.*, to_char(q.valid_until, 'YYYY-MM-DD') as until, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
          exists (select 1 from orders o where o.quote_id = q.id and o.status in ('paid','refunded')) as paid
@@ -77,14 +78,16 @@ export const GET = route("gestion", async (request) => {
     sql("select count(*)::int as n from sessions where expires_at > now()"),
     sql("select coalesce(sum(amount - refunded), 0)::int as total, count(*)::int as n from orders where status in ('paid','refunded') and live = $1 and paid_at >= date_trunc('month', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'", [c.live]),
     list(),
-    sql("select order_id, stage, version, by, word, link, pic, at from steps order by id desc limit 1000"),
+    sql("select id, order_id, stage, version, by, word, link, pic, at from steps order by id desc limit 1000"),
+    siteSet(),
   ]);
   return json({
-    orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), rest: o.offer === null ? null : (OFFERS[o.offer].total - o.amount) / 100, steps: steps.filter((s) => s.order_id === o.id).reverse().map(({ order_id: _o, ...s }) => s) })),
+    orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), rest: o.offer === null ? null : (OFFERS[o.offer].total - o.amount) / 100, steps: steps.filter((s) => s.order_id === o.id).reverse().map(({ order_id: _o, id, ...s }) => ({ ...s, id: Number(id) })), note: o.note, paused: o.paused, archived: Boolean(o.archived_at) })),
     quotes: quotes.map((d) => ({ id: d.id, lead: d.lead_id, order: d.order_id, code: d.code, title: d.title, client: d.client_name, amount: d.amount / 100, until: d.until, link: siteLink(`/paiement?devis=${d.code}`), state: d.paid ? "paid" : d.cancelled_at ? "cancelled" : d.late ? "late" : "open", test: !d.live })),
     leads: leads.map(({ attempt_key: _k, ...l }) => ({ ...l, ask: siteLink(`${l.lang === "fr" ? "" : `/${l.lang}`}/fichiers#${dropPass(l.id)}`), files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
     mails: late[0],
+    site,
     journal,
     sessions: sessions[0].n,
     month: { total: sums[0].total / 100, n: sums[0].n },
@@ -131,6 +134,28 @@ export const POST = route("gestion", async (request) => {
       return json({ ok: true }, 200, cookie("", 0));
     case "quote":
       return json(await makeQuote(i));
+    case "site": {
+      const set = {};
+      if (typeof i.hold === "boolean") set.hold = i.hold;
+      if (i.away !== undefined) {
+        const away = i.away || null;
+        if (away && (!/^\d{4}-\d{2}-\d{2}$/.test(away) || Number.isNaN(Date.parse(away)))) throw new Refus(400, "invalid");
+        set.away = away;
+      }
+      await saveSite(set);
+      await note(set.hold === undefined ? (set.away ? `Absence jusqu'au ${set.away}` : "Fin de l'absence") : set.hold ? "Nouvelles commandes suspendues" : "Nouvelles commandes ouvertes");
+      return json({ ok: true });
+    }
+    case "lead.new": {
+      /* quelqu'un rencontré en vrai ou au téléphone */
+      const name = line(i.name, 80);
+      const contact = line(i.contact, 160);
+      if (name.length < 2 || !(isMail(contact) || isPhone(contact))) throw new Refus(400, "contact");
+      const code = newCode("R");
+      await sql("insert into leads (code, attempt_key, name, contact, trade, message, status, lang) values ($1, gen_random_uuid()::text, $2, $3, $4, $5, 'study', $6)", [code, name, contact, line(i.trade, 120), text(i.message, 2000), LANGS.includes(i.lang) ? i.lang : "fr"]);
+      await note(`Demande ${code} ajoutée à la main`);
+      return json({ code });
+    }
     case "check":
       await limit("gestion", "essai", 10, 10);
       return json({ checks: await checkAll() });
@@ -166,6 +191,15 @@ export const POST = route("gestion", async (request) => {
   } else if (i.do === "step") {
     const s = await advance(i, STAGES);
     await note(`${s.ref} : ${s.stage ? s.title : "message envoyé"}`);
+  } else if (i.do === "client") {
+    const ref = await manage(i);
+    await note(`${ref} : ${typeof i.paused === "boolean" ? (i.paused ? "en pause" : "reprise") : typeof i.archived === "boolean" ? (i.archived ? "rangée" : "ressortie") : i.note !== undefined ? "note modifiée" : "coordonnées modifiées"}`);
+  } else if (i.do === "step.delete") {
+    await unsay(i.id, i.step);
+    await note("Message retiré du suivi");
+  } else if (i.do === "client.forget") {
+    const ref = await forget(i.id);
+    await note(`${ref} : messages et accès effacés`);
   } else if (i.do === "access") {
     const link = await accessLink(i.id);
     await note("Lien d'accès client créé");

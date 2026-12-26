@@ -64,6 +64,7 @@
 .tk-quick { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; }
 .tk-quick button { min-height: 2.75rem; padding: 0.45rem 0.85rem; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 0.95rem; font-weight: 650; text-align: left; cursor: pointer; transition: background-color 120ms; }
 .tk-quick button:hover { background: var(--bg-2); }
+.tk-write .bf-field { margin-top: 0; }
 .tk-write { display: grid; gap: 0.9rem; margin-top: 1.4rem; }
 .tk-file { position: relative; overflow: hidden; }
 .tk-file input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; }
@@ -94,10 +95,30 @@
 .cl-todo { padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 750; color: #0e0e10; background: var(--acid); }
 .cl-reach { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .cl .tk-line { width: 100%; margin-top: 0.75rem; }
-.cl .tk-talk { margin-top: 1.25rem; padding-top: 1.5rem; border-top: 3px solid var(--ink); }
+.cl .tk-talk { max-width: 44rem; margin-top: 1.25rem; padding-top: 1.5rem; border-top: 3px solid var(--ink); }
 .cl .man-move { width: 100%; max-width: 44rem; }
 .cl summary { min-height: 2.75rem; align-content: center; cursor: pointer; }
 .cl .man-move details > button { min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.tk-drop { min-height: 2.75rem; font-size: 0.9rem; font-weight: 650; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cl-note { padding-left: 0.9rem; border-left: 5px solid var(--acid); }
+.cl-keep { width: 100%; max-width: 44rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 3px solid var(--ink); }
+.cl-keep h2 { font-size: 1.25rem; font-weight: 800; }
+.cl-keep summary { font-weight: 700; border-bottom: 1px solid var(--line-strong); min-height: 3.25rem; }
+.cl-keep details[open] { padding-bottom: 1.25rem; }
+.cl-keep details[open] > :not(summary) { margin-top: 1rem; }
+.cl-keep details > button { min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cl-acts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pn-sum { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem 1.5rem; max-width: 40rem; margin-top: 1rem; }
+.pn-sum dt { color: var(--ink-2); }
+.pn-sum > div { display: flex !important; flex-direction: column-reverse; justify-content: flex-end; }
+.pn-sum dd { font-size: 1.7rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.pn-go { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.pn-switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; max-width: 40rem; min-height: 3.5rem; padding-block: 0.6rem; text-align: left; font-weight: 700; cursor: pointer; }
+.pn-switch small { display: block; font-size: 0.95rem; font-weight: 400; color: var(--ink-2); }
+.pn-switch i { flex: none; width: 3.4rem; height: 2rem; padding: 0.2rem; border: 2px solid var(--ink); border-radius: 8px; background: var(--bg-2); }
+.pn-switch i::after { content: ""; display: block; width: 1.4rem; height: 100%; border-radius: 4px; background: var(--ink); transition: transform 180ms var(--ease-out); }
+.pn-switch[aria-checked="true"] i { background: var(--acid); }
+.pn-switch[aria-checked="true"] i::after { transform: translateX(1.35rem); background: #0e0e10; }
 .man-rows button { display: grid; justify-items: start; gap: 0.25rem; width: 100%; min-height: 3.5rem; text-align: left; }
 .man-block .man-rows button { margin: 0; text-decoration: none; font-weight: 400; }
 .man-rows mark { margin: 0 !important; font-weight: 700; }

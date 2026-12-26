@@ -6,6 +6,7 @@ import TLink from "../components/TLink";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { DEPOSITS, TOTALS, attemptKey, euro, fill, post, siteState } from "../lib/pay";
+import type { SiteState } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
 import Hello from "../track/Hello";
 import { Line, Tick } from "../track/Line";
@@ -48,7 +49,7 @@ export default function Pay() {
   const [ref, setRef] = useState("");
   const [found, setFound] = useState<Quote | null>(null);
   const [terms, setTerms] = useState(false);
-  const [ready, setReady] = useState<boolean | null>(null);
+  const [site, setSite] = useState<SiteState | null>(null);
   const [test, setTest] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -89,9 +90,9 @@ export default function Pay() {
       });
     }
     siteState().then((s) => {
-      setReady(s.ready);
+      setSite(s);
       setTest(s.test);
-      if (code && s.ready && !order) search(code);
+      if (code && (s.quotes ?? s.ready) && !order) search(code);
     });
     /* retour arrière depuis Stripe : le bouton doit resservir */
     const back = () => setBusy(false);
@@ -100,6 +101,7 @@ export default function Pay() {
   }, []);
 
   const quote = pick === 2;
+  const ready = site && (quote ? (site.quotes ?? site.ready) : site.ready);
   const value = quote ? (found?.amount ?? 0) : DEPOSITS[pick];
   const label = quote ? `${p.ref} ${ref.trim()}` : t.offers.items[pick].name;
   const shown = value > 0 ? euro(value) : "";

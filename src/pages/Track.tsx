@@ -10,6 +10,7 @@ import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { euro, fill, post } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
+import { BOT } from "../track/bot";
 import Hello from "../track/Hello";
 import { Line, Tick } from "../track/Line";
 import Now from "../track/Now";
@@ -185,6 +186,7 @@ export default function Track() {
 function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Act; head: React.Ref<HTMLHeadingElement>; space: Space; demo: boolean; done: () => void; reload: () => void }) {
   const { lang } = useI18n();
   const w = TRACK[lang];
+  const b = BOT[lang];
   const off = p.status !== "paid";
   const date = (s: string) => new Date(s).toLocaleDateString(lang, { day: "numeric", month: "long" });
   const online = p.stage === "online" ? p.steps.findLast((s) => s.stage === "online" && s.link)?.link : "";
@@ -195,10 +197,10 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
       </p>
       <div role="status">
         <h1 ref={head} tabIndex={-1} className="display phero-title tk-now" key={`${p.stage}${p.version}`}>
-          {off ? w.refunded : nameOf(lang, p.stage, p.version)}
+          {off ? w.refunded : p.paused ? b.pauseT : nameOf(lang, p.stage, p.version)}
         </h1>
-        <p className="phero-lead">{off ? w.refundedS : w.say[p.stage]}</p>
-        {p.due && !off && <p className="tk-due">{fill(w.due, date(`${p.due}T12:00`))}</p>}
+        <p className="phero-lead">{off ? w.refundedS : p.paused ? b.pauseS : w.say[p.stage]}</p>
+        {p.due && !off && !p.paused && <p className="tk-due">{fill(w.due, date(`${p.due}T12:00`))}</p>}
       </div>
       {!off && <Line stage={p.stage} lang={lang} />}
       {!off && p.stage === "review" && <Review p={p} act={act} />}
@@ -221,7 +223,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
       )}
       <div className="tk-grid">
         <Now p={p} lang={lang} />
-        <Talk id={p.id} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} side="client" lang={lang} demo={demo} off={off} send={(x) => act({ do: "say", id: p.id, ...x })} />
+        <Talk id={p.id} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} side="client" lang={lang} demo={demo} off={off} away={space.away} send={(x) => act({ do: "say", id: p.id, ...x })} />
         <div className="tk-side">
           {!p.brief && !off && ["learn", "sketch"].includes(p.stage) && (
             <div>

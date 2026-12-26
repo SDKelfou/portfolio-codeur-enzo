@@ -6,7 +6,6 @@ import type { Answers } from "../brief/model";
 import { euro, fill, post } from "../lib/pay";
 import type { Lang } from "../i18n";
 import Ask from "../components/Ask";
-import type { Project } from "../track/types";
 import Bell from "../components/Bell";
 import Client, { Rows, todoOf } from "../track/Client";
 import type { Order } from "../track/Client";
@@ -41,6 +40,7 @@ interface Data {
   quotes: { id: string; lead: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }[];
   leads: Lead[];
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
+  site: { hold: boolean; away: string | null };
   mails: { n: number; dead: number; error: string | null };
   journal: { what: string; at: string }[];
   sessions: number;
@@ -49,15 +49,15 @@ interface Data {
 }
 
 const LEADS: Record<string, string> = { new: "Nouvelle", study: "À étudier", quoting: "Devis en préparation", sent: "Devis envoyé", won: "Accepté", lost: "Refusé" };
-const TABS = ["Demandes", "Devis", "Clients", "Réglages"];
+const TABS = ["Aujourd'hui", "Clients", "Argent", "Réglages"];
+const SORTS = ["En cours", "Demandes", "Terminés"];
+const longDay = (s: string) => new Date(`${s}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const flat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const LANG: Record<string, string> = { fr: "français", en: "anglais", es: "espagnol", de: "allemand", it: "italien", pt: "portugais", nl: "néerlandais" };
 const STATUS: Record<string, string> = { pending: "En attente", processing: "À vérifier", paid: "Payée", failed: "Refusée", refunded: "Remboursée", open: "En cours", late: "Expiré", cancelled: "Annulé" };
 const hours = (s: string) => (Date.now() - new Date(s).getTime()) / 36e5;
 const day = (s: string) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const reach = (c: string, code = "") => (c.includes("@") ? `mailto:${c}${code ? `?subject=${encodeURIComponent(code)}` : ""}` : `tel:${c.replace(/[^\d+]/g, "")}`);
-
-const demoOrder = (p: Project): Data["orders"][number] => ({ ...p, amount: 240, refunded: 0, care: false, name: "Client exemple", email: "client@example.com", phone: null, flag: null, lang: "fr", account: true, lead: null, rest: 559 });
 
 function Block({ title, n, head, children }: { title: string; n?: number; head?: Ref<HTMLHeadingElement>; children: ReactNode }) {
   return (
@@ -80,7 +80,9 @@ export default function Manage() {
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState("");
   const [tab, setTab] = useState(0);
-  const [show, setShow] = useState("new");
+  const [show, setShow] = useState("open");
+  const [sort, setSort] = useState(0);
+  const [adding, setAdding] = useState(false);
   const [find, setFind] = useState("");
   const [from, setFrom] = useState<Lead | null>(null);
   const [checks, setChecks] = useState<{ name: string; ok: boolean; says: string }[] | null>(null);
@@ -131,31 +133,27 @@ export default function Manage() {
     if (!__PREVIEW__) return;
     const { demoLeads, ownTry } = await import("../brief/demo");
     const mine = await ownTry();
-    const { readDemo } = await import("../track/demo");
-    setData({ orders: [demoOrder(readDemo())], quotes: [], withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 0, n: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
+    const { demoOrders, demoQuotes } = await import("../track/panelDemo");
+    setData({ orders: demoOrders(), quotes: demoQuotes(), site: { hold: false, away: null }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
     setShow("all");
     setState("demo");
   };
 
   const act = async (body: Record<string, unknown>, ask?: string): Promise<boolean> => {
     if (ask && !window.confirm(ask)) return false;
-    if (__PREVIEW__ && demo && (body.do === "step" || body.do === "rest")) {
-      const { actDemo } = await import("../track/demo");
-      const p = actDemo(body);
-      setData((d) => d && { ...d, orders: [demoOrder(p)] });
-      return true;
-    }
     /* démonstration : tout reste en mémoire, rien ne part */
     if (demo) {
+      if (!__PREVIEW__) return false;
+      const { demoAct } = await import("../track/panelDemo");
       setMark(body.do === "lead.note" ? "Note gardée, le temps de la démonstration." : "");
       if (body.do === "lead.delete") setOpen(null);
-      setData((d) => d && { ...d, leads: body.do === "lead.delete" ? d.leads.filter((l) => l.id !== body.id) : d.leads.map((l) => (l.id === body.id ? { ...l, ...(body.do === "lead" ? { status: String(body.status) } : { note: String(body.note) }) } : l)) });
+      setData((d) => d && demoAct(d, body));
       return true;
     }
     setBusy(true);
     const r = await post("/api/admin", body).catch(() => ({ error: "réseau" }));
     setBusy(false);
-    setError(!r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.");
+    setError(!r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "contact" ? "Vérifiez l'e-mail ou le téléphone." : r.error === "phone" ? "Ce numéro ne semble pas valable." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.");
     setMark(!r.error && body.do === "lead.note" ? "Note gardée." : "");
     if (!r.error && body.do === "lead.delete") setOpen(null);
     await load();
@@ -177,6 +175,12 @@ export default function Manage() {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
+    if (demo) {
+      await act({ do: "quote", title: f.get("title"), clientName: f.get("clientName"), amount: String(f.get("amount")).replace(",", ".") });
+      setLink(`${window.location.origin}/paiement?devis=EXEMPLE`);
+      form.reset();
+      return;
+    }
     setBusy(true);
     const r = await post<{ link?: string }>("/api/admin", {
       do: "quote",
@@ -218,7 +222,7 @@ export default function Manage() {
   const prepare = (l: Lead) => {
     setFrom(l);
     setLink("");
-    go(1);
+    go(2);
     requestAnimationFrame(() => top.current?.focus());
   };
 
@@ -291,11 +295,9 @@ export default function Manage() {
           ))}
         </select>
       </label>
-      {!demo && (
-        <button type="button" onClick={() => (setOpen(null), prepare(l))}>
-          Préparer un devis
-        </button>
-      )}
+      <button type="button" onClick={() => (setOpen(null), prepare(l))}>
+        Préparer un devis
+      </button>
       <button type="button" onClick={() => act({ do: "lead.delete", id: l.id }, `Supprimer définitivement la demande de ${l.name} ?`)}>
         Supprimer
       </button>
@@ -366,13 +368,17 @@ export default function Manage() {
     [s.pay, s.pay ? (s.prod ? "Paiement ouvert, argent réel" : "Paiement ouvert en test") : "Paiement ouvert"],
   ];
 
-  const fresh = data.leads.filter((l) => l.status === "new").length;
   const toRefund = data.withdrawals.filter((w) => !w.done_at);
-  const clients = data.orders.filter((o) => o.stage && o.status === "paid");
+  const clients = data.orders.filter((o) => o.stage && (o.status === "paid" || o.status === "refunded"));
+  const ended = (o: Order) => o.archived || o.stage === "online" || o.status === "refunded";
   const todos = clients.filter(todoOf);
-  const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + todos.length;
+  const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + toRefund.length;
+  const waiting = data.leads.filter((l) => l.status === "new" || l.status === "study");
+  const owed = data.quotes.filter((d) => d.state === "open");
+  const jobs = todos.length + waiting.length + flagged;
   const q = flat(find.trim());
-  const leads = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note, l.brief?.name ?? ""].join(" ")).includes(q) : show === "all" || l.status === show));
+  const seen = clients.filter((o) => (q ? flat([o.name, o.email, o.phone, o.ref, o.note, o.label].join(" ")).includes(q) : sort === 0 ? !ended(o) : sort === 2 && ended(o)));
+  const leads = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note, l.brief?.name ?? ""].join(" ")).includes(q) : show === "all" || (show === "open" ? !["won", "lost"].includes(l.status) : l.status === show)));
 
   return (
     <main className="tone-base man" aria-busy={busy}>
@@ -386,35 +392,145 @@ export default function Manage() {
         {demoTag}
         {!s.prod && !demo && <p className="pay-test">Version d'essai : rien n'est réellement débité.</p>}
         <nav className="sort man-tabs" aria-label="Rubriques">
-          {TABS.map((x, n) => (demo && n % 2 ? null : (
+          {TABS.map((x, n) => (
             <button key={x} type="button" aria-pressed={tab === n} onClick={() => go(n)}>
               {x}
-              {n === 0 && fresh > 0 && <mark>{fresh}</mark>}
-              {n === 2 && toRefund.length + flagged > 0 && <mark>{toRefund.length + flagged}</mark>}
+              {n === 0 && jobs > 0 && <mark>{jobs}</mark>}
+              {n === 2 && flagged > 0 && <mark>{flagged}</mark>}
             </button>
-          )))}
+          ))}
         </nav>
         {alert}
 
-        {tab === 0 && todos.length > 0 && (
-          <Block title="À faire" n={todos.length}>
-            <Rows list={todos} open={visit} />
-          </Block>
-        )}
         {tab === 0 && (
-          <Block title="Demandes">
-            {!demo && <Bell />}
-            <input type="search" className="man-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Chercher un nom, un numéro, un métier" aria-label="Chercher une demande" />
+          <>
+            <Block title={jobs ? "À faire" : "Tout est à jour"} n={jobs}>
+              {!demo && <Bell />}
+              {demo && (
+                <p>
+                  Ouvrez un client, écrivez-lui, faites avancer son site. Puis ouvrez <a href="/suivi">ce que voit « Client exemple »</a>.
+                </p>
+              )}
+              {jobs === 0 && <p>Personne n'attend de réponse.</p>}
+              <Rows list={todos} open={visit} />
+              <ul className="man-rows">
+                {waiting.map((l) => (
+                  <li key={l.id}>
+                    <button type="button" onClick={() => (l.brief ? setOpen(l.id) : (setFind(l.code), setSort(1), go(1)))}>
+                      <b>{l.name}</b>
+                      <mark>{hours(l.created_at) > 48 ? "Demande en retard : à répondre" : "Demande à étudier"}</mark>
+                      <span>
+                        {l.trade && `${l.trade}, `}
+                        {day(l.created_at)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+                {flagged > 0 && (
+                  <li>
+                    <button type="button" onClick={() => go(2)}>
+                      <b>Argent</b>
+                      <mark>{toRefund.length ? "Rétractation à traiter" : "Paiement à vérifier"}</mark>
+                    </button>
+                  </li>
+                )}
+              </ul>
+            </Block>
+            <Block title="En bref">
+              <dl className="pn-sum">
+                {[
+                  ["Clients en cours", clients.filter((o) => !ended(o)).length],
+                  ["Demandes ouvertes", data.leads.filter((l) => !["won", "lost"].includes(l.status)).length],
+                  [s.prod ? "Encaissé ce mois" : "Encaissé ce mois, en essai", euro(data.month.total)],
+                  ["Devis en attente", euro(owed.reduce((n, d) => n + d.amount, 0))],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd className="tnum">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="pn-go">
+                <button type="button" className="btn btn-acid" onClick={() => (setSort(1), setAdding(true), setFind(""), go(1))}>
+                  Ajouter un client
+                </button>
+                <button type="button" className="btn btn-line" onClick={() => (setFrom(null), go(2), requestAnimationFrame(() => top.current?.focus()))}>
+                  Faire un devis
+                </button>
+              </div>
+            </Block>
+          </>
+        )}
+        {tab === 1 && (
+          <Block title="Clients">
+            <input type="search" className="man-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Chercher un nom, un numéro, un métier" aria-label="Chercher un client ou une demande" />
             {!q && (
               <div className="sort man-states">
-                {[...Object.keys(LEADS), "all"].map((k) => (
-                  <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}>
-                    {LEADS[k] ?? "Toutes"} <span className="tnum">{k === "all" ? data.leads.length : data.leads.filter((l) => l.status === k).length}</span>
+                {SORTS.map((x, n) => (
+                  <button key={x} type="button" aria-pressed={sort === n} onClick={() => setSort(n)}>
+                    {x} <span className="tnum">{n === 1 ? data.leads.length : clients.filter((o) => ended(o) === (n === 2)).length}</span>
                   </button>
                 ))}
               </div>
             )}
-            {leads.length === 0 && <p>{q ? "Rien ne correspond." : show === "new" ? "Tout est traité." : "Aucune demande ici."}</p>}
+            {(q || sort !== 1) && (
+              <>
+                <Rows list={seen} open={visit} />
+                {seen.length + (q ? leads.length : 0) === 0 && <p>{q ? "Rien ne correspond." : sort === 0 ? "Aucun client en cours. Une commande payée arrive ici toute seule." : "Aucun projet terminé."}</p>}
+              </>
+            )}
+            {(q || sort === 1) && (
+              <>
+            {!q && (
+              <>
+                <details className="pn-add" open={adding} onToggle={(e) => setAdding(e.currentTarget.open)}>
+                  <summary className="btn btn-line">Ajouter un client</summary>
+                  <form
+                    className="pay-fields man-form"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const form = e.currentTarget;
+                      if (await act({ do: "lead.new", ...Object.fromEntries(new FormData(form)) })) {
+                        form.reset();
+                        setAdding(false);
+                        setShow("open");
+                      }
+                    }}
+                  >
+                    <label>
+                      Nom
+                      <input name="name" required minLength={2} maxLength={80} autoComplete="off" />
+                    </label>
+                    <label>
+                      Téléphone ou e-mail
+                      <input name="contact" required maxLength={160} autoComplete="off" />
+                    </label>
+                    <label>
+                      Métier
+                      <input name="trade" maxLength={120} autoComplete="off" />
+                    </label>
+                    <label className="man-wide">
+                      Ce que cette personne veut
+                      <textarea name="message" rows={3} maxLength={2000} />
+                    </label>
+                    <button type="submit" className="btn btn-acid man-wide" disabled={busy}>
+                      Ajouter
+                    </button>
+                  </form>
+                </details>
+                <label className="man-state">
+                  Afficher
+                  <select value={show} onChange={(e) => setShow(e.target.value)}>
+                    {["open", ...Object.keys(LEADS), "all"].map((k) => (
+                      <option key={k} value={k}>
+                        {k === "open" ? "Demandes ouvertes" : (LEADS[k] ?? "Toutes")} ({k === "all" ? data.leads.length : data.leads.filter((l) => (k === "open" ? !["won", "lost"].includes(l.status) : l.status === k)).length})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
+            {leads.length === 0 && !q && <p>Aucune demande ici.</p>}
             <ul>
               {leads.map((l) => (
                 <li key={l.id}>
@@ -469,10 +585,12 @@ export default function Manage() {
                 Télécharger pour Excel
               </button>
             )}
+              </>
+            )}
           </Block>
         )}
 
-        {tab === 1 && (
+        {tab === 2 && (
           <>
             <Block title="Nouveau devis à payer" head={top}>
               {from && (
@@ -554,7 +672,7 @@ export default function Manage() {
                         <button type="button" onClick={() => copy(d.link)}>
                           {copied === d.link ? "Copié" : "Copier le lien"}
                         </button>
-                        <button type="button" onClick={async () => (await act({ do: "quote.paid", id: d.id }, `Vous avez bien reçu ${euro(d.amount)} pour ${d.code}, hors du site ? La commande et le suivi du client s'ouvrent.`)) && go(2)}>
+                        <button type="button" onClick={async () => (await act({ do: "quote.paid", id: d.id }, `Vous avez bien reçu ${euro(d.amount)} pour ${d.code}, hors du site ? La commande et le suivi du client s'ouvrent.`)) && (setSort(0), setFind(""), go(1))}>
                           Déjà payé autrement
                         </button>
                         <button type="button" onClick={() => act({ do: "quote.cancel", id: d.id }, `Annuler le devis ${d.code} ? Il ne pourra plus être payé.`)}>
@@ -566,11 +684,6 @@ export default function Manage() {
                 ))}
               </ul>
             </Block>
-          </>
-        )}
-
-        {tab === 2 && (
-          <>
             {toRefund.length > 0 && (
               <Block title="Rétractations à traiter" n={toRefund.length}>
                 <ul>
@@ -588,17 +701,8 @@ export default function Manage() {
                 </ul>
               </Block>
             )}
-            <Block title="Clients en cours">
-              {demo && (
-                <p>
-                  Écrivez à ce client ou faites avancer son site, puis ouvrez <a href="/suivi">ce qu'il voit</a> : tout change en même temps.
-                </p>
-              )}
-              {clients.length === 0 && <p>Aucun client en cours. Une commande payée arrive ici toute seule.</p>}
-              <Rows list={clients} open={visit} />
-            </Block>
             <Block title="Paiements">
-              <p hidden={demo}>
+              <p>
                 Ce mois-ci : <strong className="tnum">{euro(data.month.total)}</strong> encaissés{s.prod ? "" : " en essai"}, {data.month.n} commande{data.month.n > 1 ? "s" : ""}.
               </p>
               {data.orders.length === 0 && <p>Aucune commande.</p>}
@@ -635,6 +739,40 @@ export default function Manage() {
 
         {tab === 3 && (
           <>
+            <Block title="Mon site">
+              <button type="button" role="switch" aria-checked={!data.site.hold} className="pn-switch" disabled={busy} onClick={() => act({ do: "site", hold: !data.site.hold })}>
+                <span>
+                  Commandes en ligne
+                  <small>{data.site.hold ? "Suspendues. Les devis déjà envoyés restent payables." : s.pay || demo ? "Ouvertes : un client peut commander tout seul." : "Elles s'ouvriront dès que le paiement sera branché."}</small>
+                </span>
+                <i aria-hidden="true" />
+              </button>
+              <form
+                key={data.site.away ?? "la"}
+                className="pay-fields pay-fields-one man-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  act({ do: "site", away: new FormData(e.currentTarget).get("away") });
+                }}
+              >
+                <label>
+                  {data.site.away ? `Absent jusqu'au ${longDay(data.site.away)} : l'assistant prévient vos clients` : "Vous partez ? Date de retour"}
+                  <input name="away" type="date" required min={new Date(Date.now() + 864e5).toLocaleDateString("sv-SE")} defaultValue={data.site.away ?? ""} />
+                </label>
+                <div className="pn-go">
+                  <button type="submit" className="btn btn-line" disabled={busy}>
+                    Prévenir mes clients
+                  </button>
+                  {data.site.away && (
+                    <button type="button" className="btn btn-line" disabled={busy} onClick={() => act({ do: "site", away: null })}>
+                      Je suis de retour
+                    </button>
+                  )}
+                </div>
+              </form>
+            </Block>
+            {!demo && (
+              <>
             <Block title="Services">
               <p>Le test contacte vraiment Stripe et Resend, et vous envoie un e-mail. Rien n'est débité.</p>
               <button type="button" className="btn btn-acid" disabled={busy} onClick={check}>
@@ -677,6 +815,8 @@ export default function Manage() {
                 ))}
               </ul>
             </Block>
+              </>
+            )}
           </>
         )}
       </div>

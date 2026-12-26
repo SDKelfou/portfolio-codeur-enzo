@@ -5,6 +5,10 @@ export interface SiteState {
   ready: boolean;
   test: boolean;
   leads: boolean;
+  /* un devis reçu reste payable même quand les nouvelles commandes sont suspendues */
+  quotes?: boolean;
+  /* Enzo absent : date de retour */
+  away?: string | null;
 }
 const CLOSED: SiteState = { ready: false, test: false, leads: false };
 

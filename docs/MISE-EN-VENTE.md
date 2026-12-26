@@ -69,8 +69,12 @@ Garde-fous : une clé réelle est refusée hors du site public, une clé de test
 - Projet en images : « Envoyer à Claude » (téléphone) ou « Télécharger le dossier ». Un seul PDF : consigne, cahier des charges, aperçu du site imaginé par le client et images, sans son nom, son contact ni son SIRET.
 - « Vérifier l'entreprise » ouvre la fiche officielle à partir du SIRET : nom, forme juridique et adresse pour les mentions légales.
 - Notifications : `/gestion`, « Activer les notifications ». Sur iPhone, poser d'abord Gestion sur l'écran d'accueil. Aucun service tiers ni clé à créer, et le message ne contient aucune donnée de client.
-- Suivi du client (`/suivi`) : il s'ouvre seul quand une commande est payée. Commandes, « Suite » : choisir l'étape, ajouter un lien, un mot ou une date. Rien n'avance sans vous.
-- La V1 : mettre son lien, le client valide ou demande des changements depuis son suivi. Vous recevez une notification et la commande porte un repère jaune.
+- La gestion a quatre rubriques. **Aujourd'hui** : ce qui vous attend, et rien d'autre. **Clients** : en cours, demandes, terminés, avec une seule recherche. **Argent** : devis, paiements, rétractations. **Réglages** : suspendre les commandes, annoncer une absence, notifications, sécurité.
+- Suivi du client (`/suivi`) : il s'ouvre seul quand une commande est payée. Touchez un client, puis « Suite » pour changer d'étape. Rien n'avance sans vous.
+- Donner des nouvelles : dans la fiche du client, une photo ou une phrase suffit. Il la voit en haut de son suivi en moins de 20 secondes si la page est ouverte. Un message envoyé trop vite se retire.
+- « Rappel tous les jours » ouvre Google Agenda avec un rappel à 18 h déjà rempli, 30 jours. Il suffit d'enregistrer. Une fois le site en production, une notification part aussi chaque matin si un client n'a rien reçu depuis 20 h.
+- L'assistant du client répond avec des phrases écrites d'avance, dans `src/track/bot.ts`. Aucun abonnement.
+- La V1 : mettre son lien, le client valide ou demande des changements depuis son suivi. Vous recevez une notification et le client apparaît dans « Aujourd'hui ».
 - « Demander le solde » ajoute le paiement final dans son suivi.
 - Payé par virement ou en espèces : Devis, « Déjà payé autrement ». Puis Commandes, « Lien pour choisir un mot de passe », à envoyer au client.
 - Mot de passe oublié sans service d'e-mails : le même lien. Il marche 30 jours, une seule fois, et déconnecte ses anciens appareils.
