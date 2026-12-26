@@ -14,6 +14,7 @@ import Widgets from "../track/Widgets";
 import Stats, { time } from "../track/Stats";
 import type { Numbers } from "../track/Stats";
 import Today from "../track/Today";
+import Pal from "../track/Pal";
 import { questOf } from "../track/quest";
 import { depositOf, when } from "../track/Studio";
 import { doneWord, press, splash } from "../track/feel";
@@ -63,6 +64,12 @@ const lately = async (): Promise<Numbers> => {
   return r.json();
 };
 const pretendLately = () => pretend(7);
+const monthly = async (): Promise<Numbers> => {
+  const r = await fetch("/api/admin?stats=30");
+  if (!r.ok) throw new Error("stats");
+  return r.json();
+};
+const pretendMonthly = () => pretend(30);
 const pretend = async (days: number) => {
   if (!__PREVIEW__) throw new Error("stats");
   return (await import("../track/panelDemo")).demoStats(days);
@@ -459,10 +466,11 @@ export default function Manage() {
   const newest = (x: { at: string }, y: { at: string }) => y.at.localeCompare(x.at);
   const from_ = (o: Order) => data.leads.find((l) => l.id === o.lead);
   /* la prochaine chose à faire, tous clients confondus : répondre d'abord, avancer ensuite */
-  const works = [
+  const running = [
     ...clients.filter((o) => !ended(o) && !o.paused).map((o) => orderWork(o, from_(o), data.quotes)),
     ...data.leads.filter((l) => !["won", "lost"].includes(l.status) && !clients.some((o) => o.lead === l.id)).map((l) => leadWork(l, data.quotes)),
-  ].map((x) => {
+  ];
+  const works = running.map((x) => {
     const { list, now } = questOf(x);
     const last = x.steps.at(-1);
     const talk = last?.by === "client" && !last.mock && !last.stage;
@@ -530,6 +538,7 @@ export default function Manage() {
           {demo ? "Quitter" : "Sortir"}
         </button>
       </nav>
+      <Pal works={running} first={who && running.some((x) => x.id === who) ? who : next?.id} jobs={jobs} busy={busy} visit={(id) => visit(id, 2)} numbers={demo ? pretendMonthly : monthly} />
       <div className="gx-in" key={tab}>
         {tab === 0 && <Today jobs={jobs} others={todos.filter((x) => x.id !== next?.id).length} list={() => (setSort(todos.some((x) => x.id !== next?.id && clients.some((o) => o.id === x.id)) ? 0 : 1), go(1))} next={next} soon={later && { name: later.name, title: later.title, when: when(later.hold), open: () => visit(later.id, 2) }} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} widgets={<Widgets all={widgets} stats={demo ? pretendLately : lately} />} />}
         {(tab === 2 || tab === 4) && (

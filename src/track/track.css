@@ -855,3 +855,66 @@ body:has(.tk-app) .tabbar { display: none; }
 .sx-visits + .btn { margin-top: 1rem; }
 .sx-visits details .btn { margin-block: 0.6rem 1rem; }
 @media (max-width: 359px) { .sx-step li { grid-template-columns: 5.4rem minmax(0, 1fr); } .sx-step li span { white-space: normal; } }
+
+/* Le compagnon : il salue, travaille ou dort, et ouvre les actions du moment */
+.pal { position: fixed; z-index: 19; right: 0.9rem; bottom: calc(4.9rem + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 12px; background: #0e0e10; box-shadow: 0 0 0 1.5px #fff010, 0 0.5rem 1.4rem rgb(14 14 16 / 0.3); cursor: pointer; transition: transform 200ms var(--ease-out); }
+.pal:hover { transform: translateY(-2px); }
+.pal:active { transform: scale(0.94); }
+.pal:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.gx[data-room] .pal { display: none; }
+.gx-in { padding-bottom: 10rem; }
+.pal-pic { width: 3.2rem; fill: #fff010; overflow: visible; }
+.pal-eyes { fill: #0e0e10; }
+.pal-desk rect:first-child { fill: #efeee9; }
+.pal-desk rect:last-child { fill: #0e0e10; }
+.pal-z, .pal-hey { fill: #fff; }
+.pal-pic * { transform-box: fill-box; }
+.pal-body { transform-origin: 50% 100%; }
+[data-mood="hello"] .pal-body { animation: pal-hop 700ms var(--ease-out) 2; }
+[data-mood="hello"] .pal-right { transform-origin: 50% 100%; animation: pal-wave 450ms ease-in-out 5; }
+[data-mood="call"] .pal-body { animation: pal-hop 600ms var(--ease-out) 2; }
+[data-mood="call"] .pal-hey { animation: pal-blink 600ms steps(2, jump-none) 3; }
+[data-mood="work"] .pal-left { animation: pal-type 260ms steps(2, jump-none) 14 alternate; }
+[data-mood="work"] .pal-right { animation: pal-type 260ms steps(2, jump-none) 130ms 14 alternate; }
+[data-mood="work"] .pal-body { animation: pal-nod 520ms steps(2, jump-none) 7 alternate; }
+[data-mood="sleep"] .pal-body { animation: pal-breathe 2200ms ease-in-out 2; }
+[data-mood="sleep"] .pal-z path { animation: pal-rise 2200ms ease-in-out 2; }
+[data-mood="sleep"] .pal-z path + path { animation-delay: 350ms; }
+[data-mood="hello"] .pal-eyes, [data-mood="call"] .pal-eyes { transform-origin: 50% 50%; animation: pal-lid 2600ms linear; }
+@keyframes pal-hop { 40% { transform: translateY(-1.2px) scaleY(1.04); } 75% { transform: scaleY(0.94); } }
+@keyframes pal-wave { 50% { transform: rotate(28deg); } }
+@keyframes pal-blink { from { opacity: 1; } to { opacity: 0.25; } }
+@keyframes pal-type { from { transform: none; } to { transform: translateY(0.6px); } }
+@keyframes pal-nod { from { transform: none; } to { transform: translateY(0.25px); } }
+@keyframes pal-breathe { 50% { transform: scaleY(0.93); } }
+@keyframes pal-rise { 0% { opacity: 0; transform: translate(-1px, 1px); } 50% { opacity: 1; } }
+@keyframes pal-lid { 0%, 44%, 52%, 100% { transform: none; } 48% { transform: scaleY(0.1); } }
+.pal-box { width: min(27rem, 100%); max-width: none; max-height: 88dvh; margin: auto auto 0; padding: 0; border-radius: 12px 12px 0 0; color: var(--ink); background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+.pal-box[open] { animation: pal-up 280ms var(--ease-out); }
+.pal-box::backdrop { background: rgb(14 14 16 / 0.6); }
+.pal-box > div { padding: 1.1rem 1.1rem max(1.25rem, env(safe-area-inset-bottom)); }
+.pal-box header { display: flex; align-items: center; gap: 0.9rem; }
+.pal-box header .pal-pic { flex: none; width: 4.2rem; padding: 0.4rem; border-radius: 10px; background: #0e0e10; }
+.pal-box h2 { flex: 1; font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+.pal-box header button { flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; cursor: pointer; }
+.pal-box [role="status"] { font-weight: 650; }
+.pal-box [role="status"]:not(:empty) { margin-top: 0.8rem; }
+.pal-box textarea { width: 100%; margin-top: 0.6rem; padding: 0.7rem; border: 2px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--surface); }
+.pal-box label { display: flex; align-items: center; gap: 0.75rem; margin-block: 1rem 0.35rem; font-weight: 650; }
+.pal-box select { flex: 1; min-width: 0; min-height: 3rem; padding-inline: 0.8rem; border: 2px solid var(--line-strong); border-radius: 8px; font-weight: 750; color: var(--ink); background: var(--surface); }
+.pal-box h3 { margin-top: 1.4rem; font-size: 1rem; font-weight: 650; color: var(--ink-2); }
+.pal-box div > button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.4rem; padding: 0.5rem 0.1rem; text-align: left; border-bottom: 1px solid var(--line-strong); cursor: pointer; }
+.pal-box div > button:last-child { border-bottom: 0; }
+.pal-box div > button b { display: block; font-weight: 750; }
+.pal-box div > button small { font-size: 0.9rem; color: var(--ink-2); }
+.pal-box div > button svg { flex: none; transition: transform 200ms var(--ease-out); }
+.pal-box div > button:hover:not(:disabled) svg { transform: translateX(4px); }
+.pal-box div > button:disabled { cursor: default; }
+.pal-box div > button:disabled :is(b, svg) { opacity: 0.6; }
+@keyframes pal-up { from { opacity: 0; transform: translateY(2rem); } }
+@media (min-width: 1000px) {
+  .pal, .gx[data-room] .pal { z-index: 21; display: grid; left: 1.25rem; right: auto; bottom: 6.5rem; box-shadow: none; }
+  .gx-in { padding-bottom: 4rem; }
+  .pal-box { margin: auto; border-radius: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .pal-pic *, .pal-box[open] { animation: none !important; } .pal, .pal-box svg { transition: none !important; } }

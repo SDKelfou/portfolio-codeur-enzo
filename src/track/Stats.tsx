@@ -97,7 +97,7 @@ const short = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("fr-FR", 
 const many = (n: number, one: string) => `${n} ${one}${n > 1 ? "s" : ""}`;
 
 /* les chiffres en phrases, avec leurs noms clairs : c'est ce que Claude reçoit */
-const named = (s: Numbers) => ({
+export const named = (s: Numbers) => ({
   ...s,
   stories: s.trail.slice(0, 12).map(story),
   leaves: s.leaves.map((x) => ({ ...x, k: pageName(x.k) })),
