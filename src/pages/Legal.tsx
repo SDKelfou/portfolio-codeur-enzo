@@ -12,6 +12,7 @@ export default function Legal({ page }: { page: LegalPageKey }) {
 
   return (
     <Layout>
+      <div className="tone-base">
       <article className="wrap max-w-4xl pb-24 pt-36 sm:pt-44">
         <h1 className="font-display text-[clamp(1.45rem,7.4vw,4.1rem)] leading-[0.92] tracking-[-0.025em]">{doc.title}</h1>
         {isDraft ? (
@@ -38,6 +39,7 @@ export default function Legal({ page }: { page: LegalPageKey }) {
           {t.legalPage.back}
         </TLink>
       </article>
+      </div>
     </Layout>
   );
 }

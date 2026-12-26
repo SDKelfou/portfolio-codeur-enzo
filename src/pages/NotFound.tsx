@@ -8,6 +8,7 @@ export default function NotFound() {
   usePageMeta(t.pages.notFound.title, t.pages.notFound.description, 404);
   return (
     <Layout>
+      <div className="tone-base">
       <section className="wrap grid min-h-[80svh] items-center gap-10 pb-16 pt-32 ">
         <div>
           <p className="font-display tnum text-[clamp(6rem,18vw,12rem)] leading-none">404</p>
@@ -18,6 +19,7 @@ export default function NotFound() {
           </TLink>
         </div>
       </section>
+      </div>
     </Layout>
   );
 }

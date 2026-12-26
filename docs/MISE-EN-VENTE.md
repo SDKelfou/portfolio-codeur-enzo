@@ -1,5 +1,8 @@
 # Mettre la vente en service
 
+**Reprendre le projet.** Branche de travail : `claude/quizzical-pascal-b3ee0b-ht4d3z`. Site public : `main`, à ne pas modifier avant la fin des essais. Lancer en local : `npm install`, `npm run build`, `npm run preview`.
+Serveur : `api/` (adresses), `server/` (commandes, Stripe, e-mails, base). Pages : `src/pages/Pay.tsx`, `Withdraw.tsx`, `Manage.tsx`.
+
 Rien n'est encaissé tant que ces étapes ne sont pas faites. Les clés se collent uniquement dans Vercel : Settings, Environment Variables. Jamais dans le code, un message ou un e-mail.
 
 ## 1. Essai, sans argent réel (variables réservées à « Preview »)
