@@ -1,0 +1,57 @@
+/* Réglages lus dans les variables Vercel. Aucune clé n'est écrite dans le code. */
+
+const env = (k) => (process.env[k] || "").trim();
+/* Hors de Vercel seulement : permet aux tests de viser de faux services. */
+const base = (k, real) => (!process.env.VERCEL && env(k)) || real;
+
+export const PROD_HOST = "portfolio-codeur-enzo.vercel.app";
+export const LANGS = ["fr", "en", "es", "de", "it", "pt", "nl"];
+export const TERMS_VERSION = "2026-12-26";
+
+/* Seuls prix acceptés, en centimes : le navigateur n'envoie que le numéro de la formule. */
+export const OFFERS = [
+  { name: "Site Essentiel", total: 79900, deposit: 24000 },
+  { name: "Site Direction artistique", total: 99000, deposit: 30000 },
+];
+export const MIN = 5000;
+export const MAX = 1000000;
+
+export function config() {
+  const key = env("STRIPE_SECRET_KEY");
+  const live = /^(sk|rk)_live_/.test(key);
+  const test = /^(sk|rk)_test_/.test(key);
+  const prod = env("VERCEL_ENV") === "production";
+  const db = env("DATABASE_URL") || env("POSTGRES_URL");
+  const hook = env("STRIPE_WEBHOOK_SECRET");
+  const opened = env("PAYMENTS_LIVE") === "oui";
+  /* En ligne : argent réel, et seulement après ouverture volontaire. Partout ailleurs : mode test, jamais d'argent réel. */
+  const allowed = prod ? live && opened : test;
+  return {
+    key,
+    live,
+    test,
+    prod,
+    db,
+    hook,
+    opened,
+    allowed,
+    pay: Boolean(db && hook && allowed),
+    leads: Boolean(db),
+    mailKey: env("RESEND_API_KEY"),
+    mailFrom: env("EMAIL_FROM"),
+    owner: env("NOTIFY_EMAIL") || "enzo.entreprise@hotmail.com",
+    admin: env("ADMIN_PASSWORD"),
+    cron: env("CRON_SECRET"),
+    stripeApi: base("STRIPE_API_BASE", "https://api.stripe.com"),
+    mailApi: base("RESEND_API_BASE", "https://api.resend.com"),
+  };
+}
+
+export function siteHost(request) {
+  const h = request.headers.get("host") || "";
+  const known = [PROD_HOST, env("VERCEL_URL"), env("VERCEL_BRANCH_URL"), env("VERCEL_PROJECT_PRODUCTION_URL")];
+  if (!process.env.VERCEL && /^localhost:\d+$/.test(h)) return `http://${h}`;
+  return `https://${known.includes(h) ? h : PROD_HOST}`;
+}
+
+export const pagePath = (lang, path) => `${lang === "fr" ? "" : `/${lang}`}${path}`;

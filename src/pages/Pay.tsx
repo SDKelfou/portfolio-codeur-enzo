@@ -5,10 +5,35 @@ import Layout from "../components/Layout";
 import TLink from "../components/TLink";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
-import { DEPOSITS, TOTALS, euro, fill, payState } from "../lib/pay";
+import { DEPOSITS, TOTALS, attemptKey, euro, fill, post, siteState } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
 
-type Done = null | "checking" | "failed" | { amount: number };
+type Done = null | "checking" | "unsure" | { status: string; amount: number; ref: string; test: boolean };
+interface Quote {
+  code: string;
+  title: string;
+  detail: string;
+  amount: number;
+  until: string;
+  state: "open" | "paid" | "closed";
+}
+
+const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+async function follow(id: string): Promise<Done> {
+  for (let i = 0; i < 6; i++) {
+    try {
+      const r = await fetch(`/api/order?id=${encodeURIComponent(id)}`);
+      const s = await r.json();
+      if (r.status === 404) return "unsure";
+      if (r.ok && s.status !== "pending") return s;
+    } catch {
+      /* réseau coupé : on réessaie */
+    }
+    await wait(1200 + i * 500);
+  }
+  return "unsure";
+}
 
 export default function Pay() {
   const { t, lang } = useI18n();
@@ -17,31 +42,50 @@ export default function Pay() {
   const [pick, setPick] = useState(0);
   const [care, setCare] = useState(false);
   const [ref, setRef] = useState("");
-  const [amount, setAmount] = useState("");
+  const [found, setFound] = useState<Quote | null>(null);
   const [terms, setTerms] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
+  const [test, setTest] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<Done>(null);
 
+  const search = async (code: string) => {
+    setError("");
+    setFound(null);
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/quote?code=${encodeURIComponent(code)}`);
+      const d = await r.json();
+      if (!r.ok) setError(r.status === 404 ? p.unknown : r.status === 429 ? p.slow : p.err);
+      else if (d.state === "paid") setError(p.already);
+      else if (d.state === "closed") setError(p.closed);
+      else setFound(d);
+    } catch {
+      setError(p.err);
+    }
+    setBusy(false);
+  };
+
   useEffect(() => {
-    payState().then((s) => setReady(s.ready));
     const q = new URLSearchParams(window.location.search);
     if (q.get("formule") === "1") setPick(1);
     if (q.get("option") === "1") setCare(true);
-    if (q.get("devis")) {
+    const code = q.get("devis");
+    if (code) {
       setPick(2);
-      setRef(q.get("devis") ?? "");
-      setAmount(q.get("montant") ?? "");
+      setRef(code);
     }
-    const session = q.get("session");
-    if (session) {
+    const order = q.get("commande");
+    if (order) {
       setDone("checking");
-      fetch(`/api/checkout?session=${encodeURIComponent(session)}`)
-        .then((r) => r.json())
-        .then((s) => setDone(s.paid ? { amount: s.amount } : "failed"))
-        .catch(() => setDone("failed"));
+      follow(order).then(setDone);
     }
+    siteState().then((s) => {
+      setReady(s.ready);
+      setTest(s.test);
+      if (code && s.ready && !order) search(code);
+    });
     /* retour arrière depuis Stripe : le bouton doit resservir */
     const back = () => setBusy(false);
     window.addEventListener("pageshow", back);
@@ -49,30 +93,37 @@ export default function Pay() {
   }, []);
 
   const quote = pick === 2;
-  const value = quote ? Number(amount.replace(",", ".")) : DEPOSITS[pick];
-  const valid = !quote || (/^[\p{L}\p{N} ._/-]{2,40}$/u.test(ref.trim()) && value >= 50 && value <= 10000);
+  const value = quote ? (found?.amount ?? 0) : DEPOSITS[pick];
   const label = quote ? `${p.ref} ${ref.trim()}` : t.offers.items[pick].name;
   const shown = value > 0 ? euro(value) : "";
+  const look = quote && ready && !found;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!valid) return setError(p.check);
+    if (look) return search(ref);
     setError("");
     if (!ready) {
       window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${p.meta} - ${label}`)}&body=${encodeURIComponent(
-        `${t.form.hello}\n\n${fill(p.mailBody, shown, label)}\n\n${t.form.bye}`
+        `${t.form.hello}\n\n${fill(p.mailBody, shown || "…", label)}\n\n${t.form.bye}`
       )}`;
       return;
     }
     setBusy(true);
     try {
-      const r = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(quote ? { kind: "quote", ref: ref.trim(), amount: value, terms, lang } : { kind: "offer", offer: pick, care, terms, lang }),
-      });
-      const s = await r.json();
-      if (!s.url) throw new Error();
+      const s = await post<{ url?: string; paid?: boolean; order?: string }>(
+        "/api/checkout",
+        quote ? { kind: "quote", code: found?.code, key: attemptKey(found?.code ?? ""), terms, lang } : { kind: "offer", offer: pick, care, key: attemptKey("formule"), terms, lang }
+      );
+      if (s.paid && s.order) {
+        setDone("checking");
+        setDone(await follow(s.order));
+        setError(p.already);
+        return;
+      }
+      if (!s.url) {
+        setBusy(false);
+        return setError(s.error === "slow_down" ? p.slow : s.error === "quote_closed" ? p.closed : s.error === "quote_unknown" ? p.unknown : p.err);
+      }
       window.location.href = s.url;
     } catch {
       setBusy(false);
@@ -80,23 +131,38 @@ export default function Pay() {
     }
   };
 
-  if (done)
+  if (done) {
+    const o = typeof done === "object" ? done : null;
+    const paid = o?.status === "paid";
+    const lost = o?.status === "failed" || o?.status === "expired";
+    const title = done === "checking" ? p.wait : paid ? p.doneT : p.meta;
+    const words = done === "checking" ? "" : !o ? p.unsure : paid ? fill(p.doneS, euro(o.amount)) : lost ? p.failed : o.status === "refunded" ? p.refunded : p.processing;
     return (
       <Layout>
         <section className="tone-base pay">
           <div className="wrap pay-done" role="status">
-            {typeof done === "object" && <Check size={44} aria-hidden="true" />}
-            <h1 className="display sec-title">{done === "checking" ? p.wait : done === "failed" ? p.meta : p.doneT}</h1>
-            {done !== "checking" && <p className="hero-sub">{done === "failed" ? p.err : fill(p.doneS, euro(done.amount))}</p>}
-            {done !== "checking" && (
-              <TLink href={done === "failed" ? "/contact" : "/"} className="btn btn-acid">
-                {done === "failed" ? t.nav.contact : t.nav.home}
-              </TLink>
+            {paid && <Check size={44} aria-hidden="true" />}
+            <h1 className="display sec-title">{title}</h1>
+            {words && <p className="hero-sub">{words}</p>}
+            {o && <p className="pay-ref tnum">{fill(p.order, o.ref)}</p>}
+            {paid && error && <p className="pay-small">{error}</p>}
+            {o?.test && <p className="pay-test">{p.test}</p>}
+            {lost ? (
+              <a href={window.location.pathname} className="btn btn-acid">
+                {p.retry}
+              </a>
+            ) : (
+              done !== "checking" && (
+                <TLink href={paid ? "/" : "/contact"} className="btn btn-acid">
+                  {paid ? t.nav.home : t.nav.contact}
+                </TLink>
+              )
             )}
           </div>
         </section>
       </Layout>
     );
+  }
 
   return (
     <Layout>
@@ -123,15 +189,33 @@ export default function Pay() {
               </label>
             </div>
             {quote && (
-              <div className="pay-fields">
+              <div className="pay-fields pay-fields-one">
                 <label>
                   {p.ref}
-                  <input value={ref} onChange={(e) => setRef(e.target.value)} maxLength={40} autoComplete="off" placeholder="D-2027-01" />
+                  <input
+                    value={ref}
+                    onChange={(e) => {
+                      setRef(e.target.value);
+                      setFound(null);
+                      setError("");
+                    }}
+                    required
+                    maxLength={20}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    placeholder="D-7KQ4M-X9TPA"
+                  />
                 </label>
-                <label>
-                  {p.amount} (€)
-                  <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" autoComplete="off" placeholder="450" />
-                </label>
+                {found ? (
+                  <div className="pay-quote">
+                    <b>{found.title}</b>
+                    {found.detail && <p>{found.detail}</p>}
+                    <small>{fill(p.until, new Date(`${found.until}T12:00`).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }))}</small>
+                  </div>
+                ) : (
+                  <p className="pay-small">{p.quoteNo}</p>
+                )}
               </div>
             )}
           </div>
@@ -150,8 +234,9 @@ export default function Pay() {
               </p>
             )}
             {care && !quote && <p className="pay-small">{p.care}</p>}
-            <label className="pay-terms">
-              <input type="checkbox" required checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+            {test && <p className="pay-test">{p.test}</p>}
+            <label className="pay-terms" hidden={Boolean(look)}>
+              <input type="checkbox" required={!look} checked={terms} onChange={(e) => setTerms(e.target.checked)} />
               <span>
                 {p.accept} (
                 <TLink href="/cgv" target="_blank" onClick={(e) => e.stopPropagation()}>
@@ -166,8 +251,8 @@ export default function Pay() {
               </p>
             )}
             <button type="submit" className="btn btn-acid pay-btn" disabled={busy || ready === null} aria-busy={busy}>
-              {ready ? <Lock size={18} aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
-              {ready ? fill(p.pay, shown) : p.mail}
+              {look ? <ArrowRight size={18} aria-hidden="true" /> : ready ? <Lock size={18} aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
+              {look ? p.find : ready ? fill(p.pay, shown) : p.mail}
             </button>
             <p className="pay-small">{ready ? p.secure : p.mailInfo}</p>
             <p className="pay-small">

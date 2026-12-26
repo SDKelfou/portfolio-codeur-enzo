@@ -2243,3 +2243,175 @@ main:has(.outro:last-child) + .site-footer {
     font-size: clamp(2rem, 2.95vw, 3.4rem);
   }
 }
+
+.pay-narrow {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.pay-narrow > * {
+  width: 100%;
+  max-width: 38rem;
+}
+
+.pay-narrow .ask-back {
+  width: auto;
+}
+
+.pay-fields-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pay-fields-one .pay-small {
+  margin-top: 0;
+}
+
+.pay-quote {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  padding-left: 1rem;
+  border-left: 5px solid var(--acid);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.pay-quote b {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.pay-quote small {
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+
+.pay-test {
+  justify-self: start;
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  font-weight: 700;
+  color: #0e0e10;
+  background: var(--acid);
+}
+
+.pay-ref {
+  font-weight: 700;
+}
+
+.ask-trap {
+  position: absolute;
+  left: -200vw;
+}
+
+.ask-ok {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.25rem;
+}
+
+.ask-ok > svg {
+  padding: 0.6rem;
+  border-radius: 12px;
+  color: #0e0e10;
+  background: var(--acid);
+}
+
+/* Gestion */
+
+.man {
+  min-height: 100svh;
+  padding-block: 2rem 6rem;
+}
+
+.man-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.man-block {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 3px solid var(--ink);
+}
+
+.man-block h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.man-block mark {
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 6px;
+  color: #0e0e10;
+  background: var(--acid);
+}
+
+.man-block li {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line-strong);
+  overflow-wrap: anywhere;
+}
+
+.man-block li[data-done] {
+  color: var(--ink-2);
+}
+
+.man-block li b {
+  font-size: 1.1rem;
+}
+
+.man-block li button {
+  min-height: 2.9rem;
+  margin-right: 1.25rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.man-block a {
+  text-decoration: underline;
+}
+
+.man-words {
+  margin-top: 0.4rem;
+  white-space: pre-line;
+}
+
+.man-form {
+  max-width: 52rem;
+}
+
+.man-wide {
+  grid-column: 1 / -1;
+}
+
+.man-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.man-form .pay-terms input {
+  display: inline-block;
+  width: 1.5rem;
+  min-height: 0;
+  margin: 0;
+}
+
+.man-link {
+  user-select: all;
+}

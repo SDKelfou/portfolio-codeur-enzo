@@ -15,6 +15,11 @@
       "source": "/:lang(en|es|de|it|pt|nl)/methode",
       "destination": "/:lang/#methode",
       "permanent": false
+    },
+    {
+      "source": "/exemples/:nom([a-z0-9-]+)",
+      "destination": "/exemples/:nom/",
+      "permanent": false
     }
   ],
   "headers": [
@@ -120,5 +125,16 @@
         }
       ]
     }
-  ]
+  ],
+  "crons": [
+    {
+      "path": "/api/upkeep",
+      "schedule": "17 5 * * *"
+    }
+  ],
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 25
+    }
+  }
 }

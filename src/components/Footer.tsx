@@ -10,7 +10,7 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = !["/", "/contact", "/projets", "/tarifs", "/paiement"].includes(location);
+  const showCta = !["/", "/contact", "/projets", "/tarifs", "/paiement", "/retractation"].includes(location);
 
   return (
     <footer className="tone-inv sheet site-footer">
@@ -44,6 +44,9 @@ export default function Footer() {
             </TLink>
             <TLink href="/cgv" className="link">
               {f.terms}
+            </TLink>
+            <TLink href="/retractation" className="link">
+              {t.withdraw.link}
             </TLink>
             <button type="button" onClick={openBanner} className="link cursor-pointer">
               {f.cookies}

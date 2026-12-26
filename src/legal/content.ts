@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, OWNER_NAME, SIRET, SITE_URL } from "../lib/site";
+import { ADDRESS, CONTACT_EMAIL, DATA_HOSTS, LEGAL_NAME, MEDIATOR, OWNER_NAME, PHONE, SIRET, SITE_URL, VAT } from "../lib/site";
 
 export interface LegalSection {
   id?: string;
@@ -11,8 +11,11 @@ export interface LegalDoc {
 }
 export type LegalPageKey = "notice" | "privacy" | "terms";
 
-const HOST_FR = "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — vercel.com";
-const HOST_EN = "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States — vercel.com";
+const HOST_FR = "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis, vercel.com, téléphone +1 559 288 7060";
+const HOST_EN = "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States, vercel.com, phone +1 559 288 7060";
+
+const EDITOR = LEGAL_NAME || OWNER_NAME;
+const known = (...lines: (string | false)[]) => lines.filter((l): l is string => Boolean(l));
 
 const fr: Record<LegalPageKey, LegalDoc> = {
   notice: {
@@ -20,12 +23,15 @@ const fr: Record<LegalPageKey, LegalDoc> = {
     sections: [
       {
         h: "Éditeur du site",
-        p: [
-          `Le site ${SITE_URL} est édité par ${OWNER_NAME}, développeur web indépendant.`,
+        p: known(
+          `Le site ${SITE_URL} est édité par ${EDITOR}, développeur web indépendant.`,
           SIRET ? `SIRET : ${SIRET}` : "Activité en cours d'immatriculation : le numéro SIRET sera publié ici dès son obtention.",
+          VAT && `TVA : ${VAT}`,
+          ADDRESS && `Adresse : ${ADDRESS}`,
+          PHONE && `Téléphone : ${PHONE}`,
           `Contact : ${CONTACT_EMAIL}`,
-          `Directeur de la publication : ${OWNER_NAME}.`,
-        ],
+          `Directeur de la publication : ${EDITOR}.`
+        ),
       },
       { h: "Hébergement", p: [`Le site est hébergé par ${HOST_FR}.`] },
       {
@@ -52,19 +58,22 @@ const fr: Record<LegalPageKey, LegalDoc> = {
       },
       {
         h: "Données que je traite",
-        p: [
-          "Demandes de contact et de devis : lorsque vous m'écrivez par e-mail, je reçois votre adresse e-mail, votre nom et le contenu de votre message. Base légale : mesures précontractuelles prises à votre demande. Durée de conservation : 3 ans après notre dernier échange, ou la durée légale de conservation des documents comptables si nous travaillons ensemble.",
+        p: known(
+          "Demandes de contact et de devis : votre nom, votre e-mail ou téléphone, votre métier, vos besoins et votre message, reçus par le formulaire ou par e-mail. Base légale : mesures précontractuelles prises à votre demande. Durée de conservation : 3 ans après notre dernier échange, ou la durée légale de conservation des documents comptables si nous travaillons ensemble.",
           "Facturation : si nous travaillons ensemble, les informations nécessaires à la facture (nom, adresse, montant) sont transmises à Impérial Boutique, qui émet les factures pour le compte du Prestataire.",
-          "Paiement en ligne : les paiements sont traités par Stripe. Je ne reçois ni ne stocke vos données bancaires. Voir stripe.com/fr/privacy.",
+          "Commandes et paiement en ligne : votre nom, votre e-mail, votre téléphone, l'objet, le montant et l'état du paiement sont enregistrés pour exécuter le contrat, et conservés 10 ans au titre des obligations comptables. Le paiement est traité par Stripe : je ne reçois ni ne stocke vos données bancaires. Voir stripe.com/fr/privacy.",
+          "Rétractation : votre nom, votre e-mail, le numéro de commande et la date de votre déclaration sont conservés 5 ans, comme preuve.",
+          "Protection contre les abus : votre adresse IP est transformée en une empreinte, effacée après 2 à 3 jours.",
           "Hébergement : Vercel enregistre des journaux techniques (adresse IP, navigateur) nécessaires à la sécurité et au bon fonctionnement du site.",
           "Mesure d'audience (uniquement si vous l'acceptez) : Vercel Web Analytics produit des statistiques de visite agrégées et anonymes, sans cookie publicitaire et sans suivi d'un site à l'autre.",
-        ],
+          DATA_HOSTS && `Services qui stockent ces données pour mon compte : ${DATA_HOSTS}.`
+        ),
       },
       {
         id: "cookies",
         h: "Cookies et stockage local",
         p: [
-          "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur et de vos choix de cookies, dans le stockage local de votre navigateur.",
+          "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur, de vos choix de cookies et, si vous commandez, du numéro de votre tentative pour éviter un double paiement, dans le stockage local de votre navigateur.",
           "Mesure d'audience (optionnelle) : chargée uniquement après votre accord. Votre choix est conservé 6 mois, puis vous sera redemandé.",
           "Vous pouvez modifier votre choix à tout moment via le lien « Gérer les cookies » en bas de chaque page.",
         ],
@@ -130,7 +139,18 @@ const fr: Record<LegalPageKey, LegalDoc> = {
       {
         h: "6. Droit de rétractation (particuliers)",
         p: [
-          "Le Client consommateur dispose d'un délai de 14 jours à compter de l'acceptation du devis pour se rétracter, sans justification, par simple e-mail. S'il demande expressément le démarrage de la prestation avant la fin de ce délai, il reste redevable du travail déjà réalisé. Ce droit ne s'applique pas aux clients professionnels.",
+          "Le Client consommateur dispose d'un délai de 14 jours à compter de la conclusion du contrat (acceptation du devis ou commande en ligne) pour se rétracter, sans justification et sans frais.",
+          `Il peut le faire en ligne, avec le lien « Renoncer au contrat » en bas de chaque page, ou par toute déclaration claire envoyée à ${CONTACT_EMAIL}.`,
+          "Toutes les sommes versées sont remboursées au plus tard 14 jours après la réception de la rétractation, par le même moyen de paiement. Si le Client a demandé expressément le démarrage de la prestation avant la fin du délai, il reste redevable du travail déjà réalisé, en proportion du prix convenu.",
+          `Modèle de formulaire : « À l'attention de ${EDITOR}, ${CONTACT_EMAIL}. Je vous notifie ma rétractation du contrat portant sur la prestation suivante : … Commandée le : … Numéro de commande ou de devis : … Nom : … Adresse : … Date : … Signature (si le formulaire est sur papier) : … »`,
+        ],
+      },
+      {
+        h: "6 bis. Annulation et remboursement",
+        p: [
+          "Si le Client et le Prestataire ne se mettent pas d'accord sur le devis final après une commande en ligne, l'acompte est remboursé en totalité, tant que le travail n'a pas commencé.",
+          "Si le Prestataire ne peut pas réaliser la prestation, toutes les sommes versées sont remboursées.",
+          "Un paiement effectué deux fois par erreur est remboursé dès qu'il est constaté.",
         ],
       },
       {
@@ -148,7 +168,8 @@ const fr: Record<LegalPageKey, LegalDoc> = {
       {
         h: "9. Litiges",
         p: [
-          "Les présentes conditions sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité. Le Client consommateur peut recourir gratuitement à un médiateur de la consommation, dont les coordonnées seront précisées ici dès l'immatriculation de l'activité.",
+          "Les présentes conditions sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité.",
+          MEDIATOR ? `Le Client consommateur peut recourir gratuitement au médiateur de la consommation : ${MEDIATOR}.` : "Le Client consommateur peut recourir gratuitement à un médiateur de la consommation, dont les coordonnées seront précisées ici dès l'immatriculation de l'activité.",
         ],
       },
     ],
@@ -161,12 +182,15 @@ const en: Record<LegalPageKey, LegalDoc> = {
     sections: [
       {
         h: "Publisher",
-        p: [
-          `${SITE_URL} is published by ${OWNER_NAME}, independent web developer.`,
+        p: known(
+          `${SITE_URL} is published by ${EDITOR}, independent web developer.`,
           SIRET ? `SIRET: ${SIRET}` : "Business registration in progress: the SIRET number will be published here once issued.",
+          VAT && `VAT: ${VAT}`,
+          ADDRESS && `Address: ${ADDRESS}`,
+          PHONE && `Phone: ${PHONE}`,
           `Contact: ${CONTACT_EMAIL}`,
-          `Publication director: ${OWNER_NAME}.`,
-        ],
+          `Publication director: ${EDITOR}.`
+        ),
       },
       { h: "Hosting", p: [`This site is hosted by ${HOST_EN}.`] },
       {
@@ -191,19 +215,22 @@ const en: Record<LegalPageKey, LegalDoc> = {
       },
       {
         h: "Data I process",
-        p: [
-          "Contact and quote requests: when you email me, I receive your email address, your name and your message. Legal basis: pre-contractual steps taken at your request. Retention: 3 years after our last exchange, or the legal retention period for accounting records if we work together.",
+        p: known(
+          "Contact and quote requests: your name, email or phone, trade, needs and message, received through the form or by email. Legal basis: pre-contractual steps taken at your request. Retention: 3 years after our last exchange, or the legal retention period for accounting records if we work together.",
           "Invoicing: if we work together, the details needed for the invoice (name, address, amount) are shared with Impérial Boutique, which issues invoices on the Provider's behalf.",
-          "Online payments are processed by Stripe. I never receive or store your card details. See stripe.com/privacy.",
+          "Orders and online payment: your name, email, phone, the item, amount and payment status are stored to perform the contract, and kept for 10 years under accounting obligations. Payment is processed by Stripe: I never receive or store your card details. See stripe.com/privacy.",
+          "Withdrawal: your name, email, order number and the date of your statement are kept for 5 years as proof.",
+          "Abuse protection: your IP address is turned into a fingerprint, erased after 2 to 3 days.",
           "Hosting: Vercel keeps technical logs (IP address, browser) required for security and operation of the site.",
           "Audience measurement (only if you accept): Vercel Web Analytics produces aggregated, anonymous visit statistics, with no advertising cookies and no cross-site tracking.",
-        ],
+          DATA_HOSTS && `Services storing this data on my behalf: ${DATA_HOSTS}.`
+        ),
       },
       {
         id: "cookies",
         h: "Cookies and local storage",
         p: [
-          "Essential (always on, no consent required): your language, light/dark theme, accent colour and cookie choices are remembered in your browser's local storage.",
+          "Essential (always on, no consent required): your language, light/dark theme, accent colour, cookie choices and, if you order, your attempt number to prevent double payment, are remembered in your browser's local storage.",
           "Audience measurement (optional): loaded only after your consent. Your choice is kept for 6 months, then asked again.",
           "You can change your choice at any time with the “Manage cookies” link at the bottom of every page.",
         ],
@@ -261,7 +288,18 @@ const en: Record<LegalPageKey, LegalDoc> = {
       {
         h: "6. Right of withdrawal (consumers)",
         p: [
-          "Consumer clients have 14 days from accepting the quote to withdraw, without giving a reason, by simple email. If they expressly ask for work to start before this period ends, they remain liable for work already done. This right does not apply to business clients.",
+          "Consumer clients have 14 days from the conclusion of the contract (accepted quote or online order) to withdraw, without giving a reason and at no cost.",
+          `They can do so online, with the “Withdraw from contract” link at the bottom of every page, or by any clear statement sent to ${CONTACT_EMAIL}.`,
+          "All sums paid are refunded no later than 14 days after the withdrawal is received, by the same means of payment. If the Client expressly asked for work to start before the period ends, they remain liable for work already done, in proportion to the agreed price.",
+          `Model form: “To ${EDITOR}, ${CONTACT_EMAIL}. I hereby withdraw from the contract for the following service: … Ordered on: … Order or quote number: … Name: … Address: … Date: … Signature (paper form only): …”`,
+        ],
+      },
+      {
+        h: "6a. Cancellation and refunds",
+        p: [
+          "If the Client and the Provider do not agree on the final quote after an online order, the deposit is refunded in full, as long as work has not started.",
+          "If the Provider cannot carry out the service, all sums paid are refunded.",
+          "A payment made twice by mistake is refunded as soon as it is noticed.",
         ],
       },
       {
@@ -275,7 +313,8 @@ const en: Record<LegalPageKey, LegalDoc> = {
       {
         h: "9. Disputes",
         p: [
-          "These terms are governed by French law. An amicable solution will be sought first. Consumer clients may use a consumer mediation service free of charge; its details will be published here once the business is registered.",
+          "These terms are governed by French law. An amicable solution will be sought first.",
+          MEDIATOR ? `Consumer clients may use the following consumer mediation service free of charge: ${MEDIATOR}.` : "Consumer clients may use a consumer mediation service free of charge; its details will be published here once the business is registered.",
         ],
       },
     ],

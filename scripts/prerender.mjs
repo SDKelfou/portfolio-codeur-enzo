@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 
 const SITE = "https://portfolio-codeur-enzo.vercel.app";
 const DIST = path.resolve("dist");
-const ROUTES = ["/", "/projets", "/tarifs", "/paiement", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
+const ROUTES = ["/", "/projets", "/tarifs", "/paiement", "/retractation", "/gestion", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
 const fontFile = fs.readdirSync(path.join(DIST, "assets")).find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
@@ -24,7 +24,9 @@ if (inline && !fs.readFileSync("vercel.json", "utf8").includes(hash)) {
 const mod = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 const { render, DICTS, LANGS, PROJECTS, localizedPath } = mod;
 /* Utiles aux clients, inutiles dans Google */
-const HIDDEN = ["/paiement"];
+const HIDDEN = ["/paiement", "/retractation", "/gestion"];
+/* Page privée, en français seulement */
+const FR_ONLY = ["/gestion"];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const abs = (p) => `${SITE}${p === "/" ? "" : p}` || SITE;
@@ -123,6 +125,7 @@ const sitemap = [];
 const TODAY = new Date().toISOString().slice(0, 10);
 for (const { code } of LANGS) {
   for (const route of ROUTES) {
+    if (FR_ONLY.includes(route) && code !== "fr") continue;
     const url = localizedPath(code, route);
     const out = fileFor(url);
     fs.mkdirSync(path.dirname(out), { recursive: true });

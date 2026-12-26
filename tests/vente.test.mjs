@@ -1,0 +1,270 @@
+/* npm test, avec DATABASE_URL vers une base Postgres vide réservée aux essais. */
+import test, { after, before } from "node:test";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import { event, pay, sign, start, state } from "./faux.mjs";
+
+const H = "portfolio-codeur-enzo.vercel.app";
+let api, db, faux, n = 0;
+const uid = () => crypto.randomUUID();
+const req = (path, body, h = {}) =>
+  new Request(`https://${H}${path}`, { method: body === undefined ? "GET" : "POST", headers: { host: H, origin: `https://${H}`, "x-real-ip": h.ip || `10.0.0.${n++}`, ...h }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
+const got = async (p) => {
+  const r = await p;
+  return { code: r.status, ...(await r.json()), cookie: r.headers.get("set-cookie") };
+};
+const buy = (x = {}, h) => got(api.checkout.POST(req("/api/checkout", { key: uid(), kind: "offer", offer: 0, terms: true, lang: "fr", ...x }, h)));
+const hook = (e, o) => {
+  const { raw, header } = sign(e, o);
+  return got(api.webhook.POST(req("/api/webhook", raw, { "stripe-signature": header })));
+};
+const row = async (id) => (await db.sql("select * from orders where id = $1", [id]))[0];
+const sid = (r) => r.url.split("/").pop();
+const mails = (part) => state.mails.filter((m) => m.key.includes(part));
+let admin;
+const manage = (b) => got(api.admin.POST(req("/api/admin", b, { cookie: admin })));
+const newQuote = (x = {}) => manage({ do: "quote", title: "Site du restaurant", amount: 450, days: 30, ...x });
+
+before(async () => {
+  assert.match(process.env.DATABASE_URL || "", /essai|test/, "base d'essai obligatoire");
+  delete process.env.VERCEL_ENV;
+  faux = await start();
+  db = await import("../server/db.js");
+  await db.sql("drop table if exists hits, mails, withdrawals, leads, stripe_events, orders, quotes cascade");
+  await db.close();
+  api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep"].map(async (k) => [k, await import(`../api/${k}.js`)])));
+  const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: "un-mot-de-passe-long" })));
+  assert.equal(r.code, 200);
+  admin = r.cookie.split(";")[0];
+});
+after(async () => {
+  await db.close();
+  await faux.stop();
+});
+
+test("commande complète : session, paiement, confirmation, e-mails", async () => {
+  const r = await buy({ care: true });
+  assert.equal(r.code, 200);
+  assert.equal(state.last["line_items[0][price_data][unit_amount]"], "24000");
+  assert.equal((await row(r.order)).status, "pending");
+  assert.equal((await hook(event("checkout.session.completed", pay(sid(r))))).code, 200);
+  const o = await row(r.order);
+  assert.equal(o.status, "paid");
+  assert.equal(o.customer_email, "client@example.com");
+  assert.equal(o.payment_intent, `pi_${sid(r)}`);
+  const s = await got(api.order.GET(req(`/api/order?id=${r.order}`)));
+  assert.deepEqual([s.status, s.amount, s.test], ["paid", 240, true]);
+  assert.ok(!JSON.stringify(s).includes("client@"), "aucune donnée personnelle");
+  assert.equal(mails(r.order).length, 2);
+});
+
+test("prix falsifié ignoré, demandes invalides refusées", async () => {
+  await buy({ offer: 1, amount: 1, price: 1 });
+  assert.equal(state.last["line_items[0][price_data][unit_amount]"], "30000");
+  for (const x of [{ offer: 9 }, { offer: "__proto__" }, { offer: "0" }, { terms: false }, { kind: "autre" }, { key: "x" }]) assert.equal((await buy(x)).code, 400, JSON.stringify(x));
+  assert.equal((await buy({}, { origin: "https://pirate.fr" })).code, 403);
+  assert.equal((await got(api.checkout.POST(req("/api/checkout", "{x")))).code, 400);
+  assert.equal((await got(api.checkout.POST(req("/api/checkout", "x".repeat(13000))))).code, 413);
+});
+
+test("double clic : une seule commande, une seule page de paiement", async () => {
+  const key = uid();
+  const before = state.creates;
+  const all = await Promise.all(Array.from({ length: 8 }, () => buy({ key }, { ip: "10.9.9.9" })));
+  const ok = all.filter((r) => r.code === 200);
+  assert.ok(ok.length >= 1);
+  assert.equal(new Set(ok.map((r) => r.url)).size, 1);
+  assert.equal(state.creates - before, 1);
+  assert.equal((await db.sql("select count(*)::int n from orders where attempt_key = $1", [key]))[0].n, 1);
+});
+
+test("déjà payé : impossible de repayer la même commande", async () => {
+  const key = uid();
+  const a = await buy({ key });
+  pay(sid(a), "deja@example.com");
+  const b = await buy({ key });
+  assert.equal(b.paid, true);
+  assert.equal(b.order, a.order);
+  assert.equal(b.url, undefined);
+  assert.equal((await row(a.order)).status, "paid");
+});
+
+test("changement de formule : l'ancienne page de paiement est fermée", async () => {
+  const key = uid();
+  const a = await buy({ key });
+  const b = await buy({ key, offer: 1 });
+  assert.notEqual(a.order, b.order);
+  assert.equal(state.sessions.get(sid(a)).status, "expired");
+  assert.equal((await row(a.order)).status, "expired");
+});
+
+test("même client, deux achats en 7 jours : signalé", async () => {
+  const [a, b] = [await buy(), await buy()];
+  await hook(event("checkout.session.completed", pay(sid(a), "Jumeau@example.com")));
+  await hook(event("checkout.session.completed", pay(sid(b), "jumeau@example.com")));
+  assert.match((await row(b.order)).flag, /doublon/);
+  assert.match(mails(`paid-owner-${b.order}`)[0].text, /À VÉRIFIER/);
+});
+
+test("webhook : faux, vieux, répété ou en désordre", async () => {
+  const r = await buy();
+  const s = pay(sid(r), "hook@example.com");
+  const e = event("checkout.session.completed", s);
+  assert.equal((await hook(e, { secret: "whsec_faux" })).code, 400);
+  assert.equal((await hook(e, { at: Math.floor(Date.now() / 1000) - 900 })).code, 400);
+  assert.equal((await hook({ ...e, livemode: true })).code, 400);
+  assert.equal((await row(r.order)).status, "pending");
+  const many = await Promise.all(Array.from({ length: 5 }, () => hook(e)));
+  assert.ok(many.every((m) => m.code === 200));
+  await hook({ ...e, id: "evt_autre" });
+  await hook(event("checkout.session.expired", { ...s, status: "expired", payment_status: "unpaid" }));
+  assert.equal((await row(r.order)).status, "paid");
+  assert.equal(mails(r.order).length, 2);
+});
+
+test("montant différent : jamais marqué payé", async () => {
+  const r = await buy();
+  await hook(event("checkout.session.completed", { ...pay(sid(r)), amount_total: 100 }));
+  const o = await row(r.order);
+  assert.equal(o.status, "processing");
+  assert.match(o.flag, /montant/);
+});
+
+test("avis de paiement perdu : la page de retour rattrape", async () => {
+  const r = await buy();
+  pay(sid(r), "perdu@example.com");
+  assert.equal((await got(api.order.GET(req(`/api/order?id=${r.order}`)))).status, "paid");
+  assert.equal(mails(r.order).length, 2);
+});
+
+test("page fermée et avis perdu : l'entretien quotidien rattrape", async () => {
+  const r = await buy();
+  pay(sid(r), "ferme@example.com");
+  await db.sql("update orders set created_at = now() - interval '1 hour' where id = $1", [r.order]);
+  assert.equal((await got(api.upkeep.GET(req("/api/upkeep")))).code, 401);
+  assert.equal((await got(api.upkeep.GET(req("/api/upkeep", undefined, { authorization: "Bearer cron-essai" })))).code, 200);
+  assert.equal((await row(r.order)).status, "paid");
+});
+
+test("remboursement partiel puis total, sans retour en arrière", async () => {
+  const r = await buy();
+  const s = pay(sid(r), "rembourse@example.com");
+  await hook(event("checkout.session.completed", s));
+  const ch = (a) => ({ id: "ch_1", livemode: false, payment_intent: s.payment_intent, amount_refunded: a, metadata: {} });
+  await hook(event("charge.refunded", ch(5000)));
+  assert.deepEqual([(await row(r.order)).status, (await row(r.order)).refunded], ["paid", 5000]);
+  await hook(event("charge.refunded", ch(24000)));
+  await hook(event("charge.refunded", ch(5000)));
+  await hook(event("checkout.session.completed", s));
+  assert.deepEqual([(await row(r.order)).status, (await row(r.order)).refunded], ["refunded", 24000]);
+  assert.equal(mails("refund-client").length, 2);
+  await hook(event("charge.dispute.created", { id: "dp_1", payment_intent: s.payment_intent }));
+  assert.match((await row(r.order)).flag, /litige/);
+});
+
+test("Stripe en panne : rien n'est débité, on peut réessayer", async () => {
+  const key = uid();
+  state.stripeDown = true;
+  assert.equal((await buy({ key })).code, 502);
+  state.stripeDown = false;
+  assert.equal((await buy({ key })).code, 200);
+});
+
+test("e-mails en panne : la commande passe, l'e-mail repart ensuite", async () => {
+  state.mailDown = true;
+  const r = await buy();
+  assert.equal((await hook(event("checkout.session.completed", pay(sid(r), "panne@example.com")))).code, 200);
+  assert.equal((await row(r.order)).status, "paid");
+  assert.equal(mails(r.order).length, 0);
+  state.mailDown = false;
+  await db.sql("update mails set next_at = now() where sent_at is null");
+  await api.upkeep.GET(req("/api/upkeep", undefined, { authorization: "Bearer cron-essai" }));
+  assert.equal(mails(r.order).length, 2);
+});
+
+test("devis : inventé refusé, montant imposé, un seul paiement", async () => {
+  for (const code of ["NIMPORTE", "D-22222-22222", "", "' or 1=1--"]) assert.equal((await buy({ kind: "quote", code, amount: 50 })).code, 404);
+  const d = await newQuote();
+  assert.match(d.code, /^D-[2-9A-Z]{5}-[2-9A-Z]{5}$/);
+  const seen = await got(api.quote.GET(req(`/api/quote?code=${d.code.toLowerCase().replaceAll("-", " ").replaceAll(" ", "")}`)));
+  assert.deepEqual([seen.amount, seen.state], [450, "open"]);
+  const both = await Promise.all([buy({ kind: "quote", code: d.code, amount: 1 }), buy({ kind: "quote", code: d.code })]);
+  const a = both.find((r) => r.code === 200);
+  assert.equal(new Set(both.filter((r) => r.url).map((r) => r.url)).size, 1);
+  assert.equal(state.last["line_items[0][price_data][unit_amount]"], "45000");
+  await hook(event("checkout.session.completed", pay(sid(a), "devis@example.com")));
+  const again = await buy({ kind: "quote", code: d.code });
+  assert.deepEqual([again.paid, again.url], [true, undefined]);
+});
+
+test("devis expiré ou annulé : fermé", async () => {
+  const d = await newQuote();
+  await db.sql("update quotes set valid_until = current_date - 3 where code = $1", [d.code]);
+  assert.equal((await buy({ kind: "quote", code: d.code })).code, 410);
+  const e = await newQuote();
+  const [{ id }] = await db.sql("select id from quotes where code = $1", [e.code]);
+  await manage({ do: "quote.cancel", id });
+  assert.equal((await buy({ kind: "quote", code: e.code })).code, 410);
+  for (const x of [{ amount: 10 }, { amount: 99999 }, { amount: "abc" }, { days: 0 }, { title: "" }]) assert.equal((await newQuote(x)).code, 400);
+});
+
+const ask = (x = {}, h) => got(api.lead.POST(req("/api/lead", { key: uid(), name: "Marie", contact: "marie@example.com", trade: "Restaurant", goals: "Réserver", message: "Bonjour", lang: "fr", ...x }, h)));
+test("demande de devis : enregistrée une fois, robots et erreurs écartés", async () => {
+  const key = uid();
+  await Promise.all([ask({ key }), ask({ key }), ask({ key })]);
+  assert.equal((await db.sql("select count(*)::int n from leads where attempt_key = $1", [key]))[0].n, 1);
+  assert.equal(mails("lead-owner").length, 1);
+  assert.equal(mails("lead-client").length, 1);
+  assert.equal((await ask({ contact: "06 12 34 56 78" })).code, 200);
+  for (const x of [{ contact: "rien" }, { contact: "a@b" }, { name: " " }]) assert.equal((await ask(x)).code, 400);
+  const robot = uid();
+  assert.equal((await ask({ key: robot, site: "spam" })).code, 200);
+  assert.equal((await db.sql("select 1 from leads where attempt_key = $1", [robot])).length, 0);
+  await ask({ name: "Injecte\r\nBcc: x@y.fr", contact: "autre@example.com" });
+  assert.ok(!mails("lead-owner").at(-1).subject.includes("\n"));
+  const codes = [];
+  for (let i = 0; i < 8; i++) codes.push((await ask({}, { ip: "10.7.7.7" })).code);
+  assert.deepEqual(codes.slice(6), [429, 429]);
+  assert.equal(mails("lead-client").filter((m) => m.to[0] === "marie@example.com").length, 1);
+});
+
+test("rétractation : datée, accusé de réception", async () => {
+  const w = (x = {}) => got(api.withdraw.POST(req("/api/withdraw", { key: uid(), name: "Marie Durand", email: "m@example.com", ref: "C-00001", lang: "fr", ...x })));
+  const r = await w();
+  assert.ok(r.ok && r.at);
+  assert.match(mails("withdraw-client")[0].text, /C-00001/);
+  assert.equal((await w({ name: "http://pub.ru" })).code, 400);
+  assert.equal((await w({ email: "x" })).code, 400);
+});
+
+test("gestion : fermée sans mot de passe", async () => {
+  assert.equal((await got(api.admin.GET(req("/api/admin")))).code, 401);
+  assert.equal((await got(api.admin.GET(req("/api/admin", undefined, { cookie: "__Host-gestion=9999999999999.abc" })))).code, 401);
+  assert.equal((await got(api.admin.POST(req("/api/admin", { do: "quote", title: "Pirate", amount: 50, days: 5 })))).code, 401);
+  const codes = [];
+  for (let i = 0; i < 8; i++) codes.push((await got(api.admin.POST(req("/api/admin", { do: "login", password: "essai" }, { ip: "10.8.8.8" })))).code);
+  assert.deepEqual([codes[0], codes[7]], [401, 429]);
+  const v = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  assert.equal(v.code, 200);
+  assert.ok(v.orders.length && v.leads.length && v.quotes.length && v.withdrawals.length);
+  assert.ok(!JSON.stringify(v).includes("sk_test"));
+});
+
+test("clé réelle hors production, clé de test en production : paiement fermé", async () => {
+  const old = { ...process.env };
+  const ready = async () => (await got(api.checkout.GET(req("/api/checkout")))).ready;
+  assert.equal(await ready(), true);
+  process.env.STRIPE_SECRET_KEY = "sk_live_faux";
+  assert.equal(await ready(), false);
+  assert.equal((await buy()).code, 503);
+  process.env.VERCEL_ENV = "production";
+  assert.equal(await ready(), false);
+  process.env.STRIPE_SECRET_KEY = "sk_test_faux";
+  process.env.PAYMENTS_LIVE = "oui";
+  assert.equal(await ready(), false);
+  process.env.STRIPE_SECRET_KEY = "sk_live_faux";
+  assert.equal(await ready(), true);
+  delete process.env.VERCEL_ENV;
+  delete process.env.PAYMENTS_LIVE;
+  Object.assign(process.env, old);
+});

@@ -4,9 +4,11 @@ import { ArrowLeft, ArrowRight, Check, Mail, Paper, Plus } from "@getpapillon/pa
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { onQuotePreset } from "../lib/quoteEvents";
+import { newKey, post, siteState } from "../lib/pay";
+import TLink from "./TLink";
 
 export default function ContactCTA() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const s = t.simple;
   const c = t.contact;
   const f = t.form;
@@ -19,6 +21,11 @@ export default function ContactCTA() {
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState<"email" | "message" | null>(null);
   const [sent, setSent] = useState(false);
+  const [contact, setContact] = useState("");
+  const [trap, setTrap] = useState("");
+  const [direct, setDirect] = useState(false);
+  const [phase, setPhase] = useState<"" | "busy" | "ok" | "bad" | "fail">("");
+  const key = useRef("");
   const head = useRef<HTMLHeadingElement>(null);
   const user = useRef(false);
 
@@ -42,6 +49,16 @@ export default function ContactCTA() {
     head.current?.focus({ preventScroll: true });
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
   }, [step]);
+
+  useEffect(() => {
+    siteState().then((x) => setDirect(x.leads));
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "ok") return;
+    head.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [phase]);
 
   const go = (n: number) => {
     user.current = true;
@@ -71,9 +88,32 @@ export default function ContactCTA() {
     outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(CONTACT_EMAIL)}&subject=${enc(subject)}&body=${enc(body)}`,
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (step < 2) return go(step + 1);
+    if (direct) {
+      if (phase === "busy") return;
+      setPhase("busy");
+      key.current ||= newKey();
+      try {
+        const r = await post<{ ok?: boolean }>("/api/lead", {
+          key: key.current,
+          name,
+          contact,
+          trade: job,
+          goals: goals.map((g) => s.goals[g]).join(", "),
+          offer: offer >= 0 ? offerName : "",
+          care,
+          message,
+          lang,
+          site: trap,
+        });
+        setPhase(r.ok ? "ok" : r.error === "invalid" ? "bad" : "fail");
+      } catch {
+        setPhase("fail");
+      }
+      return;
+    }
     window.location.href = links.mailto;
     setSent(true);
   };
@@ -87,6 +127,22 @@ export default function ContactCTA() {
     }
   };
   const toggle = (i: number) => setGoals((g) => (g.includes(i) ? g.filter((x) => x !== i) : [...g, i]));
+
+  if (phase === "ok")
+    return (
+      <section id="contact" className="tone-base ask" aria-label={t.nav.contact}>
+        <div className="wrap ask-in ask-ok" role="status">
+          <Check size={44} aria-hidden="true" />
+          <h1 ref={head} tabIndex={-1} className="display ask-q">
+            {f.okT}
+          </h1>
+          <p className="outro-text">{f.okS}</p>
+          <TLink href="/" className="btn btn-acid">
+            {t.nav.home}
+          </TLink>
+        </div>
+      </section>
+    );
 
   return (
     <>
@@ -140,8 +196,20 @@ export default function ContactCTA() {
               <div className="ask-fields">
                 <label>
                   {f.name}
-                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder={f.namePh} autoComplete="name" />
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder={f.namePh} autoComplete="name" required={direct} maxLength={80} />
                 </label>
+                {direct && (
+                  <>
+                    <label>
+                      {f.contact}
+                      <input value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required maxLength={160} aria-invalid={phase === "bad"} />
+                    </label>
+                    <label className="ask-trap" aria-hidden="true">
+                      Site
+                      <input value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" />
+                    </label>
+                  </>
+                )}
                 <label>
                   {f.message} <small>({s.optional})</small>
                   <textarea rows={message ? 3 : 2} value={message} onChange={(e) => setMessage(e.target.value)} />
@@ -163,32 +231,40 @@ export default function ContactCTA() {
               </button>
             )}
             {step === 2 && (
-              <button type="submit" className="btn btn-acid">
-                <Mail size={18} aria-hidden="true" />
-                {f.send}
+              <button type="submit" className="btn btn-acid" disabled={phase === "busy"} aria-busy={phase === "busy"}>
+                {direct ? <ArrowRight size={18} aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
+                {direct ? f.now : f.send}
               </button>
             )}
           </div>
           {step === 2 && (
             <div className="ask-alt">
+              {(phase === "bad" || phase === "fail") && (
+                <p role="alert" className="pay-err">
+                  {phase === "bad" ? f.contactErr : f.fail}
+                </p>
+              )}
               {sent && (
                 <p role="status">
                   <b>{f.opened}</b>
                 </p>
               )}
-              <p>
-                {f.webmail}{" "}
-                <a href={links.gmail} target="_blank" rel="noopener noreferrer">
-                  Gmail
-                </a>
-                <a href={links.outlook} target="_blank" rel="noopener noreferrer">
-                  Outlook
-                </a>
-                <button type="button" onClick={() => copy("message")}>
-                  <span aria-live="polite">{copied === "message" ? f.copied : f.copy}</span>
-                </button>
-              </p>
-              <p>{f.privacy}</p>
+              {(!direct || phase === "fail") && (
+                <p>
+                  {f.webmail}{" "}
+                  {direct && <a href={links.mailto}>E-mail</a>}
+                  <a href={links.gmail} target="_blank" rel="noopener noreferrer">
+                    Gmail
+                  </a>
+                  <a href={links.outlook} target="_blank" rel="noopener noreferrer">
+                    Outlook
+                  </a>
+                  <button type="button" onClick={() => copy("message")}>
+                    <span aria-live="polite">{copied === "message" ? f.copied : f.copy}</span>
+                  </button>
+                </p>
+              )}
+              <p>{direct ? f.stored : f.privacy}</p>
             </div>
           )}
         </form>

@@ -35,7 +35,8 @@ let analyticsLoaded = false;
 function loadAnalytics() {
   if (analyticsLoaded || import.meta.env.DEV) return;
   analyticsLoaded = true;
-  inject({ mode: "production" });
+  /* les numéros de commande et de devis restent hors des statistiques */
+  inject({ mode: "production", beforeSend: (e) => (e.url.includes("/gestion") ? null : { ...e, url: e.url.split("?")[0] }) });
 }
 
 export function ConsentProvider({ children }: { children: ReactNode }) {

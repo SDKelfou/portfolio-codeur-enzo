@@ -1,0 +1,158 @@
+import pg from "pg";
+import { config } from "./config.js";
+
+/* Postgres. Les tables se créent toutes seules au premier appel. */
+
+const SCHEMA = `
+create table if not exists quotes (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  title text not null,
+  detail text not null default '',
+  client_name text not null default '',
+  client_email text not null default '',
+  amount integer not null check (amount between 5000 and 1000000),
+  valid_until date not null,
+  cancelled_at timestamptz,
+  live boolean not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists orders (
+  id uuid primary key default gen_random_uuid(),
+  number bigint generated always as identity unique,
+  live boolean not null,
+  kind text not null check (kind in ('offer','quote')),
+  offer smallint,
+  quote_id uuid references quotes(id),
+  label text not null,
+  amount integer not null check (amount > 0),
+  refunded integer not null default 0 check (refunded >= 0),
+  care boolean not null default false,
+  lang text not null default 'fr',
+  status text not null default 'pending' check (status in ('pending','processing','paid','failed','expired','refunded')),
+  attempt_key text unique,
+  session_id text unique,
+  session_url text,
+  payment_intent text,
+  customer_name text,
+  customer_email text,
+  customer_phone text,
+  flag text,
+  terms_version text not null,
+  terms_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  paid_at timestamptz,
+  updated_at timestamptz not null default now(),
+  check ((kind = 'quote') = (quote_id is not null))
+);
+create unique index if not exists orders_one_per_quote on orders (quote_id) where status in ('pending','processing','paid','refunded');
+create index if not exists orders_intent on orders (payment_intent);
+create index if not exists orders_recent on orders (created_at desc);
+create table if not exists stripe_events (
+  id text primary key,
+  type text not null,
+  received_at timestamptz not null default now()
+);
+create table if not exists leads (
+  id uuid primary key default gen_random_uuid(),
+  attempt_key text not null unique,
+  name text not null,
+  contact text not null,
+  trade text not null default '',
+  goals text not null default '',
+  offer text not null default '',
+  care boolean not null default false,
+  message text not null default '',
+  lang text not null default 'fr',
+  status text not null default 'new' check (status in ('new','answered','closed')),
+  created_at timestamptz not null default now()
+);
+create table if not exists withdrawals (
+  id uuid primary key default gen_random_uuid(),
+  attempt_key text not null unique,
+  order_ref text not null,
+  name text not null,
+  email text not null,
+  lang text not null default 'fr',
+  done_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists mails (
+  id uuid primary key default gen_random_uuid(),
+  key text not null unique,
+  recipient text not null,
+  reply_to text,
+  subject text not null,
+  body text not null,
+  tries integer not null default 0,
+  next_at timestamptz not null default now(),
+  sent_at timestamptz,
+  error text,
+  created_at timestamptz not null default now()
+);
+create index if not exists mails_due on mails (next_at) where sent_at is null;
+create table if not exists hits (
+  key text not null,
+  slot bigint not null,
+  n integer not null default 1,
+  at timestamptz not null default now(),
+  primary key (key, slot)
+);
+`;
+
+let pool;
+let ready;
+
+function getPool() {
+  pool ??= new pg.Pool({ connectionString: config().db, max: 4, idleTimeoutMillis: 5000, connectionTimeoutMillis: 6000, statement_timeout: 8000 });
+  return pool;
+}
+
+async function migrate() {
+  const c = await getPool().connect();
+  try {
+    await c.query("begin");
+    await c.query("select pg_advisory_xact_lock(724110)");
+    await c.query(SCHEMA);
+    await c.query("commit");
+  } catch (e) {
+    await c.query("rollback").catch(() => {});
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
+async function open() {
+  ready ??= migrate().catch((e) => {
+    ready = undefined;
+    throw e;
+  });
+  await ready;
+  return getPool();
+}
+
+export async function sql(text, values) {
+  return (await (await open()).query(text, values)).rows;
+}
+
+/* Tout passe, ou rien : une commande n'est jamais à moitié enregistrée. */
+export async function tx(work) {
+  const c = await (await open()).connect();
+  try {
+    await c.query("begin");
+    const out = await work(async (text, values) => (await c.query(text, values)).rows);
+    await c.query("commit");
+    return out;
+  } catch (e) {
+    await c.query("rollback").catch(() => {});
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
+export async function close() {
+  await pool?.end();
+  pool = ready = undefined;
+}
