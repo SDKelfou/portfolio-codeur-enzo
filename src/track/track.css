@@ -266,7 +266,7 @@
 @media (max-width: 999px) {
   .gx[data-room] :is(.man-tabs, .gx-list) { display: none; }
   .gx[data-room] .gx-in { padding: 0; }
-  .gx[data-room] .gx-room { height: 100dvh; }
+  .gx[data-room] .gx-room { height: var(--seen, 100dvh); }
   .gx[data-room] .pay-err[role="alert"] { margin: 0; padding: 0.5rem 1rem; }
 }
 @media (min-width: 1000px) {
@@ -337,6 +337,11 @@ body:has(.tk-app) .tabbar { display: none; }
   .tk-app[data-tab="0"] .tk-chat, .tk-app[data-tab="1"] .tk-main { display: none; }
   .tk:has(.tk-app[data-tab="1"]) { min-height: 0; padding: var(--nav-h) 0 0; }
   .tk:has(.tk-app[data-tab="1"]) > .wrap { display: flex; flex-direction: column; height: calc(100dvh - var(--nav-h) - 4rem - env(safe-area-inset-bottom)); max-width: none; padding: 0; }
+  /* clavier ouvert : rien que la conversation */
+  [data-keys] body:has(.tk-app) { padding-bottom: 0; }
+  [data-keys] .tk:has(.tk-app[data-tab="1"]) { padding-top: 0; }
+  [data-keys] .tk:has(.tk-app[data-tab="1"]) > .wrap { height: var(--seen); }
+  [data-keys] body:has(.tk-app[data-tab="1"]) .site-header, [data-keys] .tk-tabs, [data-keys] .tk:has(.tk-app) .tk-demo, [data-keys] .tk-talk .tk-quick, [data-keys] .tk-top .tk-soft, [data-keys] .cl-tabs { display: none; }
   .tk-app[data-tab="1"] { flex: 1; min-height: 0; }
   .tk-app[data-tab="1"] .tk-chat { height: 100%; }
   .tk:has(.tk-app[data-tab="1"]) .tk-demo { flex-wrap: nowrap; margin: 0; padding: 0.35rem var(--gutter); border-radius: 0; font-size: 0.88rem; line-height: 1.25; }
@@ -358,4 +363,14 @@ body:has(.tk-app) .tabbar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tk-rec i { animation: none; }
+}
+
+/* téléphone couché : place à la conversation */
+@media (max-height: 520px) and (max-width: 999px) {
+  .tk-talk .tk-quick, .tk-top .tk-soft, .tk:has(.tk-app[data-tab="1"]) .tk-demo { display: none; }
+  .tk-tabs { height: calc(3rem + env(safe-area-inset-bottom)); padding-block: 0.2rem calc(0.2rem + env(safe-area-inset-bottom)); }
+  .tk-tabs button { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .tk:has(.tk-app[data-tab="1"]) > .wrap { height: calc(var(--seen, 100dvh) - var(--nav-h) - 3rem - env(safe-area-inset-bottom)); }
+  body:has(.tk-app) .tk-box textarea { min-height: 2.75rem; }
+  [data-keys] .tk:has(.tk-app[data-tab="1"]) > .wrap { height: var(--seen); }
 }

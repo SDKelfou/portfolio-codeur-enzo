@@ -65,6 +65,24 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
     down();
     return () => look.disconnect();
   }, []);
+  /* clavier du téléphone ouvert : la conversation se range au-dessus */
+  useEffect(() => {
+    const seen = window.visualViewport;
+    const root = document.documentElement;
+    if (!seen) return;
+    const fit = () => {
+      const open = seen.scale < 1.05 && window.innerHeight - seen.height > 120 && box.current!.clientHeight > 0 && document.activeElement?.tagName === "TEXTAREA";
+      root.toggleAttribute("data-keys", open);
+      root.style.setProperty("--seen", open ? `${Math.round(seen.height)}px` : "100dvh");
+      if (open && window.innerWidth < 1000) window.scrollTo(0, 0);
+    };
+    seen.addEventListener("resize", fit);
+    return () => {
+      seen.removeEventListener("resize", fit);
+      root.removeAttribute("data-keys");
+      root.style.removeProperty("--seen");
+    };
+  }, []);
   const send_: typeof send = async (x) => {
     stick.current = true;
     const bad = await send(x);
