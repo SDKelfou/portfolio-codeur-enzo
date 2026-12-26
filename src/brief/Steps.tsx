@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Cross, Plus, Search, Trash } from "@getpapillon/papicons";
-import { CHOICES, PALETTES, START, asks, cleanUrl, is3d, suggestPages } from "../../server/brief/catalog.js";
+import { CHOICES, PALETTES, START, asks, cleanUrl, goodSiret, legalAsk, is3d, suggestPages } from "../../server/brief/catalog.js";
 import { fill, newKey } from "../lib/pay";
 import { openDemo } from "../lib/viewer";
 import { bySlug } from "../lib/projects";
@@ -124,6 +124,33 @@ export const Story = ({ a, w, set, sheet }: { a: Answers; w: Props["w"]; set: Pr
         ))}
       </ul>
     </div>
+  );
+};
+/* Le SIRET suffit à retrouver le nom, l'adresse et la forme juridique : on ne demande pas tout ça au client. */
+const Legal = (p: Props) => {
+  const { lang } = useI18n();
+  const [left, setLeft] = useState(true);
+  const digits = str(p.a, "siret").replace(/\D/g, "");
+  /* ailleurs qu'en France, un autre numéro est normal */
+  const wrong = left && !goodSiret(digits) && (digits.length === 14 || (lang === "fr" && str(p.a, "siret") !== ""));
+  return (
+    <>
+      <Chips {...p} k="company" />
+      {asks(p.a, "legalHave") && (
+        <div data-in>
+          {asks(p.a, "siret") && (
+            <div onFocus={() => setLeft(false)} onBlur={() => setLeft(true)}>
+              <Field {...p} k="siret" open maxLength={40} inputMode={lang === "fr" ? "numeric" : "text"} placeholder={lang === "fr" ? "123 456 789 00012" : undefined} />
+              <p role="status" className="bf-hint">
+                {wrong && p.w.siretBad}
+              </p>
+            </div>
+          )}
+          <Chips {...p} k="legalHave" title={p.w.f.legalHave} only={legalAsk(p.a)} />
+          <Field {...p} k="legalText" long maxLength={500} />
+        </div>
+      )}
+    </>
   );
 };
 const Files = (p: Props) => <Media a={p.a} w={p.w} set={p.set} toggle={p.toggle} />;
@@ -762,5 +789,5 @@ function Contact({ a, w, set, bad }: Props & { bad?: { name: boolean; contact: b
 }
 
 export const SCREENS: Record<string, (p: Props & { bad?: { name: boolean; contact: boolean } }) => React.ReactNode> = {
-  sector: Sector, site: Site, story: (p) => <Story a={p.a} w={p.w} set={p.set} />, goal: Goal, audience: Audience, styles: Styles, render: Render, space: Space, effects: Effects, palette: Palettes, font: Fonts, pages: Pages, features: Features, shop: Shop, booking: Booking, works: Works, members: Members, editing: Editing, langs: Langs, content: Content, refs: Refs, media: Files, budget: Budget, contact: Contact,
+  sector: Sector, site: Site, story: (p) => <Story a={p.a} w={p.w} set={p.set} />, goal: Goal, audience: Audience, styles: Styles, render: Render, space: Space, effects: Effects, palette: Palettes, font: Fonts, pages: Pages, features: Features, shop: Shop, booking: Booking, works: Works, members: Members, editing: Editing, langs: Langs, content: Content, refs: Refs, media: Files, legal: Legal, budget: Budget, contact: Contact,
 };

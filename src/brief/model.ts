@@ -41,6 +41,8 @@ export interface Draft {
   answers: Answers;
   /* parcours court : l'essentiel seulement */
   quick?: boolean;
+  /* aperçu masqué par le client */
+  hide?: boolean;
   /* projet déjà reçu, il reste des images à faire passer */
   sent?: { ref: string; pass: string; mailed: boolean; drop?: string; left: string[] };
 }

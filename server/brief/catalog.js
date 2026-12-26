@@ -33,13 +33,15 @@ export const CHOICES = {
   photos: { max: 1, ids: ["yes", "part", "no"] },
   domain: { max: 1, ids: ["yes", "no", "unsure"] },
   assets: { max: 8, ids: ["logo", "photos", "videos", "texts", "docs", "brand", "mockups", "diagrams"] },
+  company: { max: 1, ids: ["company", "soon", "assoc", "none"] },
+  legalHave: { max: 6, ids: ["vat", "terms", "mediator", "insurance", "order", "privacy"] },
   budget: { max: 1, ids: ["b1", "b2", "b3", "b4", "b5", "unsure"] },
   deadline: { max: 1, ids: ["asap", "month", "quarter", "relaxed", "unsure"] },
   priorities: { max: 3, ids: ["beauty", "speed", "google", "easy", "sell", "autonomy", "price", "delay"] },
 };
 
 /* Réponses libres : longueur maximale. */
-export const TEXTS = { sectorText: 120, goalText: 400, audienceText: 300, name: 80, styleText: 600, text3d: 400, pagesText: 300, featuresText: 800, shopText: 400, bookText: 300, worksText: 400, memberText: 400, langsText: 120, contentText: 400, current: 200, tools: 400, avoid: 600, priorityText: 400, contactName: 80, contact: 160, message: 2000, story: 8000 };
+export const TEXTS = { sectorText: 120, goalText: 400, audienceText: 300, name: 80, styleText: 600, text3d: 400, pagesText: 300, featuresText: 800, shopText: 400, bookText: 300, worksText: 400, memberText: 400, langsText: 120, contentText: 400, current: 200, tools: 400, avoid: 600, priorityText: 400, contactName: 80, contact: 160, message: 2000, story: 8000, siret: 40, legalText: 500 };
 export const LINKS = 6;
 export const FILES = 8;
 /* Les liens de partage sont parfois très longs. */
@@ -90,12 +92,13 @@ export const STEPS = [
   { id: "refs", chapter: 3, keys: ["links", "files", "avoid"] },
   { id: "story", chapter: 3, keys: ["story"] },
   { id: "media", chapter: 3, keys: ["assets", "drive"] },
+  { id: "legal", chapter: 3, keys: ["company", "siret", "legalHave", "legalText"] },
   { id: "budget", chapter: 4, keys: ["budget", "deadline", "launch", "priorities", "priorityText"] },
   { id: "contact", chapter: 4, keys: ["contactName", "contact", "message"] },
 ];
 export const stepsFor = (a) => STEPS.filter((s) => !s.when || s.when(a));
 /* Parcours court : de quoi préparer un devis. Tout le reste se précise depuis la relecture. */
-export const QUICK = ["sector", "site", "goal", "styles", "palette", "story", "media", "contact"];
+export const QUICK = ["sector", "site", "goal", "styles", "palette", "story", "media", "legal", "contact"];
 
 /* Une question précise à l'intérieur d'un écran peut dépendre d'une réponse. */
 export const asks = (a, key) => {
@@ -105,6 +108,8 @@ export const asks = (a, key) => {
   if (key === "featuresText") return has(a, "features", "custom");
   if (key === "pagesText") return has(a, "pages", "other");
   if (key === "langsText") return has(a, "langs", "other");
+  if (key === "siret") return has(a, "company", "company", "assoc");
+  if (key === "legalHave" || key === "legalText") return has(a, "company", "company", "soon", "assoc");
   if (key === "sectorText") return Boolean(a.sector);
   return true;
 };
@@ -121,6 +126,36 @@ export const suggestFeatures = (a) => {
   const from = { shop: ["shop"], checkout: ["pay"], booking: ["booking"], contact: ["forms"], portfolio: ["gallery"], blog: ["blog"], account: ["login", "members"], dashboard: ["dashboard"] };
   return CHOICES.features.ids.filter((f) => p.some((x) => from[x]?.includes(f)));
 };
+
+/* Ce que montre l'aperçu : les pages choisies ou, avant cela, celles que les réponses laissent deviner. */
+export const previewPages = (a) => (a.pages?.length ? a.pages.filter((p) => p !== "other") : a.site || a.goal ? suggestPages(a) : ["home"]);
+/* Rubriques de la page d'accueil, dans l'ordre. */
+export function previewHome(a) {
+  const p = previewPages(a);
+  const f = a.features ?? [];
+  const out = p.filter((x) => !["home", "product", "cart", "checkout", "contact"].includes(x));
+  const add = (id, on) => on && !out.includes(id) && out.push(id);
+  add("shop", f.includes("shop") || f.includes("pay") || a.site === "shop");
+  add("booking", f.includes("booking"));
+  add("portfolio", f.includes("gallery"));
+  add("blog", f.includes("blog"));
+  add("account", f.includes("login") || f.includes("members"));
+  add("dashboard", f.includes("dashboard"));
+  add("reviews", f.includes("reviews"));
+  if (p.includes("contact") || f.includes("forms")) out.push("contact");
+  return out;
+}
+
+/* Points légaux proposés selon l'activité : inutile de parler de médiateur à un artiste sans boutique. */
+export const legalAsk = (a) => ["vat", ...(hasShop(a) ? ["terms"] : []), ...(hasShop(a) || !has(a, "sector", "club", "tech") ? ["mediator"] : []), ...(has(a, "sector", "craft", "home", "health", "advice", "sport") ? ["insurance"] : []), ...(has(a, "sector", "health", "advice", "home") ? ["order"] : []), "privacy"];
+/* 14 chiffres et clé de contrôle : une faute de frappe se voit tout de suite. */
+export function goodSiret(v) {
+  const d = String(v ?? "").replace(/\D/g, "");
+  if (d.length !== 14) return false;
+  /* les bureaux de La Poste ont leur propre règle */
+  if (d.startsWith("356000000")) return true;
+  return [...d].reverse().reduce((s, x, i) => s + (i % 2 ? (x * 2 > 9 ? x * 2 - 9 : x * 2) : +x), 0) % 10 === 0;
+}
 
 /* Prix de départ, en euros. Une boutique ou une application demande bien plus de travail qu'une vitrine. */
 export const START = [799, 990, 2490, 4900, 0];

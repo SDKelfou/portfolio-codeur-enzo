@@ -24,14 +24,14 @@ const ICONS: Record<string, Record<string, typeof Plus>> = {
 export const iconOf = (k: string, id: string) => ICONS[k]?.[id];
 
 /* Liste de choix à toucher. */
-export function Chips({ k, a, w, toggle, title, then, wide }: { k: ChoiceKey; a: Answers; w: Words; toggle: StepProps["toggle"]; title?: string; then?: () => void; wide?: boolean }) {
+export function Chips({ k, a, w, toggle, title, then, wide, only }: { k: ChoiceKey; a: Answers; w: Words; toggle: StepProps["toggle"]; title?: string; then?: () => void; wide?: boolean; only?: string[] }) {
   const mine = picked(a, k);
   const many = maxOf(k) > 1;
   return (
     <fieldset className="bf-set">
       {title ? <legend>{title}</legend> : <legend className="sr-only">{(w.f as Record<string, string>)[k]}</legend>}
       <ul className="bf-chips" data-wide={wide || undefined}>
-        {idsOf(k).map((id) => {
+        {idsOf(k).filter((id) => !only || only.includes(id) || mine.includes(id)).map((id) => {
           const on = mine.includes(id);
           const Icon = iconOf(k, id) ?? (many ? (on ? Check : Plus) : null);
           return (
@@ -56,7 +56,7 @@ export function Chips({ k, a, w, toggle, title, then, wide }: { k: ChoiceKey; a:
   );
 }
 
-export function Field({ k, a, w, set, long, open, ...rest }: { k: string; a: Answers; w: Words; set: StepProps["set"]; long?: boolean; open?: boolean; placeholder?: string; maxLength: number; inputMode?: "url"; autoCapitalize?: string }) {
+export function Field({ k, a, w, set, long, open, ...rest }: { k: string; a: Answers; w: Words; set: StepProps["set"]; long?: boolean; open?: boolean; placeholder?: string; maxLength: number; inputMode?: "url" | "numeric" | "text"; autoCapitalize?: string }) {
   const v = typeof a[k] === "string" ? (a[k] as string) : "";
   const [shown, setShown] = useState(Boolean(open || v));
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
@@ -110,7 +110,7 @@ export const FONTS: Record<string, CSSProperties> = {
   hand: { fontFamily: "bf-hand", fontWeight: 400 },
 };
 
-const bright = (h: string) => {
+export const bright = (h: string) => {
   const n = parseInt(h.slice(1), 16);
   const c = [n >> 16, (n >> 8) & 255, n & 255].map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4));
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.19;

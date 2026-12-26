@@ -10,6 +10,7 @@ import { freshDraft, maxOf, picked, readDraft, str, writeDraft } from "../brief/
 import type { Answers, ChoiceKey, Draft } from "../brief/model";
 import { loadWords, readWords } from "../brief/words";
 import { Over } from "../brief/parts";
+import { Big, Hide, Pair, See, Site } from "../brief/Live";
 import { SCREENS, Story } from "../brief/Steps";
 import Recap, { Done, upload } from "../brief/Recap";
 import "../brief/brief.css";
@@ -54,6 +55,9 @@ const useShelf = (keys: string[], onLost: (keys: string[]) => void) => {
   };
 };
 
+/* écrans où chaque choix change le site : l'aperçu reste sous les yeux */
+const STAGED = ["styles", "render", "palette", "font", "pages", "features"];
+
 export default function Brief() {
   const { lang } = useI18n();
   if (!readWords(lang)) use(loadWords(lang));
@@ -68,6 +72,7 @@ export default function Brief() {
   const [pre, setPre] = useState<Record<string, boolean>>({});
   const [again, setAgain] = useState("");
   const [writing, setWriting] = useState(false);
+  const [big, setBig] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const lastDraft = useRef<Draft | null>(null);
@@ -163,6 +168,7 @@ export default function Brief() {
     set(k, [...mine, id]);
   };
 
+  const look = (hide: boolean) => setDraft((d) => d && { ...d, hide });
   const go = (to: string, replace = false) => {
     moved.current = true;
     setBack(false);
@@ -344,6 +350,10 @@ export default function Brief() {
               );
             })}
           </p>
+          <div className="bf-eye" data-hide={draft.hide || undefined} data-near={(!isRecap && !draft.hide && STAGED.includes(current.id)) || undefined}>
+            <Site a={a} w={w} />
+            <See w={w} open={() => setBig(true)} />
+          </div>
           {!isRecap && at > 3 && (
             <button type="button" className="bf-sum" onClick={() => go("recap")}>
               <List size={22} aria-hidden="true" />
@@ -357,12 +367,32 @@ export default function Brief() {
           {w.ui.unsaved}
         </p>
       )}
-      <div className="wrap bf-in" key={isRecap ? "recap" : current.id} data-move={moved.current ? (back ? "back" : "on") : undefined} data-step={isRecap ? "recap" : current.id}>
+      <div className="wrap bf-body" data-side={(!isRecap && !draft.hide) || undefined}>
+      <div className="bf-in" key={isRecap ? "recap" : current.id} data-move={moved.current ? (back ? "back" : "on") : undefined} data-step={isRecap ? "recap" : current.id}>
         <h1 ref={head} tabIndex={-1} className="display bf-q">
           {title}
         </h1>
         {hint && <p className="bf-lead">{hint}</p>}
-        {Screen ? <Screen a={a} w={w} set={set} toggle={toggle} next={soon} shelf={shelf} pre={Boolean(pre[current.id])} say={setNote} bad={bad} /> : <Recap a={a} w={w} draft={draft} shelf={shelf} edit={edit} onSent={onSent} />}
+        {!isRecap && !draft.hide && STAGED.includes(current.id) && (
+          <div className="bf-stage">
+            <Pair a={a} w={w} open={() => setBig(true)} />
+            <Hide w={w} onHide={() => look(true)} />
+          </div>
+        )}
+        {Screen ? <Screen a={a} w={w} set={set} toggle={toggle} next={soon} shelf={shelf} pre={Boolean(pre[current.id])} say={setNote} bad={bad} /> : <Recap a={a} w={w} draft={draft} shelf={shelf} edit={edit} onSent={onSent} see={() => setBig(true)} />}
+      </div>
+        {!isRecap && !draft.hide && (
+          <aside className="bf-side">
+            <div className="bf-side-site">
+              <Site a={a} w={w} />
+              <See w={w} open={() => setBig(true)} />
+            </div>
+            <p>{w.live.how}</p>
+            <button type="button" className="ask-back" onClick={() => look(true)}>
+              {w.live.hide}
+            </button>
+          </aside>
+        )}
       </div>
       <footer className="bf-foot">
         {note && (
@@ -394,6 +424,20 @@ export default function Brief() {
           )}
         </div>
       </footer>
+      {big && (
+        <Big
+          a={a}
+          w={w}
+          onClose={() => setBig(false)}
+          more={
+            draft.hide ? (
+              <button type="button" className="btn btn-line" onClick={() => (look(false), history.back())}>
+                {w.live.show}
+              </button>
+            ) : undefined
+          }
+        />
+      )}
       {writing && (
         <Over
           name={w.steps.story[0]}

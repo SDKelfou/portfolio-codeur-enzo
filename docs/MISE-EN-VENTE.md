@@ -66,7 +66,8 @@ Garde-fous : une clé réelle est refusée hors du site public, une clé de test
 
 - Demandes : nouvelle, à étudier, devis en préparation, devis envoyé, accepté, refusé. Un rappel part par e-mail après 24 h sans réponse (seulement en ligne, avec `CRON_SECRET`).
 - « Préparer un devis » reprend le nom, le contact et la langue. Quand le devis est payé, la demande passe seule à « accepté ».
-- Projet en images : « Envoyer à Claude » (téléphone) ou « Télécharger le dossier ». Un seul PDF : consigne, cahier des charges, images, sans le nom ni le contact du client.
+- Projet en images : « Envoyer à Claude » (téléphone) ou « Télécharger le dossier ». Un seul PDF : consigne, cahier des charges, aperçu du site imaginé par le client et images, sans son nom, son contact ni son SIRET.
+- « Vérifier l'entreprise » ouvre la fiche officielle à partir du SIRET : nom, forme juridique et adresse pour les mentions légales.
 - Notifications : `/gestion`, « Activer les notifications ». Sur iPhone, poser d'abord Gestion sur l'écran d'accueil. Aucun service tiers ni clé à créer, et le message ne contient aucune donnée de client.
 - Supprimer une demande efface aussi ses copies dans les e-mails enregistrés.
 - Changer `ADMIN_PASSWORD` déconnecte tous les appareils.

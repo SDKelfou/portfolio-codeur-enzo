@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { QUICK, CHOICES, PALETTES, STEPS, TEXTS, clean, cleanUrl, planFor, relevant, stepsFor, suggestFeatures, suggestPages } from "../server/brief/catalog.js";
+import { QUICK, CHOICES, PALETTES, STEPS, TEXTS, clean, cleanUrl, planFor, relevant, stepsFor, suggestFeatures, suggestPages, goodSiret, legalAsk, previewHome } from "../server/brief/catalog.js";
 import { forClaude, fullBrief, openQuestions, shortBrief, warnings } from "../server/brief/write.js";
 import T from "../server/brief/words-fr.js";
 
@@ -22,7 +22,7 @@ test("chaque style a ses trois images", () => {
 });
 
 test("parcours court, questions ajoutées seulement si elles servent", () => {
-  assert.equal(ids({}).length, 17);
+  assert.equal(ids({}).length, 18);
   assert.ok(!ids({}).includes("shop"));
   assert.ok(ids({ features: ["shop"] }).includes("shop"));
   assert.ok(ids({ render: "object3d" }).includes("space"));
@@ -78,7 +78,7 @@ test("formule, alertes et questions ouvertes", () => {
 test("parcours court et dossier partagé", () => {
   const ids = STEPS.map((s) => s.id);
   assert.ok(QUICK.every((x) => ids.includes(x)));
-  assert.equal(QUICK.length, 8);
+  assert.equal(QUICK.length, 9);
   const a = clean({ sector: "shop", site: "shop", goal: "sell", story: "Un étal.", contactName: "Lou Martin", contact: "lou@example.com", assets: ["logo", "x"], drive: "drive.google.com/drive/folders/1a_B" });
   assert.equal(a.drive, "https://drive.google.com/drive/folders/1a_B");
   assert.deepEqual(a.assets, ["logo"]);
@@ -87,4 +87,29 @@ test("parcours court et dossier partagé", () => {
   const c = forClaude(a);
   assert.ok(!c.includes("drive.google") && !c.includes("Lou"));
   assert.match(c, /dossier avec ses originaux/);
+});
+
+test("SIRET : contrôle, questions selon le cas et rien d'identifiant pour Claude", () => {
+  assert.ok(goodSiret("732 829 320 00074"));
+  for (const x of ["73282932000075", "123", "", undefined, "abcdefghijklmn"]) assert.ok(!goodSiret(x), String(x));
+  /* sans entreprise, le numéro n'est ni demandé ni gardé */
+  assert.ok(!relevant(clean({ company: "none", siret: "73282932000074", legalHave: ["vat"] })).siret);
+  assert.ok(!relevant(clean({ company: "soon", siret: "73282932000074" })).siret);
+  const a = clean({ sector: "craft", site: "vitrine", goal: "leads", company: "company", siret: "73282932000074", legalHave: ["insurance", "x"], legalText: "SARL Untel" });
+  assert.deepEqual(a.legalHave, ["insurance"]);
+  assert.match(fullBrief(a), /SIRET : « 73282932000074 »/);
+  assert.match(fullBrief(a), /décennale/);
+  assert.match(fullBrief({ ...a, siret: "73282932000075" }), /pas un SIRET valable/);
+  const c = forClaude(a);
+  assert.ok(!c.includes("73282932000074") && !c.includes("Untel"));
+  assert.match(c, /\[SIRET\]/);
+  assert.ok(!c.includes("Quel est le SIRET"));
+  assert.ok(legalAsk({ site: "shop" }).includes("terms") && !legalAsk({ sector: "tech", goal: "present" }).includes("mediator"));
+});
+
+test("aperçu : l'accueil suit les réponses", () => {
+  assert.deepEqual(previewHome({}), []);
+  assert.deepEqual(previewHome({ pages: ["home", "about", "contact"], features: ["booking"] }), ["about", "booking", "contact"]);
+  assert.ok(previewHome({ goal: "sell", site: "shop" }).includes("shop"));
+  assert.match(fullBrief({ pages: ["home", "about"] }), /dans l'ordre : grande accroche.*, À propos/);
 });

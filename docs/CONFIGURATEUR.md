@@ -17,22 +17,33 @@ Une demande du configurateur est une demande ordinaire avec un brief en plus. Il
 
 ## Parcours
 
-14 écrans pour tout le monde, jusqu'à 7 de plus seulement s'ils servent. Tout peut être passé, sauf le nom et le contact à la fin.
+« Commencer » : 9 écrans, l'essentiel (`QUICK` dans `server/brief/catalog.js`). « Tout choisir en détail » : 18 écrans, et d'autres seulement s'ils servent. Tout peut être passé, sauf le nom et le contact à la fin. Les questions laissées de côté se retrouvent dans la relecture.
 
 1. Projet : activité et nom, objectif, public
 2. Style : galerie, rendu 2D ou 3D (puis détails 3D), animations, couleurs, typographie
 3. Site : pages, fonctions (puis boutique, réservation, réalisations, membres, mise à jour, langues)
-4. Contenu : ce qui existe déjà, références
+4. Contenu : ce qui existe déjà, références, description libre (clavier ou voix), dossier partagé, entreprise et cadre légal
 5. Envoi : budget et délai, contact, récapitulatif modifiable
+
+## Aperçu qui se construit
+
+- `src/brief/Live.tsx` : le site du client, dessiné en formes avec ses réponses. Aucune photo, aucun faux texte : des lignes à la place. L'accroche est un exemple par activité. Tableau `LOOKS` : allure des 15 styles.
+- Téléphone : vignette en haut, bandeau sur les écrans qui changent l'allure. Ordinateur : colonne à droite. Un appui l'ouvre en grand, page par page. « Masquer » est retenu sur l'appareil.
+- `previewPages` et `previewHome` (`catalog.js`) décident des rubriques, pour l'écran comme pour le texte du brief.
+- `src/brief/sketch.ts` : le même dessin en image, première image du PDF donné à Claude.
+
+## Entreprise et cadre légal
+
+Le SIRET suffit : la gestion ouvre l'annuaire officiel des entreprises pour le reste. La clé de contrôle signale une faute de frappe sans bloquer. `legalList` (`write.js`) ajoute au brief ce qu'il faut prévoir selon l'activité : c'est une liste de contrôle, pas un avis juridique. Le SIRET, le nom et le contact ne figurent jamais dans la version pour Claude.
 
 ## Architecture
 
 - `server/brief/catalog.js` : questions, conditions, nettoyage des réponses. Partagé entre l'écran et le serveur. **Fait.**
 - `server/brief/write.js` : brief court, brief détaillé, version pour Claude, alertes, questions ouvertes. **Fait.**
-- `server/brief/words-fr.js` : textes français. **Fait.** Six autres langues à écrire dans `src/brief/i18n`.
+- `server/brief/words-fr.js` : textes français. **Fait.** Six autres langues dans `src/brief/i18n`.
 - `design/styles` : sources des 15 mini-sites et des rendus 3D ; captures dans `public/styles`. **Fait.**
 - `src/pages/Brief.tsx` : page `/configurateur`, chargée seulement quand on l'ouvre.
-- `api/brief.js` : reçoit le projet. `api/file.js` : reçoit une image à la fois, la rend à la gestion seulement. Total : 10 fonctions Vercel sur 12.
+- `api/brief.js` : reçoit le projet. `api/file.js` : reçoit une image à la fois, la rend à la gestion seulement. `api/drive.js` : reçoit le lien d'un dossier partagé. Total : 11 fonctions Vercel sur 12.
 - `server/files.js` : `put`, `get`, `remove`. Seul endroit à changer pour passer à un autre stockage.
 
 ## Prix de départ

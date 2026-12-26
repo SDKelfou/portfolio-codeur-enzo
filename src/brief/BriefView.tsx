@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "@getpapillon/papicons";
-import { relevant } from "../../server/brief/catalog.js";
+import { goodSiret, relevant } from "../../server/brief/catalog.js";
 import { forClaude, fullBrief, shortBrief } from "../../server/brief/write.js";
 import { jpegSize, makePdf } from "../../server/brief/pdf.js";
 import fr from "../../server/brief/words-fr.js";
@@ -9,7 +9,9 @@ import { prepare } from "./files";
 import { saveAs } from "./document";
 import { useBackClose } from "./model";
 import type { Answers } from "./model";
-import { Arrows, Mini, Over, colorsOf, useSwipe } from "./parts";
+import { Arrows, Over, useSwipe } from "./parts";
+import { Big, Pair } from "./Live";
+import { sketch } from "./sketch";
 import { RENDERS } from "./Steps";
 import { label, picked, str } from "./model";
 import "./brief.css";
@@ -74,6 +76,7 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
   const [view, setView] = useState(0);
   const [zoom, setZoom] = useState<string | null>(null);
   const [said, setSaid] = useState("");
+  const [see, setSee] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
   const close = useBackClose(true, onClose);
   useEffect(() => {
@@ -117,6 +120,13 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
     };
     const out: File[] = [];
     const pics = [];
+    /* un aperçu qui échoue n'empêche jamais le dossier */
+    const view = await sketch(a, fr).catch(() => null);
+    if (view) {
+      const bytes = new Uint8Array(await view.arrayBuffer());
+      const size = jpegSize(bytes);
+      if (size) pics.push({ ...size, bytes, text: "Aperçu vu par le client : une ébauche faite avec ses réponses, pour la direction, pas le résultat final." });
+    }
     for (const f of p.files) {
       const b = await get(f);
       if (!f.type.startsWith("image/")) {
@@ -168,7 +178,14 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
       <h2 ref={head} tabIndex={-1} className="display proj-title">
         {str(a, "name") || p.name}
       </h2>
-      <div className="proj-tools">{tools}</div>
+      <div className="proj-tools">
+        {tools}
+        {goodSiret(a.siret) && (
+          <a className="proj-direct" href={`https://annuaire-entreprises.data.gouv.fr/etablissement/${str(a, "siret").replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">
+            Vérifier l'entreprise
+          </a>
+        )}
+      </div>
 
       <section className="proj-give">
         <h3>Donner ce projet à Claude</h3>
@@ -187,7 +204,10 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
       {give}
 
       <div className="proj-look">
-        <Mini colors={colorsOf(a)} font={str(a, "font") || "wide"} name={str(a, "name")} w={fr} pages={picked(a, "pages").slice(1).map((x) => label(fr, "pages", x))} />
+        <div className="proj-pair">
+          <Pair a={a} w={fr} open={() => setSee(true)} />
+          <p>Aperçu vu par le client. Touchez pour l'ouvrir en grand.</p>
+        </div>
         <ul className="rc-pics">
           {picked(a, "styles").map((x) => (
             <li key={x}>
@@ -258,6 +278,7 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
       <div className="proj-doc">
         <Doc text={text} />
       </div>
+      {see && <Big a={a} w={fr} onClose={() => setSee(false)} />}
       {big && (
         <Over
           name={big.name}

@@ -10,7 +10,7 @@ import { makeDocument, saveAs } from "./document";
 import { readFiles } from "./files";
 import { label, picked, str } from "./model";
 import type { Answers, Draft } from "./model";
-import { Mini, colorsOf } from "./parts";
+import { Pair } from "./Live";
 import { price } from "../lib/offers";
 import { RENDERS } from "./Steps";
 import type { Shelf } from "./Steps";
@@ -33,7 +33,7 @@ export async function upload(pass: string, keys: string[], tell: (n: number) => 
   return left;
 }
 
-export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers; w: Words; draft: Draft; shelf: Shelf; edit: (step: string) => void; onSent: (s: NonNullable<Draft["sent"]>) => void }) {
+export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: () => void; a: Answers; w: Words; draft: Draft; shelf: Shelf; edit: (step: string) => void; onSent: (s: NonNullable<Draft["sent"]>) => void }) {
   const { t, lang } = useI18n();
   const r = w.recap;
   const [open, setOpen] = useState<boolean | null>(null);
@@ -88,7 +88,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers
   return (
     <>
       <figure className="rc-view">
-        <Mini colors={colorsOf(a)} font={str(a, "font") || "wide"} name={str(a, "name")} w={w} pages={picked(a, "pages").slice(1).map((p) => label(w, "pages", p))} />
+        <Pair a={a} w={w} open={see} />
         <figcaption>{w.ui.mood}</figcaption>
       </figure>
       {steps.filter((s) => !empty.includes(s)).map((s) => {
