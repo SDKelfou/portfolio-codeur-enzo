@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 
 const SITE = "https://portfolio-codeur-enzo.vercel.app";
 const DIST = path.resolve("dist");
-const ROUTES = ["/", "/projets", "/tarifs", "/paiement", "/retractation", "/gestion", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
+const ROUTES = ["/", "/projets", "/tarifs", "/offres/essentiel", "/offres/direction-artistique", "/offres/creation-totale", "/paiement", "/retractation", "/gestion", "/contact", "/mentions-legales", "/confidentialite", "/cgv"];
 const EMAIL = "enzo.entreprise@hotmail.com";
 
 const fontFile = fs.readdirSync(path.join(DIST, "assets")).find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
@@ -22,7 +22,7 @@ if (inline && !fs.readFileSync("vercel.json", "utf8").includes(hash)) {
   throw new Error(`vercel.json CSP must allow the inline theme script: ${hash}`);
 }
 const mod = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
-const { render, DICTS, LANGS, PROJECTS, localizedPath } = mod;
+const { render, DICTS, LANGS, OFFERS, PROJECTS, localizedPath } = mod;
 /* Utiles aux clients, inutiles dans Google */
 const HIDDEN = ["/paiement", "/retractation", "/gestion"];
 /* Page privée, en français seulement */
@@ -69,18 +69,33 @@ function jsonLd(lang, route, t) {
       itemListElement: PROJECTS.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "CreativeWork", name: p.name, url: p.external ? p.href : `${SITE}${p.href}`, image: `${SITE}${p.image}`, creator: { "@type": "Person", name: "Enzo" } } })),
     });
   }
-  const crumb = { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/contact": t.nav.contact }[route];
+  const n = OFFERS.findIndex((o) => route === `/offres/${o.slug}`);
+  if (n >= 0) {
+    const o = t.offers.items[n];
+    blocks.push({
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: o.name,
+      serviceType: t.simple.needs[n],
+      description: t.formula.items[n].desc,
+      url: abs(localizedPath(lang, route)),
+      provider: { "@type": "ProfessionalService", name: "enzo.dev", url: SITE, image: `${SITE}/og.png` },
+      ...(o.price ? { offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: o.price.replace(/[^\d]/g, ""), priceCurrency: "EUR" } } } : {}),
+    });
+  }
+  const crumb = n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/contact": t.nav.contact }[route];
   if (crumb) {
     blocks.push({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: t.nav.home, item: abs(localizedPath(lang, "/")) },
-        { "@type": "ListItem", position: 2, name: crumb, item: abs(localizedPath(lang, route)) },
+        ...(n >= 0 ? [{ "@type": "ListItem", position: 2, name: t.nav.pricing, item: abs(localizedPath(lang, "/tarifs")) }] : []),
+        { "@type": "ListItem", position: n >= 0 ? 3 : 2, name: crumb, item: abs(localizedPath(lang, route)) },
       ],
     });
   }
-  const faqPick = { "/tarifs": [3, 5, 4, 6, 7] }[route];
+  const faqPick = n >= 0 ? OFFERS[n].faq : { "/tarifs": [3, 5, 4, 6, 7] }[route];
   if (faqPick) {
     blocks.push({
       "@context": "https://schema.org",
@@ -89,6 +104,19 @@ function jsonLd(lang, route, t) {
     });
   }
   return blocks.map((b) => `<script type="application/ld+json">${JSON.stringify(b)}</script>`).join("\n    ");
+}
+
+/* Les morceaux dont la page a besoin partent en même temps que le script principal. */
+const chunks = fs.readdirSync(path.join(DIST, "assets")).filter((f) => f.endsWith(".js"));
+const chunk = (name) => chunks.find((f) => f.startsWith(`${name}-`) && f.length === name.length + 12);
+const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/contact": "Contact", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
+function preloads(lang, route) {
+  const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout"].filter(Boolean);
+  return need.map((n) => {
+    const f = chunk(n);
+    if (!f) throw new Error(`Morceau introuvable : ${n}`);
+    return `<link rel="modulepreload" crossorigin href="/assets/${f}" />`;
+  });
 }
 
 function page(lang, route, { html, head }, { noindex = false } = {}) {
@@ -101,6 +129,7 @@ function page(lang, route, { html, head }, { noindex = false } = {}) {
         `<link rel="alternate" hreflang="x-default" href="${abs(localizedPath("fr", route))}" />`,
       ].join("\n    ");
   const extra = [
+    ...preloads(lang, route),
     noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${abs(url)}" />`,
     alternates,
     `<meta property="og:url" content="${abs(url)}" />`,

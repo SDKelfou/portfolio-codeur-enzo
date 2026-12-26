@@ -1,7 +1,7 @@
 const fr = {
   meta: {
-    title: "Création de site internet pour commerces dès 799 € | Enzo",
-    description: "Création de site internet pour commerçants, artisans et indépendants : sur mesure, rapide, prêt en 1 à 3 semaines. Dès 799 €, devis gratuit sous 48 h.",
+    title: "Création de site internet pour commerces dès 799\u00a0€ | Enzo",
+    description: "Création de site internet pour commerçants, artisans et indépendants : sur mesure, rapide, prêt en 1 à 3 semaines. Dès 799\u00a0€, devis gratuit sous 48\u00a0h.",
     locale: "fr_FR",
   },
   pages: {
@@ -10,27 +10,27 @@ const fr = {
       description: "15 sites à visiter sur ordinateur et téléphone : restaurant, boucherie, salon de coiffure, boutique, pisciniste. Un client réel, un logiciel et 13 démos.",
     },
     contact: {
-      title: "Devis gratuit pour votre site internet, sous 48 h | Enzo",
-      description: "Décrivez votre projet en quelques lignes : réponse personnelle sous 48 h, avec un devis gratuit.",
+      title: "Devis gratuit pour votre site internet, sous 48\u00a0h | Enzo",
+      description: "Décrivez votre projet en quelques lignes : réponse personnelle sous 48\u00a0h, avec un devis gratuit.",
     },
     method: {
       title: "Méthode | Enzo, développeur web",
       description: "Comment se déroule la création de votre site : un échange, 1 à 3 semaines de création, une mise en ligne accompagnée. Et ce qu'il faut préparer.",
     },
     pricing: {
-      title: "Prix d'un site internet : dès 799 €, tarifs clairs | Enzo",
-      description: "Combien coûte un site internet ? Essentiel dès 799 €, sur mesure dès 990 €, boutique en ligne sur devis. Hébergement et nom de domaine : 30 €/mois.",
+      title: "Prix d'un site internet : dès 799\u00a0€, tarifs clairs | Enzo",
+      description: "Combien coûte un site internet ? Essentiel dès 799\u00a0€, sur mesure dès 990\u00a0€, boutique en ligne sur devis. Hébergement et nom de domaine : 30\u00a0€/mois.",
     },
-    notFound: { title: "Page introuvable | enzo.dev", description: "Cette page n'existe pas." },
+    notFound: {
+      title: "Page introuvable | enzo.dev",
+      description: "Cette page n'existe pas.",
+    },
   },
   home: {
-    methodLink: "Voir la méthode en détail",
-    pricingLink: "Voir tous les tarifs",
     pricingLead: "Trois formules, des prix affichés. Le devis est gratuit.",
   },
   skip: "Aller au contenu",
   nav: {
-    why: "Pourquoi",
     faq: "Questions",
     homeLabel: "enzo.dev, accueil",
     home: "Accueil",
@@ -40,85 +40,81 @@ const fr = {
     contact: "Contact",
     cta: "Devis gratuit",
     menu: "Menu",
-    openMenu: "Ouvrir le menu",
-    closeMenu: "Fermer le menu",
     language: "Langue",
     toLight: "Passer au thème clair",
     toDark: "Passer au thème sombre",
-    themeLight: "Clair",
-    themeDark: "Sombre",
   },
   tryit: {
-    "lead": "Écrivez le nom de votre commerce : son site apparaît.",
-    "job": "Votre métier",
-    "nav": [
+    lead: "Écrivez le nom de votre commerce : son site apparaît.",
+    job: "Votre métier",
+    nav: [
       "Accueil",
       "Réserver",
-      "Nous trouver"
+      "Nous trouver",
     ],
-    "jobs": [
+    jobs: [
       {
-        "name": "Restaurant",
-        "verb": "Réserver",
-        "act": "Réserver une table",
-        "line": "Cuisine de marché, midi et soir.",
-        "items": [
+        name: "Restaurant",
+        verb: "Réserver",
+        act: "Réserver une table",
+        line: "Cuisine de marché, midi et soir.",
+        items: [
           "Poisson du jour",
           "Plats à partager",
-          "Brunch"
-        ]
+          "Brunch",
+        ],
       },
       {
-        "name": "Coiffeur",
-        "verb": "Rendez-vous",
-        "act": "Prendre rendez-vous",
-        "line": "Coupe, couleur, et le temps qu'il faut.",
-        "items": [
+        name: "Coiffeur",
+        verb: "Rendez-vous",
+        act: "Prendre rendez-vous",
+        line: "Coupe, couleur, et le temps qu'il faut.",
+        items: [
           "Coupe",
           "Chignon",
-          "Boucles"
-        ]
+          "Boucles",
+        ],
       },
       {
-        "name": "Boucherie",
-        "verb": "Commander",
-        "act": "Commander pour demain",
-        "line": "Viandes choisies, coupées devant vous.",
-        "items": [
+        name: "Boucherie",
+        verb: "Commander",
+        act: "Commander pour demain",
+        line: "Viandes choisies, coupées devant vous.",
+        items: [
           "Côte de bœuf",
           "Entrecôte",
-          "Brochettes"
-        ]
+          "Brochettes",
+        ],
       },
       {
-        "name": "Primeur",
-        "verb": "Commander",
-        "act": "Préparer mon panier",
-        "line": "Cueilli hier, chez vous aujourd'hui.",
-        "items": [
+        name: "Primeur",
+        verb: "Commander",
+        act: "Préparer mon panier",
+        line: "Cueilli hier, chez vous aujourd'hui.",
+        items: [
           "Fraises",
           "Tomates",
-          "Carottes"
-        ]
-      }
+          "Carottes",
+        ],
+      },
     ],
-    "cta": "Je veux le mien",
-    "note": "Un aperçu. Le vôtre sera dessiné pour vous, avec vos photos.",
-    "ask": "Bonjour, je voudrais un site pour {x}.",
-    "see": "Voir le code",
-    "hide": "Cacher le code",
-    "map": {
-      "walk": "à pied",
-      "from": "Point de départ",
-      "move": "Déplacer le point de départ",
-      "off": "La carte n'a pas pu se charger."
+    cta: "Je veux le mien",
+    note: "Un aperçu. Le vôtre sera dessiné pour vous, avec vos photos.",
+    ask: "Bonjour, je voudrais un site pour {x}.",
+    see: "Voir le code",
+    hide: "Cacher le code",
+    map: {
+      walk: "à pied",
+      from: "Point de départ",
+      move: "Déplacer le point de départ",
+      off: "La carte n'a pas pu se charger.",
     },
-    "book": {
-      "day": "Jour",
-      "hour": "Heure",
-      "done": "C'est réservé.",
-      "hint": "Démonstration : rien n'est envoyé."
-    }
+    book: {
+      day: "Jour",
+      hour: "Heure",
+      done: "C'est réservé.",
+      hint: "Démonstration : rien n'est envoyé.",
+    },
   },
   viewer: {
     close: "Fermer",
@@ -177,72 +173,47 @@ const fr = {
     mailInfo: "Votre e-mail s'ouvre, déjà écrit. Je vous réponds avec un lien de paiement sécurisé.",
     mailBody: "Je souhaite régler {x} pour : {y}. Pouvez-vous m'envoyer le lien de paiement ?",
     next: [
-      "Je vous écris sous 48 h.",
+      "Je vous écris sous 48\u00a0h.",
       "On valide ensemble le contenu et le prix final.",
-      "Je crée votre site, vous réglez le solde à la livraison."
+      "Je crée votre site, vous réglez le solde à la livraison.",
     ],
     secure: "Carte bancaire, sur la page sécurisée de Stripe. Je ne vois jamais votre numéro.",
     collected: "Paiement encaissé par Impérial Boutique, pour le compte d'Enzo.",
     doneT: "C'est réservé.",
-    doneS: "J'ai bien reçu votre paiement de {x}. Je vous écris sous 48 h.",
+    doneS: "J'ai bien reçu votre paiement de {x}. Je vous écris sous 48\u00a0h.",
     wait: "Je vérifie votre paiement…",
     err: "Le paiement n'a pas pu s'ouvrir. Rien n'a été débité. Réessayez, ou écrivez-moi.",
-    care: "Hébergement et domaine : 30 € par mois, réglés à part.",
+    care: "Hébergement et domaine : 30\u00a0€ par mois, réglés à part.",
     book: "Réserver avec {x}",
     split: "{x} aujourd'hui, le reste à la livraison",
     first: "Demander d'abord un devis gratuit",
     withdraw: "Particulier : 14 jours pour changer d'avis.",
-    meta: "Payer en ligne"
+    meta: "Payer en ligne",
   },
   simple: {
     title: "Avoir un site, c'est simple.",
     sub: "Vous me parlez de votre commerce. Je m'occupe du reste.",
-    before: "Votre idée",
-    after: "Votre site",
-    drag: "Faites glisser",
-    sk: [
-      "Mon café",
-      "plat du jour,",
-      "fait maison",
-      "les prix",
-      "une belle photo",
-      "réserver"
-    ],
-    stepsT: "Vous, moi, trois étapes.",
     steps: [
       [
         "Vous me parlez",
-        "Votre métier, vos envies, quelques photos."
+        "Votre métier, vos envies, quelques photos.",
       ],
       [
         "Je crée",
-        "1 à 3 semaines. Vous regardez, on ajuste."
+        "1 à 3 semaines. Vous regardez, on ajuste.",
       ],
       [
         "C'est en ligne",
-        "Vos clients vous trouvent. Je reste joignable."
-      ]
+        "Vos clients vous trouvent. Je reste joignable.",
+      ],
     ],
-    chat: [
-      "Bonjour, j'ai un café. Il me faudrait un site.",
-      "Avec plaisir. Vous avez deux ou trois photos ?",
-      "Oui, je vous les envoie !"
-    ],
-    notif: [
-      "Nouvelle réservation",
-      "2 personnes, ce soir à 20 h"
-    ],
-    workT: "Touchez, ça se visite.",
-    workS: "Un vrai client, et des commerces imaginés.",
-    prev: "Précédent",
     next: "Suivant",
     needT: "Que doit faire votre site ?",
     needs: [
       "Présenter mon commerce",
       "Sortir du lot",
-      "Vendre ou réserver en ligne"
+      "Vendre ou réserver en ligne",
     ],
-    careQ: "Je m'occupe aussi de la technique",
     careS: "Adresse du site, hébergement, mises à jour.",
     startT: "On commence ?",
     startS: "Touchez votre métier.",
@@ -252,7 +223,7 @@ const fr = {
       "Boutique",
       "Artisan",
       "Santé, bien-être",
-      "Autre"
+      "Autre",
     ],
     q2: "Que voulez-vous que votre site fasse ?",
     goals: [
@@ -260,80 +231,48 @@ const fr = {
       "Montrer mon travail",
       "Prendre des réservations",
       "Vendre en ligne",
-      "Remplacer mon ancien site"
+      "Remplacer mon ancien site",
     ],
     q3: "À qui je réponds ?",
     optional: "facultatif",
     back: "Retour",
     cont: "Continuer",
-    seeIncl: "Ce qui est compris"
   },
   hero: {
     name: "Enzo",
     role: "Développeur web",
     title: "Des sites web qui vous amènent des clients.",
     sub: "Pour les commerçants, artisans et indépendants. Je conçois, je code et je mets en ligne votre site, de A à Z.",
-    scene: ["Des idées en vrac…", "…rangées en un site clair."],
-    building: "Construction du site",
-    scrollHint: "Défiler",
     lead: "Je conçois et code des sites rapides, sur mesure et bien référencés pour les commerces, artisans et indépendants. De l'idée à la mise en ligne, je m'occupe de tout.",
-    price: "À partir de 799 € · prêt en 1 à 3 semaines",
+    price: "À partir de 799\u00a0€ · prêt en 1 à 3 semaines",
     cta: "Demander un devis gratuit",
-    ctaWork: "Voir mes réalisations",
-    by: "Par Enzo, développeur web indépendant",
-    loaded: "Cette page s'est chargée en",
-    measuring: "mesure…",
     based: "France · à distance",
-    reply: "Réponse sous 48 h",
-    scroll: "Faites défiler : votre site se construit",
-  },
-  why: {
-    "title": "Un site, c'est un vendeur qui ne dort jamais.",
-    "intro": "Avant de pousser votre porte ou de vous appeler, vos clients vous cherchent en ligne. Ce qu'ils y trouvent, ou n'y trouvent pas, décide souvent pour eux.",
-    "noSite": {
-      "title": "Pas encore de site ?",
-      "text": "C'est le bon moment pour partir sur de bonnes bases. Vos clients vous trouvent, consultent vos horaires et vos tarifs, puis vous contactent.",
-      "points": [
-        "Visible sur Google et Google Maps",
-        "Une image professionnelle dès le premier regard",
-        "Des appels, réservations et ventes, même le dimanche"
-      ],
-      "cta": "Créer mon site"
-    },
-    "hasSite": {
-      "title": "Vous avez déjà un site ?",
-      "text": "J'analyse ce qui freine vos ventes : lenteur, textes peu clairs, sécurité, référencement. Puis je corrige, ou je propose une refonte si elle est plus pertinente.",
-      "points": [
-        "Audit complet : vitesse, référencement, conversion",
-        "Revue de sécurité : HTTPS, mises à jour, failles courantes",
-        "Corrections ciblées ou refonte complète"
-      ],
-      "cta": "Demander un audit"
-    }
+    reply: "Réponse sous 48\u00a0h",
   },
   work: {
-    ringHint: "Glissez pour parcourir · cliquez pour ouvrir",
-    ringMockup: "Maquette",
     real: "Projets réels",
     demos: "Exemples imaginés",
     demosLead: "Ces commerces n'existent pas, mais leurs sites se visitent vraiment. Entrez comme un client.",
     filterAll: "Tout",
     lead: "Un client réel, un logiciel maison et treize démos. Chaque projet est étiqueté pour ce qu'il est.",
-    legendLabel: "Légende des étiquettes",
-    kinds: {"client": "Client réel", "soft": "Logiciel maison", "demo": "Démo · commerce imaginaire"},
-    roleLabel: "Mon rôle",
-    gainLabel: "Pour le client",
-    preview: "aperçu",
-    mockup: "Maquette · pas encore vendue",
-    pizza: { type: "Site vitrine · pizzeria", text: "Pizzeria traditionnelle à emporter à Saint-Paul-Trois-Châteaux : carte complète, horaires, avis et commande par téléphone en un geste." },
+    kinds: {
+      client: "Client réel",
+      soft: "Logiciel maison",
+      demo: "Démo · commerce imaginaire",
+    },
+    pizza: {
+      type: "Site vitrine · pizzeria",
+      text: "Pizzeria traditionnelle à emporter à Saint-Paul-Trois-Châteaux : carte complète, horaires, avis et commande par téléphone en un geste.",
+    },
     inProgress: "Projet en cours",
-    leos: { type: "Site vitrine · formation export", text: "Site pour un formateur et consultant export France–Allemagne : formations sur mesure, méthode, avis, prise de rendez-vous pour un échange gratuit. Disponible en six langues.", role: "Design, code, 6 langues, mise en ligne", gain: "Une offre comprise en quelques secondes et un appel gratuit à réserver." },
+    leos: {
+      type: "Site vitrine · formation export",
+      text: "Site pour un formateur et consultant export France–Allemagne : formations sur mesure, méthode, avis, prise de rendez-vous pour un échange gratuit. Disponible en six langues.",
+      role: "Design, code, 6 langues, mise en ligne",
+      gain: "Une offre comprise en quelques secondes et un appel gratuit à réserver.",
+    },
     title: "Réalisations",
-    intro: "Des sites réalisés pour de vrais commerces, un logiciel développé de A à Z et quelques exemples. N'hésitez pas à les parcourir comme le ferait un client.",
-    visit: "Visiter le site",
-    visitExample: "Visiter l'exemple",
     example: "Exemple fictif",
-    tech: "Technologies",
     all: "Toutes les réalisations",
     items: [
       {
@@ -421,44 +360,30 @@ const fr = {
         gain: "On visite l'endroit avant de réserver, et le prix suit la ville et le mois choisis.",
       },
     ],
+    cats: [
+      "Manger et boire",
+      "Boutiques",
+      "Services",
+      "Sorties",
+    ],
+    more: "Voir les {x} autres",
   },
   method: {
-    specTitle: "Sous le capot de ce site",
-    specs: ["React 19 + Vite", "3D en WebGL2 écrite sur mesure", "7 langues, pages prérendues", "Aucun cookie publicitaire"],
     title: "Comment on travaille ensemble",
-    intro: "Trois étapes, et un seul interlocuteur du début à la fin.",
-    steps: [
-      {
-        when: "Jour 1",
-        title: "On échange",
-        text: "Vous me parlez de votre activité, de vos clients et de vos objectifs. Je vous envoie un devis clair, sans jargon.",
-      },
-      {
-        when: "1 à 3 semaines",
-        title: "Je crée",
-        text: "Design, textes, animations : je construis votre site sur mesure, avec des points d'étape réguliers pour ajuster ensemble.",
-      },
-      {
-        when: "Mise en ligne",
-        title: "On lance",
-        text: "Tests sur mobile et ordinateur, optimisation de la vitesse, mise en ligne. Vous recevez un site prêt à attirer des clients.",
-      },
-    ],
   },
   offers: {
     noteLabel: "« Sur devis », ça veut dire quoi ?",
     title: "Tarifs",
-    intro: "Des prix de départ clairs. Chaque projet est différent : le devis s'ajuste à vos besoins réels.",
     from: "à partir de",
     popular: "Recommandé",
     onQuote: "Sur devis",
     cta: "Choisir cette formule",
     pay: "Réserver et payer en ligne",
-    note: "« Sur devis » ne veut pas dire plus cher : selon votre besoin, le prix peut être inférieur ou supérieur. Pour descendre sous 799 € avec un site vitrine plus court, il me faut votre style déjà défini : polices, couleurs et formes que vous aimez, en PDF ou sous toute autre forme. Sans cela, il s'agit d'une direction artistique, comprise à partir de l'offre du même nom.",
+    note: "« Sur devis » ne veut pas dire plus cher : selon votre besoin, le prix peut être inférieur ou supérieur. Pour descendre sous 799\u00a0€ avec un site vitrine plus court, il me faut votre style déjà défini : polices, couleurs et formes que vous aimez, en PDF ou sous toute autre forme. Sans cela, il s'agit d'une direction artistique, comprise à partir de l'offre du même nom.",
     items: [
       {
         name: "Essentiel",
-        price: "799 €",
+        price: "799\u00a0€",
         text: "Un site vitrine professionnel, clair et rapide, pour être trouvé et contacté facilement. Moins de pages ? Le prix peut être inférieur, si vous me fournissez votre charte graphique.",
         features: [
           "Une page complète, jusqu'à 5 sections",
@@ -470,7 +395,7 @@ const fr = {
       },
       {
         name: "Direction artistique",
-        price: "990 €",
+        price: "990\u00a0€",
         text: "Une identité visuelle unique et des animations soignées, pour un site qui vous ressemble vraiment.",
         features: [
           "Direction artistique complète",
@@ -496,11 +421,11 @@ const fr = {
   care: {
     label: "En option",
     name: "Formule Sérénité",
-    price: "30 €",
+    price: "30\u00a0€",
     period: "/ mois",
     text: "Je m'occupe de toute la partie technique pour que votre site reste en ligne, rapide et sécurisé. Vous, vous vous concentrez sur votre activité.",
     features: [
-      "Nom de domaine classique à votre nom (.fr, .com…, jusqu'à 20 € par an) : il vous appartient légalement",
+      "Nom de domaine classique à votre nom (.fr, .com…, jusqu'à 20\u00a0€ par an) : il vous appartient légalement",
       "Hébergement rapide et sécurisé (HTTPS)",
       "Certificat SSL et mises à jour de sécurité",
       "Sauvegarde de votre site",
@@ -510,22 +435,7 @@ const fr = {
   },
   about: {
     title: "Un développeur, pas une agence.",
-    quote: "Pas de modèle recyclé : chaque site part de votre métier, de vos clients et de ce qui vous distingue.",
     text: "Je m'appelle Enzo. Je développe des sites et des outils sur mesure, je réponds personnellement à chaque message et je reste disponible après la mise en ligne. Vous avez un projet, même encore flou ? Parlons-en.",
-    howTitle: "Ma façon de travailler",
-    how: [
-      "Vous parlez directement à la personne qui code votre site.",
-      "Je réponds sous 48 h, sans jargon.",
-      "Si vous le souhaitez, je m'occupe aussi de l'hébergement, du nom de domaine et des mises à jour.",
-    ],
-    skillsTitle: "Ce que je fais",
-    skills: [
-      "Sites vitrines sur mesure",
-      "Direction artistique et animations",
-      "Vitesse et référencement Google",
-      "Paiement en ligne, réservations",
-      "Logiciels et outils sur mesure",
-    ],
   },
   faq: {
     all: "Toutes les questions",
@@ -533,7 +443,7 @@ const fr = {
     items: [
       {
         q: "Le nom de domaine est-il toujours inclus ?",
-        a: "Avec la formule Sérénité, un nom de domaine classique (.fr, .com…) jusqu'à 20 € par an est inclus. Pour un domaine premium plus cher, seule la différence vous est facturée, après accord.",
+        a: "Avec la formule Sérénité, un nom de domaine classique (.fr, .com…) jusqu'à 20\u00a0€ par an est inclus. Pour un domaine premium plus cher, seule la différence vous est facturée, après accord.",
       },
       {
         q: "Quelqu'un peut-il copier mon site pendant sa création ?",
@@ -552,7 +462,7 @@ const fr = {
         a: "Un acompte est demandé au lancement du projet, le solde à la livraison. Vous pouvez payer en ligne par carte de façon sécurisée, ou par virement.",
       },
       {
-        q: "Mon projet est petit : est-ce que ça peut coûter moins de 799 € ?",
+        q: "Mon projet est petit : est-ce que ça peut coûter moins de 799\u00a0€ ?",
         a: "Oui. Demandez un devis : si votre besoin est simple (une page, une mise à jour, une refonte légère), le prix peut être inférieur à l'offre Essentiel.",
       },
       {
@@ -573,132 +483,109 @@ const fr = {
       },
     ],
   },
-  mockups: {
-    "link": "Les maquettes",
-    "title": "Avant de coder, je vous montre.",
-    "intro": "Pour chaque projet, je prépare des maquettes : votre site sur ordinateur, tablette et téléphone. Vous regardez, vous commentez, on ajuste. Je ne code qu'une fois que vous avez validé.",
-    "items": [
-      [
-        "Avant",
-        "Le site d'origine, pour partir de l'existant."
-      ],
-      [
-        "Nouveau site",
-        "La version proposée : même identité, parcours plus clair."
-      ],
-      [
-        "Mode sombre",
-        "Chaque écran vérifié en clair et en sombre."
-      ],
-      [
-        "6 langues",
-        "Les versions traduites et les mentions légales, avant la mise en ligne."
-      ]
-    ],
-    "note": "Maquettes réelles préparées pour LEOS Export Consulting.",
-    "offer": "Pour votre projet, je prépare le même type de maquette, sous tous les angles, avant d'écrire une ligne de code.",
-    "cta": "Demander une maquette",
-    "alt": "Maquette LEOS Export Consulting"
-  },
   prep: {
-    "title": "Ce qu'il me faut pour créer votre site",
-    "intro": "Pour qu'un site soit en ligne en toute légalité, certaines informations sont obligatoires. Préparez-les avant notre échange : vous gagnerez du temps, et votre site sera conforme dès le premier jour.",
-    "link": "Ce qu'il me faut pour démarrer",
-    "groups": [
+    title: "Ce qu'il me faut pour créer votre site",
+    link: "Ce qu'il me faut pour démarrer",
+    groups: [
       {
-        "title": "Votre entreprise",
-        "items": [
+        title: "Votre entreprise",
+        items: [
           "Nom ou raison sociale, et forme juridique (micro-entreprise, SARL, SAS…)",
           "Numéro SIREN ou SIRET",
           "Adresse du siège ou de l'établissement",
           "Numéro RCS ou RM, si vous êtes immatriculé",
           "Capital social, pour une société",
-          "Numéro de TVA intracommunautaire, si vous y êtes assujetti"
-        ]
+          "Numéro de TVA intracommunautaire, si vous y êtes assujetti",
+        ],
       },
       {
-        "title": "Vos coordonnées et responsabilités",
-        "items": [
+        title: "Vos coordonnées et responsabilités",
+        items: [
           "E-mail et téléphone de contact",
           "Nom du directeur de la publication (souvent vous)",
           "Profession réglementée : ordre, numéro d'inscription, assurance professionnelle",
-          "Vente aux particuliers : un médiateur de la consommation"
-        ]
+          "Vente aux particuliers : un médiateur de la consommation",
+        ],
       },
       {
-        "title": "Si vous vendez ou prenez des réservations",
-        "items": [
+        title: "Si vous vendez ou prenez des réservations",
+        items: [
           "Vos conditions générales de vente (CGV)",
           "Vos modalités de paiement, de livraison et de rétractation",
-          "Vos tarifs à jour"
-        ]
+          "Vos tarifs à jour",
+        ],
       },
       {
-        "title": "Le contenu de votre site",
-        "items": [
-        "Pour un prix sous l'offre Essentiel : votre charte graphique (polices, couleurs, formes que vous aimez), en PDF ou sous toute autre forme",
+        title: "Le contenu de votre site",
+        items: [
+          "Pour un prix sous l'offre Essentiel : votre charte graphique (polices, couleurs, formes que vous aimez), en PDF ou sous toute autre forme",
           "Votre logo, si vous en avez un",
           "Vos photos (sinon, j'utilise des visuels libres de droits)",
           "Vos horaires, tarifs, adresse et accès",
           "Vos réseaux sociaux et avis clients",
-          "Votre nom de domaine, si vous en avez déjà un"
-        ]
-      }
+          "Votre nom de domaine, si vous en avez déjà un",
+        ],
+      },
     ],
-    "setup": "À partir de ces informations, je mets en place les pages légales (mentions légales, confidentialité, cookies) et le bandeau de consentement.",
-    "riskTitle": "Pourquoi c'est important",
-    "risks": [
-      "Mentions légales absentes ou incomplètes : jusqu'à 75 000 € d'amende et un an d'emprisonnement pour une personne physique, jusqu'à 375 000 € d'amende pour une société (loi pour la confiance dans l'économie numérique).",
-      "Informations obligatoires manquantes pour la vente aux particuliers (CGV, médiateur…) : jusqu'à 3 000 € d'amende administrative pour une personne physique et 15 000 € pour une société (Code de la consommation).",
-      "Données personnelles ou cookies mal gérés : sanctions de la CNIL, jusqu'à 20 millions d'euros ou 4 % du chiffre d'affaires mondial (RGPD)."
-    ],
-    "disclaimer": "Les informations légales publiées sur votre site sont fournies par vous et relèvent de votre responsabilité en tant qu'éditeur du site. Je vous signale ici les éléments obligatoires et les risques encourus ; si des informations transmises sont manquantes ou inexactes, ma responsabilité ne pourra pas être engagée."
+    setup: "À partir de ces informations, je mets en place les pages légales (mentions légales, confidentialité, cookies) et le bandeau de consentement.",
+    disclaimer: "Les informations légales publiées sur votre site sont fournies par vous et relèvent de votre responsabilité en tant qu'éditeur du site. Je vous signale ici les éléments obligatoires et les risques encourus ; si des informations transmises sont manquantes ou inexactes, ma responsabilité ne pourra pas être engagée.",
   },
   contact: {
     title: "Parlons de votre projet.",
-    text: "Décrivez votre projet en quelques lignes. Je vous réponds personnellement sous 48 h, avec un devis gratuit.",
+    text: "Décrivez votre projet en quelques lignes. Je vous réponds personnellement sous 48\u00a0h, avec un devis gratuit.",
     copy: "Copier l'adresse",
     copied: "Adresse copiée !",
     subject: "Demande de devis",
   },
   form: {
     contact: "Votre e-mail ou téléphone",
-    contactErr: "Indiquez votre nom, et un e-mail ou un téléphone valable.",
+    contactErr: "Indiquez un e-mail ou un téléphone valable.",
     now: "Envoyer ma demande",
     okT: "C'est envoyé.",
-    okS: "Votre demande est bien enregistrée. Je vous réponds sous 48 h.",
+    okS: "Votre demande est bien enregistrée. Je vous réponds sous 48\u00a0h.",
     fail: "L'envoi n'a pas marché. Votre texte est gardé : réessayez, ou passez par votre e-mail.",
     stored: "Vos réponses servent uniquement à vous répondre.",
     title: "Préparez votre demande en 1 minute",
-    intro: "Remplissez ces quelques champs : votre e-mail est rédigé automatiquement, il ne reste qu'à l'envoyer.",
     name: "Votre nom",
     namePh: "Marie Dupont",
     business: "Votre activité",
-    businessPh: "Boulangerie, coach, artisan…",
     offer: "Formule qui vous intéresse",
     offerUnsure: "Je ne sais pas encore",
-    care: "Ajouter l'hébergement + nom de domaine (30 €/mois)",
+    care: "Ajouter l'hébergement + nom de domaine (30\u00a0€/mois)",
     deadline: "Pour quand ?",
-    deadlines: ["Dès que possible", "Dans le mois", "Dans 2 à 3 mois", "Pas pressé"],
+    deadlines: [
+      "Dès que possible",
+      "Dans le mois",
+      "Dans 2 à 3 mois",
+      "Pas pressé",
+    ],
     message: "Votre projet en quelques mots",
-    messagePh: "J'aimerais un site pour présenter mes services et recevoir des demandes de rendez-vous…",
     send: "Ouvrir mon e-mail prêt à envoyer",
     webmail: "Vous utilisez un webmail ?",
     copy: "Copier le message",
     copied: "Message copié !",
     opened: "Votre messagerie s'ouvre avec le message prêt. Il ne reste qu'à cliquer sur Envoyer.",
-    required: "Décrivez votre projet en quelques mots pour continuer.",
     privacy: "Rien n'est enregistré sur ce site : le message s'ouvre simplement dans votre messagerie.",
     hello: "Bonjour Enzo,",
     bye: "Merci et à bientôt,",
     yes: "Oui",
     no: "Non",
     careLabel: "Hébergement + domaine",
+    recapT: "Votre demande",
+    recapS: "Vos réponses s'affichent ici.",
+    needs: "Besoins",
+    site: "Adresse de votre site actuel",
+    nameErr: "Indiquez votre nom.",
+    refLine: "Demande {x}",
+    mailed: "Une confirmation part à {x}.",
+    prepT: "En attendant, vous pouvez réunir ceci.",
   },
-  endCta: { text: "Un projet en tête ?", button: "Demander un devis gratuit" },
+  endCta: {
+    text: "Un projet en tête ?",
+    button: "Demander un devis gratuit",
+  },
   footer: {
     tagline: "Sites web rapides et sur mesure.",
-    made: "Conçu et codé à la main par Enzo.",
     legal: "Mentions légales",
     privacy: "Confidentialité",
     terms: "CGV",
@@ -727,6 +614,81 @@ const fr = {
     back: "Retour à l'accueil",
     updated: "Dernière mise à jour : 25 novembre 2026",
     fallback: "",
+  },
+  formula: {
+    more: "Voir le détail",
+    whoT: "C'est pour vous si",
+    incT: "Ce qui est compris",
+    notT: "Ce qui n'y est pas",
+    likeT: "Dans cet esprit",
+    otherT: "Les autres formules",
+    items: [
+      {
+        title: "Site vitrine pour commerce dès 799\u00a0€ | Enzo",
+        desc: "Un site vitrine clair et rapide pour commerçants et artisans : jusqu'à 5 sections, adapté au téléphone, prêt en 1 à 3 semaines. Dès 799\u00a0€.",
+        h1: "Un site clair, vite en ligne.",
+        lead: "Vos horaires, vos prix, vos photos et un bouton pour vous joindre : ce qu'un client cherche avant de venir.",
+        who: [
+          "Vous n'avez pas encore de site.",
+          "On vous demande toujours les mêmes choses au téléphone.",
+          "Vous voulez aller vite, sans vous compliquer la vie.",
+        ],
+        inc: [
+          "Prestations, tarifs, photos, avis, accès : une section par sujet, sur une seule page.",
+          "Vérifié sur les trois avant la livraison.",
+          "Titre, description, vitesse et textes : les bases pour que Google comprenne votre page.",
+          "Un client vous appelle ou vous écrit en un geste.",
+          "Je publie le site avec vous et je vérifie que tout marche.",
+        ],
+        not: [
+          "Le paiement et la réservation en ligne : c'est la Création totale.",
+          "L'hébergement et le nom de domaine : 30\u00a0€ par mois, en option.",
+        ],
+      },
+      {
+        title: "Site sur mesure avec identité visuelle dès 990\u00a0€ | Enzo",
+        desc: "Un site de plusieurs pages avec sa propre direction artistique : couleurs, lettres, images et animations choisies pour votre commerce. Dès 990\u00a0€.",
+        h1: "Un site qu'on ne confond pas.",
+        lead: "Un style choisi pour votre commerce, et pour aucun autre.",
+        who: [
+          "Votre métier compte beaucoup de concurrents.",
+          "Votre site actuel ne vous ressemble plus.",
+          "Votre savoir-faire mérite mieux qu'un modèle tout prêt.",
+        ],
+        inc: [
+          "Couleurs, lettres, images, mise en page : je vous montre la direction avant de coder.",
+          "Des mouvements courts qui guident le regard, sans ralentir la page.",
+          "Une page par sujet : prestations, réalisations, contact…",
+          "Je vous aide à dire clairement ce que vous faites, et pourquoi vous choisir.",
+          "Téléphone, bases Google, contact et mise en ligne.",
+        ],
+        not: [
+          "Le paiement et la réservation en ligne : c'est la Création totale.",
+          "L'hébergement et le nom de domaine : 30\u00a0€ par mois, en option.",
+        ],
+      },
+      {
+        title: "Boutique en ligne, réservation, outil sur mesure | Enzo",
+        desc: "Vente en ligne, prise de rendez-vous, calculateur ou logiciel : un projet développé pour votre activité, sur devis gratuit.",
+        h1: "Vendre, réserver, gagner du temps.",
+        lead: "Votre site ne fait pas que présenter : il prend les commandes, les rendez-vous, ou fait tourner un outil rien qu'à vous.",
+        who: [
+          "Vous voulez vendre ou encaisser en ligne.",
+          "Vous passez trop de temps à noter des rendez-vous.",
+          "L'outil qu'il vous faut n'existe pas encore.",
+        ],
+        inc: [
+          "On écrit ensemble ce que le site doit faire, avant de parler prix.",
+          "Catalogue, calculateur, espace client, logiciel : je code ce dont vous avez besoin.",
+          "Paiement par carte chez un prestataire sécurisé, calendrier de rendez-vous.",
+          "Un seul interlocuteur, de la première idée à la mise en ligne.",
+        ],
+        not: [
+          "Les frais du service de paiement, prélevés sur chaque vente.",
+          "L'hébergement et le nom de domaine, chiffrés dans le devis.",
+        ],
+      },
+    ],
   },
 };
 

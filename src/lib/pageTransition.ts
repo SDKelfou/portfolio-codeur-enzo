@@ -3,8 +3,8 @@ import { flushSync } from "react-dom";
 type VT = { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void };
 let current: VT | null = null;
 
-const ORDER = ["/", "/projets", "/tarifs", "/contact"];
-const rank = (p: string) => ORDER.indexOf(p.split("#")[0] || "/");
+const ORDER = ["/", "/projets", "/tarifs", "/offres", "/contact"];
+const rank = (p: string) => ORDER.indexOf(p.split(/[?#]/)[0].replace(/^(\/offres)\/.*/, "$1") || "/");
 
 /* Au téléphone, la page glisse comme dans une appli ; sur grand écran, elle se pose */
 export function withPageTransition(update: () => void, after: () => void, from: string, to: string) {

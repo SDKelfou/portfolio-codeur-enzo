@@ -1,0 +1,42 @@
+import type { ComponentType } from "react";
+
+/* Chaque page se charge quand on en a besoin ; le serveur, lui, les connaît toutes. */
+type Mod = { default: ComponentType<never> };
+const LOADERS = {
+  home: () => import("./Home"),
+  work: () => import("./Catalogue"),
+  pricing: () => import("./PricingPage"),
+  offer: () => import("./Offer"),
+  contact: () => import("./Contact"),
+  pay: () => import("./Pay"),
+  withdraw: () => import("./Withdraw"),
+  legal: () => import("./Legal"),
+  lost: () => import("./NotFound"),
+} satisfies Record<string, () => Promise<unknown>>;
+
+export type PageKey = keyof typeof LOADERS;
+const got: Partial<Record<PageKey, ComponentType<never>>> = {};
+const coming: Partial<Record<PageKey, Promise<void>>> = {};
+
+export const pageFor = (path: string): PageKey => {
+  const p = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+  const known: Record<string, PageKey> = { "/": "home", "/projets": "work", "/tarifs": "pricing", "/contact": "contact", "/paiement": "pay", "/retractation": "withdraw", "/mentions-legales": "legal", "/confidentialite": "legal", "/cgv": "legal" };
+  return known[p] ?? (p.startsWith("/offres/") ? "offer" : "lost");
+};
+
+export const setPage = (k: PageKey, c: ComponentType<never>) => {
+  got[k] = c;
+};
+export const readPage = (k: PageKey) => got[k];
+
+export function loadPage(k: PageKey): Promise<void> {
+  if (got[k]) return Promise.resolve();
+  coming[k] ??= (LOADERS[k] as () => Promise<Mod>)().then(
+    (m) => setPage(k, m.default),
+    (e) => {
+      coming[k] = undefined;
+      throw e;
+    }
+  );
+  return coming[k]!;
+}

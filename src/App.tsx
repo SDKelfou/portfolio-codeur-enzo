@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, createElement, lazy, use, useEffect, useState } from "react";
 import { Route, Router, Switch, useLocation } from "wouter";
 import { ConsentProvider } from "./lib/consent";
 import { I18nProvider, langBase, splitPath } from "./i18n";
@@ -6,14 +6,8 @@ import { usePageMeta } from "./lib/head";
 import { armReveals } from "./lib/reveal";
 import DemoViewer from "./components/DemoViewer";
 import CookieBanner from "./components/CookieBanner";
-import Home from "./pages/Home";
-import Catalogue from "./pages/Catalogue";
-import Contact from "./pages/Contact";
-import PricingPage from "./pages/PricingPage";
-import Pay from "./pages/Pay";
-import Withdraw from "./pages/Withdraw";
-import Legal from "./pages/Legal";
-import NotFound from "./pages/NotFound";
+import { loadPage, readPage } from "./pages/registry";
+import type { PageKey } from "./pages/registry";
 
 const Manage = lazy(() => import("./pages/Manage"));
 
@@ -37,23 +31,31 @@ function Private() {
   );
 }
 
+function Page({ k, ...props }: { k: PageKey; [prop: string]: unknown }) {
+  if (!readPage(k)) use(loadPage(k));
+  return createElement(readPage(k)!, props as never);
+}
+
 function Routes() {
   const [location] = useLocation();
   useEffect(() => armReveals(), [location]);
   return (
+    <Suspense fallback={<main className="tone-base wait" aria-busy="true" />}>
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/projets" component={Catalogue} />
-      <Route path="/tarifs" component={PricingPage} />
-      <Route path="/paiement" component={Pay} />
-      <Route path="/retractation" component={Withdraw} />
+      <Route path="/">{() => <Page k="home" />}</Route>
+      <Route path="/projets">{() => <Page k="work" />}</Route>
+      <Route path="/tarifs">{() => <Page k="pricing" />}</Route>
+      <Route path="/offres/:slug">{({ slug }) => <Page k="offer" slug={slug} />}</Route>
+      <Route path="/paiement">{() => <Page k="pay" />}</Route>
+      <Route path="/retractation">{() => <Page k="withdraw" />}</Route>
       <Route path="/gestion" component={Private} />
-      <Route path="/contact" component={Contact} />
-      <Route path="/mentions-legales">{() => <Legal page="notice" />}</Route>
-      <Route path="/confidentialite">{() => <Legal page="privacy" />}</Route>
-      <Route path="/cgv">{() => <Legal page="terms" />}</Route>
-      <Route component={NotFound} />
+      <Route path="/contact">{() => <Page k="contact" />}</Route>
+      <Route path="/mentions-legales">{() => <Page k="legal" page="notice" />}</Route>
+      <Route path="/confidentialite">{() => <Page k="legal" page="privacy" />}</Route>
+      <Route path="/cgv">{() => <Page k="legal" page="terms" />}</Route>
+      <Route>{() => <Page k="lost" />}</Route>
     </Switch>
+    </Suspense>
   );
 }
 

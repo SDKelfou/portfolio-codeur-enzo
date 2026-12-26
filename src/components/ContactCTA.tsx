@@ -4,8 +4,42 @@ import { ArrowLeft, ArrowRight, Check, Mail, Paper, Plus } from "@getpapillon/pa
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { onQuotePreset } from "../lib/quoteEvents";
-import { newKey, post, siteState } from "../lib/pay";
+import { fill, newKey, post, siteState } from "../lib/pay";
 import TLink from "./TLink";
+
+const DRAFT = "enzo-demande";
+const LAST = 3;
+const reachable = (v: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) || (/^\+?[\d .()-]{8,20}$/.test(v.trim()) && v.replace(/\D/g, "").length >= 8);
+
+/* Une page rechargée ne fait rien perdre. Le nom et le contact ne sont jamais gardés. */
+interface Draft {
+  step: number;
+  trade: number;
+  goals: number[];
+  when: number;
+  offer: number;
+  care: boolean;
+  message: string;
+  current: string;
+}
+
+function readDraft(): Draft | null {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null");
+    return d && Array.isArray(d.goals) && typeof d.trade === "number" ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(d: Draft | null) {
+  try {
+    if (d) sessionStorage.setItem(DRAFT, JSON.stringify(d));
+    else sessionStorage.removeItem(DRAFT);
+  } catch {
+    /* navigation privée : le brouillon n'est pas gardé */
+  }
+}
 
 export default function ContactCTA() {
   const { t, lang } = useI18n();
@@ -22,12 +56,43 @@ export default function ContactCTA() {
   const [copied, setCopied] = useState<"email" | "message" | null>(null);
   const [sent, setSent] = useState(false);
   const [contact, setContact] = useState("");
+  const [when, setWhen] = useState(-1);
+  const [current, setCurrent] = useState("");
+  const [bad, setBad] = useState<{ name?: boolean; contact?: boolean }>({});
+  const [no, setNo] = useState("");
+  const [mailed, setMailed] = useState(false);
+  const loaded = useRef(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const contactRef = useRef<HTMLInputElement>(null);
   const [trap, setTrap] = useState("");
   const [direct, setDirect] = useState(false);
   const [phase, setPhase] = useState<"" | "busy" | "ok" | "bad" | "fail">("");
   const key = useRef("");
   const head = useRef<HTMLHeadingElement>(null);
   const user = useRef(false);
+
+  useEffect(() => {
+    const d = readDraft();
+    if (d) {
+      setTrade(d.trade);
+      setGoals(d.goals);
+      setWhen(d.when ?? -1);
+      setOffer(d.offer ?? -1);
+      setCare(d.care === true);
+      setMessage(d.message ?? "");
+      setCurrent(d.current ?? "");
+      setStep(Math.min(LAST, Math.max(0, d.step | 0)));
+    }
+  }, []);
+
+  useEffect(() => {
+    /* le premier passage laisse le temps au brouillon d'arriver */
+    if (!loaded.current) {
+      loaded.current = true;
+      return;
+    }
+    if (phase !== "ok") writeDraft({ step, trade, goals, when, offer, care, message, current });
+  }, [step, trade, goals, when, offer, care, message, current, phase]);
 
   useEffect(
     () =>
@@ -74,7 +139,9 @@ export default function ContactCTA() {
     "",
     ...(message.trim() ? [message.trim(), ""] : []),
     ...(job ? [`${lbl(f.business)} : ${job}`] : []),
-    ...(goals.length ? [`${lbl(s.needT)} : ${goals.map((g) => s.goals[g]).join(", ")}`] : []),
+    ...(when >= 0 ? [`${lbl(f.deadline)} : ${f.deadlines[when]}`] : []),
+    ...(current.trim() ? [`${f.site} : ${current.trim()}`] : []),
+    ...(goals.length ? [`${f.needs} : ${goals.map((g) => s.goals[g]).join(", ")}`] : []),
     `${lbl(f.offer)} : ${offerName}`,
     `${f.careLabel} : ${care ? f.yes : f.no}`,
     "",
@@ -90,13 +157,19 @@ export default function ContactCTA() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (step < 2) return go(step + 1);
+    if (step < LAST) return go(step + 1);
+    if (direct) {
+      const wrong = { name: !name.trim(), contact: !reachable(contact) };
+      setBad(wrong);
+      if (wrong.name) return nameRef.current?.focus();
+      if (wrong.contact) return contactRef.current?.focus();
+    }
     if (direct) {
       if (phase === "busy") return;
       setPhase("busy");
       key.current ||= newKey();
       try {
-        const r = await post<{ ok?: boolean }>("/api/lead", {
+        const r = await post<{ ok?: boolean; ref?: string; mailed?: boolean }>("/api/lead", {
           key: key.current,
           name,
           contact,
@@ -104,10 +177,17 @@ export default function ContactCTA() {
           goals: goals.map((g) => s.goals[g]).join(", "),
           offer: offer >= 0 ? offerName : "",
           care,
+          when: when >= 0 ? f.deadlines[when] : "",
+          current,
           message,
           lang,
           site: trap,
         });
+        if (r.ok) {
+          writeDraft(null);
+          setNo(r.ref ?? "");
+          setMailed(Boolean(r.mailed));
+        }
         setPhase(r.ok ? "ok" : r.error === "invalid" ? "bad" : "fail");
       } catch {
         setPhase("fail");
@@ -137,6 +217,19 @@ export default function ContactCTA() {
             {f.okT}
           </h1>
           <p className="outro-text">{f.okS}</p>
+          {no && <p className="pay-ref tnum">{fill(f.refLine, no)}</p>}
+          {mailed && <p>{fill(f.mailed, contact.trim())}</p>}
+          <div className="ask-prep">
+            <h2 className="sub-title">{f.prepT}</h2>
+            <ul>
+              {t.prep.groups[3].items.slice(1, 5).map((x) => (
+                <li key={x}>
+                  <Check size={18} aria-hidden="true" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </div>
           <TLink href="/" className="btn btn-acid">
             {t.nav.home}
           </TLink>
@@ -144,19 +237,64 @@ export default function ContactCTA() {
       </section>
     );
 
+  const recap: [string, string, number][] = [
+    [lbl(f.business), job, 0],
+    [f.needs, goals.map((g) => s.goals[g]).join(", "), 1],
+    [lbl(f.deadline), when >= 0 ? f.deadlines[when] : "", 2],
+  ];
+  const summary = (
+    <aside className="ask-sum" aria-label={f.recapT}>
+      <h2>{f.recapT}</h2>
+      {recap.some(([, v]) => v) || offer >= 0 || care ? (
+        <dl>
+          {recap.map(([k, v, n]) =>
+            v ? (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+                <button type="button" onClick={() => go(n)} aria-label={`${t.withdraw.edit}, ${k}`}>
+                  {t.withdraw.edit}
+                </button>
+              </div>
+            ) : null
+          )}
+          {offer >= 0 && (
+            <div>
+              <dt>{f.offer}</dt>
+              <dd>
+                {offerName}
+                {t.offers.items[offer].price ? `, ${t.offers.from} ${t.offers.items[offer].price}` : `, ${t.offers.onQuote.toLowerCase()}`}
+              </dd>
+            </div>
+          )}
+          {care && (
+            <div>
+              <dt>{f.careLabel}</dt>
+              <dd>
+                {t.care.price} {t.care.period}
+              </dd>
+            </div>
+          )}
+        </dl>
+      ) : (
+        <p>{f.recapS}</p>
+      )}
+    </aside>
+  );
+
   return (
     <>
       <section id="contact" className="tone-base ask" aria-label={t.nav.contact}>
-        <form onSubmit={submit} className="wrap ask-in">
+        <form onSubmit={submit} className="wrap ask-in" noValidate data-last={step === LAST || undefined}>
           <h1 className="sr-only">{c.title}</h1>
-          <p className="ask-bar" role="img" aria-label={`${step + 1} / 3`}>
-            {[0, 1, 2].map((i) => (
+          <p className="ask-bar" role="img" aria-label={`${step + 1} / ${LAST + 1}`}>
+            {[0, 1, 2, 3].map((i) => (
               <i key={i} data-on={i <= step} />
             ))}
           </p>
           <div key={step} className="ask-step">
             <h2 ref={head} tabIndex={-1} className="display ask-q">
-              {[s.startT, s.q2, s.q3][step]}
+              {[s.startT, s.q2, f.deadline, s.q3][step]}
             </h2>
             {step === 0 && (
               <>
@@ -193,16 +331,45 @@ export default function ContactCTA() {
               </ul>
             )}
             {step === 2 && (
+              <ul className="chips chips-pair chips-when">
+                {f.deadlines.map((x, i) => (
+                  <li key={x} style={{ ["--i" as string]: i }}>
+                    <button
+                      type="button"
+                      className="chip"
+                      aria-pressed={when === i}
+                      onClick={() => {
+                        setWhen(i);
+                        go(3);
+                      }}
+                    >
+                      {x}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {step === LAST && (
               <div className="ask-fields">
                 <label>
                   {f.name}
-                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder={f.namePh} autoComplete="name" required={direct} maxLength={80} />
+                  <input ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} placeholder={f.namePh} autoComplete="name" required={direct} maxLength={80} aria-invalid={bad.name || undefined} aria-describedby={bad.name ? "err-nom" : undefined} />
+                  {bad.name && (
+                    <span id="err-nom" role="alert" className="ask-err">
+                      {f.nameErr}
+                    </span>
+                  )}
                 </label>
                 {direct && (
                   <>
                     <label>
                       {f.contact}
-                      <input value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required maxLength={160} aria-invalid={phase === "bad"} />
+                      <input ref={contactRef} value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required maxLength={160} aria-invalid={bad.contact || undefined} aria-describedby={bad.contact ? "err-contact" : undefined} />
+                      {bad.contact && (
+                        <span id="err-contact" role="alert" className="ask-err">
+                          {f.contactErr}
+                        </span>
+                      )}
                     </label>
                     <label className="ask-trap" aria-hidden="true">
                       Site
@@ -210,9 +377,30 @@ export default function ContactCTA() {
                     </label>
                   </>
                 )}
+                {goals.includes(4) && (
+                  <label>
+                    {f.site} <small>({s.optional})</small>
+                    <input value={current} onChange={(e) => setCurrent(e.target.value)} inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={200} />
+                  </label>
+                )}
                 <label>
                   {f.message} <small>({s.optional})</small>
-                  <textarea rows={message ? 3 : 2} value={message} onChange={(e) => setMessage(e.target.value)} />
+                  <textarea rows={message ? 3 : 2} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={3000} />
+                </label>
+                <label className="ask-pick">
+                  {f.offer}
+                  <select value={offer} onChange={(e) => setOffer(Number(e.target.value))}>
+                    <option value={-1}>{f.offerUnsure}</option>
+                    {t.offers.items.map((o, i) => (
+                      <option key={o.name} value={i}>
+                        {o.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="pay-terms">
+                  <input type="checkbox" checked={care} onChange={(e) => setCare(e.target.checked)} />
+                  <span>{f.care}</span>
                 </label>
               </div>
             )}
@@ -224,20 +412,20 @@ export default function ContactCTA() {
                 {s.back}
               </button>
             )}
-            {step === 1 && (
+            {(step === 1 || step === 2) && (
               <button type="submit" className="btn btn-acid">
                 {s.cont}
                 <ArrowRight size={18} aria-hidden="true" />
               </button>
             )}
-            {step === 2 && (
+            {step === LAST && (
               <button type="submit" className="btn btn-acid" disabled={phase === "busy"} aria-busy={phase === "busy"}>
                 {direct ? <ArrowRight size={18} aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
                 {direct ? f.now : f.send}
               </button>
             )}
           </div>
-          {step === 2 && (
+          {step === LAST && (
             <div className="ask-alt">
               {(phase === "bad" || phase === "fail") && (
                 <p role="alert" className="pay-err">
@@ -267,6 +455,7 @@ export default function ContactCTA() {
               <p>{direct ? f.stored : f.privacy}</p>
             </div>
           )}
+          {summary}
         </form>
       </section>
       <section className="tone-base sec contact-more" aria-label={t.about.title}>

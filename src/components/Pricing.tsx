@@ -2,6 +2,7 @@ import { ArrowRight, Check } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { DEPOSITS, fill } from "../lib/pay";
 import { presetQuote } from "../lib/quoteEvents";
+import { offerPath } from "../lib/offers";
 import Steps from "./Steps";
 import TLink from "./TLink";
 
@@ -39,6 +40,9 @@ export default function Pricing({ page = false }: { page?: boolean }) {
                   </li>
                 ))}
               </ul>
+              <TLink href={offerPath(i)} className="plan-more" aria-label={`${t.formula.more}, ${it.name}`}>
+                {t.formula.more}
+              </TLink>
               <div className="plan-go">
                 <TLink href="/contact#contact" className={`btn ${i === 1 ? "btn-acid" : "btn-line"}`} onClick={() => presetQuote({ offer: i })}>
                   {t.nav.cta}
@@ -46,7 +50,7 @@ export default function Pricing({ page = false }: { page?: boolean }) {
                 </TLink>
                 {it.price ? (
                   <TLink href={`/paiement?formule=${i}`} className="plan-pay">
-                    {fill(t.pay.book, `${DEPOSITS[i]} €`)}
+                    {fill(t.pay.book, `${DEPOSITS[i]}\u00a0€`)}
                   </TLink>
                 ) : null}
               </div>

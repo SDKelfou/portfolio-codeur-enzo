@@ -2,8 +2,8 @@ import type { Dict } from "./fr";
 
 const en: Dict = {
   meta: {
-    title: "Website design for small businesses from 799 € | Enzo",
-    description: "Custom websites for shops, craftspeople and freelancers: fast, clear and ready in 1 to 3 weeks. From 799 €, with a free quote within 48 hours.",
+    title: "Website design for small businesses from 799\u00a0€ | Enzo",
+    description: "Custom websites for shops, craftspeople and freelancers: fast, clear and ready in 1 to 3 weeks. From 799\u00a0€, with a free quote within 48 hours.",
     locale: "en_GB",
   },
   pages: {
@@ -20,19 +20,19 @@ const en: Dict = {
       description: "How your website gets made: one conversation, 1 to 3 weeks of building, a guided launch. Plus what to prepare.",
     },
     pricing: {
-      title: "Website prices: clear rates from 799 € | Enzo",
-      description: "How much does a website cost? Essential from 799 €, custom design from 990 €, online shop on quote. Hosting and domain name: 30 €/month.",
+      title: "Website prices: clear rates from 799\u00a0€ | Enzo",
+      description: "How much does a website cost? Essential from 799\u00a0€, custom design from 990\u00a0€, online shop on quote. Hosting and domain name: 30\u00a0€/month.",
     },
-    notFound: { title: "Page not found | enzo.dev", description: "This page does not exist." },
+    notFound: {
+      title: "Page not found | enzo.dev",
+      description: "This page does not exist.",
+    },
   },
   home: {
-    methodLink: "See the full process",
-    pricingLink: "See all pricing",
     pricingLead: "Three plans, prices shown upfront. The quote is free.",
   },
   skip: "Skip to content",
   nav: {
-    why: "Why",
     faq: "Questions",
     homeLabel: "enzo.dev, home",
     home: "Home",
@@ -42,85 +42,81 @@ const en: Dict = {
     contact: "Contact",
     cta: "Free quote",
     menu: "Menu",
-    openMenu: "Open the menu",
-    closeMenu: "Close the menu",
     language: "Language",
     toLight: "Switch to light theme",
     toDark: "Switch to dark theme",
-    themeLight: "Light",
-    themeDark: "Dark",
   },
   tryit: {
-    "lead": "Type your business name and its website appears.",
-    "job": "Your trade",
-    "nav": [
+    lead: "Type your business name and its website appears.",
+    job: "Your trade",
+    nav: [
       "Home",
       "Book",
-      "Find us"
+      "Find us",
     ],
-    "jobs": [
+    jobs: [
       {
-        "name": "Restaurant",
-        "verb": "Book",
-        "act": "Book a table",
-        "line": "Market cooking, lunch and dinner.",
-        "items": [
+        name: "Restaurant",
+        verb: "Book",
+        act: "Book a table",
+        line: "Market cooking, lunch and dinner.",
+        items: [
           "Fish of the day",
           "Sharing plates",
-          "Brunch"
-        ]
+          "Brunch",
+        ],
       },
       {
-        "name": "Hairdresser",
-        "verb": "Book",
-        "act": "Book an appointment",
-        "line": "Cut, colour, and all the time it takes.",
-        "items": [
+        name: "Hairdresser",
+        verb: "Book",
+        act: "Book an appointment",
+        line: "Cut, colour, and all the time it takes.",
+        items: [
           "Cut",
           "Updo",
-          "Curls"
-        ]
+          "Curls",
+        ],
       },
       {
-        "name": "Butcher",
-        "verb": "Order",
-        "act": "Order for tomorrow",
-        "line": "Carefully chosen meat, cut in front of you.",
-        "items": [
+        name: "Butcher",
+        verb: "Order",
+        act: "Order for tomorrow",
+        line: "Carefully chosen meat, cut in front of you.",
+        items: [
           "Rib steak",
           "Sirloin",
-          "Skewers"
-        ]
+          "Skewers",
+        ],
       },
       {
-        "name": "Greengrocer",
-        "verb": "Order",
-        "act": "Prepare my basket",
-        "line": "Picked yesterday, at yours today.",
-        "items": [
+        name: "Greengrocer",
+        verb: "Order",
+        act: "Prepare my basket",
+        line: "Picked yesterday, at yours today.",
+        items: [
           "Strawberries",
           "Tomatoes",
-          "Carrots"
-        ]
-      }
+          "Carrots",
+        ],
+      },
     ],
-    "cta": "I want mine",
-    "note": "A preview. Yours will be designed for you, with your photos.",
-    "ask": "Hello, I would like a website for {x}.",
-    "see": "See the code",
-    "hide": "Hide the code",
-    "map": {
-      "walk": "on foot",
-      "from": "Starting point",
-      "move": "Move the starting point",
-      "off": "The map could not load."
+    cta: "I want mine",
+    note: "A preview. Yours will be designed for you, with your photos.",
+    ask: "Hello, I would like a website for {x}.",
+    see: "See the code",
+    hide: "Hide the code",
+    map: {
+      walk: "on foot",
+      from: "Starting point",
+      move: "Move the starting point",
+      off: "The map could not load.",
     },
-    "book": {
-      "day": "Day",
-      "hour": "Time",
-      "done": "It's booked.",
-      "hint": "Demo: nothing is sent."
-    }
+    book: {
+      day: "Day",
+      hour: "Time",
+      done: "It's booked.",
+      hint: "Demo: nothing is sent.",
+    },
   },
   viewer: {
     close: "Close",
@@ -181,7 +177,7 @@ const en: Dict = {
     next: [
       "I write to you within 48 hours.",
       "We agree on the content and the final price.",
-      "I build your website, you pay the balance on delivery."
+      "I build your website, you pay the balance on delivery.",
     ],
     secure: "Bank card, on Stripe's secure page. I never see your number.",
     collected: "Payment collected by Impérial Boutique on Enzo's behalf.",
@@ -189,62 +185,37 @@ const en: Dict = {
     doneS: "I've received your payment of {x}. I'll write to you within 48 hours.",
     wait: "Checking your payment…",
     err: "The payment page couldn't open. Nothing was charged. Try again, or write to me.",
-    care: "Hosting and domain: €30 a month, paid separately.",
+    care: "Hosting and domain: 30\u00a0€ a month, paid separately.",
     book: "Reserve with {x}",
     split: "{x} today, the rest on delivery",
     first: "Ask for a free quote first",
     withdraw: "Private clients: 14 days to change your mind.",
-    meta: "Pay online"
+    meta: "Pay online",
   },
   simple: {
     title: "Getting a website is simple.",
     sub: "You tell me about your business. I take care of the rest.",
-    before: "Your idea",
-    after: "Your website",
-    drag: "Drag me",
-    sk: [
-      "My café",
-      "dish of the day,",
-      "homemade",
-      "the prices",
-      "a nice photo",
-      "book"
-    ],
-    stepsT: "You, me, three steps.",
     steps: [
       [
         "You tell me",
-        "Your trade, your wishes, a few photos."
+        "Your trade, your wishes, a few photos.",
       ],
       [
         "I build",
-        "1 to 3 weeks. You look, we adjust."
+        "1 to 3 weeks. You look, we adjust.",
       ],
       [
         "You're online",
-        "Customers find you. I stay reachable."
-      ]
+        "Customers find you. I stay reachable.",
+      ],
     ],
-    chat: [
-      "Hello, I run a café. I need a website.",
-      "With pleasure. Do you have two or three photos?",
-      "Yes, I'll send them over!"
-    ],
-    notif: [
-      "New booking",
-      "2 people, tonight at 8 pm"
-    ],
-    workT: "Tap one, step inside.",
-    workS: "One real client, and imagined businesses.",
-    prev: "Previous",
     next: "Next",
     needT: "What should your website do?",
     needs: [
       "Present my business",
       "Stand out",
-      "Sell or take bookings online"
+      "Sell or take bookings online",
     ],
-    careQ: "I can handle the technical side too",
     careS: "Web address, hosting, updates.",
     startT: "Shall we start?",
     startS: "Tap your trade.",
@@ -254,7 +225,7 @@ const en: Dict = {
       "Shop",
       "Craftsperson",
       "Health, wellness",
-      "Other"
+      "Other",
     ],
     q2: "What do you want your website to do?",
     goals: [
@@ -262,72 +233,48 @@ const en: Dict = {
       "Show my work",
       "Take bookings",
       "Sell online",
-      "Replace my old website"
+      "Replace my old website",
     ],
     q3: "Who do I reply to?",
     optional: "optional",
     back: "Back",
     cont: "Continue",
-    seeIncl: "What's included"
   },
   hero: {
     name: "Enzo",
     role: "Web developer",
     title: "Websites that bring you customers.",
     sub: "For shops, craftspeople and freelancers. I design, code and launch your website, from start to finish.",
-    scene: ["Scattered ideas…", "…sorted into a clear website."],
-    building: "Building the site",
-    scrollHint: "Scroll",
     lead: "I design and code fast, custom, search-friendly websites for shops, craftspeople and the self-employed. From the first idea to going live, I take care of everything.",
-    price: "From 799 € · ready in 1 to 3 weeks",
+    price: "From 799\u00a0€ · ready in 1 to 3 weeks",
     cta: "Request a free quote",
-    ctaWork: "See my work",
-    by: "By Enzo, independent web developer",
-    loaded: "Page loaded in",
-    measuring: "measuring…",
     based: "France · remote",
-    reply: "Reply within 48 h",
-    scroll: "Scroll: your website is being built",
-  },
-  why: {
-    title: "A website is a salesperson that never sleeps.",
-    intro: "Before they walk through your door or call you, your customers look for you online. What they find there, or fail to find, often decides for them.",
-    noSite: {
-      title: "Don't have a website yet?",
-      text: "This is the right moment to start on solid foundations. Your customers find you, check your opening hours and prices, then get in touch.",
-      points: ["Visible on Google and Google Maps", "A professional image from the first glance", "Calls, bookings and sales, even on Sundays"],
-      cta: "Create my website",
-    },
-    hasSite: {
-      title: "Already have a website?",
-      text: "I analyse what is holding back your sales: slowness, unclear copy, security, search ranking. Then I fix it, or propose a redesign if that is more relevant.",
-      points: ["Full audit: speed, search ranking, conversion", "Security review: HTTPS, updates, common vulnerabilities", "Targeted fixes or complete redesign"],
-      cta: "Request an audit",
-    },
+    reply: "Reply within 48\u00a0h",
   },
   work: {
-    ringHint: "Drag to browse · click to open",
-    ringMockup: "Mockup",
     real: "Real projects",
     demos: "Example sites",
     demosLead: "These businesses don't exist, but their websites really work. Step in like a customer.",
     filterAll: "All",
     lead: "One real client, one in-house software and thirteen demos. Every project is labelled for what it is.",
-    legendLabel: "Label legend",
-    kinds: {"client": "Real client", "soft": "In-house software", "demo": "Demo · fictional business"},
-    roleLabel: "My role",
-    gainLabel: "For the client",
-    preview: "preview",
-    mockup: "Mock-up · not sold yet",
-    pizza: { type: "Business website · pizzeria", text: "Traditional takeaway pizzeria in Saint-Paul-Trois-Châteaux: full menu, opening hours, reviews and one-tap phone ordering." },
+    kinds: {
+      client: "Real client",
+      soft: "In-house software",
+      demo: "Demo · fictional business",
+    },
+    pizza: {
+      type: "Business website · pizzeria",
+      text: "Traditional takeaway pizzeria in Saint-Paul-Trois-Châteaux: full menu, opening hours, reviews and one-tap phone ordering.",
+    },
     inProgress: "Work in progress",
-    leos: { type: "Business website · export training", text: "Website for a France–Germany export trainer and consultant: tailored training, method, reviews and booking for a free first call. Available in six languages.", role: "Design, code, 6 languages, launch", gain: "An offer understood in seconds and a free call to book." },
+    leos: {
+      type: "Business website · export training",
+      text: "Website for a France–Germany export trainer and consultant: tailored training, method, reviews and booking for a free first call. Available in six languages.",
+      role: "Design, code, 6 languages, launch",
+      gain: "An offer understood in seconds and a free call to book.",
+    },
     title: "Work",
-    intro: "Websites made for real businesses, software developed from A to Z and a few examples. Feel free to browse them as a customer would.",
-    visit: "Visit the website",
-    visitExample: "Visit the example",
     example: "Fictional example",
-    tech: "Technologies",
     all: "All work",
     items: [
       {
@@ -415,44 +362,30 @@ const en: Dict = {
         gain: "You visit the place before booking, and the price follows the city and month you pick.",
       },
     ],
+    cats: [
+      "Food and drink",
+      "Shops",
+      "Services",
+      "Going out",
+    ],
+    more: "See the other {x}",
   },
   method: {
-    specTitle: "Under the hood of this site",
-    specs: ["React 19 + Vite", "Custom-written WebGL2 3D", "7 languages, prerendered pages", "No advertising cookies"],
     title: "How we work together",
-    intro: "Three steps, and a single point of contact from start to finish.",
-    steps: [
-      {
-        when: "Day 1",
-        title: "We talk",
-        text: "You tell me about your business, your customers and your goals. I send you a clear quote, without jargon.",
-      },
-      {
-        when: "1 to 3 weeks",
-        title: "I build",
-        text: "Design, copy, animations: I build your custom website, with regular check-ins so we can adjust together.",
-      },
-      {
-        when: "Going live",
-        title: "We launch",
-        text: "Testing on mobile and desktop, speed optimisation, going live. You get a website ready to attract customers.",
-      },
-    ],
   },
   offers: {
     noteLabel: "What does “on quote” mean?",
     title: "Pricing",
-    intro: "Clear starting prices. Every project is different: the quote is adjusted to your real needs.",
     from: "from",
     popular: "Recommended",
     onQuote: "On quote",
     cta: "Choose this plan",
     pay: "Book and pay online",
-    note: "“On quote” doesn't mean more expensive: depending on your needs, the price can be lower or higher. To go below 799 € with a shorter business website, I need your style already defined: the fonts, colours and shapes you like, as a PDF or in any other form. Without it, that work is art direction, included from the offer of the same name.",
+    note: "“On quote” doesn't mean more expensive: depending on your needs, the price can be lower or higher. To go below 799\u00a0€ with a shorter business website, I need your style already defined: the fonts, colours and shapes you like, as a PDF or in any other form. Without it, that work is art direction, included from the offer of the same name.",
     items: [
       {
         name: "Essential",
-        price: "799 €",
+        price: "799\u00a0€",
         text: "A professional, clear and fast business website, so customers can find and contact you easily. Fewer pages? The price can be lower, provided you supply your brand guidelines.",
         features: [
           "One-page site or up to 5 sections",
@@ -464,13 +397,13 @@ const en: Dict = {
       },
       {
         name: "Art direction",
-        price: "990 €",
+        price: "990\u00a0€",
         text: "A unique visual identity and carefully crafted animations, for a website that truly looks like you.",
         features: [
           "Complete art direction",
-          "Animations and micro-interactions",
+          "Custom animations",
           "Multi-page website",
-          "Copy optimised to convert",
+          "Copy written to convince",
           "Everything in Essential",
         ],
       },
@@ -490,11 +423,11 @@ const en: Dict = {
   care: {
     label: "Optional",
     name: "Peace of Mind plan",
-    price: "30 €",
+    price: "30\u00a0€",
     period: "/ month",
     text: "I take care of all the technical side so your website stays online, fast and secure. You focus on your business.",
     features: [
-      "Standard domain name in your name (.fr, .com…, up to 20 € a year): it legally belongs to you",
+      "Standard domain name in your name (.fr, .com…, up to 20\u00a0€ a year): it legally belongs to you",
       "Fast, secure hosting (HTTPS)",
       "SSL certificate and security updates",
       "Backups of your website",
@@ -504,22 +437,7 @@ const en: Dict = {
   },
   about: {
     title: "One developer, not an agency.",
-    quote: "No recycled templates: every website starts from your trade, your customers and what sets you apart.",
     text: "My name is Enzo. I develop custom websites and tools, I reply personally to every message and I remain available after launch. Do you have a project, even a vague one? Let's talk.",
-    howTitle: "How I work",
-    how: [
-      "You talk directly to the person who codes your website.",
-      "I reply within 48 h, without jargon.",
-      "If you wish, I also take care of hosting, your domain name and updates.",
-    ],
-    skillsTitle: "What I do",
-    skills: [
-      "Custom showcase websites",
-      "Art direction and animations",
-      "Speed and Google search optimisation",
-      "Online payment, bookings",
-      "Custom software and tools",
-    ],
   },
   faq: {
     all: "All questions",
@@ -527,7 +445,7 @@ const en: Dict = {
     items: [
       {
         q: "Is the domain name always included?",
-        a: "With the Peace of Mind plan, a standard domain name (.fr, .com…) up to 20 € a year is included. For a more expensive premium domain, only the difference is invoiced, with your agreement.",
+        a: "With the Peace of Mind plan, a standard domain name (.fr, .com…) up to 20\u00a0€ a year is included. For a more expensive premium domain, only the difference is invoiced, with your agreement.",
       },
       {
         q: "Can someone copy my website while it is being created?",
@@ -546,7 +464,7 @@ const en: Dict = {
         a: "A deposit is requested when the project starts, and the balance on delivery. You can pay securely online by card, or by bank transfer.",
       },
       {
-        q: "My project is small: can it cost less than 799 €?",
+        q: "My project is small: can it cost less than 799\u00a0€?",
         a: "Yes. Ask for a quote: if your need is simple (a single page, an update, a light redesign), the price can be lower than the Essential offer.",
       },
       {
@@ -567,36 +485,8 @@ const en: Dict = {
       },
     ],
   },
-  mockups: {
-    "link": "Mockups",
-    "title": "Before I code, I show you.",
-    "intro": "For every project I prepare mockups: your site on desktop, tablet and phone. You look, you comment, we adjust. I only start coding once you have approved.",
-    "items": [
-      [
-        "Before",
-        "The original site, to start from what exists."
-      ],
-      [
-        "New site",
-        "The proposed version: same identity, clearer journey."
-      ],
-      [
-        "Dark mode",
-        "Every screen checked in light and dark."
-      ],
-      [
-        "6 languages",
-        "The translated versions and legal notices, before going live."
-      ]
-    ],
-    "note": "Real mockups prepared for LEOS Export Consulting.",
-    "offer": "For your project, I prepare the same kind of mockup, from every angle, before writing a line of code.",
-    "cta": "Ask for a mockup",
-    "alt": "LEOS Export Consulting mockup"
-  },
   prep: {
     title: "What I need to build your website",
-    intro: "For a website to go online legally, some information is mandatory. Please prepare it before we talk: you will save time, and your website will be compliant from day one.",
     link: "What I need to get started",
     groups: [
       {
@@ -630,7 +520,7 @@ const en: Dict = {
       {
         title: "Your website content",
         items: [
-        "For a price below the Essential offer: your brand guidelines (fonts, colours, shapes you like), as a PDF or in any other form",
+          "For a price below the Essential offer: your brand guidelines (fonts, colours, shapes you like), as a PDF or in any other form",
           "Your logo, if you have one",
           "Your photos (otherwise, I use royalty-free images)",
           "Your opening hours, prices, address and directions",
@@ -640,59 +530,64 @@ const en: Dict = {
       },
     ],
     setup: "Based on this information, I set up the legal pages (legal notice, privacy policy, cookies) and the consent banner.",
-    riskTitle: "Why it matters",
-    risks: [
-      "Missing or incomplete legal notices: up to 75,000 € in fines and one year of imprisonment for an individual, up to 375,000 € in fines for a company (French Digital Economy Act, LCEN).",
-      "Missing mandatory information for sales to consumers (terms and conditions, mediator, etc.): up to 3,000 € in administrative fines for an individual and 15,000 € for a company (French Consumer Code).",
-      "Poorly managed personal data or cookies: penalties from the CNIL (the French data protection authority), up to 20 million euros or 4% of worldwide turnover (GDPR).",
-    ],
     disclaimer: "The legal information published on your website is provided by you and is your responsibility as the website publisher. I point out here the mandatory items and the risks involved; if the information provided is missing or inaccurate, I cannot be held liable.",
   },
   contact: {
     title: "Let's talk about your project.",
-    text: "Describe your project in a few lines. I will reply to you personally within 48 h, with a free quote.",
+    text: "Describe your project in a few lines. I will reply to you personally within 48\u00a0h, with a free quote.",
     copy: "Copy the address",
     copied: "Address copied!",
     subject: "Quote request",
   },
   form: {
     contact: "Your email or phone",
-    contactErr: "Enter your name, and a valid email or phone number.",
+    contactErr: "Enter a valid email address or phone number.",
     now: "Send my request",
     okT: "It's sent.",
     okS: "Your request is saved. I'll reply within 48 hours.",
     fail: "It didn't send. Your text is kept: try again, or use your email.",
     stored: "Your answers are only used to reply to you.",
     title: "Prepare your request in 1 minute",
-    intro: "Fill in these few fields: your email is written for you, all that is left is to send it.",
     name: "Your name",
     namePh: "Jane Smith",
     business: "Your business",
-    businessPh: "Bakery, coach, craftsperson…",
     offer: "Plan you are interested in",
     offerUnsure: "I don't know yet",
-    care: "Add hosting + domain name (30 €/month)",
+    care: "Add hosting + domain name (30\u00a0€/month)",
     deadline: "By when?",
-    deadlines: ["As soon as possible", "Within the month", "In 2 to 3 months", "No rush"],
+    deadlines: [
+      "As soon as possible",
+      "Within the month",
+      "In 2 to 3 months",
+      "No rush",
+    ],
     message: "Your project in a few words",
-    messagePh: "I would like a website to present my services and receive appointment requests…",
     send: "Open my email, ready to send",
     webmail: "Do you use webmail?",
     copy: "Copy the message",
     copied: "Message copied!",
     opened: "Your email app is opening with the message ready. All that is left is to click Send.",
-    required: "Describe your project in a few words to continue.",
     privacy: "Nothing is stored on this site: the message simply opens in your email app.",
     hello: "Hello Enzo,",
     bye: "Thank you and speak soon,",
     yes: "Yes",
     no: "No",
     careLabel: "Hosting + domain",
+    recapT: "Your request",
+    recapS: "Your answers appear here.",
+    needs: "Needs",
+    site: "Address of your current site",
+    nameErr: "Enter your name.",
+    refLine: "Request {x}",
+    mailed: "A confirmation is on its way to {x}.",
+    prepT: "In the meantime, you can gather this.",
   },
-  endCta: { text: "Got a project in mind?", button: "Request a free quote" },
+  endCta: {
+    text: "Got a project in mind?",
+    button: "Request a free quote",
+  },
   footer: {
     tagline: "Fast, custom websites.",
-    made: "Designed and hand-coded by Enzo.",
     legal: "Legal notice",
     privacy: "Privacy",
     terms: "Terms of sale",
@@ -721,6 +616,81 @@ const en: Dict = {
     back: "Back to home",
     updated: "Last updated: 25 November 2026",
     fallback: "The French version of this page prevails in case of discrepancy.",
+  },
+  formula: {
+    more: "See the details",
+    whoT: "It's for you if",
+    incT: "What's included",
+    notT: "What's not",
+    likeT: "In this spirit",
+    otherT: "The other plans",
+    items: [
+      {
+        title: "Small business website from 799\u00a0€ | Enzo",
+        desc: "A clear, fast website for shops and tradespeople: up to 5 sections, made for phones, ready in 1 to 3 weeks. From 799\u00a0€.",
+        h1: "A clear site, online fast.",
+        lead: "Your opening hours, your prices, your photos and a button to reach you: what customers look for before they visit.",
+        who: [
+          "You don't have a website yet.",
+          "People keep phoning to ask the same questions.",
+          "You want it done quickly, without the hassle.",
+        ],
+        inc: [
+          "Services, prices, photos, reviews, directions: one section per topic, on a single page.",
+          "Checked on all three before delivery.",
+          "Title, description, speed and copy: the basics that help Google understand your page.",
+          "Customers call or write to you in one tap.",
+          "I publish the site with you and check that everything works.",
+        ],
+        not: [
+          "Online payment and booking: that's the Full build.",
+          "Hosting and domain name: 30\u00a0€ a month, optional.",
+        ],
+      },
+      {
+        title: "Custom website with its own visual identity from 990\u00a0€ | Enzo",
+        desc: "A multi-page website with its own art direction: colours, lettering, images and animation chosen for your business. From 990\u00a0€.",
+        h1: "A site nobody mistakes for another.",
+        lead: "A style chosen for your business, and for no other.",
+        who: [
+          "You have plenty of competitors.",
+          "Your current site no longer looks like you.",
+          "Your craft deserves better than a ready-made template.",
+        ],
+        inc: [
+          "Colours, lettering, images, layout: I show you the direction before I code.",
+          "Short movements that guide the eye without slowing the page.",
+          "One page per topic: services, work, contact…",
+          "I help you say clearly what you do, and why people should choose you.",
+          "Phones, Google basics, contact and launch.",
+        ],
+        not: [
+          "Online payment and booking: that's the Full build.",
+          "Hosting and domain name: 30\u00a0€ a month, optional.",
+        ],
+      },
+      {
+        title: "Online shop, booking, custom tool | Enzo",
+        desc: "Online sales, appointments, a calculator or software: a project built for your business, with a free quote.",
+        h1: "Sell, book, save time.",
+        lead: "Your site does more than present you: it takes orders and appointments, or runs a tool made just for you.",
+        who: [
+          "You want to sell or take payments online.",
+          "You spend too long writing down appointments.",
+          "The tool you need doesn't exist yet.",
+        ],
+        inc: [
+          "We write down together what the site must do, before we talk about price.",
+          "Catalogue, calculator, customer area, software: I code what you need.",
+          "Card payment through a secure provider, appointment calendar.",
+          "One person to talk to, from the first idea to launch.",
+        ],
+        not: [
+          "Payment service fees, taken on each sale.",
+          "Hosting and domain name, priced in the quote.",
+        ],
+      },
+    ],
   },
 };
 

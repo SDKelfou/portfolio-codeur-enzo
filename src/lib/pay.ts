@@ -42,5 +42,5 @@ export function attemptKey(what: string) {
   }
 }
 
-export const euro = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} €`;
+export const euro = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")}\u00a0€`;
 export const fill = (s: string, x: string, y = "") => s.replace("{x}", x).replace("{y}", y);

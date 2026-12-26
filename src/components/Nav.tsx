@@ -31,7 +31,7 @@ export default function Nav() {
     { href: "/projets", label: t.nav.work, Icon: Grid },
     { href: "/tarifs", label: t.nav.pricing, Icon: Card },
   ];
-  const here = (href: string) => (href === location ? "page" : undefined);
+  const here = (href: string) => (href === location ? "page" : href === "/tarifs" && location.startsWith("/offres/") ? "true" : undefined);
 
   return (
     <>

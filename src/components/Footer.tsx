@@ -2,6 +2,7 @@ import { useLocation } from "wouter";
 import { useConsent } from "../lib/consent";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
+import { offerPath } from "../lib/offers";
 import TLink from "./TLink";
 
 export default function Footer() {
@@ -10,7 +11,7 @@ export default function Footer() {
   const f = t.footer;
   const [location] = useLocation();
 
-  const showCta = !["/", "/contact", "/projets", "/tarifs", "/paiement", "/retractation"].includes(location);
+  const showCta = !location.startsWith("/offres/") && !["/", "/contact", "/projets", "/tarifs", "/paiement", "/retractation"].includes(location);
 
   return (
     <footer className="tone-inv sheet site-footer">
@@ -35,6 +36,13 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} enzo.dev · {f.tagline}
           </p>
+          <nav aria-label={t.offers.title} className="foot-links foot-offers">
+            {t.offers.items.map((o, i) => (
+              <TLink key={o.name} href={offerPath(i)} className="link">
+                {o.name}
+              </TLink>
+            ))}
+          </nav>
           <nav aria-label={f.legal} className="foot-links">
             <TLink href="/mentions-legales" className="link">
               {f.legal}

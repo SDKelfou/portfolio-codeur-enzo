@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
 import { useLocation, useRouter } from "wouter";
 import { withPageTransition } from "../lib/pageTransition";
+import { loadPage, pageFor } from "../pages/registry";
 import { jumpToTop, scrollToEl, scrollToTop } from "../lib/motion";
 
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
@@ -26,7 +27,7 @@ export default function TLink({ href, onClick, ...rest }: Props) {
       return;
     }
 
-    withPageTransition(
+    const leave = () => withPageTransition(
       () => navigate(href),
       () => {
         const el = hash ? document.getElementById(hash) : null;
@@ -36,7 +37,14 @@ export default function TLink({ href, onClick, ...rest }: Props) {
       location,
       path || "/"
     );
+    if (absolute) return leave();
+    /* page introuvable sur le réseau : le navigateur la demande lui-même */
+    loadPage(pageFor(path || "/")).then(leave, () => window.location.assign(target));
   };
 
-  return <a href={target} onClick={handle} {...rest} />;
+  const warm = () => {
+    if (!absolute) loadPage(pageFor(path || "/")).catch(() => {});
+  };
+
+  return <a href={target} onClick={handle} onPointerEnter={warm} onTouchStart={warm} onFocus={warm} {...rest} />;
 }

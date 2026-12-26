@@ -2,8 +2,8 @@ import type { Dict } from "./fr";
 
 const es: Dict = {
   meta: {
-    title: "Diseño de páginas web para negocios desde 799 € | Enzo",
-    description: "Páginas web a medida para comercios, artesanos y autónomos: rápidas, claras y listas en 1 a 3 semanas. Desde 799 €, presupuesto gratis en 48 h.",
+    title: "Diseño de páginas web para negocios desde 799\u00a0€ | Enzo",
+    description: "Páginas web a medida para comercios, artesanos y autónomos: rápidas, claras y listas en 1 a 3 semanas. Desde 799\u00a0€, presupuesto gratis en 48\u00a0h.",
     locale: "es_ES",
   },
   pages: {
@@ -12,27 +12,27 @@ const es: Dict = {
       description: "15 webs para visitar en ordenador y móvil: restaurante, carnicería, peluquería, tienda, piscinas. Un cliente real, un programa y 13 demos.",
     },
     contact: {
-      title: "Presupuesto gratis para su página web en 48 h | Enzo",
-      description: "Describa su proyecto en pocas líneas: respuesta personal en 48 h, con un presupuesto gratuito.",
+      title: "Presupuesto gratis para su página web en 48\u00a0h | Enzo",
+      description: "Describa su proyecto en pocas líneas: respuesta personal en 48\u00a0h, con un presupuesto gratuito.",
     },
     method: {
       title: "Método | Enzo, desarrollador web",
       description: "Cómo se crea su web: una conversación, de 1 a 3 semanas de creación y una puesta en línea acompañada. Y lo que debe preparar.",
     },
     pricing: {
-      title: "Precio de una página web: desde 799 € | Enzo",
-      description: "¿Cuánto cuesta una página web? Esencial desde 799 €, a medida desde 990 €, tienda online bajo presupuesto. Alojamiento y dominio: 30 €/mes.",
+      title: "Precio de una página web: desde 799\u00a0€ | Enzo",
+      description: "¿Cuánto cuesta una página web? Esencial desde 799\u00a0€, a medida desde 990\u00a0€, tienda online bajo presupuesto. Alojamiento y dominio: 30\u00a0€/mes.",
     },
-    notFound: { title: "Página no encontrada | enzo.dev", description: "Esta página no existe." },
+    notFound: {
+      title: "Página no encontrada | enzo.dev",
+      description: "Esta página no existe.",
+    },
   },
   home: {
-    methodLink: "Ver el método en detalle",
-    pricingLink: "Ver todas las tarifas",
     pricingLead: "Tres fórmulas, precios a la vista. El presupuesto es gratuito.",
   },
   skip: "Ir al contenido",
   nav: {
-    why: "Por qué",
     faq: "Preguntas",
     homeLabel: "enzo.dev, inicio",
     home: "Inicio",
@@ -42,85 +42,81 @@ const es: Dict = {
     contact: "Contacto",
     cta: "Presupuesto gratis",
     menu: "Menú",
-    openMenu: "Abrir el menú",
-    closeMenu: "Cerrar el menú",
     language: "Idioma",
     toLight: "Cambiar al tema claro",
     toDark: "Cambiar al tema oscuro",
-    themeLight: "Claro",
-    themeDark: "Oscuro",
   },
   tryit: {
-    "lead": "Escriba el nombre de su negocio y aparece su web.",
-    "job": "Su oficio",
-    "nav": [
+    lead: "Escriba el nombre de su negocio y aparece su web.",
+    job: "Su oficio",
+    nav: [
       "Inicio",
       "Reservar",
-      "Llegar"
+      "Llegar",
     ],
-    "jobs": [
+    jobs: [
       {
-        "name": "Restaurante",
-        "verb": "Reservar",
-        "act": "Reservar una mesa",
-        "line": "Cocina de mercado, a mediodía y de noche.",
-        "items": [
+        name: "Restaurante",
+        verb: "Reservar",
+        act: "Reservar una mesa",
+        line: "Cocina de mercado, a mediodía y de noche.",
+        items: [
           "Pescado del día",
           "Para compartir",
-          "Brunch"
-        ]
+          "Brunch",
+        ],
       },
       {
-        "name": "Peluquería",
-        "verb": "Cita",
-        "act": "Pedir cita",
-        "line": "Corte, color y todo el tiempo necesario.",
-        "items": [
+        name: "Peluquería",
+        verb: "Cita",
+        act: "Pedir cita",
+        line: "Corte, color y todo el tiempo necesario.",
+        items: [
           "Corte",
           "Recogido",
-          "Rizos"
-        ]
+          "Rizos",
+        ],
       },
       {
-        "name": "Carnicería",
-        "verb": "Encargar",
-        "act": "Encargar para mañana",
-        "line": "Carne elegida, cortada delante de usted.",
-        "items": [
+        name: "Carnicería",
+        verb: "Encargar",
+        act: "Encargar para mañana",
+        line: "Carne elegida, cortada delante de usted.",
+        items: [
           "Chuletón",
           "Entrecot",
-          "Brochetas"
-        ]
+          "Brochetas",
+        ],
       },
       {
-        "name": "Frutería",
-        "verb": "Encargar",
-        "act": "Preparar mi cesta",
-        "line": "Recogido ayer, hoy en su casa.",
-        "items": [
+        name: "Frutería",
+        verb: "Encargar",
+        act: "Preparar mi cesta",
+        line: "Recogido ayer, hoy en su casa.",
+        items: [
           "Fresas",
           "Tomates",
-          "Zanahorias"
-        ]
-      }
+          "Zanahorias",
+        ],
+      },
     ],
-    "cta": "Quiero la mía",
-    "note": "Una muestra. La suya se diseñará para usted, con sus fotos.",
-    "ask": "Hola, quisiera una web para {x}.",
-    "see": "Ver el código",
-    "hide": "Ocultar el código",
-    "map": {
-      "walk": "a pie",
-      "from": "Punto de salida",
-      "move": "Mover el punto de salida",
-      "off": "No se pudo cargar el mapa."
+    cta: "Quiero la mía",
+    note: "Una muestra. La suya se diseñará para usted, con sus fotos.",
+    ask: "Hola, quisiera una web para {x}.",
+    see: "Ver el código",
+    hide: "Ocultar el código",
+    map: {
+      walk: "a pie",
+      from: "Punto de salida",
+      move: "Mover el punto de salida",
+      off: "No se pudo cargar el mapa.",
     },
-    "book": {
-      "day": "Día",
-      "hour": "Hora",
-      "done": "Reservado.",
-      "hint": "Demostración: no se envía nada."
-    }
+    book: {
+      day: "Día",
+      hour: "Hora",
+      done: "Reservado.",
+      hint: "Demostración: no se envía nada.",
+    },
   },
   viewer: {
     close: "Cerrar",
@@ -179,72 +175,47 @@ const es: Dict = {
     mailInfo: "Se abre su correo, ya escrito. Le respondo con un enlace de pago seguro.",
     mailBody: "Quiero pagar {x} por: {y}. ¿Puede enviarme el enlace de pago?",
     next: [
-      "Le escribo en 48 h.",
+      "Le escribo en 48\u00a0h.",
       "Acordamos juntos el contenido y el precio final.",
-      "Creo su web y paga el resto a la entrega."
+      "Creo su web y paga el resto a la entrega.",
     ],
     secure: "Tarjeta bancaria, en la página segura de Stripe. Nunca veo su número.",
     collected: "Pago cobrado por Impérial Boutique, por cuenta de Enzo.",
     doneT: "Reservado.",
-    doneS: "He recibido su pago de {x}. Le escribo en 48 h.",
+    doneS: "He recibido su pago de {x}. Le escribo en 48\u00a0h.",
     wait: "Compruebo su pago…",
     err: "No se pudo abrir el pago. No se ha cobrado nada. Inténtelo de nuevo o escríbame.",
-    care: "Alojamiento y dominio: 30 € al mes, aparte.",
+    care: "Alojamiento y dominio: 30\u00a0€ al mes, aparte.",
     book: "Reservar con {x}",
     split: "{x} hoy, el resto a la entrega",
     first: "Pedir antes un presupuesto gratis",
     withdraw: "Particulares: 14 días para cambiar de opinión.",
-    meta: "Pagar en línea"
+    meta: "Pagar en línea",
   },
   simple: {
     title: "Tener una web es sencillo.",
     sub: "Usted me habla de su negocio. Yo me ocupo del resto.",
-    before: "Su idea",
-    after: "Su web",
-    drag: "Deslice",
-    sk: [
-      "Mi café",
-      "plato del día,",
-      "casero",
-      "los precios",
-      "una bonita foto",
-      "reservar"
-    ],
-    stepsT: "Usted, yo, tres pasos.",
     steps: [
       [
         "Usted me cuenta",
-        "Su oficio, sus ideas, algunas fotos."
+        "Su oficio, sus ideas, algunas fotos.",
       ],
       [
         "Yo la creo",
-        "De 1 a 3 semanas. Usted mira, ajustamos."
+        "De 1 a 3 semanas. Usted mira, ajustamos.",
       ],
       [
         "Ya está en línea",
-        "Sus clientes le encuentran. Sigo disponible."
-      ]
+        "Sus clientes le encuentran. Sigo disponible.",
+      ],
     ],
-    chat: [
-      "Hola, tengo un café. Necesito una web.",
-      "Con mucho gusto. ¿Tiene dos o tres fotos?",
-      "Sí, ¡se las envío!"
-    ],
-    notif: [
-      "Nueva reserva",
-      "2 personas, esta noche a las 20 h"
-    ],
-    workT: "Toque y entre.",
-    workS: "Un cliente real y negocios imaginados.",
-    prev: "Anterior",
     next: "Siguiente",
     needT: "¿Qué debe hacer su web?",
     needs: [
       "Presentar mi negocio",
       "Destacar",
-      "Vender o reservar en línea"
+      "Vender o reservar en línea",
     ],
-    careQ: "También me ocupo de la parte técnica",
     careS: "Dirección web, alojamiento, actualizaciones.",
     startT: "¿Empezamos?",
     startS: "Toque su oficio.",
@@ -254,7 +225,7 @@ const es: Dict = {
       "Tienda",
       "Artesano",
       "Salud, bienestar",
-      "Otro"
+      "Otro",
     ],
     q2: "¿Qué quiere que haga su web?",
     goals: [
@@ -262,72 +233,48 @@ const es: Dict = {
       "Mostrar mi trabajo",
       "Recibir reservas",
       "Vender en línea",
-      "Sustituir mi web actual"
+      "Sustituir mi web actual",
     ],
     q3: "¿A quién respondo?",
     optional: "opcional",
     back: "Atrás",
     cont: "Continuar",
-    seeIncl: "Qué incluye"
   },
   hero: {
     name: "Enzo",
     role: "Desarrollador web",
     title: "Webs que le traen clientes.",
     sub: "Para comercios, artesanos e independientes. Diseño, programo y publico su web, de principio a fin.",
-    scene: ["Ideas sueltas…", "…ordenadas en una web clara."],
-    building: "Construyendo la web",
-    scrollHint: "Desplazar",
     lead: "Diseño y programo webs rápidas, a medida y bien posicionadas para comercios, artesanos y autónomos. Desde la idea hasta la publicación, me ocupo de todo.",
-    price: "Desde 799 € · lista en 1 a 3 semanas",
+    price: "Desde 799\u00a0€ · lista en 1 a 3 semanas",
     cta: "Pedir presupuesto gratis",
-    ctaWork: "Ver proyectos",
-    by: "Por Enzo, desarrollador web independiente",
-    loaded: "Página cargada en",
-    measuring: "midiendo…",
     based: "Francia · en remoto",
-    reply: "Respuesta en 48 h",
-    scroll: "Desplácese: su web se construye",
-  },
-  why: {
-    title: "Una web es un vendedor que nunca duerme.",
-    intro: "Antes de acudir a su negocio o de llamarle, sus clientes le buscan en internet. Lo que encuentran allí, o no encuentran, suele decidir por ellos.",
-    noSite: {
-      title: "¿Todavía no tiene web?",
-      text: "Es el momento adecuado para empezar sobre bases sólidas. Sus clientes le encuentran, consultan sus horarios y sus tarifas, y después le contactan.",
-      points: ["Visible en Google y Google Maps", "Una imagen profesional desde el primer vistazo", "Llamadas, reservas y ventas, incluso los domingos"],
-      cta: "Crear mi web",
-    },
-    hasSite: {
-      title: "¿Ya tiene una web?",
-      text: "Analizo lo que frena sus ventas: lentitud, textos poco claros, seguridad, posicionamiento. Después lo corrijo, o propongo un rediseño si resulta más pertinente.",
-      points: ["Auditoría completa: velocidad, posicionamiento, conversión", "Revisión de seguridad: HTTPS, actualizaciones, fallos habituales", "Correcciones concretas o rediseño completo"],
-      cta: "Solicitar una auditoría",
-    },
+    reply: "Respuesta en 48\u00a0h",
   },
   work: {
-    ringHint: "Desliza para explorar · haz clic para abrir",
-    ringMockup: "Maqueta",
     real: "Proyectos reales",
     demos: "Webs de ejemplo",
     demosLead: "Estos negocios no existen, pero sus webs funcionan de verdad. Entre como un cliente.",
     filterAll: "Todo",
     lead: "Un cliente real, un software propio y trece demos. Cada proyecto lleva la etiqueta de lo que es.",
-    legendLabel: "Leyenda de etiquetas",
-    kinds: {"client": "Cliente real", "soft": "Software propio", "demo": "Demo · negocio ficticio"},
-    roleLabel: "Mi papel",
-    gainLabel: "Para el cliente",
-    preview: "vista previa",
-    mockup: "Maqueta · aún no vendida",
-    pizza: { type: "Web corporativa · pizzería", text: "Pizzería tradicional para llevar en Saint-Paul-Trois-Châteaux: carta completa, horarios, opiniones y pedido por teléfono con un solo toque." },
+    kinds: {
+      client: "Cliente real",
+      soft: "Software propio",
+      demo: "Demo · negocio ficticio",
+    },
+    pizza: {
+      type: "Web corporativa · pizzería",
+      text: "Pizzería tradicional para llevar en Saint-Paul-Trois-Châteaux: carta completa, horarios, opiniones y pedido por teléfono con un solo toque.",
+    },
     inProgress: "Proyecto en curso",
-    leos: { type: "Web corporativa · formación en exportación", text: "Web para un formador y consultor de exportación Francia–Alemania: formaciones a medida, método, opiniones y reserva de una primera llamada gratuita. Disponible en seis idiomas.", role: "Diseño, código, 6 idiomas, publicación", gain: "Una oferta que se entiende en segundos y una llamada gratuita para reservar." },
+    leos: {
+      type: "Web corporativa · formación en exportación",
+      text: "Web para un formador y consultor de exportación Francia–Alemania: formaciones a medida, método, opiniones y reserva de una primera llamada gratuita. Disponible en seis idiomas.",
+      role: "Diseño, código, 6 idiomas, publicación",
+      gain: "Una oferta que se entiende en segundos y una llamada gratuita para reservar.",
+    },
     title: "Proyectos",
-    intro: "Webs realizadas para negocios reales, un programa desarrollado de principio a fin y algunos ejemplos. Le invito a recorrerlos como lo haría un cliente.",
-    visit: "Visitar la web",
-    visitExample: "Visitar el ejemplo",
     example: "Ejemplo ficticio",
-    tech: "Tecnologías",
     all: "Todos los proyectos",
     items: [
       {
@@ -415,44 +362,30 @@ const es: Dict = {
         gain: "Se visita el lugar antes de reservar, y el precio sigue la ciudad y el mes elegidos.",
       },
     ],
+    cats: [
+      "Comer y beber",
+      "Tiendas",
+      "Servicios",
+      "Ocio",
+    ],
+    more: "Ver los otros {x}",
   },
   method: {
-    specTitle: "Bajo el capó de esta web",
-    specs: ["React 19 + Vite", "3D en WebGL2 escrita a medida", "7 idiomas, páginas prerenderizadas", "Sin cookies publicitarias"],
     title: "Cómo trabajamos juntos",
-    intro: "Tres pasos, y un único interlocutor de principio a fin.",
-    steps: [
-      {
-        when: "Día 1",
-        title: "Hablamos",
-        text: "Usted me cuenta su actividad, sus clientes y sus objetivos. Le envío un presupuesto claro, sin jerga.",
-      },
-      {
-        when: "1 a 3 semanas",
-        title: "Creo",
-        text: "Diseño, textos, animaciones: construyo su web a medida, con revisiones periódicas para ajustar juntos.",
-      },
-      {
-        when: "Publicación",
-        title: "Lanzamos",
-        text: "Pruebas en móvil y ordenador, optimización de la velocidad y publicación. Recibe una web lista para atraer clientes.",
-      },
-    ],
   },
   offers: {
     noteLabel: "¿Qué significa «a presupuesto»?",
     title: "Tarifas",
-    intro: "Precios de partida claros. Cada proyecto es distinto: el presupuesto se ajusta a sus necesidades reales.",
     from: "desde",
     popular: "Recomendado",
     onQuote: "Con presupuesto",
     cta: "Elegir este plan",
     pay: "Reservar y pagar en línea",
-    note: "«Presupuesto a medida» no significa más caro: según su necesidad, el precio puede ser inferior o superior. Para bajar de 799 € con una web más corta, necesito su estilo ya definido: tipografías, colores y formas que le gustan, en PDF o en cualquier otro formato. Sin ello, se trata de dirección artística, incluida a partir de la oferta del mismo nombre.",
+    note: "«Presupuesto a medida» no significa más caro: según su necesidad, el precio puede ser inferior o superior. Para bajar de 799\u00a0€ con una web más corta, necesito su estilo ya definido: tipografías, colores y formas que le gustan, en PDF o en cualquier otro formato. Sin ello, se trata de dirección artística, incluida a partir de la oferta del mismo nombre.",
     items: [
       {
         name: "Esencial",
-        price: "799 €",
+        price: "799\u00a0€",
         text: "Una web corporativa profesional, clara y rápida, para que le encuentren y le contacten fácilmente. ¿Menos páginas? El precio puede ser inferior si me facilita su identidad visual.",
         features: [
           "Web de una página o hasta 5 secciones",
@@ -464,13 +397,13 @@ const es: Dict = {
       },
       {
         name: "Dirección artística",
-        price: "990 €",
+        price: "990\u00a0€",
         text: "Una identidad visual única y animaciones cuidadas, para una web que de verdad se parezca a usted.",
         features: [
           "Dirección artística completa",
-          "Animaciones y microinteracciones",
+          "Animaciones a medida",
           "Web de varias páginas",
-          "Textos optimizados para convertir",
+          "Textos pensados para convencer",
           "Todo lo que incluye el plan Esencial",
         ],
       },
@@ -490,11 +423,11 @@ const es: Dict = {
   care: {
     label: "Opcional",
     name: "Plan Tranquilidad",
-    price: "30 €",
+    price: "30\u00a0€",
     period: "/ mes",
     text: "Me ocupo de toda la parte técnica para que su web siga en línea, rápida y segura. Usted se concentra en su negocio.",
     features: [
-      "Nombre de dominio estándar a su nombre (.fr, .com…, hasta 20 € al año): le pertenece legalmente",
+      "Nombre de dominio estándar a su nombre (.fr, .com…, hasta 20\u00a0€ al año): le pertenece legalmente",
       "Hosting rápido y seguro (HTTPS)",
       "Certificado SSL y actualizaciones de seguridad",
       "Copia de seguridad de su web",
@@ -504,22 +437,7 @@ const es: Dict = {
   },
   about: {
     title: "Un desarrollador, no una agencia.",
-    quote: "Sin plantillas recicladas: cada web parte de su profesión, de sus clientes y de lo que le distingue.",
     text: "Me llamo Enzo. Desarrollo webs y herramientas a medida, respondo personalmente a cada mensaje y sigo disponible después de la publicación. ¿Tiene un proyecto, aunque aún sea vago? Hablemos.",
-    howTitle: "Mi forma de trabajar",
-    how: [
-      "Habla directamente con la persona que programa su web.",
-      "Respondo en 48 h, sin jerga.",
-      "Si lo desea, también me ocupo del hosting, del dominio y de las actualizaciones.",
-    ],
-    skillsTitle: "Lo que hago",
-    skills: [
-      "Webs corporativas a medida",
-      "Dirección artística y animaciones",
-      "Velocidad y posicionamiento en Google",
-      "Pago en línea, reservas",
-      "Programas y herramientas a medida",
-    ],
   },
   faq: {
     all: "Todas las preguntas",
@@ -527,7 +445,7 @@ const es: Dict = {
     items: [
       {
         q: "¿El nombre de dominio siempre está incluido?",
-        a: "Con el Plan Tranquilidad se incluye un nombre de dominio estándar (.fr, .com…) de hasta 20 € al año. Para un dominio premium más caro, solo se le factura la diferencia, previo acuerdo.",
+        a: "Con el Plan Tranquilidad se incluye un nombre de dominio estándar (.fr, .com…) de hasta 20\u00a0€ al año. Para un dominio premium más caro, solo se le factura la diferencia, previo acuerdo.",
       },
       {
         q: "¿Puede alguien copiar mi web mientras se crea?",
@@ -546,7 +464,7 @@ const es: Dict = {
         a: "Se solicita un anticipo al iniciar el proyecto y el resto en la entrega. Puede pagar en línea con tarjeta de forma segura, o por transferencia.",
       },
       {
-        q: "Mi proyecto es pequeño: ¿puede costar menos de 799 €?",
+        q: "Mi proyecto es pequeño: ¿puede costar menos de 799\u00a0€?",
         a: "Sí. Pida un presupuesto: si su necesidad es sencilla (una página, una actualización, un rediseño ligero), el precio puede ser inferior al plan Esencial.",
       },
       {
@@ -567,36 +485,8 @@ const es: Dict = {
       },
     ],
   },
-  mockups: {
-    "link": "Las maquetas",
-    "title": "Antes de programar, se lo enseño.",
-    "intro": "Para cada proyecto preparo maquetas: su web en ordenador, tableta y móvil. Usted mira, comenta y ajustamos. Solo programo cuando usted ha dado el visto bueno.",
-    "items": [
-      [
-        "Antes",
-        "La web original, para partir de lo que existe."
-      ],
-      [
-        "Nueva web",
-        "La versión propuesta: misma identidad, recorrido más claro."
-      ],
-      [
-        "Modo oscuro",
-        "Cada pantalla revisada en claro y en oscuro."
-      ],
-      [
-        "6 idiomas",
-        "Las versiones traducidas y el aviso legal, antes de publicar."
-      ]
-    ],
-    "note": "Maquetas reales preparadas para LEOS Export Consulting.",
-    "offer": "Para su proyecto preparo el mismo tipo de maqueta, desde todos los ángulos, antes de escribir una línea de código.",
-    "cta": "Pedir una maqueta",
-    "alt": "Maqueta de LEOS Export Consulting"
-  },
   prep: {
     title: "Lo que necesito para crear su sitio web",
-    intro: "Para que un sitio web esté en línea de forma legal, ciertos datos son obligatorios. Prepárelos antes de que hablemos: ganará tiempo y su sitio será conforme desde el primer día.",
     link: "Lo que necesito para empezar",
     groups: [
       {
@@ -630,7 +520,7 @@ const es: Dict = {
       {
         title: "El contenido de su sitio",
         items: [
-        "Para un precio inferior a la oferta Esencial: su identidad visual (tipografías, colores, formas que le gustan), en PDF o en cualquier otro formato",
+          "Para un precio inferior a la oferta Esencial: su identidad visual (tipografías, colores, formas que le gustan), en PDF o en cualquier otro formato",
           "Su logotipo, si tiene uno",
           "Sus fotos (si no, utilizo imágenes libres de derechos)",
           "Sus horarios, tarifas, dirección y cómo llegar",
@@ -640,59 +530,64 @@ const es: Dict = {
       },
     ],
     setup: "Con estos datos, preparo las páginas legales (aviso legal, privacidad, cookies) y el banner de consentimiento.",
-    riskTitle: "Por qué es importante",
-    risks: [
-      "Avisos legales ausentes o incompletos: hasta 75 000 € de multa y un año de prisión para una persona física, hasta 375 000 € de multa para una sociedad (ley francesa para la confianza en la economía digital, LCEN).",
-      "Falta de información obligatoria para la venta a particulares (condiciones de venta, mediador, etc.): hasta 3 000 € de multa administrativa para una persona física y 15 000 € para una sociedad (Código de Consumo francés).",
-      "Datos personales o cookies mal gestionados: sanciones de la CNIL (la autoridad francesa de protección de datos), hasta 20 millones de euros o el 4 % de la facturación mundial (RGPD).",
-    ],
     disclaimer: "La información legal publicada en su sitio la proporciona usted y es de su responsabilidad como editor del sitio. Aquí le señalo los elementos obligatorios y los riesgos en que se incurre; si la información facilitada falta o es inexacta, no se podrá exigir mi responsabilidad.",
   },
   contact: {
     title: "Hablemos de su proyecto.",
-    text: "Describa su proyecto en unas líneas. Le respondo personalmente en 48 h, con un presupuesto gratuito.",
+    text: "Describa su proyecto en unas líneas. Le respondo personalmente en 48\u00a0h, con un presupuesto gratuito.",
     copy: "Copiar la dirección",
     copied: "¡Dirección copiada!",
     subject: "Solicitud de presupuesto",
   },
   form: {
     contact: "Su correo o teléfono",
-    contactErr: "Indique su nombre y un correo o teléfono válido.",
+    contactErr: "Indique un correo o un teléfono válido.",
     now: "Enviar mi solicitud",
     okT: "Enviado.",
-    okS: "Su solicitud está registrada. Le respondo en 48 h.",
+    okS: "Su solicitud está registrada. Le respondo en 48\u00a0h.",
     fail: "No se pudo enviar. Su texto se conserva: inténtelo de nuevo o use su correo.",
     stored: "Sus respuestas solo sirven para contestarle.",
     title: "Prepare su solicitud en 1 minuto",
-    intro: "Rellene estos pocos campos: su correo se redacta automáticamente y solo queda enviarlo.",
     name: "Su nombre",
     namePh: "María García",
     business: "Su actividad",
-    businessPh: "Panadería, coach, artesano…",
     offer: "Plan que le interesa",
     offerUnsure: "Todavía no lo sé",
-    care: "Añadir hosting + dominio (30 €/mes)",
+    care: "Añadir hosting + dominio (30\u00a0€/mes)",
     deadline: "¿Para cuándo?",
-    deadlines: ["Lo antes posible", "En el plazo de un mes", "En 2 a 3 meses", "Sin prisa"],
+    deadlines: [
+      "Lo antes posible",
+      "En el plazo de un mes",
+      "En 2 a 3 meses",
+      "Sin prisa",
+    ],
     message: "Su proyecto en pocas palabras",
-    messagePh: "Me gustaría una web para presentar mis servicios y recibir solicitudes de cita…",
     send: "Abrir mi correo listo para enviar",
     webmail: "¿Usa un correo web?",
     copy: "Copiar el mensaje",
     copied: "¡Mensaje copiado!",
     opened: "Se abre su aplicación de correo con el mensaje listo. Solo queda pulsar Enviar.",
-    required: "Describa su proyecto en pocas palabras para continuar.",
     privacy: "No se guarda nada en este sitio: el mensaje simplemente se abre en su aplicación de correo.",
     hello: "Hola Enzo:",
     bye: "Gracias y hasta pronto,",
     yes: "Sí",
     no: "No",
     careLabel: "Hosting + dominio",
+    recapT: "Su solicitud",
+    recapS: "Sus respuestas aparecen aquí.",
+    needs: "Necesidades",
+    site: "Dirección de su web actual",
+    nameErr: "Indique su nombre.",
+    refLine: "Solicitud {x}",
+    mailed: "Enviamos una confirmación a {x}.",
+    prepT: "Mientras tanto, puede reunir esto.",
   },
-  endCta: { text: "¿Tiene un proyecto en mente?", button: "Pedir un presupuesto gratis" },
+  endCta: {
+    text: "¿Tiene un proyecto en mente?",
+    button: "Pedir un presupuesto gratis",
+  },
   footer: {
     tagline: "Webs rápidas y a medida.",
-    made: "Diseñado y programado a mano por Enzo.",
     legal: "Aviso legal",
     privacy: "Privacidad",
     terms: "Condiciones de venta",
@@ -721,6 +616,81 @@ const es: Dict = {
     back: "Volver al inicio",
     updated: "Última actualización: 25 de noviembre de 2026",
     fallback: "Esta página legal está disponible en francés e inglés; prevalece la versión francesa.",
+  },
+  formula: {
+    more: "Ver el detalle",
+    whoT: "Es para usted si",
+    incT: "Qué incluye",
+    notT: "Qué no incluye",
+    likeT: "En este estilo",
+    otherT: "Las otras opciones",
+    items: [
+      {
+        title: "Página web para comercios desde 799\u00a0€ | Enzo",
+        desc: "Una web clara y rápida para comercios y artesanos: hasta 5 secciones, adaptada al móvil, lista en 1 a 3 semanas. Desde 799\u00a0€.",
+        h1: "Una web clara, pronto en línea.",
+        lead: "Sus horarios, sus precios, sus fotos y un botón para contactarle: lo que un cliente busca antes de ir.",
+        who: [
+          "Todavía no tiene página web.",
+          "Le preguntan siempre lo mismo por teléfono.",
+          "Quiere ir rápido, sin complicarse la vida.",
+        ],
+        inc: [
+          "Servicios, precios, fotos, opiniones, acceso: una sección por tema, en una sola página.",
+          "Comprobada en los tres antes de la entrega.",
+          "Título, descripción, velocidad y textos: las bases para que Google entienda su página.",
+          "Un cliente le llama o le escribe con un gesto.",
+          "Publico la web con usted y compruebo que todo funciona.",
+        ],
+        not: [
+          "El pago y la reserva en línea: es la Creación total.",
+          "El alojamiento y el dominio: 30\u00a0€ al mes, opcionales.",
+        ],
+      },
+      {
+        title: "Web a medida con identidad visual desde 990\u00a0€ | Enzo",
+        desc: "Una web de varias páginas con su propia dirección artística: colores, letras, imágenes y animaciones elegidos para su comercio. Desde 990\u00a0€.",
+        h1: "Una web que no se confunde con otra.",
+        lead: "Un estilo elegido para su comercio, y para ningún otro.",
+        who: [
+          "Su sector tiene mucha competencia.",
+          "Su web actual ya no se le parece.",
+          "Su oficio merece algo mejor que una plantilla.",
+        ],
+        inc: [
+          "Colores, letras, imágenes, composición: le enseño la dirección antes de programar.",
+          "Movimientos cortos que guían la mirada sin ralentizar la página.",
+          "Una página por tema: servicios, trabajos, contacto…",
+          "Le ayudo a decir con claridad qué hace y por qué elegirle.",
+          "Móvil, bases de Google, contacto y publicación.",
+        ],
+        not: [
+          "El pago y la reserva en línea: es la Creación total.",
+          "El alojamiento y el dominio: 30\u00a0€ al mes, opcionales.",
+        ],
+      },
+      {
+        title: "Tienda en línea, reservas, herramienta a medida | Enzo",
+        desc: "Venta en línea, citas, calculadora o programa: un proyecto desarrollado para su actividad, con presupuesto gratuito.",
+        h1: "Vender, reservar, ganar tiempo.",
+        lead: "Su web no solo presenta: recibe pedidos y citas, o hace funcionar una herramienta solo para usted.",
+        who: [
+          "Quiere vender o cobrar en línea.",
+          "Pasa demasiado tiempo apuntando citas.",
+          "La herramienta que necesita aún no existe.",
+        ],
+        inc: [
+          "Escribimos juntos lo que debe hacer la web, antes de hablar de precio.",
+          "Catálogo, calculadora, área de clientes, programa: programo lo que necesita.",
+          "Pago con tarjeta mediante un proveedor seguro, calendario de citas.",
+          "Un solo interlocutor, de la primera idea a la publicación.",
+        ],
+        not: [
+          "Las comisiones del servicio de pago, cobradas en cada venta.",
+          "El alojamiento y el dominio, indicados en el presupuesto.",
+        ],
+      },
+    ],
   },
 };
 

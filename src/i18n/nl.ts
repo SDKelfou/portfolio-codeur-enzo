@@ -2,8 +2,8 @@ import type { Dict } from "./fr";
 
 const nl: Dict = {
   meta: {
-    title: "Website laten maken voor uw zaak vanaf 799 € | Enzo",
-    description: "Websites op maat voor winkels, vakmensen en zelfstandigen: snel, helder en klaar in 1 tot 3 weken. Vanaf 799 €, gratis offerte binnen 48 uur.",
+    title: "Website laten maken voor uw zaak vanaf 799\u00a0€ | Enzo",
+    description: "Websites op maat voor winkels, vakmensen en zelfstandigen: snel, helder en klaar in 1 tot 3 weken. Vanaf 799\u00a0€, gratis offerte binnen 48 uur.",
     locale: "nl_NL",
   },
   pages: {
@@ -20,19 +20,19 @@ const nl: Dict = {
       description: "Zo komt uw website tot stand: een gesprek, 1 tot 3 weken bouwen, een begeleide lancering. En wat u kunt voorbereiden.",
     },
     pricing: {
-      title: "Wat kost een website? Duidelijke prijzen vanaf 799 € | Enzo",
-      description: "Prijs van een website: Essentieel vanaf 799 €, op maat vanaf 990 €, webshop op offerte. Hosting en domeinnaam: 30 €/maand.",
+      title: "Wat kost een website? Duidelijke prijzen vanaf 799\u00a0€ | Enzo",
+      description: "Prijs van een website: Essentieel vanaf 799\u00a0€, op maat vanaf 990\u00a0€, webshop op offerte. Hosting en domeinnaam: 30\u00a0€/maand.",
     },
-    notFound: { title: "Pagina niet gevonden | enzo.dev", description: "Deze pagina bestaat niet." },
+    notFound: {
+      title: "Pagina niet gevonden | enzo.dev",
+      description: "Deze pagina bestaat niet.",
+    },
   },
   home: {
-    methodLink: "De werkwijze in detail",
-    pricingLink: "Alle tarieven bekijken",
     pricingLead: "Drie formules, prijzen vooraf zichtbaar. De offerte is gratis.",
   },
   skip: "Naar de inhoud",
   nav: {
-    why: "Waarom",
     faq: "Vragen",
     homeLabel: "enzo.dev, home",
     home: "Home",
@@ -42,85 +42,81 @@ const nl: Dict = {
     contact: "Contact",
     cta: "Gratis offerte",
     menu: "Menu",
-    openMenu: "Menu openen",
-    closeMenu: "Menu sluiten",
     language: "Taal",
     toLight: "Overschakelen naar het lichte thema",
     toDark: "Overschakelen naar het donkere thema",
-    themeLight: "Licht",
-    themeDark: "Donker",
   },
   tryit: {
-    "lead": "Typ de naam van uw zaak en de website verschijnt.",
-    "job": "Uw vak",
-    "nav": [
+    lead: "Typ de naam van uw zaak en de website verschijnt.",
+    job: "Uw vak",
+    nav: [
       "Home",
       "Reserveren",
-      "Route"
+      "Route",
     ],
-    "jobs": [
+    jobs: [
       {
-        "name": "Restaurant",
-        "verb": "Reserveren",
-        "act": "Tafel reserveren",
-        "line": "Keuken van de markt, lunch en diner.",
-        "items": [
+        name: "Restaurant",
+        verb: "Reserveren",
+        act: "Tafel reserveren",
+        line: "Keuken van de markt, lunch en diner.",
+        items: [
           "Vis van de dag",
           "Om te delen",
-          "Brunch"
-        ]
+          "Brunch",
+        ],
       },
       {
-        "name": "Kapper",
-        "verb": "Afspraak",
-        "act": "Afspraak maken",
-        "line": "Knippen, kleuren en alle tijd.",
-        "items": [
+        name: "Kapper",
+        verb: "Afspraak",
+        act: "Afspraak maken",
+        line: "Knippen, kleuren en alle tijd.",
+        items: [
           "Knippen",
           "Opgestoken",
-          "Krullen"
-        ]
+          "Krullen",
+        ],
       },
       {
-        "name": "Slagerij",
-        "verb": "Bestellen",
-        "act": "Bestellen voor morgen",
-        "line": "Gekozen vlees, voor u gesneden.",
-        "items": [
+        name: "Slagerij",
+        verb: "Bestellen",
+        act: "Bestellen voor morgen",
+        line: "Gekozen vlees, voor u gesneden.",
+        items: [
           "Côte de boeuf",
           "Entrecote",
-          "Spiesen"
-        ]
+          "Spiesen",
+        ],
       },
       {
-        "name": "Groenteboer",
-        "verb": "Bestellen",
-        "act": "Mijn mand vullen",
-        "line": "Gisteren geplukt, vandaag bij u.",
-        "items": [
+        name: "Groenteboer",
+        verb: "Bestellen",
+        act: "Mijn mand vullen",
+        line: "Gisteren geplukt, vandaag bij u.",
+        items: [
           "Aardbeien",
           "Tomaten",
-          "Wortels"
-        ]
-      }
+          "Wortels",
+        ],
+      },
     ],
-    "cta": "Ik wil de mijne",
-    "note": "Een voorbeeld. De uwe wordt voor u ontworpen, met uw foto's.",
-    "ask": "Hallo, ik wil graag een website voor {x}.",
-    "see": "Bekijk de code",
-    "hide": "Verberg de code",
-    "map": {
-      "walk": "lopen",
-      "from": "Vertrekpunt",
-      "move": "Vertrekpunt verplaatsen",
-      "off": "De kaart kon niet laden."
+    cta: "Ik wil de mijne",
+    note: "Een voorbeeld. De uwe wordt voor u ontworpen, met uw foto's.",
+    ask: "Hallo, ik wil graag een website voor {x}.",
+    see: "Bekijk de code",
+    hide: "Verberg de code",
+    map: {
+      walk: "lopen",
+      from: "Vertrekpunt",
+      move: "Vertrekpunt verplaatsen",
+      off: "De kaart kon niet laden.",
     },
-    "book": {
-      "day": "Dag",
-      "hour": "Tijd",
-      "done": "Gereserveerd.",
-      "hint": "Demo: er wordt niets verstuurd."
-    }
+    book: {
+      day: "Dag",
+      hour: "Tijd",
+      done: "Gereserveerd.",
+      hint: "Demo: er wordt niets verstuurd.",
+    },
   },
   viewer: {
     close: "Sluiten",
@@ -181,7 +177,7 @@ const nl: Dict = {
     next: [
       "Ik schrijf u binnen 48 uur.",
       "We bepalen samen de inhoud en de eindprijs.",
-      "Ik bouw uw website, u betaalt de rest bij oplevering."
+      "Ik bouw uw website, u betaalt de rest bij oplevering.",
     ],
     secure: "Bankkaart, op de beveiligde pagina van Stripe. Ik zie uw nummer nooit.",
     collected: "Betaling geïnd door Impérial Boutique namens Enzo.",
@@ -189,62 +185,37 @@ const nl: Dict = {
     doneS: "Ik heb uw betaling van {x} ontvangen. Ik schrijf u binnen 48 uur.",
     wait: "Ik controleer uw betaling…",
     err: "De betaling kon niet openen. Er is niets afgeschreven. Probeer opnieuw of schrijf mij.",
-    care: "Hosting en domein: € 30 per maand, apart.",
+    care: "Hosting en domein: 30\u00a0€ per maand, apart.",
     book: "Reserveer met {x}",
     split: "{x} vandaag, de rest bij oplevering",
     first: "Eerst een gratis offerte",
     withdraw: "Particulieren: 14 dagen bedenktijd.",
-    meta: "Online betalen"
+    meta: "Online betalen",
   },
   simple: {
     title: "Een website hebben is simpel.",
     sub: "U vertelt me over uw zaak. Ik doe de rest.",
-    before: "Uw idee",
-    after: "Uw website",
-    drag: "Sleep",
-    sk: [
-      "Mijn café",
-      "dagschotel,",
-      "huisgemaakt",
-      "de prijzen",
-      "een mooie foto",
-      "reserveren"
-    ],
-    stepsT: "U, ik, drie stappen.",
     steps: [
       [
         "U vertelt",
-        "Uw vak, uw wensen, een paar foto's."
+        "Uw vak, uw wensen, een paar foto's.",
       ],
       [
         "Ik bouw",
-        "1 tot 3 weken. U kijkt, we passen aan."
+        "1 tot 3 weken. U kijkt, we passen aan.",
       ],
       [
         "U staat online",
-        "Klanten vinden u. Ik blijf bereikbaar."
-      ]
+        "Klanten vinden u. Ik blijf bereikbaar.",
+      ],
     ],
-    chat: [
-      "Hallo, ik heb een café en zoek een website.",
-      "Graag! Heeft u twee of drie foto's?",
-      "Ja, ik stuur ze op!"
-    ],
-    notif: [
-      "Nieuwe reservering",
-      "2 personen, vanavond om 20 uur"
-    ],
-    workT: "Tik en stap binnen.",
-    workS: "Eén echte klant en bedachte zaken.",
-    prev: "Vorige",
     next: "Volgende",
     needT: "Wat moet uw website doen?",
     needs: [
       "Mijn zaak tonen",
       "Opvallen",
-      "Online verkopen of reserveren"
+      "Online verkopen of reserveren",
     ],
-    careQ: "Ik regel ook de techniek",
     careS: "Webadres, hosting, updates.",
     startT: "Zullen we beginnen?",
     startS: "Tik op uw vak.",
@@ -254,7 +225,7 @@ const nl: Dict = {
       "Winkel",
       "Vakman",
       "Gezondheid, welzijn",
-      "Anders"
+      "Anders",
     ],
     q2: "Wat moet uw website voor u doen?",
     goals: [
@@ -262,72 +233,48 @@ const nl: Dict = {
       "Mijn werk tonen",
       "Reserveringen aannemen",
       "Online verkopen",
-      "Mijn oude website vervangen"
+      "Mijn oude website vervangen",
     ],
     q3: "Wie mag ik antwoorden?",
     optional: "optioneel",
     back: "Terug",
     cont: "Verder",
-    seeIncl: "Wat is inbegrepen"
   },
   hero: {
     name: "Enzo",
     role: "Webontwikkelaar",
     title: "Websites die u klanten opleveren.",
     sub: "Voor winkels, vakmensen en zelfstandigen. Ik ontwerp, programmeer en lanceer uw website, van A tot Z.",
-    scene: ["Losse ideeën…", "…geordend tot een heldere website."],
-    building: "Website in opbouw",
-    scrollHint: "Scrollen",
     lead: "Ik ontwerp en programmeer snelle, maatwerk en goed vindbare websites voor winkels, ambachtslieden en zelfstandigen. Van idee tot livegang regel ik alles.",
-    price: "Vanaf 799 € · klaar in 1 tot 3 weken",
+    price: "Vanaf 799\u00a0€ · klaar in 1 tot 3 weken",
     cta: "Vraag een gratis offerte aan",
-    ctaWork: "Bekijk de projecten",
-    by: "Door Enzo, zelfstandig webontwikkelaar",
-    loaded: "Pagina geladen in",
-    measuring: "meten…",
     based: "Frankrijk · op afstand",
     reply: "Antwoord binnen 48 uur",
-    scroll: "Scroll: uw website wordt gebouwd",
-  },
-  why: {
-    title: "Een website is een verkoper die nooit slaapt.",
-    intro: "Voordat uw klanten bij u binnenstappen of u bellen, zoeken ze u online op. Wat ze daar vinden, of niet vinden, bepaalt vaak hun keuze.",
-    noSite: {
-      title: "Nog geen website?",
-      text: "Nu is het juiste moment om op een stevige basis te beginnen. Uw klanten vinden u, bekijken uw openingstijden en tarieven en nemen daarna contact op.",
-      points: ["Zichtbaar op Google en Google Maps", "Een professionele uitstraling vanaf de eerste blik", "Telefoontjes, boekingen en verkopen, ook op zondag"],
-      cta: "Mijn website maken",
-    },
-    hasSite: {
-      title: "Heeft u al een website?",
-      text: "Ik analyseer wat uw verkoop afremt: traagheid, onduidelijke teksten, beveiliging, vindbaarheid. Daarna los ik het op, of ik stel een vernieuwing voor als die zinvoller is.",
-      points: ["Volledige audit: snelheid, vindbaarheid, conversie", "Beveiligingscontrole: HTTPS, updates, veelvoorkomende kwetsbaarheden", "Gerichte verbeteringen of complete vernieuwing"],
-      cta: "Een audit aanvragen",
-    },
   },
   work: {
-    ringHint: "Sleep om te bladeren · klik om te openen",
-    ringMockup: "Ontwerp",
     real: "Echte projecten",
     demos: "Voorbeeldsites",
     demosLead: "Deze bedrijven bestaan niet, maar hun websites werken echt. Kijk rond als een klant.",
     filterAll: "Alle",
     lead: "Eén echte klant, eigen software en dertien demo's. Elk project is gelabeld voor wat het is.",
-    legendLabel: "Legenda van de labels",
-    kinds: {"client": "Echte klant", "soft": "Eigen software", "demo": "Demo · fictief bedrijf"},
-    roleLabel: "Mijn rol",
-    gainLabel: "Voor de klant",
-    preview: "voorbeeld",
-    mockup: "Ontwerp · nog niet verkocht",
-    pizza: { type: "Bedrijfswebsite · pizzeria", text: "Traditionele afhaalpizzeria in Saint-Paul-Trois-Châteaux: volledige menukaart, openingstijden, reviews en bestellen per telefoon met één tik." },
+    kinds: {
+      client: "Echte klant",
+      soft: "Eigen software",
+      demo: "Demo · fictief bedrijf",
+    },
+    pizza: {
+      type: "Bedrijfswebsite · pizzeria",
+      text: "Traditionele afhaalpizzeria in Saint-Paul-Trois-Châteaux: volledige menukaart, openingstijden, reviews en bestellen per telefoon met één tik.",
+    },
     inProgress: "Project in uitvoering",
-    leos: { type: "Bedrijfswebsite · exporttraining", text: "Website voor een exporttrainer en -adviseur Frankrijk–Duitsland: trainingen op maat, werkwijze, reviews en het boeken van een gratis kennismakingsgesprek. Beschikbaar in zes talen.", role: "Design, code, 6 talen, lancering", gain: "Een aanbod dat in seconden duidelijk is en een gratis gesprek om te boeken." },
+    leos: {
+      type: "Bedrijfswebsite · exporttraining",
+      text: "Website voor een exporttrainer en -adviseur Frankrijk–Duitsland: trainingen op maat, werkwijze, reviews en het boeken van een gratis kennismakingsgesprek. Beschikbaar in zes talen.",
+      role: "Design, code, 6 talen, lancering",
+      gain: "Een aanbod dat in seconden duidelijk is en een gratis gesprek om te boeken.",
+    },
     title: "Projecten",
-    intro: "Websites gemaakt voor echte bedrijven, software die van A tot Z is ontwikkeld en enkele voorbeelden. Bekijk ze gerust zoals een klant dat zou doen.",
-    visit: "Website bezoeken",
-    visitExample: "Voorbeeld bezoeken",
     example: "Fictief voorbeeld",
-    tech: "Technologieën",
     all: "Alle projecten",
     items: [
       {
@@ -415,44 +362,30 @@ const nl: Dict = {
         gain: "Je bezoekt de plek voor je boekt, en de prijs volgt de gekozen stad en maand.",
       },
     ],
+    cats: [
+      "Eten en drinken",
+      "Winkels",
+      "Diensten",
+      "Uitgaan",
+    ],
+    more: "Bekijk de andere {x}",
   },
   method: {
-    specTitle: "Onder de motorkap van deze site",
-    specs: ["React 19 + Vite", "Op maat geschreven WebGL2-3D", "7 talen, voorgerenderde pagina's", "Geen advertentiecookies"],
     title: "Zo werken we samen",
-    intro: "Drie stappen en één aanspreekpunt van begin tot eind.",
-    steps: [
-      {
-        when: "Dag 1",
-        title: "We praten",
-        text: "U vertelt me over uw bedrijf, uw klanten en uw doelen. Ik stuur u een duidelijke offerte, zonder jargon.",
-      },
-      {
-        when: "1 tot 3 weken",
-        title: "Ik bouw",
-        text: "Ontwerp, teksten, animaties: ik bouw uw website op maat, met regelmatige tussentijdse momenten om samen bij te sturen.",
-      },
-      {
-        when: "Livegang",
-        title: "We lanceren",
-        text: "Tests op mobiel en computer, snelheidsoptimalisatie, livegang. U krijgt een website die klaar is om klanten aan te trekken.",
-      },
-    ],
   },
   offers: {
     noteLabel: "Wat betekent „op offerte”?",
     title: "Tarieven",
-    intro: "Duidelijke instapprijzen. Elk project is anders: de offerte wordt afgestemd op wat u echt nodig hebt.",
     from: "vanaf",
     popular: "Aanbevolen",
     onQuote: "Op offerte",
     cta: "Dit pakket kiezen",
     pay: "Reserveren en online betalen",
-    note: "„Op offerte” betekent niet duurder: afhankelijk van uw behoefte kan de prijs lager of hoger uitvallen. Om met een kortere website onder 799 € te blijven, heb ik uw stijl al vastgelegd nodig: lettertypes, kleuren en vormen die u mooi vindt, als pdf of in een andere vorm. Zonder dat is het art direction, inbegrepen vanaf het gelijknamige pakket.",
+    note: "„Op offerte” betekent niet duurder: afhankelijk van uw behoefte kan de prijs lager of hoger uitvallen. Om met een kortere website onder 799\u00a0€ te blijven, heb ik uw stijl al vastgelegd nodig: lettertypes, kleuren en vormen die u mooi vindt, als pdf of in een andere vorm. Zonder dat is het art direction, inbegrepen vanaf het gelijknamige pakket.",
     items: [
       {
         name: "Essentieel",
-        price: "799 €",
+        price: "799\u00a0€",
         text: "Een professionele, heldere en snelle bedrijfswebsite, zodat klanten u makkelijk vinden en contacteren. Minder pagina's? De prijs kan lager zijn als u mij uw huisstijl aanlevert.",
         features: [
           "Eenpagina-site of tot 5 secties",
@@ -464,11 +397,11 @@ const nl: Dict = {
       },
       {
         name: "Art direction",
-        price: "990 €",
+        price: "990\u00a0€",
         text: "Een unieke visuele identiteit en zorgvuldige animaties, voor een website die echt bij u past.",
         features: [
           "Volledige art direction",
-          "Animaties en micro-interacties",
+          "Animaties op maat",
           "Website met meerdere pagina's",
           "Teksten die overtuigen",
           "Alles wat Essentieel bevat",
@@ -490,11 +423,11 @@ const nl: Dict = {
   care: {
     label: "Optioneel",
     name: "Zorgeloos-pakket",
-    price: "30 €",
+    price: "30\u00a0€",
     period: "/ maand",
     text: "Ik regel alle technische kant, zodat uw website online, snel en veilig blijft. U richt zich op uw bedrijf.",
     features: [
-      "Standaard domeinnaam op uw naam (.fr, .com…, tot 20 € per jaar): juridisch van u",
+      "Standaard domeinnaam op uw naam (.fr, .com…, tot 20\u00a0€ per jaar): juridisch van u",
       "Snelle, veilige hosting (HTTPS)",
       "SSL-certificaat en beveiligingsupdates",
       "Back-up van uw website",
@@ -504,22 +437,7 @@ const nl: Dict = {
   },
   about: {
     title: "Eén ontwikkelaar, geen bureau.",
-    quote: "Geen hergebruikte templates: elke website vertrekt vanuit uw vak, uw klanten en wat u onderscheidt.",
     text: "Ik heet Enzo. Ik ontwikkel websites en tools op maat, beantwoord elk bericht persoonlijk en blijf ook na de livegang beschikbaar. Heeft u een project, ook al is het nog vaag? Laten we praten.",
-    howTitle: "Mijn manier van werken",
-    how: [
-      "U spreekt rechtstreeks met de persoon die uw website programmeert.",
-      "Ik antwoord binnen 48 uur, zonder jargon.",
-      "Als u wilt, regel ik ook de hosting, de domeinnaam en de updates.",
-    ],
-    skillsTitle: "Wat ik doe",
-    skills: [
-      "Showcasewebsites op maat",
-      "Art direction en animaties",
-      "Snelheid en vindbaarheid in Google",
-      "Online betalen, reserveringen",
-      "Software en tools op maat",
-    ],
   },
   faq: {
     all: "Alle vragen",
@@ -527,7 +445,7 @@ const nl: Dict = {
     items: [
       {
         q: "Is de domeinnaam altijd inbegrepen?",
-        a: "Bij het Zorgeloos-pakket is een standaard domeinnaam (.fr, .com…) tot 20 € per jaar inbegrepen. Voor een duurder premiumdomein wordt alleen het verschil gefactureerd, na uw akkoord.",
+        a: "Bij het Zorgeloos-pakket is een standaard domeinnaam (.fr, .com…) tot 20\u00a0€ per jaar inbegrepen. Voor een duurder premiumdomein wordt alleen het verschil gefactureerd, na uw akkoord.",
       },
       {
         q: "Kan iemand mijn website kopiëren terwijl hij wordt gemaakt?",
@@ -546,7 +464,7 @@ const nl: Dict = {
         a: "Bij de start van het project wordt een aanbetaling gevraagd, het restant bij oplevering. U kunt veilig online met de kaart betalen, of per overschrijving.",
       },
       {
-        q: "Mijn project is klein: kan het minder dan 799 € kosten?",
+        q: "Mijn project is klein: kan het minder dan 799\u00a0€ kosten?",
         a: "Ja. Vraag een offerte aan: als uw vraag eenvoudig is (één pagina, een update, een lichte herziening), kan de prijs lager zijn dan het Essentieel-aanbod.",
       },
       {
@@ -567,36 +485,8 @@ const nl: Dict = {
       },
     ],
   },
-  mockups: {
-    "link": "De ontwerpen",
-    "title": "Voor ik code, laat ik het zien.",
-    "intro": "Voor elk project maak ik ontwerpen: uw site op computer, tablet en telefoon. U kijkt, geeft commentaar, we passen aan. Ik code pas als u akkoord bent.",
-    "items": [
-      [
-        "Voorheen",
-        "De oorspronkelijke site, om van het bestaande te vertrekken."
-      ],
-      [
-        "Nieuwe site",
-        "De voorgestelde versie: zelfde identiteit, duidelijker pad."
-      ],
-      [
-        "Donkere modus",
-        "Elk scherm gecontroleerd in licht en donker."
-      ],
-      [
-        "6 talen",
-        "De vertaalde versies en de wettelijke vermeldingen, voor de lancering."
-      ]
-    ],
-    "note": "Echte ontwerpen gemaakt voor LEOS Export Consulting.",
-    "offer": "Voor uw project maak ik hetzelfde soort ontwerp, vanuit elke hoek, voor ik één regel code schrijf.",
-    "cta": "Ontwerp aanvragen",
-    "alt": "Ontwerp LEOS Export Consulting"
-  },
   prep: {
     title: "Wat ik nodig heb om uw website te maken",
-    intro: "Om een website legaal online te zetten, zijn bepaalde gegevens verplicht. Houd ze klaar vóór ons gesprek: u wint tijd en uw website voldoet vanaf de eerste dag aan de regels.",
     link: "Wat ik nodig heb om te starten",
     groups: [
       {
@@ -630,7 +520,7 @@ const nl: Dict = {
       {
         title: "De inhoud van uw website",
         items: [
-        "Voor een prijs onder het Essential-pakket: uw huisstijl (lettertypes, kleuren, vormen die u mooi vindt), als pdf of in een andere vorm",
+          "Voor een prijs onder het Essential-pakket: uw huisstijl (lettertypes, kleuren, vormen die u mooi vindt), als pdf of in een andere vorm",
           "Uw logo, als u er een heeft",
           "Uw foto's (anders gebruik ik rechtenvrije beelden)",
           "Uw openingstijden, prijzen, adres en routebeschrijving",
@@ -640,12 +530,6 @@ const nl: Dict = {
       },
     ],
     setup: "Op basis van deze gegevens zet ik de juridische pagina's (juridische vermeldingen, privacy, cookies) en de toestemmingsbanner op.",
-    riskTitle: "Waarom dit belangrijk is",
-    risks: [
-      "Ontbrekende of onvolledige juridische vermeldingen: tot 75 000 € boete en een jaar gevangenisstraf voor een natuurlijk persoon, tot 375 000 € boete voor een vennootschap (Franse wet op het vertrouwen in de digitale economie, LCEN).",
-      "Ontbrekende verplichte informatie bij verkoop aan consumenten (verkoopvoorwaarden, bemiddelaar, enz.): tot 3 000 € administratieve boete voor een natuurlijk persoon en 15 000 € voor een vennootschap (Frans consumentenwetboek).",
-      "Verkeerd beheer van persoonsgegevens of cookies: sancties van de CNIL (de Franse gegevensbeschermingsautoriteit), tot 20 miljoen euro of 4 % van de wereldwijde omzet (AVG).",
-    ],
     disclaimer: "De juridische informatie op uw website wordt door u aangeleverd en valt onder uw verantwoordelijkheid als uitgever van de website. Ik wijs u hier op de verplichte onderdelen en de risico's; als aangeleverde informatie ontbreekt of onjuist is, kan ik niet aansprakelijk worden gesteld.",
   },
   contact: {
@@ -657,42 +541,53 @@ const nl: Dict = {
   },
   form: {
     contact: "Uw e-mail of telefoon",
-    contactErr: "Vul uw naam en een geldig e-mailadres of telefoonnummer in.",
+    contactErr: "Vul een geldig e-mailadres of telefoonnummer in.",
     now: "Mijn aanvraag versturen",
     okT: "Verstuurd.",
     okS: "Uw aanvraag is opgeslagen. Ik antwoord binnen 48 uur.",
     fail: "Versturen is niet gelukt. Uw tekst blijft bewaard: probeer opnieuw of gebruik uw e-mail.",
     stored: "Uw antwoorden dienen alleen om u te antwoorden.",
     title: "Bereid uw aanvraag voor in 1 minuut",
-    intro: "Vul deze paar velden in: uw e-mail wordt automatisch opgesteld, u hoeft hem alleen nog te versturen.",
     name: "Uw naam",
     namePh: "Anna de Vries",
     business: "Uw bedrijf",
-    businessPh: "Bakkerij, coach, ambachtsman…",
     offer: "Pakket dat u interesseert",
     offerUnsure: "Ik weet het nog niet",
-    care: "Hosting + domeinnaam toevoegen (30 €/maand)",
+    care: "Hosting + domeinnaam toevoegen (30\u00a0€/maand)",
     deadline: "Voor wanneer?",
-    deadlines: ["Zo snel mogelijk", "Binnen een maand", "Over 2 tot 3 maanden", "Geen haast"],
+    deadlines: [
+      "Zo snel mogelijk",
+      "Binnen een maand",
+      "Over 2 tot 3 maanden",
+      "Geen haast",
+    ],
     message: "Uw project in een paar woorden",
-    messagePh: "Ik wil graag een website om mijn diensten te presenteren en afspraakaanvragen te ontvangen…",
     send: "Mijn e-mail openen, klaar om te versturen",
     webmail: "Gebruikt u webmail?",
     copy: "Bericht kopiëren",
     copied: "Bericht gekopieerd!",
     opened: "Uw e-mailprogramma opent met het bericht klaar. U hoeft alleen nog op Verzenden te klikken.",
-    required: "Beschrijf uw project in een paar woorden om verder te gaan.",
     privacy: "Er wordt niets opgeslagen op deze site: het bericht opent gewoon in uw e-mailprogramma.",
     hello: "Hallo Enzo,",
     bye: "Alvast bedankt en tot snel,",
     yes: "Ja",
     no: "Nee",
     careLabel: "Hosting + domeinnaam",
+    recapT: "Uw aanvraag",
+    recapS: "Uw antwoorden verschijnen hier.",
+    needs: "Wensen",
+    site: "Adres van uw huidige site",
+    nameErr: "Vul uw naam in.",
+    refLine: "Aanvraag {x}",
+    mailed: "Een bevestiging gaat naar {x}.",
+    prepT: "Ondertussen kunt u dit verzamelen.",
   },
-  endCta: { text: "Een project in gedachten?", button: "Gratis offerte aanvragen" },
+  endCta: {
+    text: "Een project in gedachten?",
+    button: "Gratis offerte aanvragen",
+  },
   footer: {
     tagline: "Snelle websites op maat.",
-    made: "Ontworpen en met de hand geprogrammeerd door Enzo.",
     legal: "Juridische vermeldingen",
     privacy: "Privacy",
     terms: "Verkoopvoorwaarden",
@@ -721,6 +616,81 @@ const nl: Dict = {
     back: "Terug naar home",
     updated: "Laatst bijgewerkt: 25 november 2026",
     fallback: "Deze juridische pagina is beschikbaar in het Frans en Engels; de Franse versie prevaleert.",
+  },
+  formula: {
+    more: "Bekijk de details",
+    whoT: "Iets voor u als",
+    incT: "Dit is inbegrepen",
+    notT: "Dit niet",
+    likeT: "In deze stijl",
+    otherT: "De andere pakketten",
+    items: [
+      {
+        title: "Website voor winkels en vakmensen vanaf 799\u00a0€ | Enzo",
+        desc: "Een duidelijke, snelle website voor winkels en vakmensen: tot 5 secties, gemaakt voor de telefoon, klaar in 1 tot 3 weken. Vanaf 799\u00a0€.",
+        h1: "Een heldere site, snel online.",
+        lead: "Uw openingstijden, prijzen, foto's en een knop om u te bereiken: wat klanten zoeken voordat ze langskomen.",
+        who: [
+          "U heeft nog geen website.",
+          "Mensen bellen steeds met dezelfde vragen.",
+          "U wilt snel van start, zonder gedoe.",
+        ],
+        inc: [
+          "Diensten, prijzen, foto's, reviews, route: één sectie per onderwerp, op één pagina.",
+          "Op alle drie gecontroleerd vóór de oplevering.",
+          "Titel, beschrijving, snelheid en teksten: de basis zodat Google uw pagina begrijpt.",
+          "Een klant belt of schrijft u met één tik.",
+          "Ik zet de site samen met u online en controleer of alles werkt.",
+        ],
+        not: [
+          "Online betalen en reserveren: dat is de Volledige ontwikkeling.",
+          "Hosting en domeinnaam: 30\u00a0€ per maand, optioneel.",
+        ],
+      },
+      {
+        title: "Website op maat met eigen stijl vanaf 990\u00a0€ | Enzo",
+        desc: "Een website met meerdere pagina's en een eigen art direction: kleuren, letters, beelden en animaties gekozen voor uw zaak. Vanaf 990\u00a0€.",
+        h1: "Een site die je niet verwart.",
+        lead: "Een stijl gekozen voor uw zaak, en voor geen andere.",
+        who: [
+          "Uw vak kent veel concurrenten.",
+          "Uw huidige site past niet meer bij u.",
+          "Uw vakwerk verdient meer dan een kant-en-klaar sjabloon.",
+        ],
+        inc: [
+          "Kleuren, letters, beelden, opmaak: ik laat u de richting zien voordat ik programmeer.",
+          "Korte bewegingen die het oog leiden, zonder de pagina te vertragen.",
+          "Eén pagina per onderwerp: diensten, werk, contact…",
+          "Ik help u helder te zeggen wat u doet en waarom men voor u kiest.",
+          "Telefoon, Google-basis, contact en livegang.",
+        ],
+        not: [
+          "Online betalen en reserveren: dat is de Volledige ontwikkeling.",
+          "Hosting en domeinnaam: 30\u00a0€ per maand, optioneel.",
+        ],
+      },
+      {
+        title: "Webshop, reserveringen, tool op maat | Enzo",
+        desc: "Online verkoop, afspraken, een rekentool of software: een project ontwikkeld voor uw zaak, met gratis offerte.",
+        h1: "Verkopen, reserveren, tijd winnen.",
+        lead: "Uw site doet meer dan u voorstellen: hij neemt bestellingen en afspraken aan, of draait een tool speciaal voor u.",
+        who: [
+          "U wilt online verkopen of betalingen ontvangen.",
+          "U bent te veel tijd kwijt aan het noteren van afspraken.",
+          "De tool die u nodig heeft, bestaat nog niet.",
+        ],
+        inc: [
+          "We schrijven samen op wat de site moet doen, voordat we over de prijs praten.",
+          "Catalogus, rekentool, klantomgeving, software: ik programmeer wat u nodig heeft.",
+          "Betalen met kaart via een veilige aanbieder, afsprakenagenda.",
+          "Eén aanspreekpunt, van het eerste idee tot de livegang.",
+        ],
+        not: [
+          "De kosten van de betaaldienst, per verkoop ingehouden.",
+          "Hosting en domeinnaam, begroot in de offerte.",
+        ],
+      },
+    ],
   },
 };
 

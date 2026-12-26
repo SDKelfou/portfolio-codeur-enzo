@@ -186,4 +186,12 @@ export const PROJECTS: Project[] = [
 
 export const DEMOS = ["longjour", "tapage", "boucherie-ferrand", "soleiade", "cafe-mistral", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
 
+/* Même ordre que work.cats dans les traductions */
+export const KINDS = [
+  ["boucherie-ferrand", "soleiade", "cafe-mistral", "bullo"],
+  ["tapage", "montre-rose", "ecume"],
+  ["longjour", "atelier-lune", "calanque"],
+  ["escalade", "oeuvres-rouges", "radio"],
+];
+
 export const bySlug = (slugs: string[]) => slugs.map((s) => PROJECTS.find((p) => p.slug === s)).filter((p): p is Project => !!p);
