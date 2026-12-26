@@ -1,15 +1,17 @@
 import { ArrowRight } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
+import { useWishName } from "../lib/wish";
 import TLink from "./TLink";
 
 export default function Outro() {
   const { t } = useI18n();
+  const name = useWishName();
   return (
     <section className="tone-acid sheet sec outro" aria-labelledby="outro-heading">
       <div className="wrap">
         <h2 id="outro-heading" className="display outro-title" data-reveal="mask">
-          {t.contact.title}
+          {name ? t.contact.named.replace("{x}", () => name) : t.contact.title}
         </h2>
         <div className="outro-grid">
           <p className="outro-text">{t.about.text}</p>

@@ -433,6 +433,7 @@ const fr = {
   },
   contact: {
     title: "Parlons de votre projet.",
+    named: "Parlons de {x}.",
   },
   form: {
     fail: "L'envoi n'a pas marché. Votre texte est gardé : réessayez, ou passez par votre e-mail.",

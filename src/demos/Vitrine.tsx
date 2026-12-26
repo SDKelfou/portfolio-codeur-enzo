@@ -72,10 +72,52 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
   const [tel, setTel] = useState(false);
   const [ouvert, setOuvert] = useState(false);
   const [touche, setTouche] = useState(false);
+  const [anime, setAnime] = useState(false);
   const m = METIERS[metier];
   const mots = x.jobs[metier];
   const nom = saisi.trim() || m.nom;
   const [fichier, code] = CODES[vue];
+  const scene = useRef<HTMLDivElement>(null);
+
+  /* tous les boutons « Demander mon site » emportent ce qui est écrit ici */
+  const souhait = (n: string, i: number, choisi = touche) => makeWish({ sector: choisi ? TRADE[i] : undefined, name: n.trim() || undefined });
+
+  /* Un seul tour des quatre métiers, tant que personne n'a rien touché. */
+  useEffect(() => {
+    if (touche || saisi || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let id = 0;
+    let fini = false;
+    const stop = () => {
+      fini = true;
+      window.clearTimeout(id);
+      vu.disconnect();
+      signes.forEach((s) => window.removeEventListener(s, stop, true));
+    };
+    const signes = ["pointerdown", "keydown", "focusin"];
+    const tour = (n: number) => {
+      const suivant = n % METIERS.length;
+      const im = new Image();
+      im.src = `/vitrine/${METIERS[suivant].photo}${window.innerWidth <= 700 ? "-m" : ""}.webp`;
+      id = window.setTimeout(async () => {
+        await im.decode().catch(() => {});
+        if (fini) return;
+        if (document.visibilityState === "visible") {
+          setAnime(true);
+          setMetier(suivant);
+        }
+        if (n < METIERS.length) tour(n + 1);
+        else stop();
+      }, 3600);
+    };
+    const vu = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      vu.disconnect();
+      tour(1);
+    }, { threshold: 0.35 });
+    if (scene.current) vu.observe(scene.current);
+    signes.forEach((s) => window.addEventListener(s, stop, true));
+    return stop;
+  }, [touche, saisi]);
 
   return (
     <div className="v">
@@ -83,7 +125,7 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
         {titre}
         <label>
           {x.lead}
-          <input value={saisi} maxLength={24} placeholder={m.nom} autoComplete="off" enterKeyHint="done" onChange={(e) => setSaisi(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+          <input value={saisi} maxLength={24} placeholder={m.nom} autoComplete="off" enterKeyHint="done" onChange={(e) => (setSaisi(e.target.value), souhait(e.target.value, metier))} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
         </label>
         <div className="v-jobs" role="group" aria-label={x.job}>
           {METIERS.map((n, i) => (
@@ -93,6 +135,7 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
               aria-pressed={i === metier}
               onClick={() => {
                 setTouche(true);
+                souhait(saisi, i, true);
                 setMetier(i);
                 setVue(0);
               }}
@@ -104,8 +147,8 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
         </div>
       </div>
 
-      <div className="v-scene">
-        <div className="v-cadre" data-tel={tel} data-anime={touche}>
+      <div className="v-scene" ref={scene}>
+        <div className="v-cadre" data-tel={tel} data-anime={touche || anime}>
           <div className={`v-site v-${m.id}`} key={m.id}>
             <div className="v-haut">
               <b>{nom}</b>
@@ -172,7 +215,7 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
       </div>
 
       <div className="v-fin">
-        <TLink href="/configurateur" className="btn btn-acid" onClick={() => makeWish({ sector: TRADE[metier], ...(saisi.trim() ? { name: nom } : {}) })}>
+        <TLink href="/configurateur" className="btn btn-acid" onClick={() => souhait(saisi, metier)}>
           {t.nav.cta}
           <ArrowRight size={18} aria-hidden="true" />
         </TLink>

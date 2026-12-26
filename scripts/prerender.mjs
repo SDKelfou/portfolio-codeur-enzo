@@ -142,6 +142,12 @@ function page(lang, route, { html, head }, { noindex = false } = {}) {
       ].join("\n    ");
   const extra = [
     ...preloads(lang, route),
+    ...(route === "/"
+      ? [
+          '<link rel="preload" as="image" href="/vitrine/terrasse-m.webp" media="(max-width: 700px)" fetchpriority="high" />',
+          '<link rel="preload" as="image" href="/vitrine/terrasse.webp" media="(min-width: 700.02px)" fetchpriority="high" />',
+        ]
+      : []),
     noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${abs(localizedPath(official(lang, route), route))}" />`,
     alternates,
     `<meta property="og:url" content="${abs(url)}" />`,

@@ -435,6 +435,7 @@ const nl: Dict = {
   },
   contact: {
     title: "Laten we het over uw project hebben.",
+    named: "Laten we het over {x} hebben.",
   },
   form: {
     fail: "Versturen is niet gelukt. Uw tekst blijft bewaard: probeer opnieuw of gebruik uw e-mail.",

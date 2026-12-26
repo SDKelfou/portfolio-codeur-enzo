@@ -435,6 +435,7 @@ const it: Dict = {
   },
   contact: {
     title: "Parliamo del suo progetto.",
+    named: "Parliamo di {x}.",
   },
   form: {
     fail: "L'invio non è riuscito. Il testo è conservato: riprovi o usi la sua e-mail.",

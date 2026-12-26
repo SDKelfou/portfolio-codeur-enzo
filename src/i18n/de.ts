@@ -435,6 +435,7 @@ const de: Dict = {
   },
   contact: {
     title: "Sprechen wir über Ihr Projekt.",
+    named: "Sprechen wir über {x}.",
   },
   form: {
     fail: "Das Senden hat nicht geklappt. Ihr Text bleibt erhalten: Versuchen Sie es erneut oder nutzen Sie Ihre E-Mail.",
