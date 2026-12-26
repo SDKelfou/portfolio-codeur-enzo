@@ -15,6 +15,10 @@ interface View {
   /* dernière partie vue : l'endroit où la lecture s'arrête */
   stop: string;
   acts: string[];
+  /* temps d'attention réel, en millisecondes */
+  ms: number;
+  /* le fil de la page : [millisecondes depuis l'ouverture, geste, partie ou lien] */
+  trace: [number, Beat, string][];
   /* nombres simples : clics, signes d'agacement, vitesse ressentie */
   more: Partial<Record<Sign, number>>;
   /* où les gens s'agacent : partie de la page, nombre de fois */
@@ -22,6 +26,8 @@ interface View {
   /* liens regardés à la souris plus d'une demi-seconde, sans clic */
   eyed: Record<string, number>;
 }
+/* p partie vue, a lien touché, c clic sans effet, i plus aucun geste, h page masquée, v page revenue, x page fermée */
+type Beat = "p" | "a" | "c" | "i" | "h" | "v" | "x";
 type Sign = "no" | "again" | "gap" | "taps" | "rage" | "dead" | "back" | "turns" | "zoom" | "err" | "load" | "lag" | "shift";
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9.-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 export const partOf = (e: Element) => slug(e.getAttribute("data-step") || e.getAttribute("data-measure") || e.id || (e.getAttribute("aria-labelledby") ?? "").replace(/-heading$/, ""));
@@ -70,10 +76,26 @@ function returning() {
 }
 const more = (k: Sign, n = 1) => view && (view.more[k] = (view.more[k] ?? 0) + n);
 const most = (k: Sign, n: number) => view && (view.more[k] = Math.max(view.more[k] ?? 0, Math.round(n)));
+let born = 0;
+let mark = 0;
+let shown = true;
+let still = false;
+function clock() {
+  const t = performance.now();
+  if (view && shown && Date.now() - last < IDLE) view.ms = Math.round(view.ms + t - mark);
+  mark = t;
+}
+function note(kind: Beat, k = "") {
+  if (!view) return;
+  /* fil plein : seule la fin compte encore */
+  if (view.trace.length > 78) view.trace.length = 78;
+  view.trace.push([Math.round(performance.now() - born), kind, k]);
+}
 function annoyed(k: "rage" | "dead", e: Element) {
   more(k);
   const p = e.closest(PARTS);
   const name = (p && partOf(p)) || (e.closest("header, nav") ? "menu" : "ailleurs");
+  note("c", name);
   if (view) view.hot[name] = (view.hot[name] ?? 0) + 1;
 }
 
@@ -87,31 +109,48 @@ let tick = 0;
 let beats = 0;
 
 function push() {
+  clock();
   if (!view || (view.secs < 1 && !view.acts.length)) return;
   const body = JSON.stringify({ sid: sid(), device: window.innerWidth < 700 ? "telephone" : window.innerWidth < 1100 ? "tablette" : "ordinateur", source, ...view });
   if (body === sent) return;
   sent = body;
   void fetch("/api/visit", { method: "POST", keepalive: true, body }).catch(() => {});
 }
-function look() {
-  if (!view || document.visibilityState !== "visible" || Date.now() - last > IDLE) return;
-  view.secs++;
-  const all = document.documentElement.scrollHeight;
-  view.depth = Math.max(view.depth, Math.min(100, Math.round(((window.scrollY + window.innerHeight) / all) * 100)));
+/* la partie au milieu de l'écran ; un exemple ouvert passe devant la page */
+function here() {
   const mid = window.innerHeight / 2;
-  /* un exemple ouvert passe devant la page */
   const over = document.querySelector("[data-over]");
   const on = over ?? [...document.querySelectorAll(PARTS)].findLast((e) => {
     const r = e.getBoundingClientRect();
     return r.height > 0 && r.top <= mid && r.bottom >= mid;
   });
   const k = over ? slug(over.getAttribute("data-over")!) : on && partOf(on);
-  if (k) view.stop = k;
+  if (view && k && k !== view.stop) {
+    view.stop = k;
+    note("p", k);
+  }
+  return k;
+}
+function look() {
+  clock();
+  if (view && shown && !still && Date.now() - last > IDLE) {
+    still = true;
+    note("i");
+  }
+  if (!view || document.visibilityState !== "visible" || Date.now() - last > IDLE) return;
+  view.secs++;
+  const all = document.documentElement.scrollHeight;
+  view.depth = Math.max(view.depth, Math.min(100, Math.round(((window.scrollY + window.innerHeight) / all) * 100)));
+  const k = here();
   if (k && (view.parts[k] || Object.keys(view.parts).length < 30)) view.parts[k] = (view.parts[k] ?? 0) + 1;
   /* un envoi de temps en temps : un téléphone peut fermer la page sans prévenir */
   if (++beats % 20 === 0 || view.secs === 5) push();
 }
-export const awake = () => void (last = Date.now());
+export const awake = () => {
+  if (Date.now() - last > IDLE) mark = performance.now();
+  last = Date.now();
+  still = false;
+};
 let eye: { e: Element; t: number } | null = null;
 const over = (e: PointerEvent) => {
   if (e.pointerType !== "mouse") return;
@@ -126,8 +165,13 @@ const over = (e: PointerEvent) => {
 /* monter et descendre sans cesse : la personne cherche quelque chose */
 let turn = 0;
 let way = 0;
+let seen = 0;
 const scroll = () => {
   awake();
+  if (performance.now() - seen > 200) {
+    seen = performance.now();
+    here();
+  }
   const d = window.scrollY - turn;
   if (Math.sign(d) === way) turn = window.scrollY;
   else if (Math.abs(d) > 300) {
@@ -155,8 +199,20 @@ function speed() {
   see("event", (e) => most("lag", e.duration), { buffered: false, durationThreshold: 200 });
   see("layout-shift", (e) => !(e as Shift).hadRecentInput && more("shift", (e as Shift).value * 1000));
 }
-const hide = () => document.visibilityState === "hidden" && push();
+const hide = () => {
+  const now = document.visibilityState === "visible";
+  if (now === shown) return;
+  clock();
+  shown = now;
+  note(now ? "v" : "h");
+  if (!now) push();
+};
+const leave = () => {
+  note("x");
+  push();
+};
 export function act(k: string) {
+  if (k) note("a", k);
   if (!view || !k || view.acts.includes(k) || view.acts.length > 19) return;
   view.acts.push(k);
 }
@@ -190,13 +246,16 @@ export function watch(page: string, lang: string) {
   if (PRIVATE.test(page)) return;
   source ??= sourceOf();
   if (!count) returning();
-  view = { id: crypto.randomUUID(), page: page.replace(/\/+$/, "") || "/", lang, secs: 0, depth: 0, parts: {}, stop: "", acts: [], more: { no: ++count, again }, hot: {}, eyed: {} };
+  view = { id: crypto.randomUUID(), page: page.replace(/\/+$/, "") || "/", lang, secs: 0, depth: 0, parts: {}, stop: "", ms: 0, trace: [], acts: [], more: { no: ++count, again }, hot: {}, eyed: {} };
   if (view.more.no === 1 && gap) view.more.gap = gap;
   trail = [...trail.slice(-1), page];
   taps = [];
   way = 0;
   turn = window.scrollY;
+  born = mark = performance.now();
+  shown = document.visibilityState === "visible";
   awake();
+  window.setTimeout(here, 150);
   if (tick) return;
   tick = window.setInterval(look, 1000);
   for (const w of WAKE) window.addEventListener(w, awake, { passive: true });
@@ -207,7 +266,7 @@ export function watch(page: string, lang: string) {
   window.addEventListener("error", broke);
   window.addEventListener("unhandledrejection", broke);
   document.addEventListener("visibilitychange", hide);
-  window.addEventListener("pagehide", push);
+  window.addEventListener("pagehide", leave);
   document.addEventListener("click", click, true);
 }
 /* accord retiré : tout s'arrête aussitôt */
@@ -231,6 +290,6 @@ export function unwatch() {
   session = "";
   for (const w of WAKE) window.removeEventListener(w, awake);
   document.removeEventListener("visibilitychange", hide);
-  window.removeEventListener("pagehide", push);
+  window.removeEventListener("pagehide", leave);
   document.removeEventListener("click", click, true);
 }

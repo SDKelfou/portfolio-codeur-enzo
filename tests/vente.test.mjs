@@ -1003,7 +1003,7 @@ test("lectures : avec accord seulement, bornées, sans rien de personnel", async
   await send({ secs: 3 });
   /* une autre visite ne peut pas réécrire celle-ci */
   await send({ sid: uid(), secs: 900 });
-  await send({ id: uid(), page: "/", secs: 99999, depth: 400, parts: { hero: 9 }, stop: "hero", more: { no: 2, dead: 1e9 } });
+  await send({ id: uid(), page: "/", secs: 99999, depth: 400, parts: { hero: 9 }, stop: "hero", ms: 4210, trace: [[12, "p", "hero"], [900, "z", "hero"], [901, "a", "Écrit par moi"], [4210, "x", ""]], more: { no: 2, dead: 1e9 } });
   await send({ id: uid(), page: "/" }, { cookie: admin });
   await send({ id: uid(), page: "/" }, { "user-agent": "Googlebot/2.1" });
   const now = await got(stats());
@@ -1021,6 +1021,11 @@ test("lectures : avec accord seulement, bornées, sans rien de personnel", async
   assert.deepEqual([page.from, page.next], [[{ k: "instagram", n: 1 }], [{ k: "/", n: 1 }]]);
   const end = now.pages.find((p) => p.page === "/");
   assert.deepEqual([end.next, end.parts[0].stop, end.out], [[{ k: "", n: 1 }], 100, 100]);
+  const [trip] = now.trail;
+  assert.deepEqual([trip.place, trip.end, trip.sent, trip.ms, trip.steps.map((x) => x.page)], ["Saint-Étienne, FR", "x", true, 44210, ["/tarifs", "/"]]);
+  assert.deepEqual(trip.steps[1].trace, [[12, "p", "hero"], [4210, "x", ""]]);
+  assert.ok(now.robots.find((x) => x.k === "Googlebot").n >= 1 && now.robots.find((x) => x.k === "vous").n >= 1);
+  assert.deepEqual([page.lead, end.lead], [100, 0]);
   assert.deepEqual([now.leaves, now.stay], [[{ k: "/", n: 1 }], [{ k: "/", n: 3600 }, { k: "/tarifs", n: 40 }]]);
   assert.deepEqual(now.entries, [{ k: "/tarifs", n: 1 }]);
   assert.deepEqual([now.hours, now.week].map((l) => l.reduce((a, b) => a + b, 0)), [1, 1]);

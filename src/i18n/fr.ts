@@ -454,7 +454,7 @@ const fr = {
   },
   cookies: {
     title: "Aidez-moi à améliorer ce site",
-    text: "Avec votre accord, je mesure ce que vous lisez et touchez sur ce site, et quand. Ni votre nom, ni publicité, ni revente.",
+    text: "Avec votre accord, je suis votre visite sur ce site : ce que vous lisez et touchez, et quand. Ni votre nom, ni publicité, ni revente.",
     accept: "Tout accepter",
     reject: "Tout refuser",
     customize: "Personnaliser",

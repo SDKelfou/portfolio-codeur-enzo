@@ -843,3 +843,15 @@ body:has(.tk-app) .tabbar { display: none; }
   .ch-pie { grid-template-columns: minmax(0, 1fr); }
   .ch-pie > div { width: 8.2rem; }
 }
+.sx-pages summary small { grid-column: 1 / -1; font-size: 0.98rem; line-height: 1.35; color: var(--ink-2); }
+.sx-visits > li { border-top: 1px solid var(--line); }
+.sx-visits summary b { font-size: 1.05rem; }
+.sx-step { margin-block: 0.4rem 1rem; }
+.gx .sx-step h3 { margin: 0 0 0.3rem; font-size: 1.05rem; font-weight: 800; }
+.sx-step h3 span { font-weight: 400; color: var(--ink-2); }
+.sx-step li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); gap: 0.6rem; padding-block: 0.25rem; line-height: 1.35; }
+.sx-step li span { color: var(--ink-2); white-space: nowrap; }
+.sx-visits details[open] .sx-step { animation: ch-up 360ms var(--ease-out) backwards; }
+.sx-visits + .btn { margin-top: 1rem; }
+.sx-visits details .btn { margin-block: 0.6rem 1rem; }
+@media (max-width: 359px) { .sx-step li { grid-template-columns: 5.4rem minmax(0, 1fr); } .sx-step li span { white-space: normal; } }

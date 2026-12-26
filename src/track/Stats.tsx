@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { Sparkles } from "@getpapillon/papicons";
-import { statsPrompt } from "../../server/brief/prompts.js";
+import { statsPrompt, visitPrompt } from "../../server/brief/prompts.js";
 import FR from "../../server/brief/words-fr.js";
 import { openClaude } from "../lib/claude";
 import { euro } from "../lib/pay";
@@ -11,6 +11,19 @@ import { Copy } from "./Studio";
 export interface Tally {
   k: string;
   n: number;
+}
+export interface Visit {
+  at: string;
+  place: string;
+  source: string;
+  device: string;
+  lang: string;
+  again: boolean;
+  ms: number;
+  sent: boolean;
+  up: string[];
+  end: string;
+  steps: { page: string; ms: number; depth: number; trace: [number, string, string][] }[];
 }
 interface Spot {
   k: string;
@@ -34,8 +47,10 @@ export interface Numbers {
   pagesPer: number;
   read: number;
   quick: number;
-  pages: { page: string; n: number; secs: number; read: number; depth: number; out: number; up: number; from: Tally[]; next: Tally[]; acts: Tally[]; parts: Spot[] }[];
+  pages: { page: string; n: number; secs: number; read: number; depth: number; out: number; up: number; lead: number; from: Tally[]; next: Tally[]; acts: Tally[]; parts: Spot[] }[];
   leaves: Tally[];
+  robots: Tally[];
+  trail: Visit[];
   stay: Tally[];
   sources: Tally[];
   devices: Tally[];
@@ -84,7 +99,10 @@ const many = (n: number, one: string) => `${n} ${one}${n > 1 ? "s" : ""}`;
 /* les chiffres en phrases, avec leurs noms clairs : c'est ce que Claude reçoit */
 const named = (s: Numbers) => ({
   ...s,
-  pages: s.pages.map((p) => ({ ...p, page: pageName(p.page), parts: p.parts.map((x) => ({ ...x, k: partName(x.k) })) })),
+  stories: s.trail.slice(0, 12).map(story),
+  leaves: s.leaves.map((x) => ({ ...x, k: pageName(x.k) })),
+  stay: s.stay.map((x) => ({ ...x, k: pageName(x.k) })),
+  pages: s.pages.map((p) => ({ ...p, page: pageName(p.page), from: p.from.map((x) => ({ ...x, k: whence(x.k) })), next: p.next.map((x) => ({ ...x, k: x.k && pageName(x.k) })), acts: p.acts.map((x) => ({ ...x, k: nameOf(x.k) })), parts: p.parts.map((x) => ({ ...x, k: partName(x.k) })) })),
   sources: s.sources.map((x) => ({ ...x, k: nameOf(x.k) })),
   devices: s.devices.map((x) => ({ ...x, k: nameOf(x.k) })),
   acts: s.acts.map((x) => ({ ...x, k: nameOf(x.k) })),
@@ -132,6 +150,30 @@ function judge(x: Spot, n: number): [string, number] {
   if (x.secs < 4) return ["Survolée", 1];
   return [x.secs >= 15 ? "Lue avec attention" : "Lue", 0];
 }
+/* Une page entière, en un mot : sert-elle à recevoir des demandes ? */
+function worth(p: Numbers["pages"][number]) {
+  if (LAW.includes(p.page)) return "Page légale, obligatoire";
+  if (p.n < 5) return "Trop tôt pour juger";
+  if (p.up >= 15) return "À revoir : elle agace";
+  if (p.lead >= 20) return `Utile : ${p.lead}\u00a0% avancent vers une demande`;
+  if (p.secs < 8) return "Peu utile : à peine regardée";
+  if (p.out >= 50 && p.read < 30) return "À revoir : on part sans la lire";
+  return p.lead ? `Correcte : ${p.lead}\u00a0% avancent vers une demande` : "Peu utile : personne n'avance vers une demande";
+}
+const LAW = ["/mentions-legales", "/confidentialite", "/cgv"];
+const ENDS: Record<string, string> = { x: "Page fermée", h: "Écran éteint ou autre application ouverte", i: "Plus aucun geste, page laissée ouverte", email: "Parti écrire un e-mail", telephone: "Parti téléphoner", "lien-externe": "Parti sur un autre site" };
+const endOf = (v: Visit) => ENDS[v.end] ?? "Départ non signalé par le navigateur";
+/* à la milliseconde : 4,210 s puis 1 min 04,210 s */
+const exact = (ms: number) => {
+  const m = Math.floor(ms / 60000);
+  const s = ((ms % 60000) / 1000).toFixed(3).replace(".", ",");
+  return (m ? `${m} min ${s.padStart(6, "0")} s` : `${s} s`).replaceAll(" ", "\u00a0");
+};
+const BEATS: Record<string, (k: string) => string> = { p: (k) => `Regarde : ${partName(k)}`, a: (k) => `Touche : ${nameOf(k)}`, c: (k) => `Clic sans effet : ${partName(k)}`, i: () => "Plus aucun geste", h: () => "Quitte l'écran", v: () => "Revient", x: () => "Ferme la page" };
+/* le même récit pour Claude : ni ville, ni date */
+const story = (v: Visit, i: number) =>
+  `### Visite ${i + 1} : ${exact(v.ms)}, ${nameOf(v.device).toLowerCase()}, arrivée par ${nameOf(v.source)}${v.again ? ", déjà venue" : ""}\n${v.steps.map((s) => `- ${pageName(s.page)}, ${exact(s.ms)}, défilée à ${s.depth} %\n${s.trace.map(([t, b, k]) => `  - ${exact(t)} : ${BEATS[b]?.(k) ?? b}`).join("\n")}`).join("\n")}\n- Fin : ${endOf(v)}${v.up.length ? `\n- Agacement : ${v.up.map((k) => SIGNS[k] ?? k).join(", ")}` : ""}`;
+
 /* une page du site, ou le site d'où vient la personne */
 const whence = (k: string) => (k.startsWith("/") ? pageName(k) : nameOf(k));
 
@@ -141,6 +183,7 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
   const [bad, setBad] = useState(false);
   const [on, setOn] = useState(-1);
   const [ad, setAd] = useState(ADS[0][0]);
+  const [more, setMore] = useState(6);
   const [days, , fixed] = SPANS[span];
   useEffect(() => {
     let live = true;
@@ -243,7 +286,7 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
           <Copy main text={() => statsPrompt(named(s))} then={openClaude} done="Copié, collez dans Claude" icon={<Sparkles size={18} aria-hidden="true" />}>
             Analyser avec Claude
           </Copy>
-          <p className="tk-soft">Claude reçoit seulement des totaux, jamais une personne.</p>
+          <p className="tk-soft">Claude reçoit les totaux et douze visites, sans nom, ville ni date.</p>
           {!days && <p>Compté depuis le {new Date(`${s.visits[0].day}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}. Les visites d'avant n'ont pas été enregistrées.</p>}
 
           {s.trips === 0 ? (
@@ -315,6 +358,7 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                             {time(p.secs)}, lue en entier à {p.read}{"\u00a0"}%
                           </span>
                           <i aria-hidden="true" style={{ width: `${(p.n / Math.max(1, ...s.pages.map((x) => x.n))) * 100}%` }} />
+                          <small>{worth(p)}</small>
                         </summary>
                         <p>
                           Vue {p.n} fois. {p.out}{"\u00a0"}% quittent le site ici. {p.up > 0 && `${p.up}\u00a0% montrent un agacement.`}
@@ -363,6 +407,49 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                   </Seen>
                 </>
               )}
+              <h2>Visite par visite</h2>
+              <p className="tk-soft">Une ligne par visite acceptée. Touchez-la pour tout voir, geste par geste.</p>
+              <ul className="sx-pages sx-visits">
+                {s.trail.slice(0, more).map((v, i) => (
+                  <li key={v.at + i}>
+                    <details>
+                      <summary>
+                        <b>{new Date(v.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</b>
+                        <span className="tnum">{exact(v.ms)}</span>
+                        <small>
+                          {[v.place || "Ville inconnue", nameOf(v.source), nameOf(v.device), v.again && "déjà venue", v.sent && "demande envoyée ou préparée"].filter(Boolean).join(", ")}
+                        </small>
+                      </summary>
+                      {v.steps.map((x, j) => (
+                        <div key={j} className="sx-step">
+                          <h3>
+                            {pageName(x.page)} <span className="tnum">{exact(x.ms)}</span>
+                          </h3>
+                          <ol>
+                            {x.trace.map(([t, b, k], n) => (
+                              <li key={n}>
+                                <span className="tnum">{exact(t)}</span> {BEATS[b]?.(k) ?? b}
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      ))}
+                      <p>
+                        <b>{endOf(v)}</b>
+                        {v.up.length > 0 && `. ${v.up.map((k) => SIGNS[k] ?? k).join(", ")}.`}
+                      </p>
+                      <Copy text={() => visitPrompt(story(v, 0))} then={openClaude} done="Copié, collez dans Claude">
+                        Analyser cette visite
+                      </Copy>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+              {s.trail.length > more && (
+                <button type="button" className="btn btn-line" onClick={() => setMore(more + 12)}>
+                  Voir plus de visites
+                </button>
+              )}
               <h2>Pour aller plus loin</h2>
               {s.spots.length > 0 && (
                 <Fold title="Où ça agace" say={pageName(s.spots[0].page)}>
@@ -405,6 +492,19 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                 {s.places.length > 0 && <p className="tk-soft">La ville affichée plus haut est souvent la grande ville voisine, surtout sur un téléphone.</p>}
               </Fold>
             </>
+          )}
+          {s.robots.length > 0 && (
+            <Fold title="Robots et vos passages" say={many(s.robots.reduce((n, x) => n + x.n, 0), "passage")}>
+              <ul className="sx-plain">
+                {s.robots.map((x) => (
+                  <li key={x.k}>
+                    <span>{x.k === "vous" ? "Vous, connecté à la gestion" : x.k === "autre" ? "Autre robot" : x.k}</span>
+                    <b className="tnum">{x.n}</b>
+                  </li>
+                ))}
+              </ul>
+              <p className="tk-soft">Comptés à part. Beaucoup de robots lisent le site sans exécuter la page : ceux-là restent invisibles ici.</p>
+            </Fold>
           )}
           <Fold title="Lien pour une publicité" say="Savoir d'où viennent les visites">
             <label className="man-state">

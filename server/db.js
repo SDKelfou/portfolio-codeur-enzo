@@ -224,6 +224,14 @@ create table if not exists visits (
   n integer not null default 1,
   primary key (day, live)
 );
+/* robots et propres passages d'Enzo : comptés à part, jamais mêlés aux visites */
+create table if not exists robots (
+  day date not null,
+  live boolean not null,
+  name text not null,
+  n integer not null default 1,
+  primary key (day, live, name)
+);
 /* pages lues par les visiteurs qui ont accepté la mesure ; « sid » ne dure que le temps d'une visite */
 create table if not exists views (
   id uuid primary key,
@@ -243,6 +251,8 @@ create table if not exists views (
   eyed jsonb not null default '{}',
   place text not null default ''
 );
+alter table views add column if not exists ms integer not null default 0;
+alter table views add column if not exists trace jsonb not null default '[]';
 alter table views add column if not exists stop text not null default '';
 alter table views add column if not exists last timestamptz not null default now();
 create index if not exists views_at on views (live, at);

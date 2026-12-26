@@ -456,7 +456,7 @@ const nl: Dict = {
   },
   cookies: {
     title: "Help mij deze site te verbeteren",
-    text: "Met uw toestemming meet ik wat u op deze site leest en aantikt, en wanneer. Zonder uw naam, zonder advertenties, zonder doorverkoop.",
+    text: "Met uw toestemming volg ik uw bezoek aan deze site: wat u leest en aantikt, en wanneer. Zonder uw naam, zonder advertenties, zonder doorverkoop.",
     accept: "Alles accepteren",
     reject: "Alles weigeren",
     customize: "Aanpassen",

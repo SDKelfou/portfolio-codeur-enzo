@@ -155,6 +155,20 @@ ${factSheet(x)}`;
 const inTime = (n) => (n < 60 ? `${n} s` : `${Math.floor(n / 60)} min ${n % 60} s`);
 const list = (l, f) => l.map((x) => `- ${f(x)}`).join("\n") || "- rien encore";
 /* les chiffres du site : des totaux seulement */
+export const visitPrompt = (story) => `# Une visite de mon site, du début à la fin
+
+Je crée des sites pour les petits commerces. Voici ce qu'a fait une seule personne sur mon site. Elle a accepté la mesure.
+
+${story}
+
+## Ce que j'attends
+1. En deux phrases simples : ce qu'elle cherchait peut-être, et pourquoi elle est peut-être partie.
+2. L'endroit précis où elle a hésité ou s'est arrêtée.
+3. Une seule amélioration à essayer sur la page concernée.
+
+Une visite ne prouve rien : dites « peut-être », et n'inventez rien qui ne soit pas écrit ici.
+`;
+
 export const statsPrompt = (s) => `# Analyse des visites de mon site
 
 Je crée des sites pour les petits commerces. Voici les chiffres de mon propre site sur ${s.days} jours. Dites-moi quoi améliorer pour recevoir plus de demandes.
@@ -201,7 +215,10 @@ ${list(s.places, (x) => `${x.k} : ${x.n}`)}
 - Par jour : ${["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"].map((d, i) => `${d} : ${s.week[i]}`).join(", ")}
 
 ## Pages
-${list(s.pages.slice(0, 12), (p) => `${p.page} : ${p.n} vues, ${inTime(p.secs)} en moyenne, ${p.read} % jusqu'au bout, défilée à ${p.depth} %, ${p.out} % quittent le site ici, ${p.up} % avec un signe d'agacement\n  - Ils viennent de : ${p.from.map((x) => `${x.k} (${x.n})`).join(", ")}\n  - Ils vont ensuite vers : ${p.next.map((x) => `${x.k || "départ du site"} (${x.n})`).join(", ")}${p.acts.length ? `\n  - Ils touchent : ${p.acts.map((x) => `${x.k} (${x.n})`).join(", ")}` : ""}${p.parts.length ? `\n${p.parts.map((x) => `  - ${x.k} : regardé par ${x.seen} %, ${inTime(x.secs)}, ${x.stop} % quittent le site à cet endroit, ${x.hot} % y cliquent sans effet ou avec insistance`).join("\n")}` : ""}`)}
+${list(s.pages.slice(0, 12), (p) => `${p.page} : ${p.n} vues, ${inTime(p.secs)} en moyenne, ${p.read} % jusqu'au bout, défilée à ${p.depth} %, ${p.out} % quittent le site ici, ${p.up} % avec un signe d'agacement, ${p.lead} % avancent ensuite vers une demande\n  - Ils viennent de : ${p.from.map((x) => `${x.k} (${x.n})`).join(", ")}\n  - Ils vont ensuite vers : ${p.next.map((x) => `${x.k || "départ du site"} (${x.n})`).join(", ")}${p.acts.length ? `\n  - Ils touchent : ${p.acts.map((x) => `${x.k} (${x.n})`).join(", ")}` : ""}${p.parts.length ? `\n${p.parts.map((x) => `  - ${x.k} : regardé par ${x.seen} %, ${inTime(x.secs)}, ${x.stop} % quittent le site à cet endroit, ${x.hot} % y cliquent sans effet ou avec insistance`).join("\n")}` : ""}`)}
+
+## Quelques visites, du début à la fin (sans nom, ville ni date)
+${s.stories?.length ? s.stories.join("\n\n") : "- rien encore"}
 
 ## D'où viennent les visites
 ${list(s.sources, (x) => `${x.k} : ${x.n}`)}
@@ -215,7 +232,9 @@ ${list(s.devices, (x) => `${x.k} : ${x.n}`)}
 ## Ce que j'attends
 1. En trois phrases simples : ce qui marche, ce qui bloque.
 2. Les trois changements les plus utiles, du plus important au moins important. Pour chacun : la page, la partie, quoi changer, et le chiffre qui le justifie.
-3. Ce qu'il faut regarder la prochaine fois pour savoir si cela a marché.
+3. Les pages utiles, celles à revoir et celles qui ne servent presque à rien, avec le chiffre qui le montre.
+4. À quel moment les gens partent, et ce qu'ils venaient de voir.
+5. Ce qu'il faut regarder la prochaine fois pour savoir si cela a marché.
 
 ## Règles
 - Restez sur ces chiffres. N'inventez ni moyenne du métier, ni cause certaine : dites « peut-être » quand c'est une supposition.

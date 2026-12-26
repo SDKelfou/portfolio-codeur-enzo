@@ -456,7 +456,7 @@ const pt: Dict = {
   },
   cookies: {
     title: "Ajude-me a melhorar este site",
-    text: "Com o seu acordo, meço o que lê e toca neste site, e quando. Sem o seu nome, sem publicidade, sem revenda.",
+    text: "Com o seu acordo, acompanho a sua visita a este site: o que lê e toca, e quando. Sem o seu nome, sem publicidade, sem revenda.",
     accept: "Aceitar tudo",
     reject: "Recusar tudo",
     customize: "Personalizar",
