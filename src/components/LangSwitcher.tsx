@@ -29,7 +29,7 @@ export default function LangSwitcher() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label={t.nav.language}
+        aria-label={`${lang.toUpperCase()}, ${t.nav.language}`}
         className="lang-btn"
       >
         <Globe size={16} aria-hidden="true" />

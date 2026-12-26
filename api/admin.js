@@ -1,87 +1,171 @@
 import crypto from "node:crypto";
-import { config } from "../server/config.js";
-import { TERMS_VALIDATED } from "../server/terms.js";
+import { checkAll } from "../server/check.js";
+import { LANGS, config } from "../server/config.js";
 import { sql, tx } from "../server/db.js";
 import { Refus, body, ip, isKey, isMail, json, limit, line, route, same, sameOrigin, text } from "../server/http.js";
-import { eur, flush, mailReady, orderRef, queue, siteLink } from "../server/mails.js";
+import { siteLink } from "../server/link.js";
+import { alertMail, flush, mailReady, orderRef, queue } from "../server/mails.js";
 import { createQuote, refreshAll } from "../server/orders.js";
+import { TERMS_VALIDATED } from "../server/terms.js";
+import { clientMail, dateIn, eur } from "../server/words.js";
 
 /* Gestion : réservée à Enzo, protégée par ADMIN_PASSWORD. */
 const COOKIE = "__Host-gestion";
 const HOURS = 12;
-const validatedTexts = TERMS_VALIDATED;
+const STATES = { new: "à traiter", answered: "répondue", won: "gagnée", lost: "perdue" };
 const strong = () => config().admin.length >= 14;
-const seal = (until) => crypto.createHmac("sha256", `gestion:${config().admin}`).update(String(until)).digest("hex");
 const cookie = (v, age) => ({ "Set-Cookie": `${COOKIE}=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict` });
+const token = (request) => (request.headers.get("cookie") || "").split(/;\s*/).find((x) => x.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) || "";
+/* La base ne garde qu'une empreinte. Changer le mot de passe ferme toutes les sessions. */
+const mark = (t) => crypto.createHmac("sha256", `gestion:${config().admin}`).update(t).digest("hex");
+const note = (what, q = sql) => q("insert into journal (what) values ($1)", [what]);
 
-function guard(request) {
-  const c = config();
-  if (!c.db || !strong()) throw new Refus(503, "not_ready");
-  const v = (request.headers.get("cookie") || "").split(/;\s*/).find((x) => x.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) || "";
-  const [until, mark] = v.split(".");
-  if (!/^\d+$/.test(until || "") || Number(until) < Date.now() || !same(mark || "", seal(until))) throw new Refus(401, "login");
+async function guard(request) {
+  if (!config().db || !strong()) throw new Refus(503, "not_ready");
+  const t = token(request);
+  if (!/^[\w-]{43}$/.test(t)) throw new Refus(401, "login");
+  const [s] = await sql("select mark from sessions where mark = $1 and expires_at > now()", [mark(t)]);
+  if (!s) throw new Refus(401, "login");
+}
+
+async function login(request, password) {
+  if (!config().db || !strong()) throw new Refus(503, "not_ready");
+  try {
+    await limit(ip(request), "gestion", 6, 15);
+  } catch (e) {
+    if (e.status === 429) {
+      const day = new Date().toISOString().slice(0, 10);
+      await tx((q) => alertMail(q, `login-${day}`, "Essais de connexion bloqués", "Quelqu'un a tapé plusieurs mauvais mots de passe sur la page de gestion. Il est bloqué 15 minutes.\nSi ce n'est pas vous, rien à faire : votre mot de passe n'a pas été trouvé."));
+      await flush();
+    }
+    throw e;
+  }
+  if (!same(typeof password === "string" ? password : "", config().admin)) {
+    await note("Mot de passe refusé");
+    throw new Refus(401, "login");
+  }
+  const t = crypto.randomBytes(32).toString("base64url");
+  await sql("insert into sessions (mark, expires_at) values ($1, now() + $2 * interval '1 hour')", [mark(t), HOURS]);
+  await note("Connexion");
+  return json({ ok: true }, 200, cookie(t, HOURS * 3600));
+}
+
+/* Une cellule qui commence par = + - @ serait lue comme une formule par Excel. */
+const cell = (v) => {
+  const s = v instanceof Date ? v.toISOString().slice(0, 16).replace("T", " ") : String(v ?? "");
+  return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replaceAll('"', '""')}"`;
+};
+const csv = (head, rows) => `\uFEFF${[head, ...rows].map((r) => r.map(cell).join(";")).join("\r\n")}\r\n`;
+const euros = (c) => (c / 100).toFixed(2).replace(".", ",");
+
+async function exportOf(what) {
+  if (what === "leads") {
+    const l = await sql("select * from leads order by created_at desc");
+    return csv(["Demande", "Date", "État", "Nom", "Contact", "Métier", "Besoins", "Pour quand", "Site actuel", "Formule", "Hébergement", "Message", "Note", "Langue"], l.map((x) => [x.code, x.created_at, STATES[x.status], x.name, x.contact, x.trade, x.goals, x.deadline, x.site, x.offer, x.care ? "oui" : "non", x.message, x.note, x.lang]));
+  }
+  if (what === "orders") {
+    const o = await sql("select * from orders where status in ('paid','refunded') order by paid_at desc");
+    return csv(["Commande", "Payée le", "Objet", "Montant", "Remboursé", "Client", "E-mail", "Téléphone", "Mode"], o.map((x) => [orderRef(x.number), x.paid_at, x.label, euros(x.amount), euros(x.refunded), x.customer_name, x.customer_email, x.customer_phone, x.live ? "réel" : "essai"]));
+  }
+  throw new Refus(400, "invalid");
 }
 
 export const GET = route("gestion", async (request) => {
-  guard(request);
+  await guard(request);
   const c = config();
   await refreshAll();
   await flush();
-  const [orders, quotes, leads, withdrawals, late] = await Promise.all([
-    sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 100"),
-    sql(`select q.*, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
+  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums] = await Promise.all([
+    sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 200"),
+    sql(`select q.*, to_char(q.valid_until, 'YYYY-MM-DD') as until, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
          exists (select 1 from orders o where o.quote_id = q.id and o.status in ('paid','refunded')) as paid
-         from quotes q order by created_at desc limit 100`),
-    sql("select * from leads order by (status = 'new') desc, created_at desc limit 100"),
+         from quotes q order by created_at desc limit 200`),
+    sql("select * from leads order by (status = 'new') desc, created_at desc limit 300"),
     sql("select * from withdrawals order by (done_at is null) desc, created_at desc limit 50"),
-    sql("select count(*)::int as n from mails where sent_at is null"),
+    sql("select count(*)::int as n, count(*) filter (where tries >= 12)::int as dead, max(error) as error from mails where sent_at is null"),
+    sql("select what, at from journal order by id desc limit 30"),
+    sql("select count(*)::int as n from sessions where expires_at > now()"),
+    sql("select coalesce(sum(amount - refunded), 0)::int as total, count(*)::int as n from orders where status in ('paid','refunded') and live = $1 and paid_at >= date_trunc('month', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'", [c.live]),
   ]);
   return json({
     orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at })),
-    quotes: quotes.map((d) => ({ id: d.id, code: d.code, title: d.title, client: d.client_name, amount: d.amount / 100, until: d.valid_until.toLocaleDateString("sv-SE"), state: d.paid ? "paid" : d.cancelled_at ? "cancelled" : d.late ? "late" : "open", test: !d.live })),
+    quotes: quotes.map((d) => ({ id: d.id, lead: d.lead_id, code: d.code, title: d.title, client: d.client_name, amount: d.amount / 100, until: d.until, link: siteLink(`/paiement?devis=${d.code}`), state: d.paid ? "paid" : d.cancelled_at ? "cancelled" : d.late ? "late" : "open", test: !d.live })),
     leads: leads.map(({ attempt_key: _k, ...l }) => l),
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
-    mailsWaiting: late[0].n,
-    setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: Boolean(c.hook), pay: c.pay, prod: c.prod, opened: c.opened, legal: validatedTexts, mail: mailReady(), cron: Boolean(c.cron) },
+    mails: late[0],
+    journal,
+    sessions: sessions[0].n,
+    month: { total: sums[0].total / 100, n: sums[0].n },
+    setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: Boolean(c.hook), pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, mail: mailReady(), cron: Boolean(c.cron) },
   });
 });
+
+async function makeQuote(i) {
+  const email = line(i.clientEmail, 160);
+  if (email && !isMail(email)) throw new Refus(400, "email");
+  const leadId = isKey(i.leadId) ? i.leadId : null;
+  const lang = LANGS.includes(i.lang) ? i.lang : "fr";
+  const d = await createQuote({ title: line(i.title, 120), detail: text(i.detail, 1500), clientName: line(i.clientName, 80), clientEmail: email, amount: i.amount, days: Number(i.days), leadId, lang });
+  const link = siteLink(`${lang === "fr" ? "" : `/${lang}`}/paiement?devis=${d.code}`);
+  const send = Boolean(email && i.send === true);
+  await tx(async (q) => {
+    if (leadId) await q("update leads set status = 'answered' where id = $1 and status = 'new'", [leadId]);
+    await note(`Devis ${d.code} créé, ${eur(d.amount)}`, q);
+    if (send)
+      await queue(q, {
+        key: `quote-client-${d.id}`,
+        to: email,
+        replyTo: config().owner,
+        ...clientMail("offer", lang, { greet: d.client_name, ref: d.code, label: d.title, detail: d.detail ? `\n${d.detail}\n` : "", amount: eur(d.amount, lang), date: dateIn(d.valid_until, lang), link }),
+      });
+  });
+  if (send) await flush();
+  return { code: d.code, link };
+}
 
 export const POST = route("gestion", async (request) => {
   sameOrigin(request);
   const i = await body(request);
-  if (i.do === "login") {
-    if (!config().db || !strong()) throw new Refus(503, "not_ready");
-    await limit(ip(request), "gestion", 6, 15);
-    if (!same(typeof i.password === "string" ? i.password : "", config().admin)) throw new Refus(401, "login");
-    const until = Date.now() + HOURS * 3600000;
-    return json({ ok: true }, 200, cookie(`${until}.${seal(until)}`, HOURS * 3600));
+  if (i.do === "login") return login(request, i.password);
+  if (i.do === "logout") {
+    if (config().db) await sql("delete from sessions where mark = $1", [mark(token(request))]);
+    return json({ ok: true }, 200, cookie("", 0));
   }
-  if (i.do === "logout") return json({ ok: true }, 200, cookie("", 0));
-  guard(request);
-  if (i.do === "quote") {
-    const email = line(i.clientEmail, 160);
-    if (email && !isMail(email)) throw new Refus(400, "email");
-    const d = await createQuote({ title: line(i.title, 120), detail: text(i.detail, 1500), clientName: line(i.clientName, 80), clientEmail: email, amount: i.amount, days: Number(i.days) });
-    const link = siteLink(`/paiement?devis=${d.code}`);
-    if (email && i.send === true) {
-      await tx((q) =>
-        queue(q, {
-          key: `quote-client-${d.id}`,
-          to: email,
-          replyTo: config().owner,
-          subject: `Votre devis ${d.code}`,
-          body: `Bonjour${d.client_name ? ` ${d.client_name}` : ""},\n\nVoici votre devis : ${d.title}\n${d.detail ? `\n${d.detail}\n` : ""}\nÀ régler : ${eur(d.amount, true)}\nValable jusqu'au ${d.valid_until.toLocaleDateString("fr-FR")}\n\nLe consulter et le régler : ${link}\n\nEnzo\n${config().owner}`,
-        })
-      );
-      await flush();
+  await guard(request);
+  switch (i.do) {
+    case "logout.all":
+      await sql("delete from sessions");
+      await note("Tous les appareils déconnectés");
+      return json({ ok: true }, 200, cookie("", 0));
+    case "quote":
+      return json(await makeQuote(i));
+    case "check":
+      await limit("gestion", "essai", 10, 10);
+      return json({ checks: await checkAll() });
+    case "export": {
+      const file = await exportOf(i.what);
+      await note(i.what === "leads" ? "Demandes exportées" : "Commandes exportées");
+      return json({ file });
     }
-    return json({ code: d.code, link });
   }
   if (!isKey(i.id)) throw new Refus(400, "invalid");
-  if (i.do === "quote.cancel") await sql("update quotes set cancelled_at = coalesce(cancelled_at, now()) where id = $1", [i.id]);
-  else if (i.do === "lead" && ["new", "answered", "closed"].includes(i.status)) await sql("update leads set status = $2 where id = $1", [i.id, i.status]);
-  else if (i.do === "lead.delete") await sql("delete from leads where id = $1", [i.id]);
-  else if (i.do === "withdraw.done") await sql("update withdrawals set done_at = coalesce(done_at, now()) where id = $1", [i.id]);
-  else throw new Refus(400, "invalid");
+  if (i.do === "quote.cancel") {
+    const [d] = await sql("update quotes set cancelled_at = now() where id = $1 and cancelled_at is null returning code", [i.id]);
+    if (d) await note(`Devis ${d.code} annulé`);
+  } else if (i.do === "lead" && Object.hasOwn(STATES, i.status)) {
+    const [l] = await sql("update leads set status = $2 where id = $1 returning code", [i.id, i.status]);
+    if (l) await note(`Demande ${l.code} : ${STATES[i.status]}`);
+  } else if (i.do === "lead.note") await sql("update leads set note = $2 where id = $1", [i.id, text(i.note, 2000)]);
+  else if (i.do === "lead.delete") {
+    /* le client disparaît aussi des e-mails gardés en copie */
+    await tx(async (q) => {
+      const [l] = await q("delete from leads where id = $1 returning code", [i.id]);
+      await q("delete from mails where key = any($1)", [[`lead-owner-${i.id}`, `lead-client-${i.id}`, `remind-${i.id}`]]);
+      if (l) await note(`Demande ${l.code} supprimée`, q);
+    });
+  } else if (i.do === "withdraw.done") {
+    const [w] = await sql("update withdrawals set done_at = now() where id = $1 and done_at is null returning order_ref", [i.id]);
+    if (w) await note(`Rétractation ${w.order_ref} traitée`);
+  } else throw new Refus(400, "invalid");
   return json({ ok: true });
 });

@@ -16,6 +16,15 @@ Rien n'est encaissé tant que ces étapes ne sont pas faites. Les clés se colle
 | `RESEND_API_KEY`, `EMAIL_FROM` | Resend, après avoir validé un nom de domaine. Exemple : `enzo.dev <bonjour@mondomaine.fr>` |
 | `NOTIFY_EMAIL` | Facultatif : l'adresse qui reçoit les alertes |
 
+Modèle des noms, sans valeur : `.env.example`. Les fichiers `.env` sont exclus de GitHub.
+
+**Dans l'ordre**
+1. Neon : créer une base en Europe, copier l'adresse « pooled » dans `DATABASE_URL`.
+2. Inventer `ADMIN_PASSWORD`, redéployer, ouvrir `/gestion`. Les demandes de devis fonctionnent déjà à ce stade.
+3. Stripe : coller la clé de test, redéployer, puis `/gestion`, Réglages, « Tester les services ». La page donne l'adresse exacte du webhook à créer et les événements manquants.
+4. Coller le secret du webhook, redéployer, tester de nouveau.
+5. Resend : valider le domaine, coller la clé et l'adresse, redéployer, tester : un e-mail d'essai doit arriver.
+
 Après chaque changement de variable, il faut redéployer l'aperçu.
 
 **Webhook Stripe.** Adresse : `https://<adresse de l'aperçu>/api/webhook`. Événements : `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`, `charge.dispute.created`.
@@ -45,6 +54,13 @@ Si l'encaissement ne passe plus par Impérial Boutique, corriger l'article 4 des
 Une autre base, la clé `sk_live_`, un webhook créé en mode réel, un `ADMIN_PASSWORD`, un `CRON_SECRET` (longue suite au hasard, pour la vérification quotidienne) et, en dernier, `PAYMENTS_LIVE` avec la valeur `oui`.
 
 Garde-fous : une clé réelle est refusée hors du site public, une clé de test est refusée sur le site public, et sans `PAYMENTS_LIVE` le bouton de paiement reste un e-mail.
+
+## Gestion au quotidien
+
+- Demandes : à traiter, répondue, gagnée, perdue. Un rappel part par e-mail après 24 h sans réponse (seulement en ligne, avec `CRON_SECRET`).
+- « Préparer un devis » reprend le nom, le contact et la langue. Quand le devis est payé, la demande passe seule à « gagnée ».
+- Supprimer une demande efface aussi ses copies dans les e-mails enregistrés.
+- Changer `ADMIN_PASSWORD` déconnecte tous les appareils.
 
 ## Tests
 

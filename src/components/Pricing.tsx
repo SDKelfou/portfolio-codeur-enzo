@@ -23,10 +23,10 @@ export default function Pricing({ page = false }: { page?: boolean }) {
         <ul className="plans">
           {o.items.map((it, i) => (
             <li key={it.name} className="plan" data-best={i === 1 || undefined}>
-              <h3 className="plan-name">
+              <h2 className="plan-name">
                 {it.name}
                 {i === 1 && <span className="plan-tag">{o.popular}</span>}
-              </h3>
+              </h2>
               <p className="plan-for">{t.simple.needs[i]}</p>
               <p className="plan-price">
                 <span className="from">{it.price ? o.from : "\u00a0"}</span>
@@ -58,7 +58,7 @@ export default function Pricing({ page = false }: { page?: boolean }) {
           ))}
         </ul>
         <div className="care">
-          <h3 className="plan-name">{c.name}</h3>
+          <h2 className="plan-name">{c.name}</h2>
           <p>
             {t.simple.careS} {c.label}.
           </p>

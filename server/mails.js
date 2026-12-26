@@ -1,5 +1,6 @@
 import { config } from "./config.js";
 import { sql } from "./db.js";
+import { clientLabel, clientMail, dateIn, eur } from "./words.js";
 
 /* File d'attente : l'e-mail est enregistré avec la commande, puis envoyé. S'il échoue, il repart plus tard. */
 export async function queue(q, { key, to, replyTo = null, subject, body }) {
@@ -45,54 +46,37 @@ export async function flush(max = 6) {
   return sent;
 }
 
-const eur = (cents, fr) => (fr ? `${(cents / 100).toFixed(2).replace(".", ",")} €` : `€${(cents / 100).toFixed(2)}`);
 export const orderRef = (n) => `C-${String(n).padStart(5, "0")}`;
 
 export async function paidMails(q, o) {
   const c = config();
   const ref = orderRef(o.number);
-  const fr = o.lang === "fr";
   if (o.customer_email)
     await queue(q, {
       key: `paid-client-${o.id}`,
       to: o.customer_email,
       replyTo: c.owner,
-      subject: fr ? `Commande ${ref} confirmée` : `Order ${ref} confirmed`,
-      body: fr
-        ? `Bonjour,\n\nVotre paiement de ${eur(o.amount, true)} est bien reçu.\n\nCommande : ${ref}\nObjet : ${o.label}\nDate : ${new Date(o.paid_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}\n\nLa suite : je vous écris sous 48 h pour préparer votre site.\n\nParticulier : vous avez 14 jours pour renoncer au contrat, sur ${siteLink("/retractation")}\nConditions de vente : ${siteLink("/cgv")}\n\nEnzo\n${c.owner}`
-        : `Hello,\n\nYour payment of ${eur(o.amount, false)} has been received.\n\nOrder: ${ref}\nItem: ${o.label}\n\nNext: I will write to you within 48 hours to prepare your website.\n\nConsumers have 14 days to withdraw from the contract: ${siteLink(`/${o.lang}/retractation`)}\nTerms of sale: ${siteLink(`/${o.lang}/cgv`)}\n\nEnzo\n${c.owner}`,
+      ...clientMail("paid", o.lang, { ref, amount: eur(o.amount, o.lang), label: clientLabel(o), date: dateIn(o.paid_at, o.lang) }),
     });
   await queue(q, {
     key: `paid-owner-${o.id}`,
     to: c.owner,
     replyTo: o.customer_email,
-    subject: `Payé : ${eur(o.amount, true)}, ${ref}`,
-    body: `${o.flag ? `À VÉRIFIER : ${o.flag}\n\n` : ""}Commande ${ref}\n${o.label}\n${eur(o.amount, true)}\nHébergement et domaine souhaités : ${o.care ? "oui" : "non"}\n\nClient : ${o.customer_name || "?"}\nE-mail : ${o.customer_email || "?"}\nTéléphone : ${o.customer_phone || "?"}\n\nÀ faire : lui écrire sous 48 h.`,
+    subject: `Payé : ${eur(o.amount)}, ${ref}`,
+    body: `${o.flag ? `À VÉRIFIER : ${o.flag}\n\n` : ""}Commande ${ref}\n${o.label}\n${eur(o.amount)}\nHébergement et domaine souhaités : ${o.care ? "oui" : "non"}\n\nClient : ${o.customer_name || "?"}\nE-mail : ${o.customer_email || "?"}\nTéléphone : ${o.customer_phone || "?"}\nLangue : ${o.lang}\n\nÀ faire : lui écrire sous 48 h.`,
   });
 }
 
 export async function refundMails(q, o) {
-  const c = config();
-  const ref = orderRef(o.number);
-  const fr = o.lang === "fr";
   if (o.customer_email)
     await queue(q, {
       key: `refund-client-${o.id}-${o.refunded}`,
       to: o.customer_email,
-      replyTo: c.owner,
-      subject: fr ? `Remboursement, commande ${ref}` : `Refund, order ${ref}`,
-      body: fr
-        ? `Bonjour,\n\nUn remboursement a été lancé sur votre commande ${ref}. Total remboursé : ${eur(o.refunded, true)}.\nIl apparaît en général sur votre compte sous 5 à 10 jours ouvrés.\n\nEnzo\n${c.owner}`
-        : `Hello,\n\nA refund has been issued on your order ${ref}. Total refunded: ${eur(o.refunded, false)}.\nIt usually reaches your account within 5 to 10 business days.\n\nEnzo\n${c.owner}`,
+      replyTo: config().owner,
+      ...clientMail("refund", o.lang, { ref: orderRef(o.number), amount: eur(o.refunded, o.lang) }),
     });
 }
 
 export async function alertMail(q, key, subject, body) {
   await queue(q, { key, to: config().owner, subject, body });
 }
-
-export function siteLink(path) {
-  const h = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
-  return `https://${h || "portfolio-codeur-enzo.vercel.app"}${path}`;
-}
-export { eur };

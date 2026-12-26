@@ -107,15 +107,17 @@ function jsonLd(lang, route, t) {
 }
 
 /* Les morceaux dont la page a besoin partent en même temps que le script principal. */
-const chunks = fs.readdirSync(path.join(DIST, "assets")).filter((f) => f.endsWith(".js"));
-const chunk = (name) => chunks.find((f) => f.startsWith(`${name}-`) && f.length === name.length + 12);
+const assets = fs.readdirSync(path.join(DIST, "assets"));
+const chunk = (name, ext) => assets.find((f) => f.startsWith(`${name}-`) && f.endsWith(ext) && f.length === name.length + 9 + ext.length);
 const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/contact": "Contact", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
 function preloads(lang, route) {
   const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout"].filter(Boolean);
-  return need.map((n) => {
-    const f = chunk(n);
-    if (!f) throw new Error(`Morceau introuvable : ${n}`);
-    return `<link rel="modulepreload" crossorigin href="/assets/${f}" />`;
+  return need.flatMap((n) => {
+    const js = chunk(n, ".js");
+    if (!js) throw new Error(`Morceau introuvable : ${n}`);
+    /* la feuille de style propre à la page doit arriver avant le premier affichage */
+    const css = chunk(n, ".css");
+    return [css && `<link rel="stylesheet" crossorigin href="/assets/${css}" />`, `<link rel="modulepreload" crossorigin href="/assets/${js}" />`].filter(Boolean);
   });
 }
 

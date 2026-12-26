@@ -3,7 +3,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 
 export const HOOK = "whsec_essai";
-export const state = { sessions: new Map(), idem: new Map(), creates: 0, mails: [], stripeDown: false, mailDown: false };
+export const state = { sessions: new Map(), idem: new Map(), creates: 0, mails: [], stripeDown: false, mailDown: false, hooks: [] };
 
 const read = async (req) => {
   let s = "";
@@ -25,6 +25,7 @@ export async function start() {
       return out(200, { id: "m" });
     }
     if (state.stripeDown) return out(500, { error: { type: "api_error" } });
+    if (req.url.startsWith("/v1/webhook_endpoints")) return out(200, { data: state.hooks });
     const p = Object.fromEntries(new URLSearchParams(raw));
     if (req.method === "POST" && req.url === "/v1/checkout/sessions") {
       const k = req.headers["idempotency-key"];

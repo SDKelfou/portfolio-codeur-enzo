@@ -1,7 +1,7 @@
 import { config } from "../server/config.js";
-import { sql } from "../server/db.js";
+import { sql, tx } from "../server/db.js";
 import { Refus, json, route, same } from "../server/http.js";
-import { flush } from "../server/mails.js";
+import { alertMail, flush } from "../server/mails.js";
 import { refreshAll } from "../server/orders.js";
 
 /* Une fois par jour : paiements oubliés, e-mails en retard, données trop anciennes. */
@@ -10,9 +10,17 @@ export const GET = route("entretien", async (request) => {
   if (!c.cron || !same(request.headers.get("authorization") || "", `Bearer ${c.cron}`)) throw new Refus(401, "auth");
   if (!c.db) throw new Refus(503, "not_ready");
   const checked = await refreshAll(50);
+  /* réponse promise sous 48 h : un rappel au bout de 24 h */
+  const late = await sql("select id, code, name, contact from leads where status = 'new' and created_at < now() - interval '1 day' and created_at > now() - interval '10 days'");
+  await tx(async (q) => {
+    for (const l of late) await alertMail(q, `remind-${l.id}`, `À répondre : ${l.name}`, `La demande ${l.code} attend une réponse depuis plus de 24 h.\n${l.name}\n${l.contact}`);
+  });
   const sent = await flush(20);
   await sql("delete from hits where at < now() - interval '2 days'");
   await sql("delete from stripe_events where received_at < now() - interval '90 days'");
+  await sql("delete from sessions where expires_at < now()");
+  await sql("delete from journal where at < now() - interval '1 year'");
+  await sql("delete from mails where split_part(key, '-', 1) in ('lead','remind') and created_at < now() - interval '1 year'");
   await sql("delete from leads where created_at < now() - interval '3 years'");
   await sql("delete from withdrawals where created_at < now() - interval '5 years'");
   await sql("delete from orders where created_at < now() - interval '11 years'");

@@ -52,7 +52,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
       {
         h: "Données que je traite",
         p: known(
-          "Demandes de contact et de devis : votre nom, votre e-mail ou téléphone, votre métier, vos besoins et votre message, reçus par le formulaire ou par e-mail. Base légale : mesures précontractuelles prises à votre demande. Durée de conservation : 3 ans après notre dernier échange, ou la durée légale de conservation des documents comptables si nous travaillons ensemble.",
+          "Demandes de contact et de devis : votre nom, votre e-mail ou téléphone, votre métier, vos besoins, votre délai, l'adresse de votre site actuel et votre message, reçus par le formulaire ou par e-mail. Base légale : mesures précontractuelles prises à votre demande. Durée de conservation : 3 ans après notre dernier échange, ou la durée légale de conservation des documents comptables si nous travaillons ensemble.",
           "Facturation : si nous travaillons ensemble, les informations nécessaires à la facture (nom, adresse, montant) sont transmises à Impérial Boutique, qui émet les factures pour le compte du Prestataire.",
           "Commandes et paiement en ligne : votre nom, votre e-mail, votre téléphone, l'objet, le montant et l'état du paiement sont enregistrés pour exécuter le contrat, et conservés 10 ans au titre des obligations comptables. Le paiement est traité par Stripe : je ne reçois ni ne stocke vos données bancaires. Voir stripe.com/fr/privacy.",
           "Rétractation : votre nom, votre e-mail, le numéro de commande et la date de votre déclaration sont conservés 5 ans, comme preuve.",
@@ -66,7 +66,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
         id: "cookies",
         h: "Cookies et stockage local",
         p: [
-          "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur, de vos choix de cookies et, si vous commandez, du numéro de votre tentative pour éviter un double paiement, dans le stockage local de votre navigateur.",
+          "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur, de vos choix de cookies et, si vous commandez, du numéro de votre tentative pour éviter un double paiement, dans le stockage local de votre navigateur. Le brouillon de votre demande de devis, sans votre nom ni votre contact, est gardé jusqu'à la fermeture de l'onglet.",
           "Mesure d'audience (optionnelle) : chargée uniquement après votre accord. Votre choix est conservé 6 mois, puis vous sera redemandé.",
           "Vous pouvez modifier votre choix à tout moment via le lien « Gérer les cookies » en bas de chaque page.",
         ],
@@ -237,7 +237,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
       {
         h: "Data I process",
         p: known(
-          "Contact and quote requests: your name, email or phone, trade, needs and message, received through the form or by email. Legal basis: pre-contractual steps taken at your request. Retention: 3 years after our last exchange, or the legal retention period for accounting records if we work together.",
+          "Contact and quote requests: your name, email or phone, trade, needs, deadline, current website address and message, received through the form or by email. Legal basis: pre-contractual steps taken at your request. Retention: 3 years after our last exchange, or the legal retention period for accounting records if we work together.",
           "Invoicing: if we work together, the details needed for the invoice (name, address, amount) are shared with Impérial Boutique, which issues invoices on the Provider's behalf.",
           "Orders and online payment: your name, email, phone, the item, amount and payment status are stored to perform the contract, and kept for 10 years under accounting obligations. Payment is processed by Stripe: I never receive or store your card details. See stripe.com/privacy.",
           "Withdrawal: your name, email, order number and the date of your statement are kept for 5 years as proof.",
@@ -251,7 +251,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
         id: "cookies",
         h: "Cookies and local storage",
         p: [
-          "Essential (always on, no consent required): your language, light/dark theme, accent colour, cookie choices and, if you order, your attempt number to prevent double payment, are remembered in your browser's local storage.",
+          "Essential (always on, no consent required): your language, light/dark theme, accent colour, cookie choices and, if you order, your attempt number to prevent double payment, are remembered in your browser's local storage. The draft of your quote request, without your name or contact details, is kept until you close the tab.",
           "Audience measurement (optional): loaded only after your consent. Your choice is kept for 6 months, then asked again.",
           "You can change your choice at any time with the “Manage cookies” link at the bottom of every page.",
         ],

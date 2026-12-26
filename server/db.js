@@ -4,9 +4,29 @@ import { config } from "./config.js";
 /* Postgres. Les tables se créent toutes seules au premier appel. */
 
 const SCHEMA = `
+create table if not exists leads (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  attempt_key text not null unique,
+  name text not null,
+  contact text not null,
+  trade text not null default '',
+  goals text not null default '',
+  offer text not null default '',
+  care boolean not null default false,
+  deadline text not null default '',
+  site text not null default '',
+  message text not null default '',
+  note text not null default '',
+  lang text not null default 'fr',
+  status text not null default 'new' check (status in ('new','answered','won','lost')),
+  created_at timestamptz not null default now()
+);
 create table if not exists quotes (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
+  lead_id uuid references leads(id) on delete set null,
+  lang text not null default 'fr',
   title text not null,
   detail text not null default '',
   client_name text not null default '',
@@ -53,20 +73,6 @@ create table if not exists stripe_events (
   type text not null,
   received_at timestamptz not null default now()
 );
-create table if not exists leads (
-  id uuid primary key default gen_random_uuid(),
-  attempt_key text not null unique,
-  name text not null,
-  contact text not null,
-  trade text not null default '',
-  goals text not null default '',
-  offer text not null default '',
-  care boolean not null default false,
-  message text not null default '',
-  lang text not null default 'fr',
-  status text not null default 'new' check (status in ('new','answered','closed')),
-  created_at timestamptz not null default now()
-);
 create table if not exists withdrawals (
   id uuid primary key default gen_random_uuid(),
   attempt_key text not null unique,
@@ -91,6 +97,16 @@ create table if not exists mails (
   created_at timestamptz not null default now()
 );
 create index if not exists mails_due on mails (next_at) where sent_at is null;
+create table if not exists sessions (
+  mark text primary key,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+create table if not exists journal (
+  id bigint generated always as identity primary key,
+  what text not null,
+  at timestamptz not null default now()
+);
 create table if not exists hits (
   key text not null,
   slot bigint not null,

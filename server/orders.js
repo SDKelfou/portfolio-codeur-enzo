@@ -3,10 +3,11 @@ import { MAX, MIN, OFFERS, TERMS_VERSION, config, pagePath } from "./config.js";
 import { sql, tx } from "./db.js";
 import { Refus } from "./http.js";
 import { stripe } from "./stripe.js";
+import { clientLabel } from "./words.js";
 import { alertMail, orderRef, paidMails, refundMails } from "./mails.js";
 
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-export const newCode = () => `D-${Array.from({ length: 10 }, () => ALPHABET[crypto.randomInt(ALPHABET.length)]).join("").replace(/(.{5})/, "$1-")}`;
+export const newCode = (letter = "D") => `${letter}-${Array.from({ length: 10 }, () => ALPHABET[crypto.randomInt(ALPHABET.length)]).join("").replace(/(.{5})/, "$1-")}`;
 export const cleanCode = (v) => {
   const c = String(v ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/^D/, "");
   return c.length === 10 ? `D-${c.slice(0, 5)}-${c.slice(5)}` : "";
@@ -23,13 +24,13 @@ export async function findQuote(code, q = sql, lock = "") {
   return { ...d, state, order: o };
 }
 
-export async function createQuote({ title, detail, clientName, clientEmail, amount, days }) {
+export async function createQuote({ title, detail, clientName, clientEmail, amount, days, leadId = null, lang = "fr" }) {
   const cents = Math.round(Number(amount) * 100);
   if (title.length < 3 || !(cents >= MIN && cents <= MAX) || !(Number.isInteger(days) && days >= 1 && days <= 90)) throw new Refus(400, "invalid");
   const [d] = await sql(
-    `insert into quotes (code, title, detail, client_name, client_email, amount, valid_until, live)
-     values ($1,$2,$3,$4,$5,$6,(now() at time zone 'Europe/Paris')::date + $7::int,$8) returning *`,
-    [newCode(), title, detail, clientName, clientEmail, cents, days, config().live]
+    `insert into quotes (code, title, detail, client_name, client_email, amount, valid_until, live, lead_id, lang)
+     values ($1,$2,$3,$4,$5,$6,(now() at time zone 'Europe/Paris')::date + $7::int,$8,$9,$10) returning *`,
+    [newCode(), title, detail, clientName, clientEmail, cents, days, config().live, leadId, lang]
   );
   return d;
 }
@@ -117,7 +118,7 @@ async function openSession(o, origin) {
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": String(o.amount),
-    "line_items[0][price_data][product_data][name]": o.label,
+    "line_items[0][price_data][product_data][name]": clientLabel(o),
     "phone_number_collection[enabled]": "true",
     billing_address_collection: "required",
     "metadata[commande]": o.id,
@@ -162,6 +163,7 @@ export async function settle(s, run) {
         ? await q("select number from orders where id <> $1 and live = $2 and status = 'paid' and kind = 'offer' and $3 = 'offer' and offer = $4 and lower(customer_email) = lower($5) and paid_at > now() - interval '7 days' limit 1", [id, o.live, o.kind, o.offer, k.customer_email])
         : [];
       const [p] = await q("update orders set status = 'paid', paid_at = now(), flag = coalesce(flag, $2) where id = $1 returning *", [id, twin ? `doublon possible de ${orderRef(twin.number)}` : null]);
+      if (o.quote_id) await q("update leads set status = 'won' where id = (select lead_id from quotes where id = $1)", [o.quote_id]);
       await paidMails(q, p);
     } else if (s.payment_status !== "paid" && s.status === "complete" && o.status === "pending") {
       await q("update orders set status = 'processing' where id = $1", [id]);

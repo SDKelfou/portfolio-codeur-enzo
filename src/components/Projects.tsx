@@ -31,8 +31,8 @@ export default function Projects() {
       <div className="wrap">
         <h2 className="sub-title">{w.real}</h2>
         <ul className="cards cards-2">
-          {bySlug(["leos-export", "nexus"]).map((p) => (
-            <ProjectCard key={p.slug} p={p} big />
+          {bySlug(["leos-export", "nexus"]).map((p, i) => (
+            <ProjectCard key={p.slug} p={p} big first={i === 0} />
           ))}
         </ul>
         <h2 className="sub-title cards-next">{w.demos}</h2>

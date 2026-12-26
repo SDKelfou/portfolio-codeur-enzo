@@ -292,7 +292,7 @@ export default function ContactCTA() {
               <i key={i} data-on={i <= step} />
             ))}
           </p>
-          <div key={step} className="ask-step">
+          <div key={step} className="ask-step" data-moved={user.current || undefined}>
             <h2 ref={head} tabIndex={-1} className="display ask-q">
               {[s.startT, s.q2, f.deadline, s.q3][step]}
             </h2>

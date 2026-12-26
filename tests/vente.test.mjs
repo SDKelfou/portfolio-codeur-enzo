@@ -30,7 +30,7 @@ before(async () => {
   delete process.env.VERCEL_ENV;
   faux = await start();
   db = await import("../server/db.js");
-  await db.sql("drop table if exists hits, mails, withdrawals, leads, stripe_events, orders, quotes cascade");
+  await db.sql("drop table if exists journal, sessions, hits, mails, withdrawals, leads, stripe_events, orders, quotes cascade");
   await db.close();
   api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep"].map(async (k) => [k, await import(`../api/${k}.js`)])));
   const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: "un-mot-de-passe-long" })));
@@ -248,6 +248,107 @@ test("gestion : fermée sans mot de passe", async () => {
   assert.equal(v.code, 200);
   assert.ok(v.orders.length && v.leads.length && v.quotes.length && v.withdrawals.length);
   assert.ok(!JSON.stringify(v).includes("sk_test"));
+});
+
+const leadOf = async (key) => (await db.sql("select * from leads where attempt_key = $1", [key]))[0];
+test("demande : numéro, délai, site actuel, langue du client", async () => {
+  const key = uid();
+  const r = await ask({ key, contact: "hans@example.com", lang: "de", when: "Diesen Monat", current: "alte-seite.de", goals: "gefunden werden", message: "Kaufen {ref} http://pub.example" });
+  assert.match(r.ref, /^R-[2-9A-Z]{5}-[2-9A-Z]{5}$/);
+  assert.equal(r.mailed, true);
+  assert.equal((await ask({ key, contact: "hans@example.com", lang: "de" })).ref, r.ref);
+  const l = await leadOf(key);
+  assert.deepEqual([l.deadline, l.site], ["Diesen Monat", "alte-seite.de"]);
+  const [m] = mails(`lead-client-${l.id}`);
+  assert.match(m.subject, new RegExp(`Ihre Anfrage ${r.ref}`));
+  assert.ok(m.text.includes("Diesen Monat") && !m.text.includes("pub.example"), "le message libre n'est pas renvoyé");
+  assert.match(mails(`lead-owner-${l.id}`)[0].text, /alte-seite\.de/);
+});
+
+test("e-mails clients : complets dans les 7 langues", async () => {
+  const { clientMail, clientLabel } = await import("../server/words.js");
+  const v = { ref: "X1", recap: "a", amount: "1", label: "b", date: "c", link: "d", detail: "", name: "e", email: "f" };
+  const seen = new Set();
+  for (const lang of ["fr", "en", "es", "de", "it", "pt", "nl"])
+    for (const k of ["lead", "paid", "refund", "offer", "withdraw"]) {
+      const m = clientMail(k, lang, v);
+      assert.ok(m.subject && !/[{}]|undefined/.test(m.subject + m.body), `${lang} ${k}`);
+      seen.add(m.body);
+    }
+  assert.equal(seen.size, 35);
+  assert.equal(clientLabel({ kind: "offer", offer: 1, lang: "nl" }), "Website Art direction, aanbetaling");
+});
+
+test("gestion : devis lié à une demande, payé, demande gagnée", async () => {
+  const key = uid();
+  await ask({ key, contact: "suivi@example.com" });
+  const { id } = await leadOf(key);
+  await manage({ do: "lead.note", id, note: "Rappeler lundi" });
+  const d = await newQuote({ leadId: id, lang: "es", clientEmail: "suivi@example.com", clientName: "Ana", send: true });
+  assert.match(d.link, /\/es\/paiement\?devis=D-/);
+  assert.match(state.mails.at(-1).text, /Hola Ana,[^]*Válido hasta/);
+  assert.deepEqual([(await leadOf(key)).status, (await leadOf(key)).note], ["answered", "Rappeler lundi"]);
+  const r = await buy({ kind: "quote", code: d.code, lang: "es" });
+  await hook(event("checkout.session.completed", pay(sid(r), "suivi@example.com")));
+  assert.equal((await leadOf(key)).status, "won");
+  assert.equal((await manage({ do: "lead", id, status: "pirate" })).code, 400);
+  await manage({ do: "lead.delete", id });
+  assert.equal(await leadOf(key), undefined);
+  assert.equal((await db.sql("select 1 from mails where key like $1", [`%${id}`])).length, 0);
+  assert.equal((await db.sql("select lead_id from quotes where code = $1", [d.code]))[0].lead_id, null);
+});
+
+test("gestion : export sans formule piégée", async () => {
+  await ask({ name: '=HYPERLINK("http://x")', contact: "excel@example.com" });
+  const { file } = await manage({ do: "export", what: "leads" });
+  assert.ok(file.startsWith("\uFEFF"));
+  assert.ok(file.includes(`"'=HYPERLINK(""http://x"")"`));
+  assert.match((await manage({ do: "export", what: "orders" })).file, /"240,00"/);
+  assert.equal((await manage({ do: "export", what: "mails" })).code, 400);
+});
+
+test("gestion : essai des services", async () => {
+  const run = async () => Object.fromEntries((await manage({ do: "check" })).checks.map((x) => [x.name, x]));
+  let c = await run();
+  assert.equal(c.Stripe.ok, false);
+  assert.match(c.Stripe.says, /Webhook à créer/);
+  assert.equal(c["E-mails"].ok, true);
+  const { EVENTS } = await import("../server/stripe.js");
+  const url = `https://${H}/api/webhook?x-vercel-protection-bypass=secret`;
+  state.hooks = [{ url, status: "enabled", enabled_events: EVENTS.slice(1) }];
+  assert.match((await run()).Stripe.says, /checkout\.session\.completed/);
+  state.hooks[0].enabled_events = EVENTS;
+  state.mailDown = true;
+  c = await run();
+  state.mailDown = false;
+  assert.deepEqual([c.Stripe.ok, c["E-mails"].ok], [true, false]);
+  assert.ok(!/sk_test_faux|re_faux|whsec_|bypass/.test(JSON.stringify(c)));
+});
+
+test("rappel après 24 h, une seule fois", async () => {
+  const key = uid();
+  await ask({ key, contact: "oubli@example.com" });
+  await db.sql("update leads set created_at = now() - interval '30 hours' where attempt_key = $1", [key]);
+  const go = () => api.upkeep.GET(req("/api/upkeep", undefined, { authorization: "Bearer cron-essai" }));
+  await go();
+  await go();
+  assert.equal(mails(`remind-${(await leadOf(key)).id}`).length, 1);
+});
+
+test("sessions : une déconnexion ferme vraiment, changer le mot de passe aussi", async () => {
+  const open = async () => (await got(api.admin.POST(req("/api/admin", { do: "login", password: process.env.ADMIN_PASSWORD })))).cookie.split(";")[0];
+  const see = async (cookie) => (await got(api.admin.GET(req("/api/admin", undefined, { cookie })))).code;
+  const [a, b] = [await open(), await open()];
+  assert.ok(!(await db.sql("select mark from sessions")).some((s) => a.includes(s.mark)));
+  await api.admin.POST(req("/api/admin", { do: "logout" }, { cookie: a }));
+  assert.deepEqual([await see(a), await see(b)], [401, 200]);
+  const old = process.env.ADMIN_PASSWORD;
+  process.env.ADMIN_PASSWORD = "un-autre-mot-de-passe";
+  assert.equal(await see(b), 401);
+  process.env.ADMIN_PASSWORD = old;
+  await api.admin.POST(req("/api/admin", { do: "logout.all" }, { cookie: b }));
+  assert.deepEqual([await see(b), await see(admin)], [401, 401]);
+  assert.equal(mails("login-").length, 1);
 });
 
 test("clé réelle hors production, clé de test en production : paiement fermé", async () => {

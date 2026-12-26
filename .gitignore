@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Clés et réglages privés : jamais dans GitHub
+.env*
+!.env.example

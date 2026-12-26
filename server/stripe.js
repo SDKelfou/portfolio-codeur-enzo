@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
 import { config } from "./config.js";
 
+/* Avis attendus de Stripe : la même liste que dans onEvent. */
+export const EVENTS = ["checkout.session.completed", "checkout.session.expired", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "charge.refunded", "charge.dispute.created"];
+
 /* La carte est saisie chez Stripe, jamais ici. */
 export async function stripe(path, params, idempotencyKey) {
   const c = config();

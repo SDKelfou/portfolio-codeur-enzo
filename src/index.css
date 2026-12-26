@@ -930,11 +930,11 @@ details[open] > summary .plus {
   background-size: 100% 100%;
 }
 
-.ask-q {
+[data-moved] .ask-q {
   animation: pop 260ms var(--ease-out);
 }
 
-.ask .chips li {
+.ask [data-moved] .chips li {
   animation: pop 180ms calc(var(--i) * 20ms) var(--ease-out) backwards;
 }
 
@@ -2789,5 +2789,118 @@ form.ask-in > * {
   .offer-other span,
   .offer-other svg {
     grid-area: auto;
+  }
+}
+
+/* Gestion */
+
+.man-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0.35rem;
+  background: var(--bg);
+}
+
+.man-tabs button {
+  min-height: 3.25rem;
+  font-size: clamp(0.84rem, 4vw, 1.05rem);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.man-tabs mark {
+  margin-left: 0.2rem;
+  padding-inline: 0.25rem;
+  border-radius: 5px;
+  color: #0e0e10;
+  background: var(--acid);
+}
+
+.man-tabs + .man-block,
+.man-tabs + .pay-err + .man-block {
+  margin-top: 1rem;
+  border-top: 0;
+}
+
+.man-states {
+  margin-top: 0.5rem;
+}
+
+.man-find,
+.man-block select,
+.man-block details textarea {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  min-height: 3.1rem;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.man-block .man-form select {
+  max-width: none;
+  margin-top: 0.4rem;
+}
+
+.man-block dl {
+  margin-top: 0.4rem;
+}
+
+.man-block dl > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+}
+
+.man-block dt {
+  color: var(--ink-2);
+}
+
+.man-state {
+  display: block;
+  max-width: 14rem;
+  margin-block: 0.75rem 0.25rem;
+  font-weight: 700;
+}
+
+.man-block summary {
+  min-height: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+
+.man-block .btn {
+  margin-top: 1rem;
+}
+
+.man-block .man-inline {
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.man-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.55rem;
+}
+
+.man-log span {
+  flex: none;
+  color: var(--ink-2);
+}
+
+@media (min-width: 700px) {
+  .man-tabs {
+    justify-content: flex-start;
+    gap: 2.25rem;
   }
 }

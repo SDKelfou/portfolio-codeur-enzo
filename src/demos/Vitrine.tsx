@@ -52,7 +52,8 @@ function Nom({ texte, police }: { texte: string; police: string }) {
     };
   }, [texte, police]);
   return (
-    <p className="v-nom" ref={ref} aria-label={texte}>
+    <p className="v-nom" ref={ref}>
+      <span className="sr-only">{texte}</span>
       <span aria-hidden="true" style={e.taille ? { fontSize: e.taille } : undefined}>
         {e.lignes.map((l, i) => (
           <span key={i}>{l}</span>
