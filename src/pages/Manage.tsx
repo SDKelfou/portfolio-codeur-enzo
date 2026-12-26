@@ -4,6 +4,7 @@ import BriefView from "../brief/BriefView";
 import { Card, Gears, Home, Logout, User } from "@getpapillon/papicons";
 import { euro, fill, post } from "../lib/pay";
 import type { Lang } from "../i18n";
+import { weight } from "../track/send";
 import Ask from "../components/Ask";
 import Bell from "../components/Bell";
 import Client, { LeadRoom, Rows, leadRow, leadTodo, orderRow, todoOf } from "../track/Client";
@@ -22,6 +23,7 @@ interface Data {
   journal: { what: string; at: string }[];
   sessions: number;
   month: { total: number; n: number };
+  space: { used: number; max: number };
   setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; legal: boolean; mail: boolean; cron: boolean };
 }
 
@@ -62,6 +64,7 @@ export default function Manage() {
   const [adding, setAdding] = useState(false);
   const [find, setFind] = useState("");
   const [from, setFrom] = useState<Lead | null>(null);
+  const [fresh, setFresh] = useState(false);
   const [checks, setChecks] = useState<{ name: string; ok: boolean; says: string }[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [mark, setMark] = useState("");
@@ -133,7 +136,7 @@ export default function Manage() {
     const { demoLeads, ownTry } = await import("../brief/demo");
     const mine = await ownTry();
     const { demoOrders, demoQuotes } = await import("../track/panelDemo");
-    setData({ orders: demoOrders(), quotes: demoQuotes(), site: { hold: false, away: null }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
+    setData({ orders: demoOrders(), quotes: demoQuotes(), site: { hold: false, away: null }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
     setShow("all");
     setState("demo");
   };
@@ -198,6 +201,7 @@ export default function Manage() {
     setError("");
     setLink(r.link);
     setFrom(null);
+    setFresh(false);
     form.reset();
     load();
   };
@@ -221,6 +225,7 @@ export default function Manage() {
 
   const prepare = (l: Lead) => {
     setFrom(l);
+    setFresh(true);
     setLink("");
     go(2);
     requestAnimationFrame(() => top.current?.focus());
@@ -447,7 +452,7 @@ export default function Manage() {
                 <button type="button" className="btn btn-acid" onClick={() => (setSort(1), setAdding(true), setFind(""), go(1))}>
                   Ajouter un client
                 </button>
-                <button type="button" className="btn btn-line" onClick={() => (setFrom(null), go(2), requestAnimationFrame(() => top.current?.focus()))}>
+                <button type="button" className="btn btn-line" onClick={() => (setFrom(null), setFresh(true), go(2), requestAnimationFrame(() => top.current?.focus()))}>
                   Faire un devis
                 </button>
               </div>
@@ -560,7 +565,9 @@ export default function Manage() {
 
         {tab === 2 && (
           <>
-            <Block title="Nouveau devis à payer" head={top}>
+            <Block title="Devis" head={top}>
+              <details className="qt-new" open={fresh} onToggle={(e) => setFresh(e.currentTarget.open)}>
+              <summary className="btn btn-acid">Nouveau devis</summary>
               {from && (
                 <p>
                   Pour la demande {from.code} de {from.name}.{" "}
@@ -612,6 +619,7 @@ export default function Manage() {
                   Créer le devis
                 </button>
               </form>
+              </details>
               {link && (
                 <p className="pay-quote" role="status">
                   <b>Lien à envoyer au client</b>
@@ -621,8 +629,6 @@ export default function Manage() {
                   </button>
                 </p>
               )}
-            </Block>
-            <Block title="Devis envoyés">
               {data.quotes.length === 0 && <p>Aucun devis.</p>}
               <ul>
                 {data.quotes.map((d) => (
@@ -765,6 +771,13 @@ export default function Manage() {
             </Block>
             <Block title="Notifications">
               <Bell full />
+            </Block>
+            <Block title="Fichiers des clients">
+              <p>
+                {weight(data.space.used, "fr")} utilisés sur {weight(data.space.max, "fr")}.
+                {data.space.used > data.space.max * 0.8 && " Bientôt plein : téléchargez les fichiers des projets finis, puis effacez-les."}
+              </p>
+              <progress className="pn-space" max={data.space.max} value={data.space.used} aria-label="Place utilisée" />
             </Block>
             <Block title="Sécurité">
               <p>

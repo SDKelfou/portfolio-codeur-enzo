@@ -172,7 +172,7 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
     <article className="proj" data-view={view}>
       <button type="button" className="ask-back proj-back" onClick={close}>
         <ArrowLeft size={20} aria-hidden="true" />
-        Toutes les demandes
+        Retour
       </button>
       {tag && <p className="proj-tag">{tag}</p>}
       <h2 ref={head} tabIndex={-1} className="display proj-title">

@@ -7,6 +7,7 @@ import { Refus } from "./http.js";
 export const MAX_FILE = 4 * 1024 * 1024;
 /* Garde de la place dans la base pour les demandes et les commandes. */
 export const MAX_ALL = Number(process.env.FILES_MAX_MB || 300) * 1024 * 1024;
+export const usedSpace = async () => Number((await sql("select (select coalesce(sum(size), 0) from lead_files) + (select coalesce(sum(size), 0) from step_files) as n"))[0].n);
 const MAX_SIDE = 9000;
 
 /* Largeur et hauteur lues dans l'en-tête : une petite image peut cacher une surface énorme. */
@@ -61,8 +62,7 @@ export function openPass(p, kind = "") {
 }
 
 const space = async (more) => {
-  const [all] = await sql("select (select coalesce(sum(size), 0) from lead_files) + (select coalesce(sum(size), 0) from step_files) as n");
-  if (Number(all.n) + more > MAX_ALL) throw new Refus(507, "full");
+  if ((await usedSpace()) + more > MAX_ALL) throw new Refus(507, "full");
 };
 
 /* ── Conversation : images, vidéos, sons, documents ── */

@@ -258,7 +258,7 @@
 .gx-list .man-find { max-width: none; }
 .gx-list .man-rows { margin: 0.75rem -0.75rem 1rem; }
 .gx-list .pn-add, .gx-list .man-state { margin-top: 1rem; }
-.gx-list .man-state select, .cl .man-state select, .cl-keep textarea { display: block; width: 100%; min-height: 3.1rem; margin-top: 0.4rem; padding: 0.6rem 0.9rem; border: 2px solid var(--line-strong); border-radius: 8px; font-weight: 400; color: var(--ink); background: var(--surface); }
+.gx-list .man-state select, .cl .man-state select, .cl .man-form select, .cl-keep textarea { display: block; width: 100%; min-height: 3.1rem; margin-top: 0.4rem; padding: 0.6rem 0.9rem; border: 2px solid var(--line-strong); border-radius: 8px; font-weight: 400; color: var(--ink); background: var(--surface); }
 .cl-keep > button, .cl-keep details form > button:not(.btn) { min-height: 2.75rem; margin-right: 1.25rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .gx-none { display: grid; place-items: center; height: 100%; color: var(--ink-2); }
 .gx-room { min-width: 0; background: var(--bg); }
@@ -374,3 +374,12 @@ body:has(.tk-app) .tabbar { display: none; }
   body:has(.tk-app) .tk-box textarea { min-height: 2.75rem; }
   [data-keys] .tk:has(.tk-app[data-tab="1"]) > .wrap { height: var(--seen); }
 }
+
+.qt-new { margin-block: 0.75rem 1.25rem; }
+.qt-new > summary { list-style: none; }
+.qt-new > summary::-webkit-details-marker { display: none; }
+.qt-new[open] > summary { display: none; }
+.pn-space { display: block; width: 100%; max-width: 26rem; height: 0.6rem; margin-top: 0.6rem; appearance: none; border: 0; border-radius: 6px; overflow: hidden; background: var(--line); }
+.pn-space::-webkit-progress-bar { background: var(--line); }
+.pn-space::-webkit-progress-value { background: var(--ink); }
+.pn-space::-moz-progress-bar { background: var(--ink); }

@@ -3,7 +3,7 @@ import { checkAll } from "../server/check.js";
 import { accessLink, advance, askLink, forget, manage, unsay } from "../server/client.js";
 import { LANGS, OFFERS, config } from "../server/config.js";
 import { sql, tx } from "../server/db.js";
-import { dropPass, filesOf, list, withFiles } from "../server/files.js";
+import { MAX_ALL, usedSpace, dropPass, filesOf, list, withFiles } from "../server/files.js";
 import { Refus, body, ip, isKey, isMail, isPhone, json, limit, line, route, same, sameOrigin, text } from "../server/http.js";
 import { siteLink } from "../server/link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "../server/mails.js";
@@ -66,7 +66,7 @@ export const GET = route("gestion", async (request) => {
   const c = config();
   await refreshAll();
   await flush();
-  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site] = await Promise.all([
+  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used] = await Promise.all([
     sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 200"),
     sql(`select q.*, to_char(q.valid_until, 'YYYY-MM-DD') as until, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
          exists (select 1 from orders o where o.quote_id = q.id and o.status in ('paid','refunded')) as paid
@@ -80,6 +80,7 @@ export const GET = route("gestion", async (request) => {
     list(),
     sql("select id, order_id, lead_id, stage, version, by, word, link, at from steps order by id desc limit 1000"),
     siteSet(),
+    usedSpace(),
   ]);
   const all = withFiles(steps, await filesOf(steps)).reverse();
   const talk = (key, id) => all.filter((s) => s[key] === id).map(({ order_id: _o, lead_id: _l, ...s }) => ({ ...s, id: Number(s.id) }));
@@ -90,6 +91,7 @@ export const GET = route("gestion", async (request) => {
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
     mails: late[0],
     site,
+    space: { used, max: MAX_ALL },
     journal,
     sessions: sessions[0].n,
     month: { total: sums[0].total / 100, n: sums[0].n },
