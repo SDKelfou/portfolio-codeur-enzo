@@ -214,8 +214,12 @@ create table if not exists hits (
 let pool;
 let ready;
 
+/* Pas de statement_timeout ici : l'adresse « pooled » de Neon refuse ce réglage à la connexion. */
 function getPool() {
-  pool ??= new pg.Pool({ connectionString: config().db, max: 4, idleTimeoutMillis: 5000, connectionTimeoutMillis: 6000, statement_timeout: 8000 });
+  if (pool) return pool;
+  pool = new pg.Pool({ connectionString: config().db, max: 4, idleTimeoutMillis: 5000, connectionTimeoutMillis: 9000, query_timeout: 9000 });
+  /* Neon coupe les connexions au repos : sans ceci, la fonction entière s'arrêterait */
+  pool.on("error", (e) => console.error("base", e?.code || e?.message));
   return pool;
 }
 
@@ -250,16 +254,18 @@ export async function sql(text, values) {
 /* Tout passe, ou rien : une commande n'est jamais à moitié enregistrée. */
 export async function tx(work) {
   const c = await (await open()).connect();
+  let lost = false;
   try {
     await c.query("begin");
+    await c.query("set local statement_timeout = 8000");
     const out = await work(async (text, values) => (await c.query(text, values)).rows);
     await c.query("commit");
     return out;
   } catch (e) {
-    await c.query("rollback").catch(() => {});
+    await c.query("rollback").catch(() => (lost = true));
     throw e;
   } finally {
-    c.release();
+    c.release(lost);
   }
 }
 

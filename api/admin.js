@@ -9,7 +9,7 @@ import { siteLink } from "../server/link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "../server/mails.js";
 import { goodEndpoint, publicKey, ring } from "../server/push.js";
 import { createQuote, newCode, refreshAll, paidByHand } from "../server/orders.js";
-import { HOURS, cookie, guard, mark, strong, token } from "../server/session.js";
+import { HOURS, cookie, guard, mark, ready, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
 import { saveSite, siteSet } from "../server/site.js";
 import { STAGES } from "../server/track.js";
@@ -20,7 +20,7 @@ const STATES = { new: "nouvelle demande", study: "à étudier", quoting: "devis 
 const note = (what, q = sql) => q("insert into journal (what) values ($1)", [what]);
 
 async function login(request, password) {
-  if (!config().db || !strong()) throw new Refus(503, "not_ready");
+  ready();
   try {
     await limit(ip(request), "gestion", 6, 15);
   } catch (e) {

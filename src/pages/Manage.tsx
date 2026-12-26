@@ -28,6 +28,15 @@ interface Data {
 }
 
 const LEADS: Record<string, string> = { new: "Nouvelle", study: "À étudier", quoting: "Devis en préparation", sent: "Devis envoyé", won: "Accepté", lost: "Refusé" };
+/* ce qui manque dans Vercel, dit en clair */
+const NEEDS: Record<string, string> = {
+  need_all: "Pas encore activée. Il faut une base de données et un mot de passe d'au moins 14 caractères dans Vercel.",
+  need_base: "Pas encore activée. Le mot de passe est là, il manque la base : DATABASE_URL dans Vercel. Redéployez ensuite.",
+  bad_base: "Pas encore activée. DATABASE_URL ne ressemble pas à une adresse de base : elle doit commencer par postgresql://. Corrigez-la dans Vercel, puis redéployez.",
+  need_pass: "Pas encore activée. La base est là, il manque le mot de passe : ADMIN_PASSWORD dans Vercel. Redéployez ensuite.",
+  short_pass: "Pas encore activée. ADMIN_PASSWORD est trop court : 14 caractères au moins. Corrigez-le dans Vercel, puis redéployez.",
+  base_down: "La base ne répond pas. Rechargez la page. Si cela continue, copiez de nouveau DATABASE_URL depuis Neon, puis redéployez.",
+};
 const TABS = ["Aujourd'hui", "Clients", "Argent", "Réglages"];
 const ICONS = [Home, User, Card, Gears];
 const SORTS = ["En cours", "Demandes", "Terminés"];
@@ -54,6 +63,7 @@ export default function Manage() {
   const [data, setData] = useState<Data | null>(null);
   const [state, setState] = useState<"load" | "login" | "closed" | "error" | "in" | "demo">("load");
   const [error, setError] = useState("");
+  const [why, setWhy] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState("");
@@ -106,8 +116,11 @@ export default function Manage() {
     try {
       const r = await fetch("/api/admin");
       if (r.status === 401) return setState("login");
-      if (r.status === 503 || r.status === 404) return setState("closed");
-      if (!r.ok) return setState("error");
+      if (!r.ok) {
+        const { error: code } = (await r.json().catch(() => ({}))) as { error?: string };
+        setWhy(NEEDS[code ?? ""] ?? "");
+        return setState(r.status === 503 || r.status === 404 ? "closed" : "error");
+      }
       setData(await r.json());
       setState("in");
     } catch {
@@ -263,13 +276,13 @@ export default function Manage() {
       <main className="tone-base man">
       <div className="wrap">
         <h1 className="display sec-title">Gestion</h1>
-        {state === "closed" && <p className="sub-lead">Pas encore activée. Il faut une base de données et un mot de passe d'au moins 14 caractères dans Vercel.</p>}
+        {state === "closed" && <p className="sub-lead">{why || NEEDS.need_all}</p>}
         {state === "closed" && __PREVIEW__ && (
           <button type="button" className="btn btn-acid" onClick={startDemo}>
             Essayer avec des exemples
           </button>
         )}
-        {state === "error" && <p className="sub-lead">La gestion ne répond pas. Rechargez la page dans un instant.</p>}
+        {state === "error" && <p className="sub-lead">{why || "La gestion ne répond pas. Rechargez la page dans un instant."}</p>}
         {state === "login" && (
           <form onSubmit={login} className="pay-narrow">
             <div className="pay-fields pay-fields-one">

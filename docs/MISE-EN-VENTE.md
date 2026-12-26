@@ -11,9 +11,12 @@ Serveur : `api/` (adresses), `server/` (commandes, Stripe, e-mails, base). Pages
 - [ ] **`ADMIN_PASSWORD`** : 14 caractères au moins.
 - [ ] **Stripe en test** : `STRIPE_SECRET_KEY` (`sk_test_`), puis `STRIPE_WEBHOOK_SECRET`.
 - [ ] **E-mails** : un nom de domaine, puis `RESEND_API_KEY` et `EMAIL_FROM`. Peut attendre : la conversation marche sans.
+- [ ] Sans nom de domaine, pour essayer les e-mails vers vous seulement : `EMAIL_FROM` = `enzo.dev <onboarding@resend.dev>` et `NOTIFY_EMAIL` = l'adresse de votre compte Resend. Les clients ne recevront rien avant le vrai domaine.
 - [ ] Redéployer, puis `/gestion`, Réglages, « Tester les services ».
 - [ ] **Informations légales** : SIRET, adresse, téléphone, médiateur, CGV relues.
 - [ ] **Mise en ligne** : seulement après votre accord, avec les variables « Production » de la partie 3.
+
+S'il manque une clé, `/gestion` dit laquelle. Une clé collée avec des guillemets ou des espaces est acceptée quand même. Un nom de domaine relié dans Vercel est repris tout seul dans les liens, les e-mails et le référencement ; il reste à créer le webhook Stripe à cette nouvelle adresse.
 
 Rien n'est encaissé tant que ces étapes ne sont pas faites. Les clés se collent uniquement dans Vercel : Settings, Environment Variables. Jamais dans le code, un message ou un e-mail.
 

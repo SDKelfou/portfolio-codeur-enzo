@@ -2,7 +2,8 @@ import { TERMS_VALIDATED, TERMS_VERSION } from "./terms.js";
 
 /* Réglages lus dans les variables Vercel. Aucune clé n'est écrite dans le code. */
 
-const env = (k) => (process.env[k] || "").trim();
+/* Tolère une clé collée avec des guillemets ou des espaces, et la commande psql entière de Neon. */
+const env = (k) => (process.env[k] || "").trim().replace(/^psql\s+/, "").replace(/^(["'])(.*)\1$/s, "$2").trim();
 /* Hors de Vercel seulement : permet aux tests de viser de faux services. */
 const base = (k, real) => (!process.env.VERCEL && env(k)) || real;
 
@@ -56,7 +57,7 @@ export function siteHost(request) {
   const h = request.headers.get("host") || "";
   const known = [PROD_HOST, env("VERCEL_URL"), env("VERCEL_BRANCH_URL"), env("VERCEL_PROJECT_PRODUCTION_URL")];
   if (!process.env.VERCEL && /^localhost:\d+$/.test(h)) return `http://${h}`;
-  return `https://${known.includes(h) ? h : PROD_HOST}`;
+  return `https://${known.includes(h) ? h : env("VERCEL_PROJECT_PRODUCTION_URL") || PROD_HOST}`;
 }
 
 export const pagePath = (lang, path) => `${lang === "fr" ? "" : `/${lang}`}${path}`;

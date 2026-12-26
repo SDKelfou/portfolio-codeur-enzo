@@ -12,9 +12,23 @@ export const token = (request) => (request.headers.get("cookie") || "").split(/;
 /* Changer le mot de passe ferme toutes les sessions. */
 export const mark = (t) => crypto.createHmac("sha256", `gestion:${config().admin}`).update(t).digest("hex");
 
+/* Dit ce qui manque, sans jamais rien montrer de la valeur. */
+export function ready() {
+  const c = config();
+  if (!c.db) throw new Refus(503, c.admin ? "need_base" : "need_all");
+  if (!/^postgres(ql)?:\/\//.test(c.db)) throw new Refus(503, "bad_base");
+  if (!strong()) throw new Refus(503, c.admin ? "short_pass" : "need_pass");
+}
+
 export async function guard(request) {
-  if (!config().db || !strong()) throw new Refus(503, "not_ready");
+  ready();
   const t = token(request);
+  try {
+    await sql("select 1");
+  } catch (e) {
+    console.error("base", e?.code || e?.message);
+    throw new Refus(502, "base_down");
+  }
   if (!/^[\w-]{43}$/.test(t)) throw new Refus(401, "login");
   const [s] = await sql("select mark from sessions where mark = $1 and expires_at > now()", [mark(t)]);
   if (!s) throw new Refus(401, "login");

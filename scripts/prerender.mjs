@@ -277,4 +277,14 @@ ${offersLine(en)}
 `
 );
 
+/* un nom de domaine relié dans Vercel est repris partout : liens, plan du site, partage */
+const real = process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL;
+if (real && `https://${real}` !== SITE)
+  for (const f of fs.readdirSync(DIST, { recursive: true }))
+    if (/\.(html|xml|txt|js|json|webmanifest)$/.test(f)) {
+      const full = path.join(DIST, f);
+      const was = fs.readFileSync(full, "utf8");
+      if (was.includes(SITE)) fs.writeFileSync(full, was.replaceAll(SITE, `https://${real}`));
+    }
+
 console.log(`prerendered ${count} pages + 404, sitemap.xml, llms.txt`);
