@@ -51,6 +51,7 @@ function Routes() {
       <Route path="/gestion" component={Private} />
       <Route path="/contact">{() => <Page k="contact" />}</Route>
       <Route path="/configurateur">{() => <Page k="brief" />}</Route>
+      <Route path="/fichiers">{() => <Page k="files" />}</Route>
       <Route path="/mentions-legales">{() => <Page k="legal" page="notice" />}</Route>
       <Route path="/confidentialite">{() => <Page k="legal" page="privacy" />}</Route>
       <Route path="/cgv">{() => <Page k="legal" page="terms" />}</Route>

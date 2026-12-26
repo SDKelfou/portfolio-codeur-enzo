@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode, Ref } from "react";
 import BriefView from "../brief/BriefView";
-import type { ProjectFile } from "../brief/BriefView";
+import type { Drive, ProjectFile } from "../brief/BriefView";
 import type { Answers } from "../brief/model";
 import { euro, fill, post } from "../lib/pay";
+import type { Lang } from "../i18n";
+import Ask from "../components/Ask";
 import Bell from "../components/Bell";
 
 /* vrai seulement hors du site en ligne */
@@ -27,6 +29,8 @@ interface Lead {
   created_at: string;
   brief?: Answers | null;
   files?: ProjectFile[];
+  drive?: Drive | null;
+  ask?: string;
 }
 
 interface Data {
@@ -288,6 +292,10 @@ export default function Manage() {
       </details>
     </>
   );
+  const files = (l: Lead) => {
+    const said = typeof l.brief?.drive === "string" ? { url: l.brief.drive, assets: (l.brief.assets as string[] | undefined) ?? [] } : null;
+    return <Ask name={l.name} contact={l.contact} lang={l.lang as Lang} link={l.ask ?? `${window.location.origin}/fichiers`} drive={l.drive ?? said} demo={demo} />;
+  };
   const demoTag = demo && <p className="proj-tag">Démonstration : des exemples inventés, aucun vrai client. Rien n'est enregistré.</p>;
   const project = data.leads.find((l) => l.id === open);
   if (project?.brief)
@@ -300,6 +308,7 @@ export default function Manage() {
             p={{ ...project, brief: project.brief, files: project.files ?? [] }}
             onClose={() => setOpen(null)}
             tag={demo ? (project.id === "demo-moi" ? "Démonstration : votre essai sur cet appareil. Il n'a pas été envoyé." : "Démonstration : projet inventé.") : undefined}
+            give={files(project)}
             tools={
               <>
                 <p>
@@ -372,6 +381,7 @@ export default function Manage() {
                     {l.name}
                     {l.trade && `, ${l.trade}`}
                     {l.brief && <mark>Projet en images</mark>}
+                    {(l.drive || l.brief?.drive) && <mark>Fichiers reçus</mark>}
                   </b>
                   <p>
                     {demo ? l.contact : <a href={reach(l.contact, l.code)}>{l.contact}</a>}
@@ -402,6 +412,12 @@ export default function Manage() {
                     <button type="button" className="btn btn-acid man-open" onClick={() => setOpen(l.id)}>
                       Voir le projet
                     </button>
+                  )}
+                  {!l.brief && (
+                    <details className="man-files">
+                      <summary>Fichiers du client{l.drive ? ", dossier reçu" : ""}</summary>
+                      {files(l)}
+                    </details>
                   )}
                   {tools(l)}
                 </li>

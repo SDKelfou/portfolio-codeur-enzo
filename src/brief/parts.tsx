@@ -5,6 +5,7 @@ import { PALETTES } from "../../server/brief/catalog.js";
 import { idsOf, label, maxOf, picked, useBackClose } from "./model";
 import type { Answers, ChoiceKey } from "./model";
 import type { Words } from "./words";
+import Mic from "./Mic";
 
 export interface StepProps {
   a: Answers;
@@ -79,13 +80,20 @@ export function Field({ k, a, w, set, long, open, ...rest }: { k: string; a: Ans
       </button>
     );
   const p = { ref, value: v, onChange: (e: { target: { value: string } }) => set(k, e.target.value || undefined), ...rest };
-  return (
+  const field = (
     <label className="bf-field">
       <span>
         {name} <small>({w.ui.optional})</small>
       </span>
       {long ? <textarea rows={2} {...p} /> : <input {...p} />}
     </label>
+  );
+  if (!long) return field;
+  return (
+    <div className="bf-say-in">
+      {field}
+      <Mic w={w} name={name} value={v} set={(x) => set(k, x || undefined)} max={rest.maxLength} />
+    </div>
   );
 }
 

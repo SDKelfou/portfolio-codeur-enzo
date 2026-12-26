@@ -47,11 +47,11 @@ export async function body(request, max = 12000) {
 }
 
 /* Au plus `max` essais par période. L'adresse IP est transformée, jamais gardée en clair. */
-export async function limit(who, name, max, minutes) {
+export async function limit(who, name, max, minutes, q = sql) {
   const salt = config().admin || config().key || config().db;
   const key = `${name}:${crypto.createHmac("sha256", salt).update(who).digest("hex").slice(0, 24)}`;
   const slot = Math.floor(Date.now() / (minutes * 60000));
-  const [r] = await sql("insert into hits (key, slot) values ($1,$2) on conflict (key, slot) do update set n = hits.n + 1 returning n", [key, slot]);
+  const [r] = await q("insert into hits (key, slot) values ($1,$2) on conflict (key, slot) do update set n = hits.n + 1 returning n", [key, slot]);
   if (r.n > max) throw new Refus(429, "slow_down");
 }
 

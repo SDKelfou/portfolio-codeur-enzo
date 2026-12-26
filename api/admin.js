@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { checkAll } from "../server/check.js";
 import { LANGS, config } from "../server/config.js";
 import { sql, tx } from "../server/db.js";
-import { list } from "../server/files.js";
+import { dropPass, list } from "../server/files.js";
 import { Refus, body, ip, isKey, isMail, json, limit, line, route, same, sameOrigin, text } from "../server/http.js";
 import { siteLink } from "../server/link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "../server/mails.js";
@@ -79,7 +79,7 @@ export const GET = route("gestion", async (request) => {
   return json({
     orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at })),
     quotes: quotes.map((d) => ({ id: d.id, lead: d.lead_id, code: d.code, title: d.title, client: d.client_name, amount: d.amount / 100, until: d.until, link: siteLink(`/paiement?devis=${d.code}`), state: d.paid ? "paid" : d.cancelled_at ? "cancelled" : d.late ? "late" : "open", test: !d.live })),
-    leads: leads.map(({ attempt_key: _k, ...l }) => ({ ...l, files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
+    leads: leads.map(({ attempt_key: _k, ...l }) => ({ ...l, ask: siteLink(`${l.lang === "fr" ? "" : `/${l.lang}`}/fichiers#${dropPass(l.id)}`), files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
     mails: late[0],
     journal,

@@ -3,7 +3,7 @@ import { clean, planFor, relevant } from "../server/brief/catalog.js";
 import { PLANS, shortBrief } from "../server/brief/write.js";
 import T from "../server/brief/words-fr.js";
 import { tx } from "../server/db.js";
-import { pass, received } from "../server/files.js";
+import { dropPass, pass, received } from "../server/files.js";
 import { Refus, body, ip, isKey, isMail, isPhone, json, limit, route, sameOrigin } from "../server/http.js";
 import { siteLink } from "../server/link.js";
 import { flush, mailReady, queue } from "../server/mails.js";
@@ -26,7 +26,8 @@ export const POST = route("projet", async (request) => {
   const lang = LANGS.includes(i.lang) ? i.lang : "fr";
   const o = (k) => (a[k] && T.o[k][a[k]]) || "";
   const v = { trade: [o("sector"), a.sectorText].filter(Boolean).join(", "), goals: [o("goal"), a.name].filter(Boolean).join(", "), offer: PLANS[planFor(a)], when: o("deadline") };
-  const greet = mail && (await limit(contact.toLowerCase(), "accuse", 1, 1440).then(() => true, () => false));
+  /* une confirmation par jour et par adresse, comptée seulement si la demande est vraiment nouvelle */
+  let greet = false;
   const d = await tx(async (q) => {
     /* même envoi répété après une coupure : le projet est mis à jour, jamais doublé */
     const [made] = await q(
@@ -41,6 +42,7 @@ export const POST = route("projet", async (request) => {
       await q("delete from lead_files where lead_id = $1 and not key = any($2)", [made.id, (a.files ?? []).map((f) => f.key)]);
       return made;
     }
+    greet = mail && (await limit(contact.toLowerCase(), "accuse", 1, 1440, q).then(() => true, (e) => (e instanceof Refus ? false : Promise.reject(e))));
     /* sans service d'e-mails, la demande est simplement dans la gestion : rien ne s'entasse */
     if (mailReady()) await queue(q, {
       key: `lead-owner-${made.id}`,
@@ -53,5 +55,5 @@ export const POST = route("projet", async (request) => {
     return made;
   });
   await Promise.all([flush(), d.fresh && ring()]);
-  return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()), pass: pass(d.id), has: await received(d.id) });
+  return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()), pass: pass(d.id), drop: dropPass(d.id), has: await received(d.id) });
 });

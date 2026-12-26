@@ -86,6 +86,7 @@ create table if not exists orders (
   check ((kind = 'quote') = (quote_id is not null))
 );
 create unique index if not exists orders_one_per_quote on orders (quote_id) where status in ('pending','processing','paid','refunded');
+alter table leads add column if not exists drive jsonb;
 create index if not exists orders_intent on orders (payment_intent);
 create index if not exists orders_recent on orders (created_at desc);
 create table if not exists stripe_events (

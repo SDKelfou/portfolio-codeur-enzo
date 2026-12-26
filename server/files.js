@@ -50,10 +50,12 @@ export function sniff(b) {
 
 /* Droit d'envoi : réservé au projet qui vient d'être reçu, pendant 24 h. */
 const seal = (v) => crypto.createHmac("sha256", `fichiers:${config().db}`).update(v).digest("base64url");
+/* Droit de donner le lien de ses fichiers : à part, 60 jours, il n'ouvre rien d'autre. */
+export const dropPass = (lead, until = Date.now() + 60 * 864e5) => `${lead}.${until}.${seal(`dossier:${lead}.${until}`)}`;
 export const pass = (lead, until = Date.now() + 864e5) => `${lead}.${until}.${seal(`${lead}.${until}`)}`;
-export function openPass(p) {
+export function openPass(p, kind = "") {
   const [lead, until, sig] = String(p || "").split(".");
-  const good = seal(`${lead}.${until}`);
+  const good = seal(`${kind}${lead}.${until}`);
   if (!/^[0-9a-f-]{36}$/.test(lead || "") || !sig || sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good)) || Number(until) < Date.now()) throw new Refus(403, "pass");
   return lead;
 }

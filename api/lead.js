@@ -21,7 +21,8 @@ export const POST = route("demande", async (request) => {
   await limit(ip(request), "demande", 6, 30);
   const lang = LANGS.includes(i.lang) ? i.lang : "fr";
   const v = { trade: line(i.trade, 80), goals: line(i.goals, 300), offer: line(i.offer, 80), care: i.care === true, when: line(i.when, 60), current: line(i.current, 200), message: text(i.message, 3000) };
-  const greet = mail && (await limit(contact.toLowerCase(), "accuse", 1, 1440).then(() => true, () => false));
+  /* une confirmation par jour et par adresse, comptée seulement si la demande est vraiment nouvelle */
+  let greet = false;
   const d = await tx(async (q) => {
     const [made] = await q(
       `insert into leads (code, attempt_key, name, contact, trade, goals, offer, care, deadline, site, message, lang) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
@@ -29,6 +30,7 @@ export const POST = route("demande", async (request) => {
       [newCode("R"), i.key, name, contact, v.trade, v.goals, v.offer, v.care, v.when, v.current, v.message, lang]
     );
     if (!made) return (await q("select id, code from leads where attempt_key = $1", [i.key]))[0];
+    greet = mail && (await limit(contact.toLowerCase(), "accuse", 1, 1440, q).then(() => true, (e) => (e instanceof Refus ? false : Promise.reject(e))));
     if (mailReady()) await queue(q, {
       key: `lead-owner-${made.id}`,
       to: c.owner,

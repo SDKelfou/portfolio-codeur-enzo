@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { CHOICES, PALETTES, STEPS, TEXTS, clean, cleanUrl, planFor, relevant, stepsFor, suggestFeatures, suggestPages } from "../server/brief/catalog.js";
+import { QUICK, CHOICES, PALETTES, STEPS, TEXTS, clean, cleanUrl, planFor, relevant, stepsFor, suggestFeatures, suggestPages } from "../server/brief/catalog.js";
 import { forClaude, fullBrief, openQuestions, shortBrief, warnings } from "../server/brief/write.js";
 import T from "../server/brief/words-fr.js";
 
@@ -22,7 +22,7 @@ test("chaque style a ses trois images", () => {
 });
 
 test("parcours court, questions ajoutées seulement si elles servent", () => {
-  assert.equal(ids({}).length, 16);
+  assert.equal(ids({}).length, 17);
   assert.ok(!ids({}).includes("shop"));
   assert.ok(ids({ features: ["shop"] }).includes("shop"));
   assert.ok(ids({ render: "object3d" }).includes("space"));
@@ -73,4 +73,18 @@ test("formule, alertes et questions ouvertes", () => {
   assert.match(w, /sans paiement/);
   assert.ok(openQuestions({ budget: "unsure" }).some((x) => /budget/i.test(x)));
   assert.ok(!openQuestions({ budget: "b2" }).some((x) => /budget/i.test(x)));
+});
+
+test("parcours court et dossier partagé", () => {
+  const ids = STEPS.map((s) => s.id);
+  assert.ok(QUICK.every((x) => ids.includes(x)));
+  assert.equal(QUICK.length, 8);
+  const a = clean({ sector: "shop", site: "shop", goal: "sell", story: "Un étal.", contactName: "Lou Martin", contact: "lou@example.com", assets: ["logo", "x"], drive: "drive.google.com/drive/folders/1a_B" });
+  assert.equal(a.drive, "https://drive.google.com/drive/folders/1a_B");
+  assert.deepEqual(a.assets, ["logo"]);
+  assert.match(fullBrief(a), /Dossier partagé : https:\/\/drive\.google\.com\/drive\/folders\/1a_B/);
+  assert.match(fullBrief(a), /Proposition d'après ses réponses : Accueil, Boutique/);
+  const c = forClaude(a);
+  assert.ok(!c.includes("drive.google") && !c.includes("Lou"));
+  assert.match(c, /dossier avec ses originaux/);
 });

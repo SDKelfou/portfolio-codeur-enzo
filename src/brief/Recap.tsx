@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Mail, Paper } from "@getpapillon/papicons";
+import { ArrowRight, Check, Mail, Paper, Plus } from "@getpapillon/papicons";
 import { START, filled, planFor, relevant, stepsFor } from "../../server/brief/catalog.js";
 import { shortBrief } from "../../server/brief/write.js";
 import { useI18n } from "../i18n";
@@ -46,6 +46,9 @@ export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers
 
   const files = a.files ?? [];
   const steps = stepsFor(a);
+  /* ce qui n'a pas de réponse se range ensemble, en bas, au lieu d'une suite de cases vides */
+  const said = (id: string, keys: string[]) => keys.some((k) => filled(clean(a)[k])) || id === "contact";
+  const empty = steps.filter((s) => !said(s.id, s.keys));
   const plan = planFor(a);
   /* boutique et application ont leur propre prix de départ */
   const offer = {
@@ -70,7 +73,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers
       }
       const todo = files.map((f) => f.key).filter((k) => !d.has.includes(k));
       const left = await upload(d.pass, todo, (n) => setBusy(fill(r.up, String(n), String(todo.length))));
-      onSent({ ref: d.ref, pass: d.pass, mailed: Boolean(d.mailed), left });
+      onSent({ ref: d.ref, pass: d.pass, mailed: Boolean(d.mailed), drop: d.drop, left });
     } catch {
       setBusy("");
       setError(r.fail);
@@ -88,7 +91,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers
         <Mini colors={colorsOf(a)} font={str(a, "font") || "wide"} name={str(a, "name")} w={w} pages={picked(a, "pages").slice(1).map((p) => label(w, "pages", p))} />
         <figcaption>{w.ui.mood}</figcaption>
       </figure>
-      {steps.map((s) => {
+      {steps.filter((s) => !empty.includes(s)).map((s) => {
         const rows = s.keys.filter((k) => k !== "links" && k !== "files").map((k) => [(w.f as Record<string, string>)[k], shownValue(a, w, k, lang), k]).filter(([, v]) => v);
         const title = (w.steps as Record<string, string[]>)[s.id][0];
         const refs = s.id === "refs" && (filled(a.links) || files.length > 0);
@@ -155,6 +158,22 @@ export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers
           </section>
         );
       })}
+      {empty.length > 0 && (
+        <section className="rc-more">
+          <h2>{r.more}</h2>
+          <p>{r.moreS}</p>
+          <ul>
+            {empty.map((s) => (
+              <li key={s.id}>
+                <button type="button" onClick={() => edit(s.id)}>
+                  <Plus size={18} aria-hidden="true" />
+                  {(w.steps as Record<string, string[]>)[s.id][0]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="rc-plan">
         <p>{r.plan}</p>
         <p className="display">
@@ -215,6 +234,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent }: { a: Answers
 export function Done({ a, w, sent, retry, busy }: { a: Answers; w: Words; sent: NonNullable<Draft["sent"]>; retry: () => void; busy: string }) {
   const { t } = useI18n();
   const r = w.recap;
+  const more = Boolean(sent.drop) && !a.drive && !sent.left.length;
   return (
     <div className="ask-ok rc-done">
       <Check size={44} aria-hidden="true" />
@@ -234,7 +254,16 @@ export function Done({ a, w, sent, retry, busy }: { a: Answers; w: Words; sent: 
       ) : (
         (a.files ?? []).length > 0 && <p role="status">{r.done}</p>
       )}
-      <TLink href="/" className={sent.left.length ? "btn btn-line" : "btn btn-acid"}>
+      {more && (
+        <>
+          <p>{w.share.lead}</p>
+          <TLink href={`/fichiers#${sent.drop}`} className="btn btn-acid">
+            {w.share.h1}
+            <ArrowRight size={18} aria-hidden="true" />
+          </TLink>
+        </>
+      )}
+      <TLink href="/" className={sent.left.length || more ? "btn btn-line" : "btn btn-acid"}>
         {t.nav.home}
       </TLink>
     </div>

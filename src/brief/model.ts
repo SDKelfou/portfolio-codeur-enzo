@@ -39,8 +39,10 @@ export interface Draft {
   at: number;
   step: string;
   answers: Answers;
+  /* parcours court : l'essentiel seulement */
+  quick?: boolean;
   /* projet déjà reçu, il reste des images à faire passer */
-  sent?: { ref: string; pass: string; mailed: boolean; left: string[] };
+  sent?: { ref: string; pass: string; mailed: boolean; drop?: string; left: string[] };
 }
 
 export function readDraft(): Draft | null {
@@ -65,7 +67,7 @@ export function writeDraft(d: Draft | null) {
     return false;
   }
 }
-export const freshDraft = (): Draft => ({ key: newKey(), at: Date.now(), step: "sector", answers: {} });
+export const freshDraft = (quick = false): Draft => ({ quick, key: newKey(), at: Date.now(), step: "sector", answers: {} });
 
 /* Une fenêtre ouverte se ferme avec le geste retour du téléphone, sans quitter la page. */
 export function useBackClose(open: boolean, close: () => void) {

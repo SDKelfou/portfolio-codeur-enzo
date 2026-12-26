@@ -32,6 +32,7 @@ export const CHOICES = {
   texts: { max: 1, ids: ["yes", "part", "no"] },
   photos: { max: 1, ids: ["yes", "part", "no"] },
   domain: { max: 1, ids: ["yes", "no", "unsure"] },
+  assets: { max: 8, ids: ["logo", "photos", "videos", "texts", "docs", "brand", "mockups", "diagrams"] },
   budget: { max: 1, ids: ["b1", "b2", "b3", "b4", "b5", "unsure"] },
   deadline: { max: 1, ids: ["asap", "month", "quarter", "relaxed", "unsure"] },
   priorities: { max: 3, ids: ["beauty", "speed", "google", "easy", "sell", "autonomy", "price", "delay"] },
@@ -41,6 +42,8 @@ export const CHOICES = {
 export const TEXTS = { sectorText: 120, goalText: 400, audienceText: 300, name: 80, styleText: 600, text3d: 400, pagesText: 300, featuresText: 800, shopText: 400, bookText: 300, worksText: 400, memberText: 400, langsText: 120, contentText: 400, current: 200, tools: 400, avoid: 600, priorityText: 400, contactName: 80, contact: 160, message: 2000, story: 8000 };
 export const LINKS = 6;
 export const FILES = 8;
+/* Les liens de partage sont parfois très longs. */
+export const DRIVE = 800;
 
 /* Couleurs de chaque palette : fond, texte, principale, secondaires. */
 export const PALETTES = {
@@ -86,10 +89,13 @@ export const STEPS = [
   { id: "content", chapter: 3, keys: ["logo", "texts", "photos", "domain", "current", "tools", "contentText"] },
   { id: "refs", chapter: 3, keys: ["links", "files", "avoid"] },
   { id: "story", chapter: 3, keys: ["story"] },
+  { id: "media", chapter: 3, keys: ["assets", "drive"] },
   { id: "budget", chapter: 4, keys: ["budget", "deadline", "launch", "priorities", "priorityText"] },
   { id: "contact", chapter: 4, keys: ["contactName", "contact", "message"] },
 ];
 export const stepsFor = (a) => STEPS.filter((s) => !s.when || s.when(a));
+/* Parcours court : de quoi préparer un devis. Tout le reste se précise depuis la relecture. */
+export const QUICK = ["sector", "site", "goal", "styles", "palette", "story", "media", "contact"];
 
 /* Une question précise à l'intérieur d'un écran peut dépendre d'une réponse. */
 export const asks = (a, key) => {
@@ -137,9 +143,10 @@ const LONG = new Set(["message", "styleText", "featuresText", "avoid", "goalText
 const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : "");
 
 /* Seul un lien web ordinaire est gardé : jamais javascript: ni data: */
-export function cleanUrl(v) {
-  const s = line(v, 300);
-  if (!s || /\s/.test(s)) return "";
+export function cleanUrl(v, max = 300) {
+  const s = line(v, max + 1);
+  /* une adresse coupée ne marcherait plus : trop longue, elle est refusée */
+  if (!s || s.length > max || /\s/.test(s)) return "";
   try {
     const u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
     return /^https?:$/.test(u.protocol) && !u.username && /\.[a-z]{2,}$/i.test(u.hostname) ? u.href : "";
@@ -165,6 +172,8 @@ export function clean(raw) {
     if (Object.values(c).some(Boolean)) a.colors = c;
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(raw.launch || "") && !Number.isNaN(Date.parse(raw.launch))) a.launch = raw.launch;
+  const drive = cleanUrl(raw.drive, DRIVE);
+  if (drive) a.drive = drive;
   const links = (Array.isArray(raw.links) ? raw.links : []).slice(0, LINKS).map((l) => ({ url: cleanUrl(l?.url), like: line(l?.like, 300) })).filter((l) => l.url);
   if (links.length) a.links = links;
   const files = (Array.isArray(raw.files) ? raw.files : [])

@@ -1,6 +1,6 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, Check, Cross, List, Pen } from "@getpapillon/papicons";
-import { filled, stepsFor, suggestFeatures, suggestPages } from "../../server/brief/catalog.js";
+import { QUICK, filled, stepsFor, suggestFeatures, suggestPages } from "../../server/brief/catalog.js";
 import Layout from "../components/Layout";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
@@ -77,7 +77,10 @@ export default function Brief() {
     (gone) => setDraft((d) => d && { ...d, answers: { ...d.answers, files: (d.answers.files ?? []).filter((f) => !gone.includes(f.key)) } })
   );
 
-  const steps = stepsFor(a);
+  /* parcours court, sauf le temps de préciser une question depuis la relecture */
+  const quick = Boolean(draft?.quick);
+  const detour = quick && step !== "" && step !== "recap" && !QUICK.includes(step);
+  const steps = quick && !detour ? stepsFor(a).filter((s) => QUICK.includes(s.id)) : stepsFor(a);
   const ids = [...steps.map((s) => s.id), "recap"];
   /* une question disparue (réponse changée ailleurs) renvoie à la suivante */
   const at = Math.max(0, ids.indexOf(step));
@@ -176,6 +179,7 @@ export default function Brief() {
       setBad(wrong);
       if (wrong.name || wrong.contact) return document.getElementById(wrong.name ? "bf-nom" : "bf-contact")?.focus();
     }
+    if (quick && (fromRecap.current || detour)) return go("recap");
     if (fromRecap.current) {
       /* une réponse modifiée peut ouvrir une nouvelle question : on la pose avant de revenir */
       const added = ids.find((x) => !fromRecap.current!.has(x));
@@ -191,6 +195,7 @@ export default function Brief() {
   /* la réponse touchée reste visible un instant avant la question suivante */
   const soon = () => void window.setTimeout(() => latest.current(), 170);
   const previous = () => {
+    if (detour) return go("recap", true);
     if (at > 0 && (history.state?.p === ids[at - 1] || history.state?.p === "recap")) return history.back();
     if (at > 0) {
       go(ids[at - 1], true);
@@ -221,14 +226,14 @@ export default function Brief() {
     if (step === "recap" || !step) fromRecap.current = null;
   }, [step]);
 
-  const begin = (fresh: boolean, to = "sector") => {
+  const begin = (fresh: boolean, short = false) => {
     if (fresh) {
       dropAll();
       writeDraft(null);
-      setDraft(freshDraft());
+      setDraft(freshDraft(short));
       setPre({});
     }
-    go(fresh ? to : draft!.step || "sector");
+    go(fresh ? "sector" : draft!.step || "sector");
   };
   const onSent = (sent: NonNullable<Draft["sent"]>) => {
     setDraft((d) => d && { ...d, sent });
@@ -263,21 +268,21 @@ export default function Brief() {
                       {w.intro.resume}
                       <ArrowRight size={18} aria-hidden="true" />
                     </button>
-                    <button type="button" className="ask-back" onClick={() => begin(true)}>
+                    <button type="button" className="ask-back" onClick={() => begin(true, true)}>
                       {w.intro.restart}
                     </button>
                     <p>{w.intro.kept}</p>
                   </>
                 ) : (
                   <>
-                    <button type="button" className="btn btn-acid" onClick={() => begin(true)}>
+                    <button type="button" className="btn btn-acid" onClick={() => begin(true, true)}>
                       {w.intro.start}
                       <ArrowRight size={18} aria-hidden="true" />
                     </button>
-                    <button type="button" className="ask-back" onClick={() => begin(true, "story")}>
-                      <Pen size={18} aria-hidden="true" />
-                      {w.intro.write}
+                    <button type="button" className="ask-back" onClick={() => begin(true)}>
+                      {w.intro.detail}
                     </button>
+                    <p>{w.intro.quick}</p>
                   </>
                 )}
               </div>
@@ -329,6 +334,7 @@ export default function Brief() {
           <p className="bf-bar" role="img" aria-label={isRecap ? w.ui.sum : fill(w.ui.step, String(at + 1), String(steps.length))}>
             {w.chapters.map((c, n) => {
               const mine = steps.filter((s) => s.chapter === n);
+              if (!mine.length) return null;
               const done = isRecap ? 1 : n < chapter ? 1 : n > chapter ? 0 : (mine.findIndex((s) => s.id === current.id) + 1) / (mine.length + (n === 4 ? 1 : 0));
               return (
                 <span key={c} data-on={n === chapter || undefined}>
@@ -382,7 +388,7 @@ export default function Brief() {
             </button>
           ) : (
             <button type="button" className={answered || step === "contact" ? "btn btn-acid" : "btn btn-line"} onClick={next}>
-              {fromRecap.current ? w.ui.toRecap : step === "contact" ? w.ui.recap : answered ? w.ui.next : w.ui.skip}
+              {fromRecap.current || detour ? w.ui.toRecap : step === "contact" ? w.ui.recap : answered ? w.ui.next : w.ui.skip}
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           )}

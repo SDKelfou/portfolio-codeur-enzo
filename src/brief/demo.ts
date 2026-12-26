@@ -1,17 +1,19 @@
 import { readFiles } from "./files";
 import { readDraft } from "./model";
 import type { Answers } from "./model";
+import type { Drive } from "./BriefView";
 
 /* Projets inventés pour essayer la gestion sur un site d'essai. Jamais inclus dans le site en ligne. */
 const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString();
 const img = (n: number, src: string, name: string) => ({ id: `demo-${n}`, key: `00000000-0000-4000-8000-00000000000${n}`, name, type: "image/webp", size: 48000, src });
 
-const base = { trade: "", goals: "", offer: "", care: false, deadline: "", site: "", message: "", note: "", lang: "fr", files: [] as ReturnType<typeof img>[], brief: null as Answers | null };
+const base = { trade: "", goals: "", offer: "", care: false, deadline: "", site: "", message: "", note: "", lang: "fr", files: [] as ReturnType<typeof img>[], brief: null as Answers | null, drive: null as Drive | null };
 const f1 = [img(1, "/styles/naturel-hd.webp", "ambiance.webp"), img(2, "/projets/cafe-mistral-hd.webp", "boutique.webp")];
 
 export const demoLeads = () => [
   {
     ...base, id: "demo-a", code: "EXEMPLE1", name: "Camille (exemple)", contact: "camille@example.com", trade: "Boutique", status: "new", created_at: ago(5), files: f1,
+    drive: { url: "https://drive.google.com/", assets: ["logo", "photos", "texts"], note: "Les photos des savons sont dans « Produits ».", at: ago(2) },
     brief: { contactName: "Camille", contact: "camille@example.com", name: "Atelier Mousse", sector: "shop", sectorText: "Savons faits à la main", goal: "sell", audience: ["locals", "families"], styles: ["naturel", "minimaliste"], render: "depth", effects: ["animations", "scroll"], motion: "discreet", palette: "green", font: "warm", scope: "simple", pages: ["home", "shop", "product", "cart", "checkout", "about", "contact"], features: ["shop", "pay", "forms", "reviews"], shopKind: ["physical"], shopCount: "few", shopShip: ["post", "pickup"], logo: "yes", texts: "part", photos: "part", links: [{ url: "https://example.com/", like: "La place laissée aux photos" }], files: f1.map((f, i) => ({ key: f.key, name: f.name, like: ["Les tons doux", "Le grand titre"][i] })), avoid: "Trop de texte.", budget: "b2", deadline: "quarter", priorities: ["sales", "easy"] } as unknown as Answers,
   },
   {

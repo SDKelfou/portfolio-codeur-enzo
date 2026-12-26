@@ -23,6 +23,13 @@ export interface ProjectFile {
   /* démonstration : l'image vient de l'appareil, pas de la base */
   src?: string;
 }
+/* lien donné par le client après coup, depuis sa page « Envoyez vos fichiers » */
+export interface Drive {
+  url: string;
+  assets: string[];
+  note: string;
+  at: string;
+}
 export interface Project {
   code: string;
   name: string;
@@ -30,6 +37,7 @@ export interface Project {
   created_at: string;
   brief: Answers;
   files: ProjectFile[];
+  drive?: Drive | null;
 }
 
 const plain = (s: string) => s.replace(/\\([*_`#[\]<>|\\])/g, "$1");
@@ -62,7 +70,7 @@ function Doc({ text }: { text: string }) {
 const VIEWS = ["Résumé", "Détaillé", "Pour Claude"];
 const weight = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(n / 1e3))} ko`);
 
-export default function BriefView({ p, onClose, tools, tag }: { p: Project; onClose: () => void; tools: ReactNode; tag?: string }) {
+export default function BriefView({ p, onClose, tools, give, tag }: { p: Project; onClose: () => void; tools: ReactNode; give?: ReactNode; tag?: string }) {
   const [view, setView] = useState(0);
   const [zoom, setZoom] = useState<string | null>(null);
   const [said, setSaid] = useState("");
@@ -73,7 +81,7 @@ export default function BriefView({ p, onClose, tools, tag }: { p: Project; onCl
     head.current?.focus({ preventScroll: true });
   }, []);
 
-  const a = relevant(p.brief) as Answers;
+  const a = relevant({ ...p.brief, ...(p.drive ? { drive: p.drive.url, ...(p.drive.assets.length ? { assets: p.drive.assets } : {}) } : {}) }) as Answers;
   const info = { ref: p.code, at: p.created_at, lang: p.lang, received: p.files.map((f) => f.key) };
   const text = [shortBrief, fullBrief, forClaude][view](a, info);
   const src = (f: ProjectFile) => f.src ?? `/api/file?id=${f.id}`;
@@ -175,6 +183,8 @@ export default function BriefView({ p, onClose, tools, tag }: { p: Project; onCl
         </button>
         <p role="status">{work ? "Préparation du dossier" : said}</p>
       </section>
+
+      {give}
 
       <div className="proj-look">
         <Mini colors={colorsOf(a)} font={str(a, "font") || "wide"} name={str(a, "name")} w={fr} pages={picked(a, "pages").slice(1).map((x) => label(fr, "pages", x))} />

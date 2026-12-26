@@ -32,7 +32,7 @@ before(async () => {
   db = await import("../server/db.js");
   await db.sql("drop table if exists journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
   await db.close();
-  api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep", "brief", "file"].map(async (k) => [k, await import(`../api/${k}.js`)])));
+  api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep", "brief", "file", "drive"].map(async (k) => [k, await import(`../api/${k}.js`)])));
   const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: "un-mot-de-passe-long" })));
   assert.equal(r.code, 200);
   admin = r.cookie.split(";")[0];
@@ -581,4 +581,25 @@ test("projet sans base de données : refusé clairement, jamais « reçu »", as
   assert.equal(r.code, 503);
   assert.ok(!r.ok && !r.ref);
   process.env.DATABASE_URL = keep;
+});
+
+test("dossier du client : lien personnel, vérifié, vu dans la gestion", async () => {
+  const drop = (b) => got(api.drive.POST(req("/api/drive", b)));
+  const l = await got(api.brief.POST(req("/api/brief", { key: uid(), lang: "en", answers: { contactName: "Lou", contact: "lou@example.com", sector: "craft" } })));
+  assert.equal(l.code, 200);
+  const url = "https://drive.google.com/drive/folders/1AbC_d-E?usp=sharing";
+  assert.equal((await drop({ pass: l.drop, url: "javascript:alert(1)" })).code, 400);
+  assert.equal((await drop({ pass: l.drop, url: `https://drive.google.com/${"a".repeat(900)}` })).code, 400);
+  assert.equal((await drop({ pass: l.pass, url })).code, 403, "le droit d'envoyer une image n'ouvre pas celui-ci");
+  assert.equal((await got(api.file.POST(new Request(`https://${H}/api/file?key=${uid()}`, { method: "POST", headers: { host: H, origin: `https://${H}`, "x-pass": l.drop, "x-real-ip": "10.9.9.9" }, body: "x" })))).code, 403, "et l'inverse");
+  assert.equal((await drop({ pass: `${l.drop.slice(0, -2)}xx`, url })).code, 403);
+  const { dropPass } = await import("../server/files.js");
+  assert.equal((await drop({ pass: dropPass(uid()), url })).code, 403, "demande supprimée");
+  assert.equal((await drop({ pass: dropPass(l.drop.split(".")[0], Date.now() - 1), url })).code, 403, "lien expiré");
+  assert.equal((await drop({ pass: l.drop, url, assets: ["logo", "rien"], note: "Tout y est." })).code, 200);
+  const d = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  const mine = d.leads.find((x) => x.code === l.ref);
+  assert.deepEqual([mine.drive.url, mine.drive.assets, mine.drive.note], [url, ["logo"], "Tout y est."]);
+  assert.match(mine.ask, /\/en\/fichiers#/);
+  assert.equal((await got(api.drive.POST(req("/api/drive", { pass: l.drop, url }, { origin: "https://ailleurs.example" })))).code, 403);
 });

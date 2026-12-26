@@ -11,6 +11,8 @@ import { idsOf, label, picked, str } from "./model";
 import type { Answers, Colors, FileRef, LinkRef } from "./model";
 import { Arrows, Chips, FONTS, Field, Fx, Mini, Over, Wire, colorsOf, iconOf, useSwipe } from "./parts";
 import type { StepProps } from "./parts";
+import Media from "./Media";
+import Mic from "./Mic";
 
 export interface Shelf {
   urls: Record<string, string>;
@@ -90,12 +92,41 @@ function Site(p: Props) {
 }
 
 /* Tout raconter librement : à la fin du parcours, ou à tout moment avec « Écrire ». */
-export const Story = ({ a, w, set, sheet }: { a: Answers; w: Props["w"]; set: Props["set"]; sheet?: boolean }) => (
-  <label className="bf-field bf-story" data-sheet={sheet || undefined}>
-    <span className={sheet ? undefined : "sr-only"}>{sheet ? w.ui.writeHint : w.f.story}</span>
-    <textarea rows={sheet ? 8 : 12} value={str(a, "story")} onChange={(e) => set("story", e.target.value || undefined)} maxLength={8000} placeholder={w.ph.story} />
-  </label>
-);
+export const Story = ({ a, w, set, sheet }: { a: Answers; w: Props["w"]; set: Props["set"]; sheet?: boolean }) => {
+  const area = useRef<HTMLTextAreaElement>(null);
+  const story = str(a, "story");
+  /* pendant la dictée, les derniers mots restent visibles */
+  useEffect(() => {
+    const el = area.current;
+    if (el && document.activeElement !== el) el.scrollTop = el.scrollHeight;
+  }, [story]);
+  const box = (
+    <label className="bf-field bf-story">
+      <span className={sheet ? undefined : "sr-only"}>{sheet ? w.ui.writeHint : w.f.story}</span>
+      <textarea ref={area} rows={sheet ? 8 : 5} value={story} onChange={(e) => set("story", e.target.value || undefined)} maxLength={8000} placeholder={w.ph.story} />
+    </label>
+  );
+  const mic = <Mic w={w} name={w.f.story} value={str(a, "story")} set={(v) => set("story", v || undefined)} max={8000} big />;
+  if (sheet)
+    return (
+      <div className="bf-sheet">
+        {box}
+        {mic}
+      </div>
+    );
+  return (
+    <div className="bf-tell">
+      {mic}
+      {box}
+      <ul className="bf-cues">
+        {w.cues.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+const Files = (p: Props) => <Media a={p.a} w={p.w} set={p.set} toggle={p.toggle} />;
 const Goal = (p: Props) => (
   <>
     <Chips {...p} k="goal" then={p.next} />
@@ -731,5 +762,5 @@ function Contact({ a, w, set, bad }: Props & { bad?: { name: boolean; contact: b
 }
 
 export const SCREENS: Record<string, (p: Props & { bad?: { name: boolean; contact: boolean } }) => React.ReactNode> = {
-  sector: Sector, site: Site, story: (p) => <Story a={p.a} w={p.w} set={p.set} />, goal: Goal, audience: Audience, styles: Styles, render: Render, space: Space, effects: Effects, palette: Palettes, font: Fonts, pages: Pages, features: Features, shop: Shop, booking: Booking, works: Works, members: Members, editing: Editing, langs: Langs, content: Content, refs: Refs, budget: Budget, contact: Contact,
+  sector: Sector, site: Site, story: (p) => <Story a={p.a} w={p.w} set={p.set} />, goal: Goal, audience: Audience, styles: Styles, render: Render, space: Space, effects: Effects, palette: Palettes, font: Fonts, pages: Pages, features: Features, shop: Shop, booking: Booking, works: Works, members: Members, editing: Editing, langs: Langs, content: Content, refs: Refs, media: Files, budget: Budget, contact: Contact,
 };
