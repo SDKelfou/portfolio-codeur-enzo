@@ -65,11 +65,11 @@ const lately = async (): Promise<Numbers> => {
 };
 const pretendLately = () => pretend(7);
 const monthly = async (): Promise<Numbers> => {
-  const r = await fetch("/api/admin?stats=30");
+  const r = await fetch("/api/admin?stats=28");
   if (!r.ok) throw new Error("stats");
   return r.json();
 };
-const pretendMonthly = () => pretend(30);
+const pretendMonthly = () => pretend(28);
 const pretend = async (days: number) => {
   if (!__PREVIEW__) throw new Error("stats");
   return (await import("../track/panelDemo")).demoStats(days);
