@@ -4,7 +4,7 @@ import { cleanUrl } from "./brief/catalog.js";
 import { config, pagePath } from "./config.js";
 import { sql, tx } from "./db.js";
 import { dropPass } from "./files.js";
-import { Refus, ip, isMail, limit, line, text } from "./http.js";
+import { Refus, ip, isKey, isMail, limit, line, text } from "./http.js";
 import { siteLink } from "./link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "./mails.js";
 import { ring } from "./push.js";
@@ -60,7 +60,7 @@ export async function space(who) {
   );
   const ids = list.map((o) => o.id);
   const [steps, rests, dues] = await Promise.all([
-    sql("select order_id, stage, version, by, word, link, at from steps where order_id = any($1) order by id", [ids]),
+    sql("select order_id, stage, version, by, word, link, pic, at from steps where order_id = any($1) order by id", [ids]),
     sql("select o.*, d.order_id as parent from orders o join quotes d on d.id = o.quote_id where d.order_id = any($1) and o.status in ('paid','refunded') order by o.paid_at", [ids]),
     sql(
       `select d.order_id, d.code, d.amount from quotes d where d.order_id = any($1) and d.cancelled_at is null and d.valid_until >= (now() at time zone 'Europe/Paris')::date
@@ -208,13 +208,29 @@ export async function forgot(request, i) {
 }
 
 const TOLD = { ok: "V{x} validée", fix: "Changements demandés sur la V{x}", say: "Message du client" };
+/* Une image ne sert qu'à celui qui l'a envoyée, dans la commande où il l'a mise. */
+async function ownPic(q, pic, order, by) {
+  if (!pic) return null;
+  const [f] = isKey(pic) ? await q("select id from step_files where id = $1 and order_id = $2 and by = $3", [pic, order, by]) : [];
+  if (!f) throw new Refus(400, "pic");
+  return f.id;
+}
+
+/* Commande de ce client, pour y joindre une image. */
+export async function mine(request, id) {
+  const who = await visitor(request);
+  const [o] = who ? await sql(`select o.id from orders o where ${MINE} and o.id = $3 and o.stage is not null and o.status = 'paid'`, [...owned(who), id]) : [];
+  if (!o) throw new Refus(404, "unknown");
+  return o.id;
+}
+
 /* Réponses du client : valider, demander des changements, écrire. */
 export async function answer(request, i) {
   const who = await visitor(request);
   if (!who) throw new Refus(401, "login");
   await limit(who.mark, "reponse", 20, 30);
   const word = text(i.word, 4000);
-  if (i.do !== "ok" && !word) throw new Refus(400, "empty");
+  if (i.do !== "ok" && !word && !(i.do === "say" && i.pic)) throw new Refus(400, "empty");
   await tx(async (q) => {
     const [o] = await q(`select o.* from orders o where ${MINE} and o.id = $3 and o.stage is not null for update`, [...owned(who), i.id]);
     if (!o) throw new Refus(404, "unknown");
@@ -223,9 +239,9 @@ export async function answer(request, i) {
     if (i.do !== "say" && (o.stage !== "review" || i.version !== o.version)) throw new Refus(409, "stage");
     const stage = { ok: "launch", fix: "fix", say: "" }[i.do];
     if (stage) await q("update orders set stage = $2, due = null, updated_at = now() where id = $1", [o.id, stage]);
-    const [s] = await q("insert into steps (order_id, by, stage, version, word) values ($1, 'client', $2, $3, $4) returning id", [o.id, stage, o.version, i.do === "ok" ? "" : word]);
+    const [s] = await q("insert into steps (order_id, by, stage, version, word, pic) values ($1, 'client', $2, $3, $4, $5) returning id", [o.id, stage, o.version, i.do === "ok" ? "" : word, i.do === "ok" ? null : await ownPic(q, i.pic, o.id, "client")]);
     const what = TOLD[i.do].replace("{x}", o.version);
-    if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${orderRef(o.number)}`, `${o.customer_name || "Client"}, ${o.label}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : word}`);
+    if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${orderRef(o.number)}`, `${o.customer_name || "Client"}, ${o.label}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : word || "Une image, à voir dans la gestion."}`);
   });
   await Promise.all([flush(), ring()]);
 }
@@ -236,7 +252,7 @@ export async function advance(i, stages) {
   const link = cleanUrl(i.link, 800);
   if (i.link && !link) throw new Refus(400, "link");
   if (i.stage && !stages.includes(i.stage)) throw new Refus(400, "invalid");
-  if (!i.stage && !word && !link) throw new Refus(400, "empty");
+  if (!i.stage && !word && !link && !i.pic) throw new Refus(400, "empty");
   if (i.stage === "review" && !link) throw new Refus(400, "need_link");
   if (i.due && (!/^\d{4}-\d{2}-\d{2}$/.test(i.due) || Number.isNaN(Date.parse(i.due)))) throw new Refus(400, "invalid");
   const out = await tx(async (q) => {
@@ -244,7 +260,7 @@ export async function advance(i, stages) {
     if (!o) throw new Refus(404, "unknown");
     const version = o.version + (i.stage === "review" ? 1 : 0);
     await q("update orders set stage = coalesce($2, stage), version = $3, due = case when $5 then $4::date else due end, updated_at = now() where id = $1", [o.id, i.stage || null, version, i.due || null, Boolean(i.stage) || Boolean(i.due)]);
-    const [s] = await q("insert into steps (order_id, by, stage, version, word, link) values ($1, 'me', $2, $3, $4, $5) returning id", [o.id, i.stage || "", version, word, link]);
+    const [s] = await q("insert into steps (order_id, by, stage, version, word, link, pic) values ($1, 'me', $2, $3, $4, $5, $6) returning id", [o.id, i.stage || "", version, word, link, await ownPic(q, i.pic, o.id, "me")]);
     const title = nameOf(o.lang, i.stage || o.stage, version);
     /* sans service d'e-mails, rien ne s'entasse : le suivi suffit */
     if (o.customer_email && mailReady())

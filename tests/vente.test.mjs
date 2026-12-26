@@ -30,7 +30,7 @@ before(async () => {
   delete process.env.VERCEL_ENV;
   faux = await start();
   db = await import("../server/db.js");
-  await db.sql("drop table if exists steps, client_sessions, clients, journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
+  await db.sql("drop table if exists steps, step_files, client_sessions, clients, journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
   await db.close();
   api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep", "brief", "file", "drive"].map(async (k) => [k, await import(`../api/${k}.js`)])));
   const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: "un-mot-de-passe-long" })));
@@ -759,4 +759,39 @@ test("payé hors du site : le suivi s'ouvre, une seule fois", async () => {
   await buy({ kind: "quote", code });
   const [m] = await db.sql("select id from quotes where code = $1", [code]);
   assert.equal((await manage({ do: "quote.paid", id: m.id })).error, "busy");
+});
+
+test("conversation : images des deux côtés, jamais visibles par un autre", async () => {
+  const r = await paidBy("images@example.com");
+  const me = bag(r), id = r.order;
+  const other = bag(await paidBy("curieux@example.com"));
+  const png = Buffer.concat([Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"), Buffer.from([0, 0, 0, 9, 0, 0, 0, 9]), Buffer.alloc(20)]);
+  const up = (cookie, q = "", body = png, h = {}) => got(api.file.POST(new Request(`https://${H}/api/file?suivi=${id}${q}`, { method: "POST", headers: { host: H, origin: `https://${H}`, "x-real-ip": `10.1.0.${n++}`, cookie, ...h }, body })));
+  const see = async (pic, cookie = "") => (await api.file.GET(req(`/api/file?suivi=1&id=${pic}`, undefined, { cookie }))).status;
+  assert.equal((await up("")).code, 404);
+  assert.equal((await up(other)).code, 404, "pas dans la commande d'un autre");
+  assert.equal((await up(me, "&gestion=1")).code, 401, "un client ne parle pas à la place d'Enzo");
+  assert.equal((await up(me, "", Buffer.from("%PDF-1.4 essai long %%EOF"))).code, 415);
+  assert.equal((await up(me, "", png, { origin: "https://pirate.fr" })).code, 403);
+  const mock = (await up(admin, "&gestion=1")).id;
+  assert.equal((await manage({ do: "step", id, stage: "", pic: mock })).code, 200, "une image seule suffit");
+  assert.equal((await space(me)).projects[0].steps.at(-1).pic, mock);
+  assert.deepEqual([await see(mock, me), await see(mock, admin), await see(mock, other), await see(mock)], [200, 200, 401, 401]);
+  assert.equal((await space(me, { do: "say", id, pic: mock })).error, "pic", "l'image d'Enzo ne se renvoie pas");
+  const shot = (await up(me)).id;
+  assert.equal((await space(me, { do: "say", id, pic: shot })).code, 200);
+  const g = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  assert.equal(g.orders.find((x) => x.id === id).steps.at(-1).pic, shot);
+});
+
+test("entretien : client sans nouvelle signalé, image abandonnée effacée", async () => {
+  const r = await paidBy("silence@example.com");
+  const run = () => got(api.upkeep.GET(req("/api/upkeep", undefined, { authorization: "Bearer cron-essai" })));
+  const before = (await run()).quiet;
+  await db.sql("update orders set paid_at = now() - interval '2 days' where id = $1", [r.order]);
+  await db.sql("insert into step_files (order_id, by, type, size, data, created_at) values ($1,'me','image/png',1,'a', now() - interval '2 days')", [r.order]);
+  assert.equal((await run()).quiet, before + 1);
+  assert.equal((await db.sql("select count(*)::int n from step_files where order_id = $1", [r.order]))[0].n, 0);
+  await manage({ do: "step", id: r.order, stage: "", word: "J'avance" });
+  assert.equal((await run()).quiet, before);
 });

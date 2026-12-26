@@ -1,17 +1,19 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, Check, Folder, Mail } from "@getpapillon/papicons";
-import { LINE, nameOf, placeOf } from "../../server/track.js";
+import { ArrowRight, Check, Folder } from "@getpapillon/papicons";
+import { nameOf } from "../../server/track.js";
 import Layout from "../components/Layout";
 import TLink from "../components/TLink";
-import { Site } from "../brief/Live";
 import Mic from "../brief/Mic";
 import { loadWords, readWords } from "../brief/words";
 import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { euro, fill, post } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
+import Hello from "../track/Hello";
 import { Line, Tick } from "../track/Line";
+import Now from "../track/Now";
+import Talk from "../track/Talk";
 import { setClient } from "../track/types";
 import type { Project, Space } from "../track/types";
 import { TRACK } from "../track/words";
@@ -59,7 +61,7 @@ export default function Track() {
   useEffect(() => {
     if (state !== "in") return;
     const look = () => document.visibilityState === "visible" && load();
-    const id = window.setInterval(look, 60000);
+    const id = window.setInterval(look, 20000);
     document.addEventListener("visibilitychange", look);
     return () => {
       window.clearInterval(id);
@@ -104,6 +106,7 @@ export default function Track() {
             <h1 className="display sec-title">{t.pay.doneT}</h1>
             <p className="hero-sub">{fill(t.pay.doneS, euro(240))}</p>
             <Line stage="learn" lang={lang} />
+            <Hello lang={lang} kind="paid" />
             <button type="button" className="btn btn-acid" onClick={() => show(false)}>
               {t.pay.track}
               <ArrowRight size={18} aria-hidden="true" />
@@ -182,11 +185,9 @@ export default function Track() {
 function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Act; head: React.Ref<HTMLHeadingElement>; space: Space; demo: boolean; done: () => void; reload: () => void }) {
   const { lang } = useI18n();
   const w = TRACK[lang];
-  const bw = readWords(lang);
   const off = p.status !== "paid";
   const date = (s: string) => new Date(s).toLocaleDateString(lang, { day: "numeric", month: "long" });
   const online = p.stage === "online" ? p.steps.findLast((s) => s.stage === "online" && s.link)?.link : "";
-  const ahead = off || p.stage === "online" ? [] : LINE.slice(placeOf(p.stage) + 1);
   return (
     <>
       <p className="tk-ref">
@@ -218,56 +219,18 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
           )}
         </div>
       )}
-      {!space.email && space.suggest && <Keep email={space.suggest} done={done} />}
       <div className="tk-grid">
-        <div>
-          <h2>{w.story}</h2>
-          <ol className="tk-story">
-            <li data-by="me">
-              <b>{nameOf(lang, "paid")}</b>
-              <time dateTime={p.at}>{date(p.at)}</time>
-            </li>
-            <li data-by="me">
-              <b>{nameOf(lang, "learn")}</b>
-              <time dateTime={p.at}>{date(p.at)}</time>
-            </li>
-            {p.steps.map((s, i) => (
-              <li key={`${s.at}${i}`} data-by={s.by}>
-                <b>{s.stage ? nameOf(lang, s.stage, s.version) : s.by === "me" ? w.me : w.you}</b>
-                <time dateTime={s.at}>{date(s.at)}</time>
-                {s.word && <p>{s.word}</p>}
-                {s.link && (
-                  <a href={s.link} target="_blank" rel="noopener noreferrer">
-                    {s.stage === "review" ? fill(w.see, String(s.version)) : w.open}
-                  </a>
-                )}
-              </li>
-            ))}
-            {ahead.map((k) => (
-              <li key={k} data-todo>
-                <b>{w.short[LINE.indexOf(k)]}</b>
-                <span>{w.todo}</span>
-              </li>
-            ))}
-          </ol>
-          {!off && <Say act={(word) => act({ do: "say", id: p.id, word })} />}
-        </div>
+        <Now p={p} lang={lang} />
+        <Talk id={p.id} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} side="client" lang={lang} demo={demo} off={off} send={(x) => act({ do: "say", id: p.id, ...x })} />
         <div className="tk-side">
-          {p.brief ? (
-            <figure className="tk-draw" data-stage={p.stage}>
-              <Site a={p.brief} w={bw} on="tel" />
-              <figcaption>{w.draw}</figcaption>
-            </figure>
-          ) : (
-            !off && ["learn", "sketch"].includes(p.stage) && (
-              <div>
-                <h2>{w.drawNo}</h2>
-                <p>{w.drawS}</p>
-                <TLink href="/configurateur" className="btn btn-line">
-                  {w.drawGo}
-                </TLink>
-              </div>
-            )
+          {!p.brief && !off && ["learn", "sketch"].includes(p.stage) && (
+            <div>
+              <h2>{w.drawNo}</h2>
+              <p>{w.drawS}</p>
+              <TLink href="/configurateur" className="btn btn-line">
+                {w.drawGo}
+              </TLink>
+            </div>
           )}
           {p.files && !off && p.stage !== "online" && (
             <TLink href={p.files} className="btn btn-line">
@@ -294,6 +257,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
           </div>
         </div>
       </div>
+      {!space.email && space.suggest && <Keep email={space.suggest} done={done} />}
       {space.email && !demo && (
         <div className="tk-foot">
           <p>{space.email}</p>
@@ -390,34 +354,6 @@ function Write({ label, send, busy, back }: { label: string; send: (word: string
         </button>
       </div>
     </form>
-  );
-}
-
-function Say({ act }: { act: (word: string) => Promise<string> }) {
-  const { lang } = useI18n();
-  const w = TRACK[lang];
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState("");
-  const send = async (word: string) => {
-    setBusy(true);
-    const e = await act(word);
-    setBusy(false);
-    setSaid(e || w.sent);
-    if (!e) setOpen(false);
-  };
-  return (
-    <div className="tk-say">
-      {open ? (
-        <Write label={w.msg} send={send} busy={busy} back={() => setOpen(false)} />
-      ) : (
-        <button type="button" className="btn btn-line" onClick={() => (setSaid(""), setOpen(true))}>
-          <Mail size={18} aria-hidden="true" />
-          {w.write}
-        </button>
-      )}
-      <p role="status">{said}</p>
-    </div>
   );
 }
 

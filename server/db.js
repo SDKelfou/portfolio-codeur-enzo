@@ -116,6 +116,17 @@ create table if not exists steps (
   link text not null default '',
   at timestamptz not null default now()
 );
+/* images échangées dans le suivi : maquettes d'Enzo, captures du client */
+create table if not exists step_files (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references orders(id) on delete cascade,
+  by text not null check (by in ('me','client')),
+  type text not null check (type in ('image/webp','image/jpeg','image/png')),
+  size integer not null check (size between 1 and 4194304),
+  data bytea not null,
+  created_at timestamptz not null default now()
+);
+alter table steps add column if not exists pic uuid references step_files(id) on delete set null;
 create index if not exists steps_order on steps (order_id, id);
 create index if not exists orders_client on orders (client_id);
 create index if not exists orders_buyer on orders (buyer);

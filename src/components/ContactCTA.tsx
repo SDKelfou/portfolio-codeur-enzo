@@ -5,6 +5,7 @@ import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { onQuotePreset } from "../lib/quoteEvents";
 import { fill, newKey, post, reachable, siteState } from "../lib/pay";
+import Hello from "../track/Hello";
 import TLink from "./TLink";
 
 const DRAFT = "enzo-demande";
@@ -215,7 +216,7 @@ export default function ContactCTA() {
           <h1 ref={head} tabIndex={-1} className="display ask-q">
             {f.okT}
           </h1>
-          <p className="outro-text">{f.okS}</p>
+          <Hello lang={lang} kind="lead" />
           {no && <p className="pay-ref tnum">{fill(f.refLine, no)}</p>}
           {mailed && <p>{fill(f.mailed, contact.trim())}</p>}
           <div className="ask-prep">

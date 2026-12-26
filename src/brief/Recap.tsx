@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import { fill, reachable, siteState } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
 import TLink from "../components/TLink";
+import Hello from "../track/Hello";
 import { makeDocument, saveAs } from "./document";
 import { readFiles } from "./files";
 import { label, picked, str } from "./model";
@@ -232,7 +233,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: 
 }
 
 export function Done({ a, w, sent, retry, busy }: { a: Answers; w: Words; sent: NonNullable<Draft["sent"]>; retry: () => void; busy: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const r = w.recap;
   const more = Boolean(sent.drop) && !a.drive && !sent.left.length;
   return (
@@ -241,7 +242,7 @@ export function Done({ a, w, sent, retry, busy }: { a: Answers; w: Words; sent: 
       <h1 tabIndex={-1} className="display ask-q">
         {r.okT}
       </h1>
-      <p className="outro-text">{r.okS}</p>
+      <Hello lang={lang} kind="lead" />
       <p className="pay-ref tnum">{fill(r.ref, sent.ref)}</p>
       {sent.mailed && str(a, "contact") && <p>{fill(t.form.mailed, str(a, "contact").trim())}</p>}
       {sent.left.length > 0 ? (

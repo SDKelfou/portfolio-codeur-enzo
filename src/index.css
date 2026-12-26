@@ -2978,3 +2978,15 @@ form.ask-in > * {
   min-height: 2.75rem;
   align-content: center;
 }
+
+/* Bulles de conversation : accueil après un envoi, suivi, gestion */
+.tk-mark span, .tk-who { color: var(--ink-2); }
+.tk-turn, .tk-hello { display: grid; justify-items: start; gap: 0.4rem; min-width: 0; }
+.tk-who { font-size: 0.85rem; font-weight: 700; }
+.tk-who time { font-weight: 400; }
+.tk-bubble { max-width: min(88%, 34rem); padding: 0.7rem 0.95rem; border-radius: 10px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; color: var(--ink); background: var(--bg-2); }
+.tk-bubble[data-by="client"] { color: #0e0e10; background: var(--acid); }
+.tk-bubble[data-by="me"] { color: var(--bg); background: var(--ink); }
+.tk-bubble[data-by="bot"] { animation: tk-up 280ms var(--ease-out) both; }
+.tk-hello { width: 100%; }
+@keyframes tk-up { from { opacity: 0; transform: translateY(14px); } }

@@ -110,14 +110,16 @@ function jsonLd(lang, route, t) {
 const assets = fs.readdirSync(path.join(DIST, "assets"));
 const chunk = (name, ext) => assets.find((f) => f.startsWith(`${name}-`) && f.endsWith(ext) && f.length === name.length + 9 + ext.length);
 const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "/contact": "Contact", "/configurateur": "Brief", "/fichiers": "Files", "/suivi": "Track", "/paiement": "Pay", "/retractation": "Withdraw", "/mentions-legales": "Legal", "/confidentialite": "Legal", "/cgv": "Legal", "/404": "NotFound" };
-const SHEETS = { Brief: ["brief"], Files: ["brief"], Track: ["brief", "Line"], Pay: ["Line"] };
+/* une feuille se reconnaît à une règle qu'elle est seule à définir : son nom change avec le découpage */
+const sheet = (rule) => assets.find((f) => f.endsWith(".css") && !f.startsWith("index-") && fs.readFileSync(path.join(DIST, "assets", f), "utf8").includes(`${rule}{`));
+const SHEETS = { Brief: [".bf-field"], Files: [".bf-field"], Track: [".bf-field", ".tk-line"], Pay: [".tk-line"] };
 function preloads(lang, route) {
   const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout", ["/configurateur", "/fichiers", "/suivi"].includes(route) ? `words-${lang}` : null].filter(Boolean);
   return need.flatMap((n) => {
     const js = chunk(n, ".js");
     if (!js) throw new Error(`Morceau introuvable : ${n}`);
     /* la feuille de style propre à la page doit arriver avant le premier affichage */
-    const css = (SHEETS[n] ?? []).map((s) => chunk(s, ".css"));
+    const css = (SHEETS[n] ?? []).map(sheet);
     if (css.includes(undefined)) throw new Error(`Feuille de style introuvable : ${n}`);
     if (!SHEETS[n] && chunk(n, ".css")) css.push(chunk(n, ".css"));
     return [...css.map((c) => `<link rel="stylesheet" crossorigin href="/assets/${c}" />`), `<link rel="modulepreload" crossorigin href="/assets/${js}" />`];

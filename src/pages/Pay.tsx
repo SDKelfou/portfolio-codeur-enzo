@@ -7,6 +7,7 @@ import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { DEPOSITS, TOTALS, attemptKey, euro, fill, post, siteState } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
+import Hello from "../track/Hello";
 import { Line, Tick } from "../track/Line";
 import { setClient } from "../track/types";
 import { nameOf } from "../../server/track.js";
@@ -151,6 +152,7 @@ export default function Pay() {
             <h1 className="display sec-title">{title}</h1>
             {words && <p className="hero-sub">{words}</p>}
             {paid && !o.rest && <Line stage="learn" lang={lang} />}
+            {paid && !o.rest && <Hello lang={lang} kind="paid" />}
             {lost ? (
               <a href={window.location.pathname} className="btn btn-acid">
                 {p.retry}

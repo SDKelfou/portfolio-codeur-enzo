@@ -77,7 +77,7 @@ export const GET = route("gestion", async (request) => {
     sql("select count(*)::int as n from sessions where expires_at > now()"),
     sql("select coalesce(sum(amount - refunded), 0)::int as total, count(*)::int as n from orders where status in ('paid','refunded') and live = $1 and paid_at >= date_trunc('month', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'", [c.live]),
     list(),
-    sql("select order_id, stage, version, by, word, link, at from steps order by id desc limit 1000"),
+    sql("select order_id, stage, version, by, word, link, pic, at from steps order by id desc limit 1000"),
   ]);
   return json({
     orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), rest: o.offer === null ? null : (OFFERS[o.offer].total - o.amount) / 100, steps: steps.filter((s) => s.order_id === o.id).reverse().map(({ order_id: _o, ...s }) => s) })),

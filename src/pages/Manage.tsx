@@ -8,8 +8,8 @@ import type { Lang } from "../i18n";
 import Ask from "../components/Ask";
 import type { Project } from "../track/types";
 import Bell from "../components/Bell";
-import Move, { waits } from "../track/Move";
-import type { Tracked } from "../track/Move";
+import Client, { Rows, todoOf } from "../track/Client";
+import type { Order } from "../track/Client";
 
 /* vrai seulement hors du site en ligne */
 declare const __PREVIEW__: boolean;
@@ -37,7 +37,7 @@ interface Lead {
 }
 
 interface Data {
-  orders: (Tracked & { ref: string; label: string; amount: number; refunded: number; status: string; care: boolean; flag: string | null; test: boolean; at: string; lead: string | null })[];
+  orders: (Order & { refunded: number; care: boolean; flag: string | null; test: boolean })[];
   quotes: { id: string; lead: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }[];
   leads: Lead[];
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
@@ -49,7 +49,7 @@ interface Data {
 }
 
 const LEADS: Record<string, string> = { new: "Nouvelle", study: "À étudier", quoting: "Devis en préparation", sent: "Devis envoyé", won: "Accepté", lost: "Refusé" };
-const TABS = ["Demandes", "Devis", "Commandes", "Réglages"];
+const TABS = ["Demandes", "Devis", "Clients", "Réglages"];
 const flat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const LANG: Record<string, string> = { fr: "français", en: "anglais", es: "espagnol", de: "allemand", it: "italien", pt: "portugais", nl: "néerlandais" };
 const STATUS: Record<string, string> = { pending: "En attente", processing: "À vérifier", paid: "Payée", failed: "Refusée", refunded: "Remboursée", open: "En cours", late: "Expiré", cancelled: "Annulé" };
@@ -86,6 +86,16 @@ export default function Manage() {
   const [checks, setChecks] = useState<{ name: string; ok: boolean; says: string }[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [mark, setMark] = useState("");
+  const [who, setWho] = useState<string | null>(null);
+  const place = useRef(0);
+  const visit = (id: string) => {
+    place.current = window.scrollY;
+    setWho(id);
+  };
+  const leave = () => {
+    setWho(null);
+    requestAnimationFrame(() => window.scrollTo({ top: place.current, behavior: "instant" }));
+  };
   const top = useRef<HTMLHeadingElement>(null);
 
   const load = useCallback(async () => {
@@ -108,13 +118,13 @@ export default function Manage() {
   useEffect(() => {
     if (state !== "in") return;
     const look = () => document.visibilityState === "visible" && load();
-    const id = window.setInterval(look, 60000);
+    const id = window.setInterval(look, who ? 20000 : 60000);
     document.addEventListener("visibilitychange", look);
     return () => {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", look);
     };
-  }, [state, load]);
+  }, [state, load, who]);
 
   const demo = state === "demo";
   const startDemo = async () => {
@@ -337,6 +347,16 @@ export default function Manage() {
     );
 
   const s = data.setup;
+  const one = data.orders.find((o) => o.id === who && o.stage);
+  if (one)
+    return (
+      <main className="tone-base man" aria-busy={busy}>
+        <div className="wrap">
+          {alert}
+          <Client key={one.id} o={one} act={act} busy={busy} demo={demo} mail={s.mail} close={leave} project={data.leads.some((l) => l.id === one.lead && l.brief) ? () => setOpen(one.lead) : undefined} />
+        </div>
+      </main>
+    );
   const setup: [boolean, string][] = [
     [s.stripe !== "none", s.stripe === "live" ? "Stripe, clé réelle" : s.stripe === "test" ? "Stripe, clé de test" : "Clé Stripe"],
     [s.webhook, "Suivi automatique des paiements"],
@@ -348,7 +368,9 @@ export default function Manage() {
 
   const fresh = data.leads.filter((l) => l.status === "new").length;
   const toRefund = data.withdrawals.filter((w) => !w.done_at);
-  const flagged = data.orders.filter((o) => o.flag || o.status === "processing" || waits(o)).length;
+  const clients = data.orders.filter((o) => o.stage && o.status === "paid");
+  const todos = clients.filter(todoOf);
+  const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + todos.length;
   const q = flat(find.trim());
   const leads = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note, l.brief?.name ?? ""].join(" ")).includes(q) : show === "all" || l.status === show));
 
@@ -374,6 +396,11 @@ export default function Manage() {
         </nav>
         {alert}
 
+        {tab === 0 && todos.length > 0 && (
+          <Block title="À faire" n={todos.length}>
+            <Rows list={todos} open={visit} />
+          </Block>
+        )}
         {tab === 0 && (
           <Block title="Demandes">
             {!demo && <Bell />}
@@ -561,12 +588,16 @@ export default function Manage() {
                 </ul>
               </Block>
             )}
-            <Block title="Commandes">
+            <Block title="Clients en cours">
               {demo && (
                 <p>
-                  Faites avancer cette commande, puis ouvrez <a href="/suivi">le suivi du client</a> : il change en même temps.
+                  Écrivez à ce client ou faites avancer son site, puis ouvrez <a href="/suivi">ce qu'il voit</a> : tout change en même temps.
                 </p>
               )}
+              {clients.length === 0 && <p>Aucun client en cours. Une commande payée arrive ici toute seule.</p>}
+              <Rows list={clients} open={visit} />
+            </Block>
+            <Block title="Paiements">
               <p hidden={demo}>
                 Ce mois-ci : <strong className="tnum">{euro(data.month.total)}</strong> encaissés{s.prod ? "" : " en essai"}, {data.month.n} commande{data.month.n > 1 ? "s" : ""}.
               </p>
@@ -589,12 +620,6 @@ export default function Manage() {
                         {o.care && ", veut l'hébergement et le domaine"}
                       </p>
                     )}
-                    {o.lead && data.leads.some((l) => l.id === o.lead && l.brief) && (
-                      <button type="button" onClick={() => setOpen(o.lead)}>
-                        Voir le projet
-                      </button>
-                    )}
-                    {o.stage && o.status === "paid" && <Move o={o} act={act} busy={busy} demo={demo} mail={s.mail} />}
                   </li>
                 ))}
               </ul>

@@ -60,10 +60,24 @@ export function openPass(p, kind = "") {
   return lead;
 }
 
+const room = async (more) => {
+  const [all] = await sql("select (select coalesce(sum(size), 0) from lead_files) + (select coalesce(sum(size), 0) from step_files) as n");
+  if (Number(all.n) + more > MAX_ALL) throw new Refus(507, "full");
+};
+
+/* Une image du suivi. Elle attend le message qui la porte ; sans message, l'entretien l'efface. */
+export async function putPic(order, by, bytes) {
+  const type = sniff(bytes);
+  if (type === "application/pdf") throw new Refus(415, "type");
+  await room(bytes.length);
+  const [f] = await sql("insert into step_files (order_id, by, type, size, data) values ($1,$2,$3,$4,$5) returning id", [order, by, type, bytes.length, bytes]);
+  return f.id;
+}
+export const getPic = async (id) => (await sql("select f.type, f.data, 'image' as name, o.client_id, o.buyer from step_files f join orders o on o.id = f.order_id where f.id = $1", [id]))[0];
+
 export async function put(lead, key, name, bytes) {
   const type = sniff(bytes);
-  const [all] = await sql("select coalesce(sum(size), 0)::bigint as n from lead_files");
-  if (Number(all.n) + bytes.length > MAX_ALL) throw new Refus(507, "full");
+  await room(bytes.length);
   await sql("insert into lead_files (lead_id, key, name, type, size, data) values ($1,$2,$3,$4,$5,$6) on conflict (lead_id, key) do nothing", [lead, key, name, type, bytes.length, bytes]);
 }
 

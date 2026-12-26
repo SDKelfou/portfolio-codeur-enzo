@@ -2,7 +2,7 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
-  e.waitUntil(self.registration.showNotification("Du nouveau sur votre site", { body: "Une demande ou une commande vient d'arriver. Touchez pour l'ouvrir.", icon: "/icon-192.png", badge: "/icon-192.png", tag: "gestion", renotify: true }));
+  e.waitUntil(self.registration.showNotification("À voir dans la gestion", { body: "Une demande, un message ou un client à tenir au courant. Touchez pour ouvrir.", icon: "/icon-192.png", badge: "/icon-192.png", tag: "gestion", renotify: true }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

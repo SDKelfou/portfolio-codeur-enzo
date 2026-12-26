@@ -19,16 +19,11 @@ export interface Tracked {
   steps: Step[];
 }
 
-/* À faire par Enzo : lancer, corriger, mettre en ligne, ou lire un message. */
-export const waits = (o: Tracked & { status: string }) => Boolean(o.stage && o.status === "paid" && (o.steps.at(-1)?.by === "client" || (o.stage === "learn" && !o.steps.length)));
-
-const day = (s: string) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-
 /* Avancée d'une commande, côté gestion. */
 export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean; demo: boolean; mail: boolean }) {
   const now = o.stage!;
   const next = NEXT[now] as Stage;
-  const begin = now === "online" ? "" : next;
+  const begin = next;
   const [to, setTo] = useState<string>(begin);
   /* l'étape a changé : la suivante est proposée */
   const [seen, setSeen] = useState(now);
@@ -40,7 +35,6 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
   const [told, setTold] = useState(false);
   const [said, setSaid] = useState("");
   const v = to === "review" ? o.version + 1 : Math.max(1, o.version);
-  const last = o.steps.at(-1);
 
   const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,17 +53,6 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
 
   return (
     <div className="man-move">
-      <p>
-        <strong>{nameOf("fr", now, o.version)}</strong>
-        {o.due && `, prévu le ${new Date(`${o.due}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`}
-      </p>
-      {last?.by === "client" && (
-        <div className="man-said">
-          <b>{last.stage === "launch" ? `V${last.version} validée par le client` : last.stage === "fix" ? "Changements demandés" : last.stage === "balance" ? "Solde réglé" : "Message du client"}</b>
-          <span>{day(last.at)}</span>
-          {last.word && <p>{last.word}</p>}
-        </div>
-      )}
       {told && (
         <p role="status">
           Son suivi est à jour. {mail ? "Un e-mail est parti." : "Les e-mails ne sont pas branchés : prévenez-le vous-même."}{" "}
@@ -77,7 +60,7 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
         </p>
       )}
       <details key={`${now}${o.steps.length}`}>
-        <summary className="btn btn-acid">{now === "online" ? "Écrire au client" : now === "review" ? "En attente de son avis" : `Suite : ${nameOf("fr", next, o.version + 1)}`}</summary>
+        <summary className="btn btn-acid">{now === "online" ? "Changer l'étape" : now === "review" ? "Envoyer une autre version" : `Suite : ${nameOf("fr", next, o.version + 1)}`}</summary>
         <form onSubmit={send} className="pay-fields pay-fields-one man-form">
           <label>
             Ce que le client verra
@@ -87,7 +70,6 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
                   {nameOf("fr", s, s === "review" ? o.version + 1 : o.version)}
                 </option>
               ))}
-              <option value="">Même étape, juste un message</option>
             </select>
           </label>
           <label>
@@ -95,7 +77,7 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
             <input name="link" inputMode="url" autoCapitalize="none" autoComplete="off" maxLength={800} required={to === "review" && !demo} placeholder="https://" />
           </label>
           <label>
-            Un mot (facultatif{to ? "" : " avec un lien"})
+            Un mot (facultatif)
             <textarea name="word" rows={3} maxLength={4000} />
           </label>
           {to !== "online" && (
@@ -110,7 +92,7 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
         </form>
       </details>
       <details>
-        <summary>Solde, accès, historique</summary>
+        <summary>Solde et accès</summary>
         <form
           className="pay-fields man-form"
           onSubmit={async (e) => {
@@ -136,19 +118,6 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
           </>
         )}
         {link && <p className="man-link">{link}</p>}
-        <ul className="man-log">
-          {o.steps.map((s, i) => (
-            <li key={i}>
-              {s.by === "client" ? "Client" : "Vous"} : {s.stage ? nameOf("fr", s.stage, s.version) : "message"} <span>{day(s.at)}</span>
-              {s.word && <p className="man-words">{s.word}</p>}
-              {s.link && (
-                <a href={s.link} target="_blank" rel="noopener noreferrer">
-                  Ouvrir le lien
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
       </details>
       <p role="status">{said}</p>
     </div>

@@ -7,6 +7,7 @@ export interface Step {
   by: "me" | "client";
   word: string;
   link: string;
+  pic: string;
   at: string;
 }
 export interface Project {
