@@ -409,7 +409,7 @@ const pt: Dict = {
       },
       {
         q: "Como funciona o pagamento?",
-        a: "É pedido um sinal no início do projeto e o restante na entrega. Pode pagar online por cartão, de forma segura, ou por transferência.",
+        a: "É pedido um sinal no início do projeto e o restante na entrega. O meio de pagamento está indicado no seu orçamento.",
       },
       {
         q: "O meu projeto é pequeno: pode custar menos de 799\u00a0€?",

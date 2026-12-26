@@ -72,7 +72,7 @@ export const GET = route("gestion", async (request) => {
   }
   await refreshAll();
   await flush();
-  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits] = await Promise.all([
+  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits, cash] = await Promise.all([
     sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 200"),
     sql(`select q.*, to_char(q.valid_until, 'YYYY-MM-DD') as until, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
          exists (select 1 from orders o where o.quote_id = q.id and o.status in ('paid','refunded')) as paid
@@ -89,6 +89,8 @@ export const GET = route("gestion", async (request) => {
     usedSpace(),
     sql(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(v.n, 0)::int as n from generate_series(date_trunc('month', now() at time zone 'Europe/Paris') - interval '6 days', now() at time zone 'Europe/Paris', interval '1 day') d
          left join visits v on v.day = d::date and v.live = $1 order by d`, [c.prod]),
+    sql(`select to_char(m, 'YYYY-MM') as month, coalesce(sum(o.amount - o.refunded), 0)::int as total from generate_series(date_trunc('month', now() at time zone 'Europe/Paris') - interval '11 months', now() at time zone 'Europe/Paris', interval '1 month') m
+         left join orders o on o.status in ('paid','refunded') and o.live = $1 and date_trunc('month', o.paid_at at time zone 'Europe/Paris') = m group by m order by m`, [c.live]),
   ]);
   const all = withFiles(steps, await filesOf(steps)).reverse();
   const talk = (key, id) => all.filter((s) => s[key] === id).map(({ order_id: _o, lead_id: _l, ...s }) => ({ ...s, id: Number(s.id) }));
@@ -103,6 +105,7 @@ export const GET = route("gestion", async (request) => {
     journal,
     sessions: sessions[0].n,
     visits: { week: visits.slice(-7), month: visits.slice(6).reduce((n, v) => n + v.n, 0) },
+    cash: cash.map((x) => ({ month: x.month, total: x.total / 100 })),
     month: { total: sums[0].total / 100, n: sums[0].n },
     setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: c.allowed, pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, mail: mailReady(), cron: Boolean(c.cron) },
   });

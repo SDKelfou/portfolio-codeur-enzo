@@ -409,7 +409,7 @@ const nl: Dict = {
       },
       {
         q: "Hoe verloopt de betaling?",
-        a: "Bij de start van het project wordt een aanbetaling gevraagd, het restant bij oplevering. U kunt veilig online met de kaart betalen, of per overschrijving.",
+        a: "Bij de start van het project wordt een aanbetaling gevraagd, het restant bij oplevering. De betaalwijze staat op uw offerte.",
       },
       {
         q: "Mijn project is klein: kan het minder dan 799\u00a0€ kosten?",

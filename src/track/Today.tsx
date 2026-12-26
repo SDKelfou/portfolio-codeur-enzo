@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown } from "@getpapillon/papicons";
 import ThemeSwitch from "../components/ThemeSwitch";
 import { OWNER_NAME } from "../lib/site";
+import { Count, Tank } from "./Charts";
 import { euro } from "../lib/pay";
 
 /* L'accueil de la gestion : où en est le mois, et le prochain palier. Seulement de vrais chiffres. */
@@ -56,7 +57,7 @@ export default function Today({ jobs, others, list, next, soon, go, badge, total
         </button>
       )}
       {widgets}
-      <details className="hq-more">
+      <details className="hq-more" open>
         <summary>
           Mon mois en détail
           <ChevronDown size={22} aria-hidden="true" />
@@ -67,7 +68,12 @@ export default function Today({ jobs, others, list, next, soon, go, badge, total
           {trial ? "Encaissés ce mois, en essai" : "Encaissés ce mois"}
           {goal > 0 && `, sur ${euro(goal)}`}
         </p>
-        {goal > 0 && <progress max={1} value={part} aria-label="Objectif du mois" />}
+        {goal > 0 && (
+          <Tank part={part}>
+            <progress className="sr-only" max={1} value={part} aria-label="Objectif du mois" />
+            <b className="tnum"><Count n={Math.round(part * 100)} show={(n) => `${n}\u00a0%`} /></b>
+          </Tank>
+        )}
         {goal > 0 && <p>{part === 1 ? "Objectif atteint. Bravo !" : `Encore ${euro(goal - total)} pour votre objectif.`}</p>}
         {edit ? (
           <form

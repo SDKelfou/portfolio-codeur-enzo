@@ -12,6 +12,8 @@ interface View {
   secs: number;
   depth: number;
   parts: Record<string, number>;
+  /* dernière partie vue : l'endroit où la lecture s'arrête */
+  stop: string;
   acts: string[];
   /* nombres simples : clics, signes d'agacement, vitesse ressentie */
   more: Partial<Record<Sign, number>>;
@@ -104,6 +106,7 @@ function look() {
     return r.height > 0 && r.top <= mid && r.bottom >= mid;
   });
   const k = over ? slug(over.getAttribute("data-over")!) : on && partOf(on);
+  if (k) view.stop = k;
   if (k && (view.parts[k] || Object.keys(view.parts).length < 30)) view.parts[k] = (view.parts[k] ?? 0) + 1;
   /* un envoi de temps en temps : un téléphone peut fermer la page sans prévenir */
   if (++beats % 20 === 0 || view.secs === 5) push();
@@ -187,7 +190,7 @@ export function watch(page: string, lang: string) {
   if (PRIVATE.test(page)) return;
   source ??= sourceOf();
   if (!count) returning();
-  view = { id: crypto.randomUUID(), page: page.replace(/\/+$/, "") || "/", lang, secs: 0, depth: 0, parts: {}, acts: [], more: { no: ++count, again }, hot: {}, eyed: {} };
+  view = { id: crypto.randomUUID(), page: page.replace(/\/+$/, "") || "/", lang, secs: 0, depth: 0, parts: {}, stop: "", acts: [], more: { no: ++count, again }, hot: {}, eyed: {} };
   if (view.more.no === 1 && gap) view.more.gap = gap;
   trail = [...trail.slice(-1), page];
   taps = [];

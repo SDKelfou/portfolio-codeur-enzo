@@ -409,7 +409,7 @@ const it: Dict = {
       },
       {
         q: "Come funziona il pagamento?",
-        a: "Viene richiesto un acconto all'avvio del progetto e il saldo alla consegna. Può pagare online con carta in modo sicuro, oppure con bonifico.",
+        a: "Viene richiesto un acconto all'avvio del progetto e il saldo alla consegna. Il metodo di pagamento è indicato nel preventivo.",
       },
       {
         q: "Il mio progetto è piccolo: può costare meno di 799\u00a0€?",

@@ -9,13 +9,14 @@ import Ask from "../components/Ask";
 import Bell from "../components/Bell";
 import Client, { LeadRoom, Rows, leadRow, leadTodo, leadWork, orderRow, orderWork, todoOf } from "../track/Client";
 import type { Lead, Order } from "../track/Client";
+import { Columns, Count, Donut } from "../track/Charts";
 import Widgets from "../track/Widgets";
 import Stats, { time } from "../track/Stats";
 import type { Numbers } from "../track/Stats";
 import Today from "../track/Today";
 import { questOf } from "../track/quest";
 import { depositOf, when } from "../track/Studio";
-import { doneWord, press } from "../track/feel";
+import { doneWord, press, splash } from "../track/feel";
 
 /* vrai seulement hors du site en ligne */
 declare const __PREVIEW__: boolean;
@@ -30,6 +31,7 @@ interface Data {
   journal: { what: string; at: string }[];
   sessions: number;
   month: { total: number; n: number };
+  cash: { month: string; total: number }[];
   visits: { week: { day: string; n: number }[]; month: number };
   space: { used: number; max: number };
   setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; legal: boolean; mail: boolean; cron: boolean };
@@ -140,7 +142,10 @@ export default function Manage() {
   const say = (text: string, bad = false) => {
     if (!text) return;
     setNote((x) => ({ n: (x?.n ?? 0) + 1, text, bad }));
-    if (!bad) navigator.vibrate?.(12);
+    if (!bad) {
+      navigator.vibrate?.(12);
+      splash();
+    }
   };
   useEffect(() => {
     if (!note) return;
@@ -196,9 +201,9 @@ export default function Manage() {
     if (!__PREVIEW__) return;
     const { demoLeads, ownTry } = await import("../brief/demo");
     const mine = await ownTry();
-    const { demoOrders, demoQuotes } = await import("../track/panelDemo");
-    setData({ orders: demoOrders(), quotes: demoQuotes(), site: { hold: false, away: null, goal: 2000 },
-  visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86 }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
+    const { demoOrders, demoQuotes, demoPast, demoCash } = await import("../track/panelDemo");
+    setData({ orders: demoOrders(), quotes: [...demoQuotes(), ...demoPast()], site: { hold: false, away: null, goal: 2000 },
+  visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86 }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, cash: demoCash, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
     setShow("all");
     setState("demo");
   };
@@ -478,15 +483,20 @@ export default function Manage() {
   const shown = tab === 1 ? (who ?? (wide ? seen[0]?.id : undefined)) : undefined;
   const one = clients.find((o) => o.id === shown);
   const ask = one ? undefined : data.leads.find((l) => l.id === shown);
+  const paid = data.orders.filter((o) => o.status === "paid" && o.test === (s.stripe !== "live"));
+  /* demandes reçues, semaine par semaine */
+  const asked = Array.from({ length: 8 }, (_, i) => data.leads.filter((l) => Math.floor((Date.now() - Date.parse(l.created_at)) / 6048e5) === 7 - i).length);
   const open_ = data.leads.filter((l) => !["won", "lost"].includes(l.status)).length;
   const widgets = [
-    { k: "mois", name: "gagnés ce mois", value: euro(data.month.total), to: () => go(2) },
-    { k: "visites", name: "visites aujourd'hui", value: String(data.visits.week.at(-1)?.n ?? 0), to: () => go(3) },
-    { k: "visites-mois", name: "visites ce mois", value: String(data.visits.month), to: () => go(3) },
-    { k: "demandes", name: "demandes ouvertes", value: String(open_), to: () => (setSort(1), go(1)) },
-    { k: "clients", name: "clients en cours", value: String(clients.filter((o) => !ended(o)).length), to: () => (setSort(0), go(1)) },
-    { k: "temps", name: "en moyenne sur le site", from: (x: Numbers) => (x.trips ? time(x.secs) : "–"), to: () => go(3) },
-    { k: "agace", name: "visites agacées, 7 jours", from: (x: Numbers) => (x.trips ? `${x.upset} %` : "–"), to: () => go(3) },
+    { k: "mois", name: "gagnés ce mois", n: Math.round(data.month.total), show: euro, list: data.cash.map((x) => x.total), to: () => go(2) },
+    { k: "visites", name: "visites aujourd'hui", n: data.visits.week.at(-1)?.n ?? 0, list: data.visits.week.map((v) => v.n), to: () => go(3) },
+    { k: "visites-mois", name: "visites ce mois", n: data.visits.month, to: () => go(3) },
+    { k: "demandes", name: "demandes ouvertes", n: open_, list: asked, to: () => (setSort(1), go(1)) },
+    { k: "clients", name: "clients en cours", n: clients.filter((o) => !ended(o)).length, to: () => (setSort(0), go(1)) },
+    { k: "temps", name: "en moyenne sur le site", from: (x: Numbers) => (x.trips ? x.secs : null), show: time, list7: (x: Numbers) => x.daily.map((d) => (d.trips ? d.secs / d.trips : 0)), to: () => go(3) },
+    { k: "agace", name: "visites agacées, 7 jours", from: (x: Numbers) => (x.trips ? x.upset : null), show: (n: number) => `${n}\u00a0%`, to: () => go(3) },
+    { k: "lu", name: "des pages lues en entier", from: (x: Numbers) => (x.trips ? x.read : null), show: (n: number) => `${n}\u00a0%`, list7: (x: Numbers) => x.daily.map((d) => (d.views ? d.read / d.views : 0)), to: () => go(3) },
+    { k: "maintenant", name: "sur le site en ce moment", from: (x: Numbers) => x.now, to: () => go(3) },
   ];
   const quit = () => (demo ? (setData(null), setWho(null), setState("closed")) : act({ do: "logout" }));
 
@@ -652,6 +662,27 @@ export default function Manage() {
 
         {tab === 2 && (
           <>
+            <ul className="kp kp-money" aria-label="Argent en bref">
+              {[
+                { name: "encaissés ce mois", n: Math.round(data.month.total) },
+                { name: "encaissés en un an", n: Math.round(data.cash.reduce((n, x) => n + x.total, 0)) },
+                { name: "en attente dans les devis", n: Math.round(data.quotes.filter((d) => d.state === "open").reduce((n, d) => n + d.amount, 0)) },
+                { name: "en moyenne par paiement", n: paid.length ? Math.round(paid.reduce((n, o) => n + o.amount - o.refunded, 0) / paid.length) : 0 },
+              ].map((k, i) => (
+                <li key={k.name} style={{ "--d": `${i * 35}ms` } as CSSProperties}>
+                  <b className="tnum">
+                    <Count n={k.n} show={euro} />
+                  </b>
+                  <span>{k.name}</span>
+                </li>
+              ))}
+            </ul>
+            {data.cash.some((x) => x.total > 0) && (
+              <section className="gx-cash" aria-label="Douze derniers mois">
+                <Columns list={data.cash.map((x) => ({ name: new Date(`${x.month}-15T12:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }), n: x.total }))} show={euro} label="Argent encaissé par mois" />
+              </section>
+            )}
+            {new Set(data.quotes.map((d) => d.state)).size > 1 && <Donut top title="Vos devis" unit="devis" list={[["paid", "Payés"], ["open", "En cours"], ["late", "Expirés"], ["cancelled", "Annulés"]].map(([k, name]) => ({ k, name, n: data.quotes.filter((d) => d.state === k).length })).filter((x) => x.n)} />}
             <Block title="Devis" head={top}>
               <details className="qt-new" open={fresh} onToggle={(e) => setFresh(e.currentTarget.open)}>
               <summary className="btn btn-acid">Nouveau devis</summary>

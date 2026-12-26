@@ -57,7 +57,6 @@
   color-scheme: dark;
 }
 
-
 .tone-inv {
   --pop: var(--acid);
   --bg: #0e0e10;
@@ -649,23 +648,8 @@ details[open] > summary .plus {
 }
 
 @media (min-width: 640px) {
-  .cards-2,
-  .cards-3 {
+  .cards-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .cards-3 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .cards-3 > * {
-    grid-column: span 2;
-  }
-
-  .cards-3 > :nth-child(-n + 4) {
-    grid-column: span 3;
   }
 }
 
@@ -919,28 +903,6 @@ details[open] > summary .plus {
   min-height: 3rem;
   font-weight: 700;
   cursor: pointer;
-}
-
-.contact-mail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-
-.contact-mail a {
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 900px) {
-  .contact-more .wrap {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5vw;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2544,18 +2506,6 @@ main:has(.outro:last-child) + .site-footer {
 .man-block .man-move form button {
   margin-right: 0;
   text-decoration: none;
-}
-
-.man-said {
-  margin-block: 0.75rem;
-  padding-left: 1rem;
-  border-left: 5px solid var(--acid);
-  white-space: pre-line;
-}
-
-.man-said span {
-  display: block;
-  color: var(--ink-2);
 }
 
 .man-block li p > a,

@@ -88,19 +88,30 @@ export function demoStats(span: number): Numbers {
   const trips = Math.round(total * 0.4);
   const of = (p: number) => Math.round(trips * p);
   return {
-    days, since: 120, visits, upset: 14, taps: 5.2, again: 18, later: 6, places: [{ k: "Toulouse, FR", n: of(0.55) }, { k: "Paris, FR", n: of(0.2) }, { k: "Bruxelles, BE", n: of(0.05) }], eyed: [{ k: "tarifs", n: of(0.07) }], ask: [{ k: "open", n: of(0.2) }, { k: "start", n: of(0.14) }, { k: "recap", n: of(0.06) }, { k: "sent", n: of(0.05) }], load: 1900,
+    days, since: 120, now: 2, past: visits.map((v, i) => Math.max(1, Math.round(v.n * 0.85) + ((i * 5) % 7) - 3)), daily: visits.map((v, i) => { const t = Math.max(1, Math.round(v.n * 0.4)); return { trips: t, secs: t * (80 + ((i * 13) % 40)), views: t * 2 + (i % 3), read: Math.round(t * (0.5 + (i % 4) * 0.1)), taps: t * (4 + (i % 3)), upset: i % 3 === 0 ? 1 : 0 }; }),
+    grid: Array.from({ length: 7 }, (_, d) => Array.from({ length: 24 }, (_, h) => Math.max(0, Math.round((h > 8 && h < 14 ? 3 : h > 16 && h < 22 ? 5 : h < 7 ? 0 : 1) + ((d * 5 + h * 3) % 4) - 1 + (d === 5 ? 2 : 0))))), visits, upset: 14, taps: 5.2, again: 18, later: 6, places: [{ k: "Toulouse, FR", n: of(0.55) }, { k: "Paris, FR", n: of(0.2) }, { k: "Bruxelles, BE", n: of(0.05) }], eyed: [{ k: "tarifs", n: of(0.07) }], ask: [{ k: "open", n: of(0.2) }, { k: "start", n: of(0.14) }, { k: "recap", n: of(0.06) }, { k: "sent", n: of(0.05) }], load: 1900,
     hours: [1, 0, 0, 0, 0, 0, 1, 3, 6, 8, 9, 7, 12, 10, 6, 5, 7, 11, 16, 18, 14, 9, 5, 2], week: [18, 22, 20, 24, 21, 30, 15],
     signs: [{ k: "dead", n: of(0.08) }, { k: "back", n: of(0.05) }, { k: "rage", n: of(0.03) }], spots: [{ page: "/", k: "realisations", n: 6 }, { page: "/tarifs", k: "tarifs", n: 3 }],
     entries: [{ k: "/", n: of(0.82) }, { k: "/tarifs", n: of(0.18) }], flows: [{ from: "/", to: "/tarifs", n: of(0.4) }, { from: "/", to: "/projets", n: of(0.3) }, { from: "/tarifs", to: "/configurateur", n: of(0.15) }], total, before: Math.round(total * 0.85), asks: Math.max(2, Math.round(total / 40)), clients: Math.max(1, Math.round(total / 130)), money: 780, trips, secs: 96, pagesPer: 2.3, read: 34, quick: 22,
     pages: [
-      { page: "/", n: of(0.9), secs: 41, read: 48, depth: 74, out: 31, parts: [{ k: "hero", seen: 100, secs: 9 }, { k: "realisations", seen: 81, secs: 21 }, { k: "etapes", seen: 55, secs: 8 }, { k: "outro", seen: 48, secs: 4 }] },
-      { page: "/tarifs", n: of(0.55), secs: 58, read: 29, depth: 61, out: 42, parts: [{ k: "tarifs", seen: 96, secs: 38 }, { k: "faq", seen: 33, secs: 19 }] },
-      { page: "/projets", n: of(0.4), secs: 47, read: 26, depth: 58, out: 24, parts: [{ k: "projets", seen: 90, secs: 40 }] },
-      { page: "/configurateur", n: of(0.2), secs: 124, read: 20, depth: 80, out: 55, parts: [{ k: "accueil", seen: 100, secs: 8 }, { k: "sector", seen: 72, secs: 12 }, { k: "recap", seen: 24, secs: 50 }] },
+      { page: "/", n: of(0.9), secs: 41, read: 48, depth: 74, out: 31, up: 9, from: [{ k: "instagram", n: of(0.4) }, { k: "direct", n: of(0.25) }, { k: "/tarifs", n: of(0.08) }], next: [{ k: "/tarifs", n: of(0.4) }, { k: "", n: of(0.28) }, { k: "/projets", n: of(0.22) }], acts: [{ k: "tarifs", n: of(0.4) }, { k: "projets", n: of(0.22) }], parts: [{ k: "hero", seen: 100, secs: 9, stop: 14, hot: 0 }, { k: "realisations", seen: 81, secs: 21, stop: 6, hot: 8 }, { k: "etapes", seen: 55, secs: 3, stop: 4, hot: 0 }, { k: "outro", seen: 38, secs: 4, stop: 12, hot: 0 }] },
+      { page: "/tarifs", n: of(0.55), secs: 58, read: 29, depth: 61, out: 42, up: 6, from: [{ k: "/", n: of(0.4) }, { k: "direct", n: of(0.15) }], next: [{ k: "", n: of(0.23) }, { k: "/configurateur", n: of(0.15) }, { k: "/", n: of(0.08) }], acts: [{ k: "configurateur", n: of(0.15) }], parts: [{ k: "tarifs", seen: 96, secs: 38, stop: 34, hot: 2 }, { k: "faq", seen: 33, secs: 19, stop: 9, hot: 0 }] },
+      { page: "/projets", n: of(0.4), secs: 47, read: 26, depth: 58, out: 24, up: 4, from: [{ k: "/", n: of(0.3) }, { k: "instagram", n: of(0.1) }], next: [{ k: "/tarifs", n: of(0.2) }, { k: "", n: of(0.1) }], acts: [{ k: "exemple-longjour", n: of(0.12) }], parts: [{ k: "projets", seen: 90, secs: 40, stop: 11, hot: 1 }] },
+      { page: "/configurateur", n: of(0.2), secs: 124, read: 20, depth: 80, out: 55, up: 7, from: [{ k: "/tarifs", n: of(0.15) }, { k: "/", n: of(0.05) }], next: [{ k: "", n: of(0.12) }, { k: "/", n: of(0.05) }], acts: [{ k: "demande", n: of(0.05) }], parts: [{ k: "accueil", seen: 100, secs: 8, stop: 10, hot: 0 }, { k: "sector", seen: 72, secs: 12, stop: 28, hot: 0 }, { k: "recap", seen: 24, secs: 50, stop: 8, hot: 0 }] },
     ],
+    leaves: [{ k: "/tarifs", n: of(0.38) }, { k: "/", n: of(0.33) }, { k: "/configurateur", n: of(0.17) }, { k: "/projets", n: of(0.12) }],
+    stay: [{ k: "/", n: of(0.9) * 41 }, { k: "/tarifs", n: of(0.55) * 58 }, { k: "/configurateur", n: of(0.2) * 124 }, { k: "/projets", n: of(0.4) * 47 }].sort((a, b) => b.n - a.n),
     sources: [{ k: "instagram", n: of(0.5) }, { k: "direct", n: of(0.35) }, { k: "google.com", n: of(0.15) }],
     devices: [{ k: "telephone", n: of(0.8) }, { k: "ordinateur", n: of(0.2) }],
     langs: [{ k: "fr", n: trips }],
     acts: [{ k: "tarifs", n: of(0.45) }, { k: "projets", n: of(0.3) }, { k: "configurateur", n: of(0.2) }, { k: "demande", n: of(0.05) }],
   };
 }
+export const demoCash = [0, 0, 240, 0, 480, 240, 990, 540, 0, 1290, 799, 780].map((total, i) => {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() - 11 + i);
+  return { month: d.toLocaleDateString("sv-SE").slice(0, 7), total };
+});
+/* anciens devis, pour le graphique */
+export const demoPast = (): Quote[] => (["paid", "paid", "paid", "late", "cancelled"] as const).map((state, i) => ({ ...demoQuotes()[0], id: `demo-p${i}`, code: `D-EXEMP-P${i}`, title: "Site vitrine", client: `Exemple ${i + 1}`, amount: 480, state }));

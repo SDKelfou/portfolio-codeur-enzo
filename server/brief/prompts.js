@@ -181,6 +181,10 @@ ${list(s.spots, (x) => `${x.page}, ${x.k} : ${x.n}`)}
 ## Leur chemin
 Première page vue :
 ${list(s.entries, (x) => `${x.k} : ${x.n}`)}
+Dernière page avant de partir :
+${list(s.leaves, (x) => `${x.k} : ${x.n}`)}
+Temps total passé par page :
+${list(s.stay, (x) => `${x.k} : ${inTime(x.n)}`)}
 D'une page à l'autre :
 ${list(s.flows, (x) => `${x.from} vers ${x.to} : ${x.n}`)}
 
@@ -197,7 +201,7 @@ ${list(s.places, (x) => `${x.k} : ${x.n}`)}
 - Par jour : ${["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"].map((d, i) => `${d} : ${s.week[i]}`).join(", ")}
 
 ## Pages
-${list(s.pages.slice(0, 12), (p) => `${p.page} : ${p.n} vues, ${inTime(p.secs)} en moyenne, ${p.read} % jusqu'au bout, défilée à ${p.depth} %, ${p.out} % quittent le site ici${p.parts.length ? `\n${p.parts.map((x) => `  - ${x.k} : regardé par ${x.seen} %, ${inTime(x.secs)}`).join("\n")}` : ""}`)}
+${list(s.pages.slice(0, 12), (p) => `${p.page} : ${p.n} vues, ${inTime(p.secs)} en moyenne, ${p.read} % jusqu'au bout, défilée à ${p.depth} %, ${p.out} % quittent le site ici, ${p.up} % avec un signe d'agacement\n  - Ils viennent de : ${p.from.map((x) => `${x.k} (${x.n})`).join(", ")}\n  - Ils vont ensuite vers : ${p.next.map((x) => `${x.k || "départ du site"} (${x.n})`).join(", ")}${p.acts.length ? `\n  - Ils touchent : ${p.acts.map((x) => `${x.k} (${x.n})`).join(", ")}` : ""}${p.parts.length ? `\n${p.parts.map((x) => `  - ${x.k} : regardé par ${x.seen} %, ${inTime(x.secs)}, ${x.stop} % quittent le site à cet endroit, ${x.hot} % y cliquent sans effet ou avec insistance`).join("\n")}` : ""}`)}
 
 ## D'où viennent les visites
 ${list(s.sources, (x) => `${x.k} : ${x.n}`)}

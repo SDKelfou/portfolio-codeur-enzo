@@ -1,20 +1,25 @@
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { Check } from "@getpapillon/papicons";
+import { Count, Spark } from "./Charts";
 import type { Numbers } from "./Stats";
 
 export interface Widget {
   k: string;
   name: string;
   /* absent : lu dans les chiffres des sept derniers jours */
-  value?: string;
-  from?: (s: Numbers) => string;
+  n?: number;
+  from?: (s: Numbers) => number | null;
+  show?: (n: number) => string;
+  list?: number[];
+  list7?: (s: Numbers) => number[];
   to: () => void;
 }
 const KEPT = "enzo-dev-widgets";
-const FIRST = ["mois", "visites"];
-const MAX = 4;
+const FIRST = ["mois", "visites", "demandes", "temps", "lu", "maintenant"];
+const MAX = 8;
 
-/* L'accueil montre deux à quatre chiffres, ceux que l'on choisit. */
+/* L'accueil montre jusqu'à huit chiffres, ceux que l'on choisit. */
 export default function Widgets({ all, stats }: { all: Widget[]; stats: () => Promise<Numbers> }) {
   const [on, setOn] = useState<string[]>(() => {
     try {
@@ -47,13 +52,16 @@ export default function Widgets({ all, stats }: { all: Widget[]; stats: () => Pr
   return (
     <div className="wg">
       <ul>
-        {on.map((k) => {
+        {on.map((k, i) => {
           const w = all.find((x) => x.k === k)!;
+          const n = w.n ?? (s ? w.from!(s) : undefined);
+          const list = w.list ?? (s && w.list7?.(s));
           return (
-            <li key={k}>
+            <li key={k} style={{ "--d": `${i * 45}ms` } as CSSProperties}>
               <button type="button" onClick={w.to}>
-                <b className="tnum">{w.value ?? (s ? w.from!(s) : "…")}</b>
+                <b className="tnum">{n === undefined ? "…" : n === null ? "–" : <Count n={n} show={w.show} />}</b>
                 <span>{w.name}</span>
+                {list && <Spark list={list} />}
               </button>
             </li>
           );
@@ -61,7 +69,7 @@ export default function Widgets({ all, stats }: { all: Widget[]; stats: () => Pr
       </ul>
       <details>
         <summary>Choisir mes widgets</summary>
-        <div role="group" aria-label="Widgets, quatre au plus">
+        <div role="group" aria-label="Widgets, huit au plus">
           {all.map((w) => (
             <button key={w.k} type="button" aria-pressed={on.includes(w.k)} disabled={!on.includes(w.k) && on.length >= MAX} onClick={() => pick(w.k)}>
               <i aria-hidden="true">{on.includes(w.k) && <Check size={16} />}</i>
@@ -69,7 +77,7 @@ export default function Widgets({ all, stats }: { all: Widget[]; stats: () => Pr
             </button>
           ))}
         </div>
-        <p>Quatre au plus.</p>
+        <p>Huit au plus.</p>
       </details>
     </div>
   );

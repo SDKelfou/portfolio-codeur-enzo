@@ -409,7 +409,7 @@ const de: Dict = {
       },
       {
         q: "Wie läuft die Bezahlung ab?",
-        a: "Zum Projektstart wird eine Anzahlung fällig, der Rest bei Lieferung. Sie können sicher online per Karte oder per Überweisung bezahlen.",
+        a: "Zum Projektstart wird eine Anzahlung fällig, der Rest bei Lieferung. Die Zahlungsart steht in Ihrem Angebot.",
       },
       {
         q: "Mein Projekt ist klein: Kann es weniger als 799\u00a0€ kosten?",

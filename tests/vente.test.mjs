@@ -993,7 +993,7 @@ test("visites : comptées par jour, sans robots ni gestion, rien de personnel", 
 test("lectures : avec accord seulement, bornées, sans rien de personnel", async () => {
   const stats = async (d = 7, h = { cookie: admin }) => api.admin.GET(req(`/api/admin?stats=${d}`, undefined, h));
   const sid = uid();
-  const view = { sid, id: uid(), page: "/tarifs", lang: "fr", device: "telephone", source: "instagram", secs: 12, depth: 95, parts: { faq: 5 }, acts: ["configurateur"], more: { no: 1, taps: 2 }, hot: {}, eyed: { projets: 1 } };
+  const view = { sid, id: uid(), page: "/tarifs", lang: "fr", device: "telephone", source: "instagram", secs: 12, depth: 95, parts: { faq: 5 }, stop: "faq", acts: ["configurateur"], more: { no: 1, taps: 2 }, hot: {}, eyed: { projets: 1 } };
   const send = (x, h) => api.visit.POST(req("/api/visit", { ...view, ...x }, { "user-agent": "Mozilla/5.0 (Android)", "x-vercel-ip-city": "Saint-%C3%89tienne", "x-vercel-ip-country": "FR", ...h }));
   const was = await got(stats());
   assert.equal(was.visits.length, 7);
@@ -1003,7 +1003,7 @@ test("lectures : avec accord seulement, bornées, sans rien de personnel", async
   await send({ secs: 3 });
   /* une autre visite ne peut pas réécrire celle-ci */
   await send({ sid: uid(), secs: 900 });
-  await send({ id: uid(), page: "/", secs: 99999, depth: 400, parts: {}, more: { no: 2, dead: 1e9 } });
+  await send({ id: uid(), page: "/", secs: 99999, depth: 400, parts: { hero: 9 }, stop: "hero", more: { no: 2, dead: 1e9 } });
   await send({ id: uid(), page: "/" }, { cookie: admin });
   await send({ id: uid(), page: "/" }, { "user-agent": "Googlebot/2.1" });
   const now = await got(stats());
@@ -1011,15 +1011,25 @@ test("lectures : avec accord seulement, bornées, sans rien de personnel", async
   assert.equal(now.trips, was.trips + 1);
   const page = now.pages.find((p) => p.page === "/tarifs");
   assert.deepEqual([page.n, page.secs, page.read, page.depth, page.out], [1, 40, 100, 95, 0]);
-  assert.deepEqual(page.parts, [{ k: "faq", seen: 100, secs: 30 }]);
+  assert.deepEqual(page.parts, [{ k: "faq", seen: 100, secs: 30, stop: 0, hot: 100 }]);
   assert.equal(now.pages.find((p) => p.page === "/").secs, 3600);
   assert.deepEqual(now.acts.map((x) => x.k).sort(), ["configurateur", "demande"]);
   assert.deepEqual([now.taps, now.again, now.load, now.upset], [7, 100, 2100, 100]);
   assert.deepEqual(now.signs.map((x) => x.k).sort(), ["dead", "rage"]);
   assert.deepEqual(now.spots, [{ page: "/tarifs", k: "faq", n: 3 }]);
   assert.deepEqual(now.flows, [{ from: "/tarifs", to: "/", n: 1 }]);
+  assert.deepEqual([page.from, page.next], [[{ k: "instagram", n: 1 }], [{ k: "/", n: 1 }]]);
+  const end = now.pages.find((p) => p.page === "/");
+  assert.deepEqual([end.next, end.parts[0].stop, end.out], [[{ k: "", n: 1 }], 100, 100]);
+  assert.deepEqual([now.leaves, now.stay], [[{ k: "/", n: 1 }], [{ k: "/", n: 3600 }, { k: "/tarifs", n: 40 }]]);
   assert.deepEqual(now.entries, [{ k: "/tarifs", n: 1 }]);
   assert.deepEqual([now.hours, now.week].map((l) => l.reduce((a, b) => a + b, 0)), [1, 1]);
+  assert.equal(now.grid.flat().reduce((a, b) => a + b, 0), 1);
+  assert.deepEqual([now.now, now.past.length, now.daily.length], [1, 7, 7]);
+  assert.deepEqual(now.daily.at(-1), { trips: 1, secs: 3640, views: 2, read: 2, taps: 7, upset: 1 });
+  const { cash, month } = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  assert.equal(cash.length, 12);
+  assert.equal(cash.at(-1).total, month.total, "le dernier mois du graphique est le mois en cours");
   assert.deepEqual([now.places, now.eyed.map((x) => x.k), now.later], [[{ k: "Saint-Étienne, FR", n: 1 }], ["projets"], 0]);
   assert.deepEqual(now.ask.map((x) => x.n), [0, 0, 0, 1]);
   assert.ok((await got(stats(0))).since >= 1);

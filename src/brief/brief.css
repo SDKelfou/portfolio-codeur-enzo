@@ -39,10 +39,11 @@
 .bf [data-in] { animation: pop 220ms var(--ease-out); }
 .bf-q { max-width: 20ch; font-size: clamp(1.75rem, 4.6vw, 3.6rem); line-height: 1; outline: none; text-wrap: balance; }
 .bf-lead { max-width: 44rem; margin-top: 0.75rem; font-size: 1.1rem; line-height: 1.45; color: var(--ink-2); }
+/* un bouton atteint au clavier ne se cache jamais sous la barre du bas */
+html:has(.bf-foot) { scroll-padding-bottom: 6.5rem; }
 .bf-foot { position: sticky; bottom: 0; z-index: 20; padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line); }
 .bf-foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.75rem; }
 .bf-foot .btn { min-width: 9.5rem; min-height: 3.4rem; font-size: 1.05rem; }
-.bf-kept { font-size: 0.95rem; color: var(--ink-2); }
 .bf-say { position: absolute; inset: auto 0 100%; padding: 0.7rem var(--gutter); font-weight: 650; color: #0e0e10; background: var(--acid); animation: pop 180ms var(--ease-out); }
 .bf-note { max-width: 44rem; margin-top: 1.25rem; padding-left: 0.9rem; border-left: 5px solid var(--acid); line-height: 1.5; }
 .bf-hint { max-width: 44rem; margin-top: 0.75rem; font-size: 0.95rem; line-height: 1.5; color: var(--ink-2); }

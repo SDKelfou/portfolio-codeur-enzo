@@ -14,10 +14,10 @@ export async function keepView(x, live, place = "") {
   const eyed = counts(x.eyed);
   const acts = (Array.isArray(x.acts) ? x.acts : []).filter((k) => typeof k === "string" && KEY.test(k)).slice(0, 20);
   await sql(
-    `insert into views (id, sid, live, page, lang, device, source, secs, depth, parts, acts, more, hot, eyed, place) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
-     on conflict (id) do update set secs = greatest(views.secs, excluded.secs), depth = greatest(views.depth, excluded.depth), parts = excluded.parts, acts = excluded.acts, more = excluded.more, hot = excluded.hot, eyed = excluded.eyed
+    `insert into views (id, sid, live, page, lang, device, source, secs, depth, parts, acts, more, hot, eyed, place, stop) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+     on conflict (id) do update set secs = greatest(views.secs, excluded.secs), depth = greatest(views.depth, excluded.depth), parts = excluded.parts, acts = excluded.acts, more = excluded.more, hot = excluded.hot, eyed = excluded.eyed, stop = excluded.stop, last = now()
      where views.sid = excluded.sid and excluded.secs >= views.secs`,
-    [x.id, x.sid, live, x.page, x.lang, x.device, typeof x.source === "string" && KEY.test(x.source) ? x.source : "", count(x.secs, 3600), count(x.depth, 100), JSON.stringify(parts), JSON.stringify(acts), JSON.stringify(more), JSON.stringify(hot), JSON.stringify(eyed), place]
+    [x.id, x.sid, live, x.page, x.lang, x.device, typeof x.source === "string" && KEY.test(x.source) ? x.source : "", count(x.secs, 3600), count(x.depth, 100), JSON.stringify(parts), JSON.stringify(acts), JSON.stringify(more), JSON.stringify(hot), JSON.stringify(eyed), place, typeof x.stop === "string" && KEY.test(x.stop) ? x.stop : ""]
   );
 }
 
@@ -48,6 +48,16 @@ const tally = (list) => {
 export function sum(rows) {
   const trips = Map.groupBy(rows, (v) => v.sid);
   const all = [...trips.values()].map((l) => l.sort((a, b) => (a.more.no ?? 0) - (b.more.no ?? 0) || a.at - b.at));
+  /* pour chaque page : d'où l'on y vient, où l'on va ensuite ("" : la personne part) */
+  const from = new Map();
+  const next = new Map();
+  const put = (m, page, k) => m.set(page, [...(m.get(page) ?? []), k]);
+  for (const t of all)
+    t.forEach((v, i) => {
+      put(from, v.page, i ? t[i - 1].page : v.source || "direct");
+      put(next, v.page, t[i + 1]?.page ?? "");
+    });
+  const ends = all.map((t) => t.at(-1));
   const pages = [...Map.groupBy(rows, (v) => v.page)].map(([page, l]) => {
     const keys = [...new Set(l.flatMap((v) => Object.keys(v.parts)))];
     return {
@@ -57,20 +67,27 @@ export function sum(rows) {
       read: part(l.filter(read).length, l.length),
       depth: mean(l.map((v) => v.depth)),
       out: part(all.filter((t) => t.at(-1).page === page).length, new Set(l.map((v) => v.sid)).size),
+      up: part(l.filter((v) => Object.values(SIGNS).some((f) => f(v.more))).length, l.length),
+      from: tally(from.get(page)).slice(0, 4),
+      next: tally(next.get(page)).slice(0, 4),
+      acts: tally(l.flatMap((v) => v.acts)).slice(0, 4),
       parts: keys
         .map((k) => {
           const on = l.filter((v) => v.parts[k]);
-          return { k, seen: part(on.length, l.length), secs: mean(on.map((v) => v.parts[k])) };
+          /* stop : part de ceux qui l'ont vue et qui ont quitté le site là */
+          return { k, seen: part(on.length, l.length), secs: mean(on.map((v) => v.parts[k])), stop: part(on.filter((v) => v.stop === k && ends.includes(v)).length, on.length), hot: part(on.filter((v) => v.hot[k]).length, on.length) };
         })
         .sort((a, b) => b.seen - a.seen || b.secs - a.secs),
     };
   });
   const hours = Array(24).fill(0);
   const week = Array(7).fill(0);
+  const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
   for (const t of all) {
     const p = Object.fromEntries(paris.formatToParts(t[0].at).map((x) => [x.type, x.value]));
     hours[Number(p.hour)]++;
     week[WEEK.indexOf(p.weekday)]++;
+    grid[WEEK.indexOf(p.weekday)][Number(p.hour)]++;
   }
   const signs = Object.entries(SIGNS)
     .map(([k, f]) => ({ k, n: all.filter((t) => t.some((v) => f(v.more))).length }))
@@ -82,6 +99,7 @@ export function sum(rows) {
   return {
     hours,
     week,
+    grid,
     signs,
     upset: part(all.filter((t) => t.some((v) => Object.values(SIGNS).some((f) => f(v.more)))).length, all.length),
     spots: [...spots].map(([k, n]) => ({ page: k.split(" ")[0], k: k.split(" ")[1], n })).sort((a, b) => b.n - a.n).slice(0, 8),
@@ -90,6 +108,9 @@ export function sum(rows) {
     /* trois visites sur quatre font mieux : la mesure retenue par Google */
     load: loads.length ? loads[Math.floor((loads.length - 1) * 0.75)] : 0,
     entries: tally(all.map((t) => t[0].page)).slice(0, 8),
+    leaves: tally(ends.map((v) => v.page)).slice(0, 8),
+    /* temps total passé sur chaque page, en secondes */
+    stay: pages.map((p) => ({ k: p.page, n: rows.reduce((n, v) => n + (v.page === p.page ? v.secs : 0), 0) })).filter((x) => x.n).sort((a, b) => b.n - a.n),
     flows: tally(all.flatMap((t) => [...new Set(t.slice(1).map((v, i) => `${t[i].page} ${v.page}`).filter((k) => k.split(" ")[0] !== k.split(" ")[1]))])).slice(0, 10).map((x) => ({ from: x.k.split(" ")[0], to: x.k.split(" ")[1], n: x.n })),
     /* revenus après une semaine ou plus */
     later: part(all.filter((t) => t[0].more.gap >= 7).length, all.length),
@@ -116,17 +137,30 @@ export function sum(rows) {
   };
 }
 
+const dayOf = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" });
+/* sommes par jour : l'écran les regroupe et en tire les moyennes */
+function daily(visits, rows) {
+  const by = Map.groupBy(rows, (v) => dayOf.format(v.at));
+  return visits.map(({ day }) => {
+    const l = by.get(day) ?? [];
+    const trips = Map.groupBy(l, (v) => v.sid);
+    return { trips: trips.size, secs: l.reduce((n, v) => n + v.secs, 0), views: l.length, read: l.filter(read).length, taps: l.reduce((n, v) => n + (v.more.taps ?? 0), 0), upset: [...trips.values()].filter((t) => t.some((v) => Object.values(SIGNS).some((f) => f(v.more)))).length };
+  });
+}
+
 export async function statsOf(span, live, paying) {
   /* « tout » : depuis la toute première visite comptée */
   const [first] = await sql("select greatest(7, (now() at time zone 'Europe/Paris')::date - min(day) + 1)::int as n from visits where live = $1", [live]);
   const days = span || first.n || 7;
   const since = `date_trunc('day', now() at time zone 'Europe/Paris') - ($1::int - 1) * interval '1 day'`;
-  const [visits, [old], rows, [money], [asks]] = await Promise.all([
+  const [visits, old, rows, [money], [asks], [now]] = await Promise.all([
     sql(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(v.n, 0)::int as n from generate_series(${since}, now() at time zone 'Europe/Paris', interval '1 day') d left join visits v on v.day = d::date and v.live = $2 order by d`, [days, live]),
-    sql(`select coalesce(sum(n), 0)::int as n from visits where live = $2 and day < (${since})::date and day >= (${since})::date - $1::int`, [days, live]),
-    sql(`select sid, at, page, lang, device, source, secs, depth, parts, acts, more, hot, eyed, place from views where live = $2 and at >= (${since}) at time zone 'Europe/Paris' order by at desc limit 50000`, [days, live]),
+    sql(`select coalesce(v.n, 0)::int as n from generate_series(${since} - $1::int * interval '1 day', ${since} - interval '1 day', interval '1 day') d left join visits v on v.day = d::date and v.live = $2 order by d`, [days, live]),
+    sql(`select sid, at, page, lang, device, source, secs, depth, parts, acts, more, hot, eyed, place, stop from views where live = $2 and at >= (${since}) at time zone 'Europe/Paris' order by at desc limit 50000`, [days, live]),
     sql(`select count(*) filter (where stage is not null)::int as n, coalesce(sum(amount - refunded), 0)::int as total from orders where status in ('paid','refunded') and live = $2 and paid_at >= (${since}) at time zone 'Europe/Paris'`, [days, paying]),
     sql(`select count(*)::int as n from leads where created_at >= (${since}) at time zone 'Europe/Paris'`, [days]),
+    /* quelqu'un qui lit envoie un signe toutes les vingt secondes */
+    sql("select count(distinct sid)::int as n from views where live = $1 and last > now() - interval '45 seconds'", [live]),
   ]);
-  return { days, since: first.n || 0, visits, total: visits.reduce((n, v) => n + v.n, 0), before: old.n, asks: asks.n, clients: money.n, money: money.total / 100, ...sum(rows) };
+  return { days, since: first.n || 0, visits, total: visits.reduce((n, v) => n + v.n, 0), before: old.reduce((n, v) => n + v.n, 0), past: old.map((v) => v.n), now: now.n, daily: daily(visits, rows), asks: asks.n, clients: money.n, money: money.total / 100, ...sum(rows) };
 }

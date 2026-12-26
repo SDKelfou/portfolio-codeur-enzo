@@ -126,18 +126,23 @@ function preloads(lang, route) {
   });
 }
 
+/* textes légaux : écrits en français et en anglais. Les autres langues montrent l'anglais, qui reste la seule adresse à référencer. */
+const LEGAL = ["/mentions-legales", "/confidentialite", "/cgv"];
+const official = (lang, route) => (LEGAL.includes(route) && lang !== "fr" ? "en" : lang);
+const versions = (route) => LANGS.filter((l) => official(l.code, route) === l.code);
+
 function page(lang, route, { html, head }, { noindex = false } = {}) {
   const t = DICTS[lang];
   const url = localizedPath(lang, route);
   const alternates = noindex
     ? ""
     : [
-        ...LANGS.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${abs(localizedPath(l.code, route))}" />`),
+        ...versions(route).map((l) => `<link rel="alternate" hreflang="${l.code}" href="${abs(localizedPath(l.code, route))}" />`),
         `<link rel="alternate" hreflang="x-default" href="${abs(localizedPath("fr", route))}" />`,
       ].join("\n    ");
   const extra = [
     ...preloads(lang, route),
-    noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${abs(url)}" />`,
+    noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${abs(localizedPath(official(lang, route), route))}" />`,
     alternates,
     `<meta property="og:url" content="${abs(url)}" />`,
     `<meta property="og:locale" content="${t.meta.locale}" />`,
@@ -170,8 +175,8 @@ for (const { code } of LANGS) {
     if (!rendered.head.title || !rendered.html.includes("<h1")) throw new Error(`Page vide au prérendu : ${url}`);
     fs.writeFileSync(out, page(code, route, rendered, { noindex: HIDDEN.includes(route) }));
     count++;
-    if (HIDDEN.includes(route)) continue;
-    const links = LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l.code}" href="${abs(localizedPath(l.code, route))}"/>`).join("");
+    if (HIDDEN.includes(route) || official(code, route) !== code) continue;
+    const links = versions(route).map((l) => `<xhtml:link rel="alternate" hreflang="${l.code}" href="${abs(localizedPath(l.code, route))}"/>`).join("");
     sitemap.push(`<url><loc>${abs(url)}</loc><lastmod>${TODAY}</lastmod>${links}</url>`);
   }
 }

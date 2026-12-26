@@ -409,7 +409,7 @@ const en: Dict = {
       },
       {
         q: "How does payment work?",
-        a: "A deposit is requested when the project starts, and the balance on delivery. You can pay securely online by card, or by bank transfer.",
+        a: "A deposit is requested when the project starts, and the balance on delivery. The payment method is stated on your quote.",
       },
       {
         q: "My project is small: can it cost less than 799\u00a0€?",

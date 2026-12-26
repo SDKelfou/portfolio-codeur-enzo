@@ -243,6 +243,8 @@ create table if not exists views (
   eyed jsonb not null default '{}',
   place text not null default ''
 );
+alter table views add column if not exists stop text not null default '';
+alter table views add column if not exists last timestamptz not null default now();
 create index if not exists views_at on views (live, at);
 create table if not exists hits (
   key text not null,

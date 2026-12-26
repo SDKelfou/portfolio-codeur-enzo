@@ -409,7 +409,7 @@ const es: Dict = {
       },
       {
         q: "¿Cómo funciona el pago?",
-        a: "Se solicita un anticipo al iniciar el proyecto y el resto en la entrega. Puede pagar en línea con tarjeta de forma segura, o por transferencia.",
+        a: "Se solicita un anticipo al iniciar el proyecto y el resto en la entrega. El medio de pago se indica en su presupuesto.",
       },
       {
         q: "Mi proyecto es pequeño: ¿puede costar menos de 799\u00a0€?",

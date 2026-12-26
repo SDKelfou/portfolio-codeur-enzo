@@ -407,7 +407,7 @@ const fr = {
       },
       {
         q: "Comment se passe le paiement ?",
-        a: "Un acompte est demandé au lancement du projet, le solde à la livraison. Vous pouvez payer en ligne par carte de façon sécurisée, ou par virement.",
+        a: "Un acompte est demandé au lancement du projet, le solde à la livraison. Le moyen de paiement est indiqué sur votre devis.",
       },
       {
         q: "Mon projet est petit : est-ce que ça peut coûter moins de 799\u00a0€ ?",
