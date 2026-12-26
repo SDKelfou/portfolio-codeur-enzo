@@ -58,6 +58,20 @@ export default function Pricing() {
           <p className="care-price">
             <b className="display tnum">{c.price}</b> {c.period}
           </p>
+          <details className="care-more">
+            <summary>
+              {t.formula.more}
+              <span className="sr-only">, {c.name}</span>
+            </summary>
+            <ul className="plan-feats">
+              {c.features.map((f) => (
+                <li key={f}>
+                  <Check size={18} aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       </div>
     </section>

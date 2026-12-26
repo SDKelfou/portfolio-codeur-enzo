@@ -97,7 +97,7 @@ function Sheet({ i }: { i: number }) {
           <Steps />
         </div>
       </section>
-      <Faq pick={OFFERS[i].faq} short />
+      <Faq pick={OFFERS[i].faq} note={i === 2} />
       <section className="tone-base sec sec-first" aria-labelledby="other-heading">
         <div className="wrap">
           <h2 id="other-heading" className="sub-title">
