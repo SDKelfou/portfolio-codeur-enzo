@@ -1,5 +1,5 @@
 /* Le compagnon, image par image : 32 carrés sur 28, huit images par seconde. */
-export type Mood = "hello" | "listen" | "ready" | "work" | "read" | "mail" | "call" | "done" | "oops" | "coffee" | "sleep";
+export type Mood = "hello" | "listen" | "ready" | "work" | "read" | "mail" | "call" | "done" | "love" | "dance" | "oops" | "coffee" | "sleep";
 
 export const WIDE = 32;
 export const HIGH = 28;
@@ -83,15 +83,14 @@ export function frame(mood: Mood, t: number): string[] {
     arm(right, 1);
   };
   const lid = beat(26, 1, 14) || beat(26, 1, 16);
-  const hop = [0, -2, -3, -2, 0];
 
   switch (mood) {
     case "hello":
-      body({ y: hop[t % 24] ?? 0, flat: t % 24 === 5 ? 1 : 0, right: beat(4, 2) ? "up" : "out", eyes: lid ? "shut" : beat(48, 12, 24) ? "happy" : "open", tip: beat(8, 4) ? 1 : -1 });
+      body({ right: beat(4, 2) ? "up" : "out", eyes: lid ? "shut" : beat(48, 12, 24) ? "happy" : "open", tip: beat(8, 4) ? 1 : -1 });
       break;
     case "listen": {
       const far = t % 40;
-      body({ look: far < 14 ? [0, 0] : far < 26 ? [-1, 1] : [1, 1], eyes: lid ? "shut" : "open", mouth: far < 14 ? "o" : "smile", tip: beat(12, 6) ? 1 : 0, y: beat(16, 8) ? 0 : -1 });
+      body({ look: far < 14 ? [0, 0] : far < 26 ? [-1, 1] : [1, 1], eyes: lid ? "shut" : "open", mouth: far < 14 ? "o" : "smile", tip: beat(12, 6) ? 1 : 0, });
       if (far < 14) stamp(26, beat(4, 2) ? 1 : 2, ASK);
       break;
     }
@@ -132,7 +131,7 @@ export function frame(mood: Mood, t: number): string[] {
     }
     case "mail": {
       const up = beat(8, 4) ? 0 : 1;
-      body({ y: hop[t % 20] ?? 0, eyes: lid ? "shut" : "wide", mouth: "smile", left: "front", right: "front", tip: beat(6, 3) ? 1 : -1 });
+      body({ eyes: lid ? "shut" : "wide", mouth: "smile", left: "front", right: "front", tip: beat(6, 3) ? 1 : -1 });
       box(9, 17 + up, 14, 9, "W");
       stamp(9, 17 + up, ["GGGGGGGGGGGGGG", ".GG........GG.", "...GG....GG...", ".....GGGG....."]);
       box(9, 25 + up, 14, 1, "G");
@@ -142,16 +141,29 @@ export function frame(mood: Mood, t: number): string[] {
       break;
     }
     case "call":
-      body({ y: hop[t % 10] ?? 0, flat: t % 10 === 5 ? 1 : 0, eyes: lid ? "shut" : "wide", mouth: "o", left: beat(4, 2) ? "up" : "out", right: beat(4, 2) ? "out" : "up", tip: beat(4, 2) ? 1 : -1 });
+      body({ eyes: lid ? "shut" : "wide", mouth: "o", left: beat(4, 2) ? "up" : "out", right: beat(4, 2) ? "out" : "up", tip: beat(4, 2) ? 1 : -1 });
       if (beat(8, 5)) stamp(28, 1, HEY);
       break;
     case "done": {
       const far = t % 24;
-      body({ y: [0, -2, -3, -3, -2, 0, 0, -2, -3, -2, 0][far] ?? 0, flat: far === 5 || far === 11 ? 1 : 0, eyes: "happy", left: "up", right: "up", tip: beat(4, 2) ? 1 : -1 });
+      body({ eyes: "happy", left: "up", right: "up", tip: beat(4, 2) ? 1 : -1 });
       if (far < 14) for (const [x, y, c] of [[2, 6, "Y"], [6, 2, "W"], [25, 2, "Y"], [29, 7, "W"], [1, 14, "W"], [30, 15, "Y"]] as const) {
         const go = Math.min(3, far / 2);
         box(x < 16 ? x + 3 - go : x - 3 + go, y + 3 - go + (far > 8 ? far - 8 : 0), far > 9 ? 1 : 2, far > 9 ? 1 : 2, c);
       }
+      break;
+    }
+    case "love":
+      body({ eyes: "happy", left: "out", right: "out", tip: beat(8, 4) ? 1 : -1 });
+      for (let i = 0; i < 3; i++) {
+        const up = (t + i * 6) % 18;
+        if (up < 15) stamp([1, 26, 3][i] + (beat(6, 3, i) ? 1 : 0), 15 - up, up > 11 ? ["W.W", ".W."] : ["WW.WW", "WWWWW", ".WWW.", "..W.."]);
+      }
+      break;
+    case "dance": {
+      const side = beat(8, 4);
+      body({ x: side ? -1 : 1, eyes: beat(16, 8) ? "happy" : "open", look: side ? [-1, 0] : [1, 0], left: side ? "up" : "down", right: side ? "down" : "up", step: side ? 1 : 2, tip: side ? -1 : 1 });
+      stamp(side ? 1 : 27, beat(4, 2) ? 3 : 4, ["..WW", "..W.", "..W.", "WWW.", "WW.."]);
       break;
     }
     case "oops":
@@ -184,4 +196,4 @@ export function frame(mood: Mood, t: number): string[] {
   return g.map((r) => r.join(""));
 }
 /* L'image montrée quand la personne ne veut pas d'animation. */
-export const STILL: Record<Mood, number> = { hello: 8, listen: 6, ready: 20, work: 8, read: 20, mail: 9, call: 8, done: 7, oops: 9, coffee: 6, sleep: 10 };
+export const STILL: Record<Mood, number> = { hello: 8, listen: 6, ready: 20, work: 8, read: 20, mail: 9, call: 8, done: 7, love: 6, dance: 2, oops: 9, coffee: 6, sleep: 10 };

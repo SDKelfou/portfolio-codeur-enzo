@@ -866,6 +866,38 @@ body:has(.tk-app) .tabbar { display: none; }
 .pal-pic { display: block; width: 4rem; height: 3.5rem; image-rendering: pixelated; }
 .pal-say { position: absolute; right: calc(100% + 0.7rem); bottom: 0.9rem; width: max-content; max-width: min(15rem, 62vw); padding: 0.6rem 0.8rem; border-radius: 8px; font-weight: 700; font-size: 0.95rem; line-height: 1.3; text-align: left; color: #0e0e10; background: #fff010; box-shadow: 0 0.5rem 1.4rem rgb(14 14 16 / 0.3); animation: pal-say 260ms var(--ease-out); }
 .pal-say::after { content: ""; position: absolute; left: 100%; bottom: 0.9rem; border: 0.4rem solid transparent; border-left-color: #fff010; border-right: 0; }
+.pal-pop { display: block; transform-origin: 50% 90%; }
+.pal-pic { transform-origin: 50% 90%; animation: pal-float 2600ms ease-in-out infinite; }
+.pal-pic[data-mood="work"] { animation: pal-float 700ms ease-in-out infinite; }
+.pal-pic[data-mood="sleep"] { animation: pal-rest 3800ms ease-in-out infinite; }
+.pal-pic:is([data-mood="hello"], [data-mood="mail"], [data-mood="call"], [data-mood="done"]) { animation: pal-hop 1000ms infinite; }
+.pal-pic[data-mood="mail"] { animation-duration: 1500ms; }
+.pal-pic:is([data-mood="love"], [data-mood="dance"]) { animation: pal-sway 1000ms ease-in-out infinite; }
+.pal-pic[data-mood="oops"] { animation: pal-shake 460ms ease-in-out 2; }
+@keyframes pal-float { 50% { transform: translateY(-3%) scale(0.99, 1.02); } }
+@keyframes pal-rest { 50% { transform: scale(1.03, 0.94); } }
+@keyframes pal-hop {
+  0%, 60%, 100% { transform: none; animation-timing-function: ease-in-out; }
+  12% { transform: scale(1.06, 0.9); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  32% { transform: translateY(-13%) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  48% { transform: scale(1.06, 0.92); animation-timing-function: ease-out; }
+}
+@keyframes pal-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-4%); } }
+@keyframes pal-shake { 20%, 60% { transform: translateX(-5%); } 40%, 80% { transform: translateX(5%); } }
+.pal-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.1rem; border-bottom: 2px solid var(--line-strong); }
+.pal-tabs::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 50%; height: 4px; background: var(--ink); transition: transform 280ms var(--ease-out); }
+.pal-tabs[data-at="1"]::after { transform: translateX(100%); }
+.pal-tabs button { min-height: 3rem; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.pal-tabs [aria-selected="true"] { color: var(--ink); }
+.pal-list > * { animation: pal-row 280ms var(--ease-out) backwards; }
+.pal-list > :nth-child(2) { animation-delay: 30ms; }
+.pal-list > :nth-child(3) { animation-delay: 60ms; }
+.pal-list > :nth-child(4) { animation-delay: 90ms; }
+.pal-list > :nth-child(5) { animation-delay: 120ms; }
+.pal-list > :nth-child(n + 6) { animation-delay: 150ms; }
+@keyframes pal-row { from { opacity: 0; transform: translateY(0.7rem); } }
+.pal-box::backdrop { animation: pal-fade 220ms ease-out; }
+@keyframes pal-fade { from { opacity: 0; } }
 @keyframes pal-say { from { opacity: 0; transform: translateX(0.6rem); } }
 @keyframes pal-tick { from { transform: scale(0.4); } 60% { transform: scale(1.2); } }
 .pal-box { width: min(27rem, 100%); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 0; border-radius: 12px 12px 0 0; color: var(--ink); background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
@@ -873,25 +905,26 @@ body:has(.tk-app) .tabbar { display: none; }
 .pal-box::backdrop { background: rgb(14 14 16 / 0.6); }
 .pal-box > div { padding: 1.1rem 1.1rem max(1.25rem, env(safe-area-inset-bottom)); }
 .pal-box header { display: flex; align-items: center; gap: 0.9rem; }
-.pal-box header .pal-pic { flex: none; box-sizing: content-box; width: 6rem; height: 5.25rem; padding: 0.4rem; border-radius: 10px; background: #0e0e10; }
+.pal-box header .pal-face { flex: none; width: 6.8rem; height: 6.05rem; overflow: hidden; border-radius: 10px; background: #0e0e10; }
+.pal-box header .pal-pic { width: 6rem; height: 5.25rem; }
 .pal-box header > div { flex: 1; min-width: 0; }
 .pal-box header { align-items: flex-start; }
 .pal-box h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
-.pal-box header button { flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; cursor: pointer; }
+.pal-box header button { display: grid; place-items: center; cursor: pointer; }
+.pal-box header button:last-child { flex: none; width: 2.9rem; height: 2.9rem; cursor: pointer; }
 .pal-box [role="status"] { margin-top: 0.3rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
 .pal-box [data-ok] svg { animation: pal-tick 260ms var(--ease-out); }
 .pal-box textarea { width: 100%; margin-top: 0.6rem; padding: 0.7rem; border: 2px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--surface); }
 .pal-box label { display: flex; align-items: center; gap: 0.75rem; margin-block: 1rem 0.35rem; font-weight: 650; }
 .pal-box select { flex: 1; min-width: 0; min-height: 3rem; padding-inline: 0.8rem; border: 2px solid var(--line-strong); border-radius: 8px; font-weight: 750; color: var(--ink); background: var(--surface); }
-.pal-box h3 { margin-top: 1.4rem; font-size: 1rem; font-weight: 650; color: var(--ink-2); }
-.pal-box > div > button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.4rem; padding: 0.5rem 0.1rem; text-align: left; border-bottom: 1px solid var(--line-strong); cursor: pointer; }
-.pal-box > div > button:last-child { border-bottom: 0; }
-.pal-box > div > button b { display: block; font-weight: 750; }
-.pal-box > div > button small { font-size: 0.9rem; color: var(--ink-2); }
-.pal-box > div > button svg { flex: none; transition: transform 200ms var(--ease-out); }
-.pal-box > div > button:hover:not(:disabled) svg { transform: translateX(4px); }
-.pal-box > div > button:disabled { cursor: default; }
-.pal-box > div > button:disabled :is(b, svg) { opacity: 0.6; }
+.pal-list > button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.4rem; padding: 0.5rem 0.1rem; text-align: left; border-bottom: 1px solid var(--line-strong); cursor: pointer; }
+.pal-list > button:last-child { border-bottom: 0; }
+.pal-list > button b { display: block; font-weight: 750; }
+.pal-list > button small { font-size: 0.9rem; color: var(--ink-2); }
+.pal-list > button svg { flex: none; transition: transform 200ms var(--ease-out); }
+.pal-list > button:hover:not(:disabled) svg { transform: translateX(4px); }
+.pal-list > button:disabled { cursor: default; }
+.pal-list > button:disabled :is(b, svg) { opacity: 0.6; }
 @keyframes pal-up { from { opacity: 0; transform: translateY(2rem); } }
 @media (min-width: 1000px) {
   .pal, .gx[data-room] .pal { z-index: 21; display: grid; left: 1.25rem; right: auto; bottom: 6.5rem; box-shadow: none; }
@@ -900,4 +933,4 @@ body:has(.tk-app) .tabbar { display: none; }
   .gx-in { padding-bottom: 4rem; }
   .pal-box { margin: auto; border-radius: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .pal-say, .pal-box svg, .pal-box[open] { animation: none !important; } .pal, .pal-box svg { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pal-say, .pal-pic, .pal-list > *, .pal-box svg, .pal-box[open], .pal-box::backdrop { animation: none !important; } .pal, .pal-tabs::after, .pal-box svg { transition: none !important; } }
