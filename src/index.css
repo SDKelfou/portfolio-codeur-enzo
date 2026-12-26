@@ -536,6 +536,8 @@ details[open] > summary .plus {
   *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    /* une boucle d'une milliseconde ferait clignoter */
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
