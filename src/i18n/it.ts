@@ -51,43 +51,75 @@ const it: Dict = {
     themeDark: "Scuro",
   },
   tryit: {
-    "title": "Provi, funziona.",
-    "lead": "Tre strumenti che posso mettere nel suo sito. Il codice mostrato è quello in funzione.",
-    "tabs": [
-      "Come arrivare",
-      "Prenotare",
-      "I suoi colori"
+    "lead": "Scriva il nome della sua attività: il suo sito appare.",
+    "job": "Il suo mestiere",
+    "nav": [
+      "Home",
+      "Prenota",
+      "Dove siamo"
     ],
-    "hints": [
-      "Tocchi la mappa di Tolosa: il percorso più breve si calcola sulle strade reali.",
-      "Scelga un giorno e un'ora, come i suoi clienti.",
-      "Scriva il nome della sua attività e scelga un colore."
+    "jobs": [
+      {
+        "name": "Ristorante",
+        "verb": "Prenota",
+        "act": "Prenota un tavolo",
+        "line": "Cucina di mercato, a pranzo e a cena.",
+        "items": [
+          "Pesce del giorno",
+          "Da condividere",
+          "Brunch"
+        ]
+      },
+      {
+        "name": "Parrucchiere",
+        "verb": "Prenota",
+        "act": "Prendi appuntamento",
+        "line": "Taglio, colore e tutto il tempo che serve.",
+        "items": [
+          "Taglio",
+          "Raccolto",
+          "Ricci"
+        ]
+      },
+      {
+        "name": "Macelleria",
+        "verb": "Ordina",
+        "act": "Ordina per domani",
+        "line": "Carni scelte, tagliate davanti a lei.",
+        "items": [
+          "Costata",
+          "Entrecôte",
+          "Spiedini"
+        ]
+      },
+      {
+        "name": "Ortofrutta",
+        "verb": "Ordina",
+        "act": "Prepara il cesto",
+        "line": "Raccolto ieri, da lei oggi.",
+        "items": [
+          "Fragole",
+          "Pomodori",
+          "Carote"
+        ]
+      }
     ],
+    "cta": "Voglio il mio",
+    "note": "Un'anteprima. Il suo sarà disegnato per lei, con le sue foto.",
+    "ask": "Buongiorno, vorrei un sito per {x}.",
     "see": "Vedi il codice",
     "hide": "Nascondi il codice",
     "map": {
-      "shop": "La sua attività",
       "walk": "a piedi",
       "from": "Punto di partenza",
       "move": "Sposta il punto di partenza",
       "off": "Impossibile caricare la mappa."
     },
     "book": {
-      "title": "Prenotare un appuntamento",
       "day": "Giorno",
       "hour": "Ora",
       "done": "Prenotato.",
       "hint": "Dimostrazione: non viene inviato nulla."
-    },
-    "sign": {
-      "name": "Nome della sua attività",
-      "ph": "Chez Marcel",
-      "menu": "Menu",
-      "line": "Aperto oggi fino alle 19",
-      "btn": "Dove siamo",
-      "color": "Colore",
-      "free": "Un altro colore",
-      "read": "Il colore del testo si adatta per restare leggibile. Contrasto:"
     }
   },
   viewer: {

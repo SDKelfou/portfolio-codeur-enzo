@@ -1,7 +1,6 @@
 import Layout from "../components/Layout";
 import Hero from "../components/Hero";
 import Work from "../components/Work";
-import TryIt from "../components/TryIt";
 import Pricing from "../components/Pricing";
 import Outro from "../components/Outro";
 import { useI18n } from "../i18n";
@@ -14,7 +13,6 @@ export default function Home() {
     <Layout>
       <Hero />
       <Work />
-      <TryIt />
       <Pricing />
       <Outro />
     </Layout>

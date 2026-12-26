@@ -6,7 +6,7 @@ let current: VT | null = null;
 const ORDER = ["/", "/projets", "/tarifs", "/contact"];
 const rank = (p: string) => ORDER.indexOf(p.split("#")[0] || "/");
 
-/* La page suivante arrive du côté où se trouve son lien dans le menu */
+/* Au téléphone, la page glisse comme dans une appli ; sur grand écran, elle se pose */
 export function withPageTransition(update: () => void, after: () => void, from: string, to: string) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
   const run = () => {
@@ -22,19 +22,26 @@ export function withPageTransition(update: () => void, after: () => void, from: 
   const racine = document.documentElement;
   const anims: Animation[] = [];
   racine.classList.add("vt-page");
+  racine.classList.toggle("vt-back", back);
   const vt = doc.startViewTransition(run);
   current = vt;
   vt.ready
     .then(() => {
-      const sens = back ? -1 : 1;
-      const doux = "cubic-bezier(0.22, 1, 0.36, 1)";
-      anims.push(
-        racine.animate({ opacity: [1, 0] }, { duration: 240, easing: "ease-out", fill: "both", pseudoElement: "::view-transition-old(root)" }),
-        racine.animate(
-          { opacity: [0, 1], transform: [`translateX(${sens * 28}px)`, "none"] },
-          { duration: 460, delay: 50, easing: doux, fill: "both", pseudoElement: "::view-transition-new(root)" }
-        )
-      );
+      const jouer = (qui: "old" | "new", images: PropertyIndexedKeyframes, duration: number, delay = 0) =>
+        anims.push(racine.animate(images, { duration, delay, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "both", pseudoElement: `::view-transition-${qui}(root)` }));
+      if (window.innerWidth < 768) {
+        const dessous = { transform: ["none", "translateX(-28%)"], filter: ["none", "brightness(0.82)"] };
+        if (back) {
+          jouer("old", { transform: ["none", "translateX(100%)"] }, 480);
+          jouer("new", { transform: [...dessous.transform].reverse(), filter: [...dessous.filter].reverse() }, 480);
+        } else {
+          jouer("old", dessous, 480);
+          jouer("new", { transform: ["translateX(100%)", "none"] }, 480);
+        }
+      } else {
+        jouer("old", { opacity: [1, 0] }, 130);
+        jouer("new", { opacity: [0, 1], transform: ["translateY(18px)", "none"] }, 420, 110);
+      }
     })
     .catch(() => {});
   vt.finished
@@ -43,6 +50,6 @@ export function withPageTransition(update: () => void, after: () => void, from: 
       anims.forEach((a) => a.cancel());
       if (current !== vt) return;
       current = null;
-      racine.classList.remove("vt-page");
+      racine.classList.remove("vt-page", "vt-back");
     });
 }

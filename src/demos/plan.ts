@@ -2,13 +2,12 @@ import { chemins } from "./chemin";
 import type { Rue } from "./chemin";
 
 type Donnees = { w: number; h: number; names: string[]; n: number[]; e: number[]; s: number[]; water: number[][]; parks: number[][] };
+export type Couleurs = { rues: string[]; eau: string; parc: string; trait: string; bord: string };
 export type Trajet = { metres: number; rue: string; x: number; y: number };
 
 const COMMERCE = [2016, 2269];
-const CENTRE = [1840, 1560];
+const CENTRE = [1840, 1600];
 const LARGEURS = [2.1, 1.3, 0.75];
-const TEINTES = ["#a7a69f", "#77767a", "#55555b"];
-const JAUNE = "#fff010";
 
 const anneau = (d: number[]) => {
   const p = new Path2D();
@@ -24,7 +23,7 @@ const anneau = (d: number[]) => {
   return p;
 };
 
-export async function plan(hote: HTMLElement, calme: boolean, dire: (t: Trajet) => void) {
+export async function plan(hote: HTMLElement, calme: boolean, teinte: Couleurs, dire: (t: Trajet) => void) {
   const d: Donnees = await (await fetch("/carte/toulouse.json")).json();
   const px: number[] = [];
   const py: number[] = [];
@@ -99,7 +98,7 @@ export async function plan(hote: HTMLElement, calme: boolean, dire: (t: Trajet) 
         for (let j = 2; j < t.length; j += 2) ctx.lineTo(t[j], t[j + 1]);
       }
       ctx.lineWidth = (LARGEURS[g] * largeur) / k;
-      ctx.strokeStyle = couleur ?? TEINTES[g];
+      ctx.strokeStyle = couleur ?? teinte.rues[g];
       ctx.stroke();
     }
   };
@@ -125,10 +124,10 @@ export async function plan(hote: HTMLElement, calme: boolean, dire: (t: Trajet) 
       reste -= l;
       [bx, by] = f < 1 ? [x, y] : [trait[j], trait[j + 1]];
     }
-    dessus.strokeStyle = "#0e0e10";
+    dessus.strokeStyle = teinte.bord;
     dessus.lineWidth = 10 / k;
     dessus.stroke(pas);
-    dessus.strokeStyle = JAUNE;
+    dessus.strokeStyle = teinte.trait;
     dessus.lineWidth = 5 / k;
     dessus.stroke(pas);
   };
@@ -159,11 +158,11 @@ export async function plan(hote: HTMLElement, calme: boolean, dire: (t: Trajet) 
     oy = Math.min(0, Math.max(h - d.h * k, h / 2 - CENTRE[1] * k));
     poser(fond);
     fond.lineCap = fond.lineJoin = "round";
-    fond.fillStyle = "#16211a";
+    fond.fillStyle = teinte.parc;
     parcs.forEach((p) => fond.fill(p));
     const riviere = new Path2D();
     eau.forEach((p) => riviere.addPath(p));
-    fond.fillStyle = "#24405a";
+    fond.fillStyle = teinte.eau;
     fond.fill(riviere, "evenodd");
     tracer(fond, 0, vus);
     pin(pins[0], commerce);
@@ -187,26 +186,27 @@ export async function plan(hote: HTMLElement, calme: boolean, dire: (t: Trajet) 
     }
     pin(pins[1], i);
     dire({ metres: distance[i], rue: d.names[nomDe[i]], x: px[i], y: py[i] });
-    animer(direct ? 0 : 1300, (p) => fil(p === 1 ? Infinity : distance[i] * doux(p)));
+    animer(direct ? 0 : 1000, (p) => fil(p === 1 ? Infinity : distance[i] * doux(p)));
   };
 
   const ouvrir = (x: number, y: number) => {
     hote.dataset.pret = "true";
+    vus = loin.length;
+    cadrer();
     const max = loin[loin.length - 1];
-    animer(2600, (p) => {
-      const r = p === 1 ? Infinity : max * p ** 1.5;
-      let a = vus;
+    let a = 0;
+    animer(1100, (p) => {
+      if (p === 1) return partir(x, y);
+      const r = max * p;
       while (a < loin.length && loin[a] <= r) a++;
-      poser(fond);
-      tracer(fond, vus, a);
-      vus = a;
+      let b = a;
+      while (b > 0 && loin[b - 1] > r - 260) b--;
       dessus.setTransform(1, 0, 0, 1, 0, 0);
       dessus.clearRect(0, 0, dessus.canvas.width, dessus.canvas.height);
-      if (p === 1) return partir(x, y);
-      let b = a;
-      while (b > 0 && loin[b - 1] > r - 170) b--;
       poser(dessus);
-      tracer(dessus, b, a, JAUNE, 1.5);
+      dessus.globalAlpha = 1 - p;
+      tracer(dessus, b, a, teinte.trait, 1.4);
+      dessus.globalAlpha = 1;
     });
   };
 

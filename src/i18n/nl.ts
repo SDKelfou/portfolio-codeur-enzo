@@ -51,43 +51,75 @@ const nl: Dict = {
     themeDark: "Donker",
   },
   tryit: {
-    "title": "Probeer het, het werkt.",
-    "lead": "Drie onderdelen voor uw website. De getoonde code is de code die draait.",
-    "tabs": [
-      "U vinden",
+    "lead": "Typ de naam van uw zaak en de website verschijnt.",
+    "job": "Uw vak",
+    "nav": [
+      "Home",
       "Reserveren",
-      "Uw kleuren"
+      "Route"
     ],
-    "hints": [
-      "Tik op de kaart van Toulouse: de kortste route wordt berekend via de echte straten.",
-      "Kies een dag en een tijd, net als uw klanten.",
-      "Typ de naam van uw zaak en kies een kleur."
+    "jobs": [
+      {
+        "name": "Restaurant",
+        "verb": "Reserveren",
+        "act": "Tafel reserveren",
+        "line": "Keuken van de markt, lunch en diner.",
+        "items": [
+          "Vis van de dag",
+          "Om te delen",
+          "Brunch"
+        ]
+      },
+      {
+        "name": "Kapper",
+        "verb": "Afspraak",
+        "act": "Afspraak maken",
+        "line": "Knippen, kleuren en alle tijd.",
+        "items": [
+          "Knippen",
+          "Opgestoken",
+          "Krullen"
+        ]
+      },
+      {
+        "name": "Slagerij",
+        "verb": "Bestellen",
+        "act": "Bestellen voor morgen",
+        "line": "Gekozen vlees, voor u gesneden.",
+        "items": [
+          "Côte de boeuf",
+          "Entrecote",
+          "Spiesen"
+        ]
+      },
+      {
+        "name": "Groenteboer",
+        "verb": "Bestellen",
+        "act": "Mijn mand vullen",
+        "line": "Gisteren geplukt, vandaag bij u.",
+        "items": [
+          "Aardbeien",
+          "Tomaten",
+          "Wortels"
+        ]
+      }
     ],
+    "cta": "Ik wil de mijne",
+    "note": "Een voorbeeld. De uwe wordt voor u ontworpen, met uw foto's.",
+    "ask": "Hallo, ik wil graag een website voor {x}.",
     "see": "Bekijk de code",
     "hide": "Verberg de code",
     "map": {
-      "shop": "Uw zaak",
       "walk": "lopen",
       "from": "Vertrekpunt",
       "move": "Vertrekpunt verplaatsen",
       "off": "De kaart kon niet laden."
     },
     "book": {
-      "title": "Afspraak maken",
       "day": "Dag",
       "hour": "Tijd",
       "done": "Gereserveerd.",
       "hint": "Demo: er wordt niets verstuurd."
-    },
-    "sign": {
-      "name": "Naam van uw zaak",
-      "ph": "Chez Marcel",
-      "menu": "Menu",
-      "line": "Vandaag open tot 19 uur",
-      "btn": "Zo vindt u ons",
-      "color": "Kleur",
-      "free": "Andere kleur",
-      "read": "De tekstkleur past zich aan en blijft leesbaar. Contrast:"
     }
   },
   viewer: {

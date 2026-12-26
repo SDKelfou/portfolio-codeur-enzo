@@ -5,7 +5,7 @@ import { agenda } from "./creneaux";
 
 const prises = (d: Date, minute: number) => (d.getDate() * 7 + minute / 60) % 3 === 0;
 
-export default function Reservation() {
+export default function Reserver({ titre }: { titre: string }) {
   const { t, lang } = useI18n();
   const b = t.tryit.book;
   const jours = useMemo(() => agenda(new Date(), prises), []);
@@ -15,7 +15,7 @@ export default function Reservation() {
   const j = jours[jour];
   return (
     <div className="book">
-      <p className="book-t">{b.title}</p>
+      <p className="book-t">{titre}</p>
       <div className="book-days" role="group" aria-label={b.day}>
         {jours.map((x, i) => (
           <button

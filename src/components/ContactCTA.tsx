@@ -28,6 +28,7 @@ export default function ContactCTA() {
         if (typeof p.offer === "number") setOffer(p.offer);
         if (p.care) setCare(true);
         if (p.like) setMessage(t.viewer.like.replace("{x}", p.like));
+        if (p.shop) setMessage(t.tryit.ask.replace("{x}", p.shop));
         if (typeof p.trade === "number") {
           setTrade(p.trade);
           setStep(1);

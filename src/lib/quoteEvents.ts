@@ -3,6 +3,7 @@ export interface QuotePreset {
   care?: boolean;
   trade?: number;
   like?: string;
+  shop?: string;
 }
 
 const EVENT = "enzo:quote-preset";

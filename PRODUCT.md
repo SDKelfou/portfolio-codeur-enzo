@@ -62,3 +62,7 @@ Very fast, well-referenced websites for local businesses, by one person who hand
 ## Accessibility & Inclusion
 
 WCAG AA contrast minimum on all text (explicit feedback: previous version failed contrast). Respect `prefers-reduced-motion`. Keyboard and screen-reader usable forms.
+
+## Accueil
+
+Le haut de page est l'outil de vente : le visiteur écrit le nom de son commerce, choisit son métier et voit son site (accueil, réservation, itinéraire dans Toulouse). « Je veux le mien » ouvre le contact avec le métier et le nom déjà remplis. Code : `src/demos/`.

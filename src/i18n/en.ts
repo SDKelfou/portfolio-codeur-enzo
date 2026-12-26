@@ -51,43 +51,75 @@ const en: Dict = {
     themeDark: "Dark",
   },
   tryit: {
-    "title": "Try it, it works.",
-    "lead": "Three tools I can add to your website. The code shown is the code that runs.",
-    "tabs": [
-      "Finding you",
-      "Booking",
-      "Your colours"
+    "lead": "Type your business name and its website appears.",
+    "job": "Your trade",
+    "nav": [
+      "Home",
+      "Book",
+      "Find us"
     ],
-    "hints": [
-      "Tap the map of Toulouse: the shortest route is worked out along the real streets.",
-      "Pick a day and a time, just like your customers.",
-      "Type your business name and pick a colour."
+    "jobs": [
+      {
+        "name": "Restaurant",
+        "verb": "Book",
+        "act": "Book a table",
+        "line": "Market cooking, lunch and dinner.",
+        "items": [
+          "Fish of the day",
+          "Sharing plates",
+          "Brunch"
+        ]
+      },
+      {
+        "name": "Hairdresser",
+        "verb": "Book",
+        "act": "Book an appointment",
+        "line": "Cut, colour, and all the time it takes.",
+        "items": [
+          "Cut",
+          "Updo",
+          "Curls"
+        ]
+      },
+      {
+        "name": "Butcher",
+        "verb": "Order",
+        "act": "Order for tomorrow",
+        "line": "Carefully chosen meat, cut in front of you.",
+        "items": [
+          "Rib steak",
+          "Sirloin",
+          "Skewers"
+        ]
+      },
+      {
+        "name": "Greengrocer",
+        "verb": "Order",
+        "act": "Prepare my basket",
+        "line": "Picked yesterday, at yours today.",
+        "items": [
+          "Strawberries",
+          "Tomatoes",
+          "Carrots"
+        ]
+      }
     ],
+    "cta": "I want mine",
+    "note": "A preview. Yours will be designed for you, with your photos.",
+    "ask": "Hello, I would like a website for {x}.",
     "see": "See the code",
     "hide": "Hide the code",
     "map": {
-      "shop": "Your business",
       "walk": "on foot",
       "from": "Starting point",
       "move": "Move the starting point",
       "off": "The map could not load."
     },
     "book": {
-      "title": "Book an appointment",
       "day": "Day",
       "hour": "Time",
       "done": "It's booked.",
       "hint": "Demo: nothing is sent."
-    },
-    "sign": {
-      "name": "Your business name",
-      "ph": "Chez Marcel",
-      "menu": "Menu",
-      "line": "Open today until 7 pm",
-      "btn": "Find us",
-      "color": "Colour",
-      "free": "Another colour",
-      "read": "The text colour adapts to stay readable. Contrast:"
     }
   },
   viewer: {

@@ -4,7 +4,7 @@ import { bySlug } from "../lib/projects";
 import ProjectCard from "./ProjectCard";
 import TLink from "./TLink";
 
-const LIST = bySlug(["leos-export", "tapage", "boucherie-ferrand", "calanque"]);
+const LIST = bySlug(["leos-export", "longjour", "tapage", "boucherie-ferrand"]);
 
 export default function Work() {
   const { t } = useI18n();

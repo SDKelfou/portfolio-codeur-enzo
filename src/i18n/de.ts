@@ -51,43 +51,75 @@ const de: Dict = {
     themeDark: "Dunkel",
   },
   tryit: {
-    "title": "Probieren Sie es aus.",
-    "lead": "Drei Werkzeuge für Ihre Website. Der gezeigte Code ist der, der hier läuft.",
-    "tabs": [
-      "Zu Ihnen finden",
-      "Reservieren",
-      "Ihre Farben"
+    "lead": "Geben Sie den Namen Ihres Betriebs ein: Seine Website erscheint.",
+    "job": "Ihr Gewerbe",
+    "nav": [
+      "Start",
+      "Buchen",
+      "Anfahrt"
     ],
-    "hints": [
-      "Tippen Sie auf die Karte von Toulouse: Der kürzeste Weg wird über die echten Straßen berechnet.",
-      "Wählen Sie Tag und Uhrzeit, wie Ihre Kunden.",
-      "Geben Sie den Namen Ihres Betriebs ein und wählen Sie eine Farbe."
+    "jobs": [
+      {
+        "name": "Restaurant",
+        "verb": "Buchen",
+        "act": "Tisch reservieren",
+        "line": "Marktküche, mittags und abends.",
+        "items": [
+          "Tagesfisch",
+          "Zum Teilen",
+          "Brunch"
+        ]
+      },
+      {
+        "name": "Friseur",
+        "verb": "Termin",
+        "act": "Termin buchen",
+        "line": "Schnitt, Farbe und die nötige Zeit.",
+        "items": [
+          "Schnitt",
+          "Hochsteck",
+          "Locken"
+        ]
+      },
+      {
+        "name": "Metzgerei",
+        "verb": "Bestellen",
+        "act": "Für morgen bestellen",
+        "line": "Ausgesuchtes Fleisch, vor Ihnen geschnitten.",
+        "items": [
+          "Rinderkotelett",
+          "Entrecôte",
+          "Spieße"
+        ]
+      },
+      {
+        "name": "Obstladen",
+        "verb": "Bestellen",
+        "act": "Korb vorbereiten",
+        "line": "Gestern gepflückt, heute bei Ihnen.",
+        "items": [
+          "Erdbeeren",
+          "Tomaten",
+          "Karotten"
+        ]
+      }
     ],
+    "cta": "Ich will meine",
+    "note": "Eine Vorschau. Ihre wird für Sie gestaltet, mit Ihren Fotos.",
+    "ask": "Guten Tag, ich möchte eine Website für {x}.",
     "see": "Code ansehen",
     "hide": "Code ausblenden",
     "map": {
-      "shop": "Ihr Betrieb",
       "walk": "zu Fuß",
       "from": "Startpunkt",
       "move": "Startpunkt verschieben",
       "off": "Die Karte konnte nicht geladen werden."
     },
     "book": {
-      "title": "Termin buchen",
       "day": "Tag",
       "hour": "Uhrzeit",
       "done": "Ist reserviert.",
       "hint": "Demo: Es wird nichts gesendet."
-    },
-    "sign": {
-      "name": "Name Ihres Betriebs",
-      "ph": "Chez Marcel",
-      "menu": "Menü",
-      "line": "Heute bis 19 Uhr geöffnet",
-      "btn": "So finden Sie uns",
-      "color": "Farbe",
-      "free": "Andere Farbe",
-      "read": "Die Textfarbe passt sich an und bleibt lesbar. Kontrast:"
     }
   },
   viewer: {

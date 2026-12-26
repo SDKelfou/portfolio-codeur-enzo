@@ -49,43 +49,75 @@ const fr = {
     themeDark: "Sombre",
   },
   tryit: {
-    "title": "Essayez, ça marche.",
-    "lead": "Trois outils que je peux mettre dans votre site. Le code affiché est celui qui tourne.",
-    "tabs": [
-      "Venir chez vous",
+    "lead": "Écrivez le nom de votre commerce : son site apparaît.",
+    "job": "Votre métier",
+    "nav": [
+      "Accueil",
       "Réserver",
-      "Vos couleurs"
+      "Nous trouver"
     ],
-    "hints": [
-      "Touchez la carte de Toulouse : le chemin le plus court se calcule dans les vraies rues.",
-      "Choisissez un jour et une heure, comme vos clients.",
-      "Écrivez le nom de votre commerce et choisissez une couleur."
+    "jobs": [
+      {
+        "name": "Restaurant",
+        "verb": "Réserver",
+        "act": "Réserver une table",
+        "line": "Cuisine de marché, midi et soir.",
+        "items": [
+          "Poisson du jour",
+          "Plats à partager",
+          "Brunch"
+        ]
+      },
+      {
+        "name": "Coiffeur",
+        "verb": "Rendez-vous",
+        "act": "Prendre rendez-vous",
+        "line": "Coupe, couleur, et le temps qu'il faut.",
+        "items": [
+          "Coupe",
+          "Chignon",
+          "Boucles"
+        ]
+      },
+      {
+        "name": "Boucherie",
+        "verb": "Commander",
+        "act": "Commander pour demain",
+        "line": "Viandes choisies, coupées devant vous.",
+        "items": [
+          "Côte de bœuf",
+          "Entrecôte",
+          "Brochettes"
+        ]
+      },
+      {
+        "name": "Primeur",
+        "verb": "Commander",
+        "act": "Préparer mon panier",
+        "line": "Cueilli hier, chez vous aujourd'hui.",
+        "items": [
+          "Fraises",
+          "Tomates",
+          "Carottes"
+        ]
+      }
     ],
+    "cta": "Je veux le mien",
+    "note": "Un aperçu. Le vôtre sera dessiné pour vous, avec vos photos.",
+    "ask": "Bonjour, je voudrais un site pour {x}.",
     "see": "Voir le code",
     "hide": "Cacher le code",
     "map": {
-      "shop": "Votre commerce",
       "walk": "à pied",
       "from": "Point de départ",
       "move": "Déplacer le point de départ",
       "off": "La carte n'a pas pu se charger."
     },
     "book": {
-      "title": "Prendre rendez-vous",
       "day": "Jour",
       "hour": "Heure",
       "done": "C'est réservé.",
       "hint": "Démonstration : rien n'est envoyé."
-    },
-    "sign": {
-      "name": "Nom de votre commerce",
-      "ph": "Chez Marcel",
-      "menu": "Menu",
-      "line": "Ouvert aujourd'hui jusqu'à 19 h",
-      "btn": "Nous trouver",
-      "color": "Couleur",
-      "free": "Une autre couleur",
-      "read": "La couleur du texte s'adapte pour rester lisible. Contraste :"
     }
   },
   viewer: {

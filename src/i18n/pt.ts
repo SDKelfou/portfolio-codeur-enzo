@@ -51,43 +51,75 @@ const pt: Dict = {
     themeDark: "Escuro",
   },
   tryit: {
-    "title": "Experimente, funciona.",
-    "lead": "Três ferramentas que posso pôr no seu site. O código mostrado é o que está a correr.",
-    "tabs": [
-      "Chegar até si",
+    "lead": "Escreva o nome do seu negócio: o site aparece.",
+    "job": "A sua área",
+    "nav": [
+      "Início",
       "Reservar",
-      "As suas cores"
+      "Onde estamos"
     ],
-    "hints": [
-      "Toque no mapa de Toulouse: o caminho mais curto é calculado pelas ruas reais.",
-      "Escolha um dia e uma hora, como os seus clientes.",
-      "Escreva o nome do seu negócio e escolha uma cor."
+    "jobs": [
+      {
+        "name": "Restaurante",
+        "verb": "Reservar",
+        "act": "Reservar uma mesa",
+        "line": "Cozinha de mercado, ao almoço e ao jantar.",
+        "items": [
+          "Peixe do dia",
+          "Para partilhar",
+          "Brunch"
+        ]
+      },
+      {
+        "name": "Cabeleireiro",
+        "verb": "Marcar",
+        "act": "Marcar uma hora",
+        "line": "Corte, cor e o tempo que for preciso.",
+        "items": [
+          "Corte",
+          "Apanhado",
+          "Caracóis"
+        ]
+      },
+      {
+        "name": "Talho",
+        "verb": "Encomendar",
+        "act": "Encomendar para amanhã",
+        "line": "Carne escolhida, cortada à sua frente.",
+        "items": [
+          "Costeleta",
+          "Entrecosto",
+          "Espetadas"
+        ]
+      },
+      {
+        "name": "Frutaria",
+        "verb": "Encomendar",
+        "act": "Preparar o meu cesto",
+        "line": "Colhido ontem, em sua casa hoje.",
+        "items": [
+          "Morangos",
+          "Tomates",
+          "Cenouras"
+        ]
+      }
     ],
+    "cta": "Quero o meu",
+    "note": "Uma amostra. O seu será desenhado para si, com as suas fotos.",
+    "ask": "Olá, gostaria de um site para {x}.",
     "see": "Ver o código",
     "hide": "Esconder o código",
     "map": {
-      "shop": "O seu negócio",
       "walk": "a pé",
       "from": "Ponto de partida",
       "move": "Mover o ponto de partida",
       "off": "Não foi possível carregar o mapa."
     },
     "book": {
-      "title": "Marcar uma hora",
       "day": "Dia",
       "hour": "Hora",
       "done": "Está reservado.",
       "hint": "Demonstração: nada é enviado."
-    },
-    "sign": {
-      "name": "Nome do seu negócio",
-      "ph": "Chez Marcel",
-      "menu": "Menu",
-      "line": "Aberto hoje até às 19 h",
-      "btn": "Onde estamos",
-      "color": "Cor",
-      "free": "Outra cor",
-      "read": "A cor do texto adapta-se para continuar legível. Contraste:"
     }
   },
   viewer: {
