@@ -3,6 +3,18 @@
 **Reprendre le projet.** Branche de travail : `claude/quizzical-pascal-b3ee0b-ht4d3z`. Site public : `main`, à ne pas modifier avant la fin des essais. Lancer en local : `npm install`, `npm run build`, `npm run preview`.
 Serveur : `api/` (adresses), `server/` (commandes, Stripe, e-mails, base). Pages : `src/pages/Pay.tsx`, `Withdraw.tsx`, `Manage.tsx`.
 
+## La liste courte : les clés à relier
+
+À faire dans Vercel, dans cet ordre. Aucune clé ne se donne à Claude ni par message : Claude peut vérifier ensuite que tout répond, sans les voir.
+
+- [ ] **Base** : Vercel, projet, Storage, Neon, offre gratuite, région Europe, « Preview » seulement. Les demandes et les conversations fonctionnent dès ce moment.
+- [ ] **`ADMIN_PASSWORD`** : 14 caractères au moins.
+- [ ] **Stripe en test** : `STRIPE_SECRET_KEY` (`sk_test_`), puis `STRIPE_WEBHOOK_SECRET`.
+- [ ] **E-mails** : un nom de domaine, puis `RESEND_API_KEY` et `EMAIL_FROM`. Peut attendre : la conversation marche sans.
+- [ ] Redéployer, puis `/gestion`, Réglages, « Tester les services ».
+- [ ] **Informations légales** : SIRET, adresse, téléphone, médiateur, CGV relues.
+- [ ] **Mise en ligne** : seulement après votre accord, avec les variables « Production » de la partie 3.
+
 Rien n'est encaissé tant que ces étapes ne sont pas faites. Les clés se collent uniquement dans Vercel : Settings, Environment Variables. Jamais dans le code, un message ou un e-mail.
 
 ## 1. Essai, sans argent réel (variables réservées à « Preview »)
@@ -70,13 +82,17 @@ Garde-fous : une clé réelle est refusée hors du site public, une clé de test
 - « Vérifier l'entreprise » ouvre la fiche officielle à partir du SIRET : nom, forme juridique et adresse pour les mentions légales.
 - Notifications : `/gestion`, « Activer les notifications ». Sur iPhone, poser d'abord Gestion sur l'écran d'accueil. Aucun service tiers ni clé à créer, et le message ne contient aucune donnée de client.
 - La gestion a quatre rubriques. **Aujourd'hui** : ce qui vous attend, et rien d'autre. **Clients** : en cours, demandes, terminés, avec une seule recherche. **Argent** : devis, paiements, rétractations. **Réglages** : suspendre les commandes, annoncer une absence, notifications, sécurité.
-- Suivi du client (`/suivi`) : il s'ouvre seul quand une commande est payée. Touchez un client, puis « Suite » pour changer d'étape. Rien n'avance sans vous.
+- Suivi du client (`/suivi`) : il s'ouvre seul quand une commande est payée. Ouvrez un client, puis « Fiche » (à droite sur ordinateur) pour changer d'étape. Rien n'avance sans vous.
+- Chaque demande ouvre une conversation, avant tout paiement et sans numéro de téléphone. Le client la retrouve sur son appareil, ou ailleurs avec son lien personnel (30 jours). Quand il commande, la conversation suit.
+- Envoyer : plusieurs photos et vidéos d'un coup, documents, messages vocaux. Sur ordinateur, glisser les fichiers ou les coller marche aussi. Formats : PNG, JPG, WebP, HEIC, MP4, MOV, WebM, MP3, M4A, WAV, PDF, Word, Excel, ZIP et les autres. Les programmes sont refusés.
+- Récupérer : bouton « Fichiers » en haut de la conversation. Choisir, puis télécharger : un ZIP sur ordinateur, le partage du téléphone sur mobile. Ce sont les originaux, sans perte.
+- Limites : 60 Mo par fichier, 60 Mo par demande, 200 Mo par commande. L'offre gratuite de Neon est petite (vérifier sa taille le jour venu) : une longue vidéo passe mieux par un lien.
 - Donner des nouvelles : dans la fiche du client, une photo ou une phrase suffit. Il la voit en haut de son suivi en moins de 20 secondes si la page est ouverte. Un message envoyé trop vite se retire.
 - « Rappel tous les jours » ouvre Google Agenda avec un rappel à 18 h déjà rempli, 30 jours. Il suffit d'enregistrer. Une fois le site en production, une notification part aussi chaque matin si un client n'a rien reçu depuis 20 h.
 - L'assistant du client répond avec des phrases écrites d'avance, dans `src/track/bot.ts`. Aucun abonnement.
 - La V1 : mettre son lien, le client valide ou demande des changements depuis son suivi. Vous recevez une notification et le client apparaît dans « Aujourd'hui ».
 - « Demander le solde » ajoute le paiement final dans son suivi.
-- Payé par virement ou en espèces : Devis, « Déjà payé autrement ». Puis Commandes, « Lien pour choisir un mot de passe », à envoyer au client.
+- Payé par virement ou en espèces : Argent, « Déjà payé autrement ». Puis la fiche du client, Solde et accès, « Lien pour choisir un mot de passe », à envoyer au client.
 - Mot de passe oublié sans service d'e-mails : le même lien. Il marche 30 jours, une seule fois, et déconnecte ses anciens appareils.
 - Supprimer une demande efface aussi ses copies dans les e-mails enregistrés.
 - Changer `ADMIN_PASSWORD` déconnecte tous les appareils.

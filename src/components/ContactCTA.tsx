@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, Mail, Paper, Plus } from "@getpapillon/papicons";
+import { ArrowLeft, ArrowRight, Check, Mail, Paper, Plus, TextBubble } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { onQuotePreset } from "../lib/quoteEvents";
 import { fill, newKey, post, reachable, siteState } from "../lib/pay";
 import Hello from "../track/Hello";
+import { FILES } from "../track/fileWords";
 import TLink from "./TLink";
 
 const DRAFT = "enzo-demande";
@@ -230,8 +231,10 @@ export default function ContactCTA() {
               ))}
             </ul>
           </div>
-          <TLink href="/" className="btn btn-acid">
-            {t.nav.home}
+          <p>{FILES[lang].talkS}</p>
+          <TLink href="/suivi" className="btn btn-acid">
+            <TextBubble size={18} aria-hidden="true" />
+            {FILES[lang].talk}
           </TLink>
         </div>
       </section>

@@ -5,25 +5,30 @@ import { readWords } from "../brief/words";
 import type { Answers } from "../brief/model";
 import type { Lang } from "../i18n";
 import { BOT } from "./bot";
-import { picUrl } from "./Talk";
+import { FILES } from "./fileWords";
+import { Viewer } from "./Files";
+import { thumbUrl } from "./send";
 import type { Project } from "./types";
 import { TRACK } from "./words";
 
-const TOOL = { learn: Search, sketch: PenAlt, build: Code, review: null, fix: Code, launch: Globe, online: null };
+const TOOL = { ask: null, learn: Search, sketch: PenAlt, build: Code, review: null, fix: Code, launch: Globe, online: null };
 
 /* Ce qui se passe : la dernière maquette d'Enzo, sinon le site du client qui prend forme. */
 export default function Now({ p, lang }: { p: Project; lang: Lang }) {
   const b = BOT[lang];
   const [still, setStill] = useState(false);
-  const news = p.steps.findLast((s) => s.by === "me" && s.pic);
+  const [big, setBig] = useState(false);
+  const news = p.steps.findLast((s) => s.by === "me" && s.files.some(thumbUrl));
+  const pic = news?.files.find(thumbUrl);
   const Tool = TOOL[p.stage];
-  if (news)
+  if (news && pic)
     return (
       <figure className="tk-news">
         <h2>{b.last}</h2>
-        <a href={picUrl(news.pic)} target="_blank" rel="noopener noreferrer" aria-label={b.zoom}>
-          <img src={picUrl(news.pic)} alt="" />
-        </a>
+        <button type="button" onClick={() => setBig(true)} aria-label={FILES[lang].zoom}>
+          <img src={thumbUrl(pic)} alt="" />
+        </button>
+        {big && <Viewer list={news.files.filter(thumbUrl)} start={pic} lang={lang} close={() => setBig(false)} />}
         <figcaption>
           {news.word && <p>{news.word}</p>}
           <time dateTime={news.at}>{new Date(news.at).toLocaleString(lang, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</time>

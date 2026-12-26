@@ -4,6 +4,7 @@ import { sql, tx } from "./db.js";
 import { Refus } from "./http.js";
 import { stripe } from "./stripe.js";
 import { clientLabel } from "./words.js";
+import { moveTalk } from "./client.js";
 import { alertMail, orderRef, paidMails, refundMails } from "./mails.js";
 
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -51,6 +52,7 @@ export async function paidByHand(id) {
       [d.live, d.id, `Devis ${d.code} : ${d.title}`.slice(0, 200), d.amount, d.lang, d.client_name || null, d.client_email.toLowerCase(), first ? "learn" : null, first ? d.lead_id : null, d.order_id]
     );
     if (first && d.lead_id) await q("update leads set status = 'won' where id = $1", [d.lead_id]);
+    if (first) await moveTalk(q, d.lead_id, p.id);
     if (!first) await q("insert into steps (order_id, by, stage) values ($1, 'me', 'balance')", [d.order_id]);
     return p;
   });
@@ -196,6 +198,7 @@ export async function settle(s, run) {
         await q("insert into steps (order_id, by, stage) values ($1, 'client', 'balance')", [d.order_id]);
       } else {
         await q("update orders set stage = 'learn', lead_id = $2 where id = $1", [id, d?.lead_id ?? null]);
+        await moveTalk(q, d?.lead_id, id);
         p.stage = "learn";
       }
       await paidMails(q, p);

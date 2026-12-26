@@ -1,6 +1,6 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, Check, Folder } from "@getpapillon/papicons";
+import { ArrowRight, Check, Folder, Globe, TextBubble } from "@getpapillon/papicons";
 import { nameOf } from "../../server/track.js";
 import Layout from "../components/Layout";
 import TLink from "../components/TLink";
@@ -11,12 +11,13 @@ import { usePageMeta } from "../lib/head";
 import { euro, fill, post } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
 import { BOT } from "../track/bot";
+import { FILES } from "../track/fileWords";
 import Hello from "../track/Hello";
 import { Line, Tick } from "../track/Line";
 import Now from "../track/Now";
 import Talk from "../track/Talk";
 import { setClient } from "../track/types";
-import type { Project, Space } from "../track/types";
+import type { FileItem, Project, Space } from "../track/types";
 import { TRACK } from "../track/words";
 import "../brief/brief.css";
 import "../track/track.css";
@@ -36,6 +37,7 @@ export default function Track() {
   const [space, setSpace] = useState<Space | null>(null);
   const [pick, setPick] = useState("");
   const [link, setLink] = useState("");
+  const [stale, setStale] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
 
   const load = useCallback(async () => {
@@ -52,9 +54,18 @@ export default function Track() {
     }
   }, []);
   useEffect(() => {
-    const read = () => setLink(window.location.hash.slice(1));
+    const read = async () => {
+      const pass = window.location.hash.slice(1);
+      if (!pass.startsWith("demande.")) return setLink(pass);
+      /* lien d'une demande : il ouvre sa conversation, sans mot de passe */
+      history.replaceState(null, "", window.location.pathname);
+      const r = await post("/api/order", { do: "open", pass }).catch(() => ({ error: "fail" }));
+      setStale(Boolean(r.error));
+      setPick(pass.split(".")[1]);
+      load();
+    };
     read();
-    load();
+    if (!window.location.hash.startsWith("#demande.")) load();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, [load]);
@@ -144,6 +155,11 @@ export default function Track() {
               <h1 ref={head} tabIndex={-1} className="display phero-title">
                 {link ? w.newT : w.title}
               </h1>
+              {stale && (
+                <p role="alert" className="pay-err">
+                  {w.old}
+                </p>
+              )}
               {link ? (
                 <Fresh pass={link} done={entered} />
               ) : state === "closed" ? (
@@ -187,86 +203,137 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
   const { lang } = useI18n();
   const w = TRACK[lang];
   const b = BOT[lang];
+  const f = FILES[lang];
   const off = p.status !== "paid";
+  const ask = p.stage === "ask";
+  /* sur téléphone : le site d'un côté, les messages de l'autre */
+  const [tab, setTab] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const go = (n: number) => {
+    setTab(n);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   const date = (s: string) => new Date(s).toLocaleDateString(lang, { day: "numeric", month: "long" });
   const online = p.stage === "online" ? p.steps.findLast((s) => s.stage === "online" && s.link)?.link : "";
+  const say = (x: { word: string; files: FileItem[] }) => act({ do: "say", id: p.id, word: x.word, files: demo ? x.files : x.files.map((y) => y.id) });
   return (
-    <>
-      <p className="tk-ref">
-        {fill(w.order, p.ref)}, {p.label}
-      </p>
-      <div role="status">
-        <h1 ref={head} tabIndex={-1} className="display phero-title tk-now" key={`${p.stage}${p.version}`}>
-          {off ? w.refunded : p.paused ? b.pauseT : nameOf(lang, p.stage, p.version)}
-        </h1>
-        <p className="phero-lead">{off ? w.refundedS : p.paused ? b.pauseS : w.say[p.stage]}</p>
-        {p.due && !off && !p.paused && <p className="tk-due">{fill(w.due, date(`${p.due}T12:00`))}</p>}
-      </div>
-      {!off && <Line stage={p.stage} lang={lang} />}
-      {!off && p.stage === "review" && <Review p={p} act={act} />}
-      {online && !off && (
-        <a className="btn btn-acid tk-go" href={online} target="_blank" rel="noopener noreferrer">
-          {w.visit}
-          <ArrowRight size={18} aria-hidden="true" />
-        </a>
-      )}
-      {p.rest && (
-        <div className="tk-ask">
-          <h2>{w.rest}</h2>
-          <p>{fill(w.restS, euro(p.rest.amount))}</p>
-          {demo ? null : (
-            <TLink href={`/paiement?devis=${p.rest.code}`} className="btn btn-acid">
-              {fill(w.restGo, euro(p.rest.amount))}
-            </TLink>
-          )}
+    <div className="tk-app" data-tab={tab}>
+      <div className="tk-main">
+        <p className="tk-ref">
+          {ask ? p.ref : fill(w.order, p.ref)}
+          {p.label && `, ${p.label}`}
+        </p>
+        <div role="status">
+          <h1 ref={head} tabIndex={-1} className="display phero-title tk-now" key={`${p.stage}${p.version}`}>
+            {off ? w.refunded : p.paused ? b.pauseT : ask && p.rest ? f.offerT : nameOf(lang, p.stage, p.version)}
+          </h1>
+          <p className="phero-lead">{off ? w.refundedS : p.paused ? b.pauseS : ask && p.rest ? fill(f.offerS, euro(p.rest.amount)) : w.say[p.stage]}</p>
+          {p.due && !off && !p.paused && <p className="tk-due">{fill(w.due, date(`${p.due}T12:00`))}</p>}
         </div>
-      )}
-      <div className="tk-grid">
-        <Now p={p} lang={lang} />
-        <Talk id={p.id} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} side="client" lang={lang} demo={demo} off={off} away={space.away} send={(x) => act({ do: "say", id: p.id, ...x })} />
-        <div className="tk-side">
-          {!p.brief && !off && ["learn", "sketch"].includes(p.stage) && (
-            <div>
-              <h2>{w.drawNo}</h2>
-              <p>{w.drawS}</p>
-              <TLink href="/configurateur" className="btn btn-line">
-                {w.drawGo}
+        {!off && !ask && <Line stage={p.stage} lang={lang} />}
+        {!off && p.stage === "review" && <Review p={p} act={act} />}
+        {online && !off && (
+          <a className="btn btn-acid tk-go" href={online} target="_blank" rel="noopener noreferrer">
+            {w.visit}
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        )}
+        {p.rest && !ask && (
+          <div className="tk-ask">
+            <h2>{w.rest}</h2>
+            <p>{fill(w.restS, euro(p.rest.amount))}</p>
+            {demo ? null : (
+              <TLink href={`/paiement?devis=${p.rest.code}`} className="btn btn-acid">
+                {fill(w.restGo, euro(p.rest.amount))}
               </TLink>
-            </div>
-          )}
-          {p.files && !off && p.stage !== "online" && (
-            <TLink href={p.files} className="btn btn-line">
-              <Folder size={18} aria-hidden="true" />
-              {w.files}
-            </TLink>
-          )}
-          <div>
-            <h2>{w.pays}</h2>
-            <ul className="tk-pays">
-              {p.pays.map((x) => (
-                <li key={x.ref}>
-                  <span>
-                    {x.label}
-                    <small>
-                      {x.ref}, {date(x.at)}
-                      {x.refunded > 0 && `, ${fill(w.back$, euro(x.refunded))}`}
-                    </small>
-                  </span>
-                  <b className="tnum">{euro(x.amount)}</b>
-                </li>
-              ))}
-            </ul>
+            )}
+          </div>
+        )}
+        {ask && (
+          <div className="tk-row tk-go">
+            {p.rest && (
+              <TLink href={`/paiement?devis=${p.rest.code}`} className="btn btn-acid">
+                {f.offerGo}
+                <ArrowRight size={18} aria-hidden="true" />
+              </TLink>
+            )}
+            <button type="button" className={`btn tk-open ${p.rest ? "btn-line" : "btn-acid"}`} onClick={() => go(1)}>
+              <TextBubble size={18} aria-hidden="true" />
+              {f.talk}
+            </button>
+          </div>
+        )}
+        <div className="tk-grid">
+          {(!ask || p.brief) && <Now p={p} lang={lang} />}
+          <div className="tk-side">
+            {!p.brief && !off && ["ask", "learn", "sketch"].includes(p.stage) && (
+              <div>
+                <h2>{w.drawNo}</h2>
+                <p>{w.drawS}</p>
+                <TLink href="/configurateur" className="btn btn-line">
+                  {w.drawGo}
+                </TLink>
+              </div>
+            )}
+            {p.files && !off && p.stage !== "online" && (
+              <TLink href={p.files} className="btn btn-line">
+                <Folder size={18} aria-hidden="true" />
+                {w.files}
+              </TLink>
+            )}
+            {p.link && (
+              <div>
+                <h2>{f.keepT}</h2>
+                <p>{f.keepS}</p>
+                <button type="button" className="btn btn-line" onClick={() => navigator.clipboard.writeText(p.link!).then(() => setCopied(true), () => {})}>
+                  {copied ? f.copied : f.keepGo}
+                </button>
+              </div>
+            )}
+            {p.pays.length > 0 && (
+              <div>
+                <h2>{w.pays}</h2>
+                <ul className="tk-pays">
+                  {p.pays.map((x) => (
+                    <li key={x.ref}>
+                      <span>
+                        {x.label}
+                        <small>
+                          {x.ref}, {date(x.at)}
+                          {x.refunded > 0 && `, ${fill(w.back$, euro(x.refunded))}`}
+                        </small>
+                      </span>
+                      <b className="tnum">{euro(x.amount)}</b>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
+        {!space.email && space.suggest && <Keep email={space.suggest} done={done} />}
+        {space.email && !demo && (
+          <div className="tk-foot">
+            <p>{space.email}</p>
+            <Out done={reload} />
+          </div>
+        )}
       </div>
-      {!space.email && space.suggest && <Keep email={space.suggest} done={done} />}
-      {space.email && !demo && (
-        <div className="tk-foot">
-          <p>{space.email}</p>
-          <Out done={reload} />
-        </div>
-      )}
-    </>
+      <div className="tk-chat">
+        {tab === 1 && <h1 className="sr-only">{f.msgs}</h1>}
+        <Talk id={p.id} name={p.ref} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} side="client" lang={lang} demo={demo} off={off} away={space.away} send={say} />
+      </div>
+      <div className="tk-tabs" role="group" aria-label={w.title}>
+        <button type="button" aria-pressed={tab === 0} onClick={() => go(0)}>
+          <Globe size={22} aria-hidden="true" />
+          {ask ? f.mine : f.site}
+        </button>
+        <button type="button" aria-pressed={tab === 1} onClick={() => go(1)}>
+          <TextBubble size={22} aria-hidden="true" />
+          {f.msgs}
+        </button>
+      </div>
+    </div>
   );
 }
 

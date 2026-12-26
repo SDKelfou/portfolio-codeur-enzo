@@ -60,24 +60,114 @@ export function openPass(p, kind = "") {
   return lead;
 }
 
-const room = async (more) => {
+const space = async (more) => {
   const [all] = await sql("select (select coalesce(sum(size), 0) from lead_files) + (select coalesce(sum(size), 0) from step_files) as n");
   if (Number(all.n) + more > MAX_ALL) throw new Refus(507, "full");
 };
 
-/* Une image du suivi. Elle attend le message qui la porte ; sans message, l'entretien l'efface. */
-export async function putPic(order, by, bytes) {
-  const type = sniff(bytes);
-  if (type === "application/pdf") throw new Refus(415, "type");
-  await room(bytes.length);
-  const [f] = await sql("insert into step_files (order_id, by, type, size, data) values ($1,$2,$3,$4,$5) returning id", [order, by, type, bytes.length, bytes]);
-  return f.id;
+/* ── Conversation : images, vidéos, sons, documents ── */
+export const PART = 3 * 1024 * 1024;
+export const MAX_EACH = Number(process.env.FILE_MAX_MB || 60) * 1024 * 1024;
+const MAX_ROOM = { order: 200 * 1024 * 1024, lead: 60 * 1024 * 1024 };
+/* Programmes et pages actives : jamais, même en téléchargement. */
+const NEVER = /\.(exe|msi|bat|cmd|com|scr|pif|js|mjs|vbs|vbe|wsf|hta|ps1|jar|apk|dmg|pkg|app|deb|rpm|sh|html?|xhtml|svgz?|lnk|url|reg|dll|iso|img)$/i;
+
+/* Reconnu par son contenu. Ce qui n'est pas reconnu se télécharge, mais ne s'ouvre jamais dans le site. */
+export function kindOf(b, name = "") {
+  const at = (s, i = 0) => b.toString("latin1", i, i + s.length) === s;
+  if (b[0] === 0x89 && at("PNG", 1)) return "image/png";
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (at("GIF8")) return "image/gif";
+  if (at("RIFF") && at("WEBP", 8)) return "image/webp";
+  if (at("RIFF") && at("WAVE", 8)) return "audio/wav";
+  if (at("ftyp", 4)) {
+    const brand = b.toString("latin1", 8, 12);
+    if (/^(heic|heix|heif|hevc|mif1|msf1)$/.test(brand)) return "image/heic";
+    if (/^avi[fs]$/.test(brand)) return "image/avif";
+    if (/^M4[AB] $/.test(brand) || /\.(m4a|aac)$/i.test(name)) return "audio/mp4";
+    return brand === "qt  " ? "video/quicktime" : "video/mp4";
+  }
+  if (b.readUInt32BE(0) === 0x1a45dfa3) return /\.(weba|mka)$/i.test(name) ? "audio/webm" : "video/webm";
+  if (at("OggS")) return "audio/ogg";
+  if (at("fLaC")) return "audio/flac";
+  if (at("ID3") || (b[0] === 0xff && (b[1] & 0xe6) === 0xe2)) return "audio/mpeg";
+  if (b[0] === 0xff && (b[1] & 0xf6) === 0xf0) return "audio/aac";
+  if (at("%PDF-")) return "application/pdf";
+  /* une page web déguisée reste une page web */
+  if (/<(!doctype|html|script|svg)/i.test(b.toString("latin1", 0, 512))) throw new Refus(415, "type");
+  if (b[0] === 0x4d && b[1] === 0x5a) throw new Refus(415, "type");
+  return "application/octet-stream";
 }
-export const getPic = async (id) => (await sql("select f.type, f.data, 'image' as name, o.client_id, o.buyer from step_files f join orders o on o.id = f.order_id where f.id = $1", [id]))[0];
+
+/* Annonce d'un fichier : la place est vérifiée avant le premier octet. */
+export async function startFile(room, by, i) {
+  const name = String(i.name || "fichier").replace(/[\p{Cc}\p{Cf}/\\]+/gu, " ").trim().slice(-120) || "fichier";
+  const size = i.size;
+  if (!Number.isSafeInteger(size) || size < 1) throw new Refus(400, "invalid");
+  if (size > MAX_EACH) throw new Refus(413, "too_big");
+  if (NEVER.test(name)) throw new Refus(415, "type");
+  await sql("delete from step_files where step_id is null and created_at < now() - interval '1 day'");
+  await space(size);
+  const [r] = await sql(
+    `select coalesce(sum(size) filter (where room = $1), 0)::bigint as here,
+     coalesce(sum(size) filter (where exists (select 1 from leads l where l.id = room)), 0)::bigint as asks from step_files`,
+    [room.id]
+  );
+  /* les demandes, ouvertes à tous, ne peuvent pas remplir la place des vrais clients */
+  if (Number(r.here) + size > MAX_ROOM[room.kind] || (room.kind === "lead" && Number(r.asks) + size > MAX_ALL / 2)) throw new Refus(507, "full");
+  const [f] = await sql("insert into step_files (room, by, name, size) values ($1,$2,$3,$4) returning id", [room.id, by, name, size]);
+  return { id: f.id, part: PART };
+}
+
+const pending = async (id, room, by) => {
+  const [f] = await sql("select id, name, size, done from step_files where id = $1 and room = $2 and by = $3 and step_id is null", [id, room.id, by]);
+  if (!f) throw new Refus(404, "unknown");
+  return f;
+};
+
+/* Un morceau. Renvoyé après une coupure, il remplace le précédent. Le dernier arrivé ferme le fichier. */
+export async function putPart(id, room, by, n, bytes) {
+  const f = await pending(id, room, by);
+  const count = Math.ceil(f.size / PART);
+  if (f.done) return { done: true };
+  if (!Number.isInteger(n) || n < 0 || n >= count || bytes.length !== (n === count - 1 ? f.size - PART * (count - 1) : PART)) throw new Refus(400, "invalid");
+  if (n === 0) {
+    const type = kindOf(bytes.length < 16 ? Buffer.concat([bytes, Buffer.alloc(16)]) : bytes, f.name);
+    await sql("update step_files set type = $2 where id = $1", [id, type]);
+  }
+  await sql("insert into step_parts (file_id, n, data) values ($1,$2,$3) on conflict (file_id, n) do update set data = excluded.data", [id, n, bytes]);
+  const [d] = await sql("update step_files set done = true where id = $1 and (select count(*) from step_parts where file_id = $1) = $2 returning id", [id, count]);
+  return { done: Boolean(d) };
+}
+
+export async function putThumb(id, room, by, bytes) {
+  await pending(id, room, by);
+  if (bytes.length > 400 * 1024) throw new Refus(413, "too_big");
+  if (sniff(bytes) !== "image/jpeg") throw new Refus(415, "type");
+  await sql("update step_files set thumb = $2 where id = $1", [id, bytes]);
+}
+
+/* Le message emporte ses fichiers. Seuls ceux de son auteur, arrivés en entier, jamais déjà envoyés. */
+export async function attach(q, ids, room, by, step) {
+  if (!ids.length) return;
+  const got = await q("update step_files set step_id = $4 where id = any($1) and room = $2 and by = $3 and done and step_id is null returning id", [ids, room, by, step]);
+  if (got.length !== ids.length) throw new Refus(400, "files");
+}
+
+export const filesOf = async (steps) =>
+  steps.length ? await sql("select id, step_id, name, type, size, thumb is not null as thumb from step_files where step_id = any($1) order by created_at, id", [steps.map((s) => s.id)]) : [];
+export const withFiles = (steps, files) => {
+  const by = Map.groupBy(files, (f) => String(f.step_id));
+  return steps.map((s) => ({ ...s, files: (by.get(String(s.id)) ?? []).map(({ step_id: _s, ...f }) => f) }));
+};
+export const fileFor = async (id) =>
+  (await sql("select f.id, f.name, f.type, f.size, f.step_id, o.client_id, o.buyer, l.marks from step_files f left join orders o on o.id = f.room left join leads l on l.id = f.room where f.id = $1 and f.done", [id]))[0];
+export const thumbOf = async (id) => (await sql("select thumb from step_files where id = $1", [id]))[0]?.thumb;
+export const partOf = async (id, n) => (await sql("select data from step_parts where file_id = $1 and n = $2", [id, n]))[0]?.data;
 
 export async function put(lead, key, name, bytes) {
   const type = sniff(bytes);
-  await room(bytes.length);
+  await space(bytes.length);
   await sql("insert into lead_files (lead_id, key, name, type, size, data) values ($1,$2,$3,$4,$5,$6) on conflict (lead_id, key) do nothing", [lead, key, name, type, bytes.length, bytes]);
 }
 

@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import { cleanUrl } from "./brief/catalog.js";
 import { config, pagePath } from "./config.js";
 import { sql, tx } from "./db.js";
-import { dropPass } from "./files.js";
+import { attach, dropPass, filesOf, withFiles } from "./files.js";
 import { Refus, ip, isKey, isMail, isPhone, limit, line, text } from "./http.js";
 import { siteLink } from "./link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "./mails.js";
@@ -42,10 +42,14 @@ const MINE = "(o.client_id = $1 or (o.client_id is null and o.buyer = $2))";
 const owned = (who) => [who.client, who.mark];
 export const isMine = (who, o) => Boolean(who && (o.client_id ? o.client_id === who.client : o.buyer && o.buyer === who.mark));
 
+/* Une demande appartient aux appareils et aux comptes qui l'ont ouverte. */
+const asks = (who, marks) => Boolean(who && marks?.some((m) => m === who.mark || (who.client && m === who.client)));
+
 /* Projet dessiné après le paiement : il rejoint la commande de ce client. */
 export async function attachLead(q, who, lead) {
   if (!who) return;
-  await q(`update orders set lead_id = $3 where id = (select o.id from orders o where ${MINE} and o.stage is not null and o.lead_id is null and o.status = 'paid' order by o.paid_at desc limit 1)`, [...owned(who), lead]);
+  const [o] = await q(`update orders set lead_id = $3 where id = (select o.id from orders o where ${MINE} and o.stage is not null and o.lead_id is null and o.status = 'paid' order by o.paid_at desc limit 1) returning id`, [...owned(who), lead]);
+  if (o) await moveTalk(q, lead, o.id);
 }
 
 /* Ce qu'il faut pour dessiner l'aperçu, rien d'autre. */
@@ -60,8 +64,14 @@ export async function space(who) {
     owned(who)
   );
   const ids = list.map((o) => o.id);
+  /* demandes sans commande : la conversation est déjà ouverte */
+  const waiting = await sql(
+    `select l.id, l.code, l.trade, l.goals, l.brief, l.created_at, l.lang from leads l where l.marks && $1 and l.status <> 'lost' and l.created_at > now() - interval '1 year'
+     and not exists (select 1 from orders o where o.lead_id = l.id and o.stage is not null and o.status in ('paid','refunded')) order by l.created_at desc limit 10`,
+    [[who.mark, who.client].filter(Boolean)]
+  );
   const [steps, rests, dues] = await Promise.all([
-    sql("select order_id, stage, version, by, word, link, pic, at from steps where order_id = any($1) order by id", [ids]),
+    sql("select id, order_id, lead_id, stage, version, by, word, link, at from steps where order_id = any($1) or lead_id = any($2) order by id", [ids, waiting.map((l) => l.id)]),
     sql("select o.*, d.order_id as parent from orders o join quotes d on d.id = o.quote_id where d.order_id = any($1) and o.status in ('paid','refunded') order by o.paid_at", [ids]),
     sql(
       `select d.order_id, d.code, d.amount from quotes d where d.order_id = any($1) and d.cancelled_at is null and d.valid_until >= (now() at time zone 'Europe/Paris')::date
@@ -69,12 +79,22 @@ export async function space(who) {
       [ids]
     ),
   ]);
+  const offers = waiting.length
+    ? await sql(
+        `select d.lead_id, d.code, d.amount from quotes d where d.lead_id = any($1) and d.order_id is null and d.cancelled_at is null and d.live = $2 and d.valid_until >= (now() at time zone 'Europe/Paris')::date
+         and not exists (select 1 from orders o where o.quote_id = d.id and o.status in ('processing','paid','refunded')) order by d.created_at desc`,
+        [waiting.map((l) => l.id), config().live]
+      )
+    : [];
+  const all = withFiles(steps, await filesOf(steps));
+  const talk = (key, id) => all.filter((s) => s[key] === id).map(({ order_id: _o, lead_id: _l, id: _i, ...s }) => s);
+  const drawn = (b) => (b ? Object.fromEntries(SHOWN.filter((k) => b[k]).map((k) => [k, b[k]])) : null);
   const pay = (o) => ({ ref: orderRef(o.number), label: clientLabel(o), amount: o.amount / 100, refunded: o.refunded / 100, at: o.paid_at });
   return {
     ...base,
     /* l'adresse donnée au paiement devient l'identifiant */
     suggest: who.client ? null : (list.find((o) => o.customer_email)?.customer_email ?? null),
-    projects: list.map((o) => {
+    projects: [...list.map((o) => {
       const due = dues.find((d) => d.order_id === o.id);
       return {
         id: o.id,
@@ -87,13 +107,34 @@ export async function space(who) {
         version: o.version,
         due: o.day,
         paused: o.paused,
-        steps: steps.filter((s) => s.order_id === o.id).map(({ order_id: _o, ...s }) => s),
+        steps: talk("order_id", o.id),
         pays: [pay(o), ...rests.filter((r) => r.parent === o.id).map(pay)],
         rest: due && o.status === "paid" ? { code: due.code, amount: due.amount / 100 } : null,
-        brief: o.brief ? Object.fromEntries(SHOWN.filter((k) => o.brief[k]).map((k) => [k, o.brief[k]])) : null,
+        brief: drawn(o.brief),
         files: o.lead_id ? `/fichiers#${dropPass(o.lead_id)}` : null,
       };
     }),
+    ...waiting.map((l) => {
+      const due = offers.find((d) => d.lead_id === l.id);
+      return {
+        id: l.id,
+        ref: l.code,
+        label: l.brief?.name || l.trade || l.goals,
+        status: "paid",
+        test: false,
+        at: l.created_at,
+        stage: "ask",
+        version: 0,
+        due: null,
+        paused: false,
+        steps: talk("lead_id", l.id),
+        pays: [],
+        rest: due ? { code: due.code, amount: due.amount / 100 } : null,
+        brief: drawn(l.brief),
+        files: null,
+        link: askLink(l),
+      };
+    })],
   };
 }
 
@@ -130,6 +171,7 @@ async function openLink(pass, q = sql, lock = "") {
 async function enter(q, client, before) {
   if (before && !before.client) {
     await q("update orders set client_id = $1 where buyer = $2 and client_id is null", [client, before.mark]);
+    await q("update leads set marks = marks || $1::text where $2 = any(marks) and not $1::text = any(marks)", [client, before.mark]);
   }
   if (before) await q("delete from client_sessions where mark = $1", [before.mark]);
   return (await open(client, q)).headers;
@@ -210,40 +252,77 @@ export async function forgot(request, i) {
 }
 
 const TOLD = { ok: "V{x} validée", fix: "Changements demandés sur la V{x}", say: "Message du client" };
-/* Une image ne sert qu'à celui qui l'a envoyée, dans la commande où il l'a mise. */
-async function ownPic(q, pic, order, by) {
-  if (!pic) return null;
-  const [f] = isKey(pic) ? await q("select id from step_files where id = $1 and order_id = $2 and by = $3", [pic, order, by]) : [];
-  if (!f) throw new Refus(400, "pic");
-  return f.id;
+/* Salon : une commande payée, ou une demande qui attend sa réponse. */
+const ROOM = "select o.*, 'order' as room from orders o where o.id = $1 and o.stage is not null";
+async function roomRow(id, q = sql, lock = "") {
+  const [o] = await q(`${ROOM} ${lock && "for update"}`, [id]);
+  if (o) return { kind: "order", id, row: o };
+  const [l] = await q(`select * from leads where id = $1 ${lock && "for update"}`, [id]);
+  return l ? { kind: "lead", id, row: l } : null;
+}
+const holds = (who, r) => (r.kind === "order" ? isMine(who, r.row) : asks(who, r.row.marks));
+export async function roomFor(request, id, enzo) {
+  const r = await roomRow(id);
+  if (!r || (!enzo && !holds(await visitor(request), r)) || (r.kind === "order" && r.row.status !== "paid")) throw new Refus(404, "unknown");
+  return { kind: r.kind, id };
+}
+/* Un fichier pas encore envoyé n'est vu que de son auteur, dans sa page : il ne se lit pas ici. */
+export const canSee = async (request, f) => {
+  if (!f.step_id) return false;
+  const who = await visitor(request);
+  return f.marks ? asks(who, f.marks) : isMine(who, f);
+};
+const picked = (v) => {
+  const ids = Array.isArray(v) ? [...new Set(v)] : [];
+  if (ids.length > 20 || !ids.every(isKey)) throw new Refus(400, "files");
+  return ids;
+};
+
+/* La demande devient une commande : la conversation la suit. */
+export async function moveTalk(q, lead, order) {
+  if (!lead || !order) return;
+  await q("update step_files set room = $2 where room = $1", [lead, order]);
+  await q("update steps set order_id = $2, lead_id = null where lead_id = $1", [lead, order]);
 }
 
-/* Commande de ce client, pour y joindre une image. */
-export async function mine(request, id) {
-  const who = await visitor(request);
-  const [o] = who ? await sql(`select o.id from orders o where ${MINE} and o.id = $3 and o.stage is not null and o.status = 'paid'`, [...owned(who), id]) : [];
-  if (!o) throw new Refus(404, "unknown");
-  return o.id;
+/* Lien pour rouvrir une demande depuis un autre appareil. Il n'ouvre que sa conversation. */
+const signAsk = (id, until) => crypto.createHmac("sha256", `demande:${config().db}`).update(`${id}.${until}`).digest("base64url");
+export function askLink(l) {
+  const until = Date.now() + 30 * 864e5;
+  return siteLink(`${pagePath(l.lang, "/suivi")}#demande.${l.id}.${until}.${signAsk(l.id, until)}`);
+}
+export async function openAsk(request, i) {
+  await limit(ip(request), "espace", 20, 15);
+  const [, id, until, sig] = String(i.pass || "").split(".");
+  const want = signAsk(id, until);
+  if (!isKey(id) || !(Number(until) > Date.now()) || !sig || sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) throw new Refus(403, "link");
+  const { who, headers } = await welcome(request);
+  await sql("update leads set marks = (array_remove(marks, $2) || $2::text)[greatest(1, cardinality(array_remove(marks, $2)) - 3):] where id = $1", [id, who.client || who.mark]);
+  return headers;
 }
 
 /* Réponses du client : valider, demander des changements, écrire. */
 export async function answer(request, i) {
   const who = await visitor(request);
   if (!who) throw new Refus(401, "login");
-  await limit(who.mark, "reponse", 20, 30);
+  await limit(who.mark, "reponse", 40, 30);
   const word = text(i.word, 4000);
-  if (i.do !== "ok" && !word && !(i.do === "say" && i.pic)) throw new Refus(400, "empty");
+  const files = i.do === "ok" ? [] : picked(i.files);
+  if (i.do !== "ok" && !word && !files.length) throw new Refus(400, "empty");
   await tx(async (q) => {
-    const [o] = await q(`select o.* from orders o where ${MINE} and o.id = $3 and o.stage is not null for update`, [...owned(who), i.id]);
-    if (!o) throw new Refus(404, "unknown");
-    if (o.status !== "paid") throw new Refus(409, "stage");
+    const r = await roomRow(i.id, q, "lock");
+    if (!r || !holds(who, r)) throw new Refus(404, "unknown");
+    const o = r.row;
+    if (r.kind === "order" ? o.status !== "paid" : i.do !== "say") throw new Refus(409, "stage");
     /* un écran resté ouvert ne valide pas une autre version que celle affichée */
     if (i.do !== "say" && (o.stage !== "review" || i.version !== o.version)) throw new Refus(409, "stage");
     const stage = { ok: "launch", fix: "fix", say: "" }[i.do];
     if (stage) await q("update orders set stage = $2, due = null, updated_at = now() where id = $1", [o.id, stage]);
-    const [s] = await q("insert into steps (order_id, by, stage, version, word, pic) values ($1, 'client', $2, $3, $4, $5) returning id", [o.id, stage, o.version, i.do === "ok" ? "" : word, i.do === "ok" ? null : await ownPic(q, i.pic, o.id, "client")]);
+    const [s] = await q(`insert into steps (${r.kind}_id, by, stage, version, word) values ($1, 'client', $2, $3, $4) returning id`, [o.id, stage, o.version ?? 0, i.do === "ok" ? "" : word]);
+    await attach(q, files, o.id, "client", s.id);
     const what = TOLD[i.do].replace("{x}", o.version);
-    if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${orderRef(o.number)}`, `${o.customer_name || "Client"}, ${o.label}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : word || "Une image, à voir dans la gestion."}`);
+    const more = files.length ? `\n\n${files.length} fichier${files.length > 1 ? "s" : ""}, à voir dans la gestion : ${siteLink("/gestion")}` : "";
+    if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${r.kind === "order" ? orderRef(o.number) : o.code}`, `${o.customer_name || o.name || "Client"}, ${o.label || o.trade || "demande"}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : word}${more}`);
   });
   await Promise.all([flush(), ring()]);
 }
@@ -273,9 +352,9 @@ export async function manage(i) {
 /* Un message d'Enzo parti trop vite. Ceux du client et les étapes restent. */
 export async function unsay(id, step) {
   return tx(async (q) => {
-    const [s] = Number.isSafeInteger(step) ? await q("delete from steps where id = $1 and order_id = $2 and by = 'me' and stage = '' returning pic", [step, id]) : [];
+    /* ses fichiers partent avec lui */
+    const [s] = Number.isSafeInteger(step) ? await q("delete from steps where id = $1 and (order_id = $2 or lead_id = $2) and by = 'me' and stage = '' returning id", [step, id]) : [];
     if (!s) throw new Refus(404, "unknown");
-    if (s.pic) await q("delete from step_files where id = $1", [s.pic]);
   });
 }
 
@@ -285,7 +364,7 @@ export async function forget(id) {
     const [o] = await q("select number, client_id from orders where id = $1 and stage is not null for update", [id]);
     if (!o) throw new Refus(404, "unknown");
     await q("delete from steps where order_id = $1", [id]);
-    await q("delete from step_files where order_id = $1", [id]);
+    await q("delete from step_files where room = $1", [id]);
     await q("delete from mails where key like $1 or key like $2 or key like $3", [`step-${id}-%`, `answer-${id}-%`, `access-${id}-%`]);
     await q("update orders set client_id = null, buyer = null, note = '', paused = false, archived_at = coalesce(archived_at, now()), updated_at = now() where id = $1", [id]);
     /* un autre site en cours garde son accès */
@@ -300,15 +379,24 @@ export async function advance(i, stages) {
   const link = cleanUrl(i.link, 800);
   if (i.link && !link) throw new Refus(400, "link");
   if (i.stage && !stages.includes(i.stage)) throw new Refus(400, "invalid");
-  if (!i.stage && !word && !link && !i.pic) throw new Refus(400, "empty");
+  const files = picked(i.files);
+  if (!i.stage && !word && !link && !files.length) throw new Refus(400, "empty");
   if (i.stage === "review" && !link) throw new Refus(400, "need_link");
   if (i.due && (!/^\d{4}-\d{2}-\d{2}$/.test(i.due) || Number.isNaN(Date.parse(i.due)))) throw new Refus(400, "invalid");
   const out = await tx(async (q) => {
-    const [o] = await q("select * from orders where id = $1 and stage is not null and status = 'paid' for update", [i.id]);
-    if (!o) throw new Refus(404, "unknown");
+    const r = await roomRow(i.id, q, "lock");
+    if (!r || (r.kind === "order" ? r.row.status !== "paid" : i.stage)) throw new Refus(404, "unknown");
+    const o = r.row;
+    if (r.kind === "lead") {
+      const [s] = await q("insert into steps (lead_id, by, word, link) values ($1, 'me', $2, $3) returning id", [o.id, word, link]);
+      await attach(q, files, o.id, "me", s.id);
+      if (isMail(o.contact) && mailReady()) await queue(q, { key: `talk-${o.id}-${s.id}`, to: o.contact, replyTo: config().owner, ...clientMail("talk", o.lang, { ref: o.code, word: word ? `\n${word}\n` : "", link: askLink(o) }) });
+      return { ref: o.code, title: "", stage: false };
+    }
     const version = o.version + (i.stage === "review" ? 1 : 0);
     await q("update orders set stage = coalesce($2, stage), version = $3, due = case when $5 then $4::date else due end, updated_at = now() where id = $1", [o.id, i.stage || null, version, i.due || null, Boolean(i.stage) || Boolean(i.due)]);
-    const [s] = await q("insert into steps (order_id, by, stage, version, word, link, pic) values ($1, 'me', $2, $3, $4, $5, $6) returning id", [o.id, i.stage || "", version, word, link, await ownPic(q, i.pic, o.id, "me")]);
+    const [s] = await q("insert into steps (order_id, by, stage, version, word, link) values ($1, 'me', $2, $3, $4, $5) returning id", [o.id, i.stage || "", version, word, link]);
+    await attach(q, files, o.id, "me", s.id);
     const title = nameOf(o.lang, i.stage || o.stage, version);
     /* sans service d'e-mails, rien ne s'entasse : le suivi suffit */
     if (o.customer_email && mailReady())

@@ -1,4 +1,4 @@
-import { attachLead, visitor } from "../server/client.js";
+import { attachLead, welcome } from "../server/client.js";
 import { LANGS, config } from "../server/config.js";
 import { clean, planFor, relevant } from "../server/brief/catalog.js";
 import { PLANS, shortBrief } from "../server/brief/write.js";
@@ -29,15 +29,15 @@ export const POST = route("projet", async (request) => {
   const v = { trade: [o("sector"), a.sectorText].filter(Boolean).join(", "), goals: [o("goal"), a.name].filter(Boolean).join(", "), offer: PLANS[planFor(a)], when: o("deadline") };
   /* une confirmation par jour et par adresse, comptée seulement si la demande est vraiment nouvelle */
   let greet = false;
-  const who = await visitor(request);
+  const { who, headers } = await welcome(request);
   const d = await tx(async (q) => {
     /* même envoi répété après une coupure : le projet est mis à jour, jamais doublé */
     const [made] = await q(
-      `insert into leads (code, attempt_key, name, contact, trade, goals, offer, deadline, site, message, lang, brief) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+      `insert into leads (code, attempt_key, name, contact, trade, goals, offer, deadline, site, message, lang, brief, marks) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
        on conflict (attempt_key) do update set name = excluded.name, contact = excluded.contact, trade = excluded.trade, goals = excluded.goals, offer = excluded.offer, deadline = excluded.deadline, site = excluded.site, message = excluded.message, brief = excluded.brief
        where leads.brief is not null and leads.status = 'new' and leads.created_at > now() - interval '1 day'
        returning id, code, xmax = 0 as fresh`,
-      [newCode("R"), i.key, a.contactName, contact, v.trade, v.goals, v.offer, v.when, a.current || "", a.message || "", lang, JSON.stringify(a)]
+      [newCode("R"), i.key, a.contactName, contact, v.trade, v.goals, v.offer, v.when, a.current || "", a.message || "", lang, JSON.stringify(a), [who.client || who.mark]]
     );
     if (!made) throw new Refus(409, "closed");
     if (!made.fresh) {
@@ -58,5 +58,5 @@ export const POST = route("projet", async (request) => {
     return made;
   });
   await Promise.all([flush(), d.fresh && ring()]);
-  return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()), pass: pass(d.id), drop: dropPass(d.id), has: await received(d.id) });
+  return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()), pass: pass(d.id), drop: dropPass(d.id), has: await received(d.id) }, 200, headers);
 });

@@ -1,6 +1,15 @@
 import type { Answers } from "../brief/model";
 
-export type Stage = "learn" | "sketch" | "build" | "review" | "fix" | "launch" | "online";
+/* « ask » : une demande qui n'est pas encore une commande */
+export type Stage = "ask" | "learn" | "sketch" | "build" | "review" | "fix" | "launch" | "online";
+export interface FileItem {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  /* petite image : gardée au serveur (vrai), ou dessinée ici en démonstration */
+  thumb: boolean | string;
+}
 export interface Step {
   id?: number;
   stage: Stage | "balance" | "";
@@ -8,7 +17,7 @@ export interface Step {
   by: "me" | "client";
   word: string;
   link: string;
-  pic: string;
+  files: FileItem[];
   at: string;
 }
 export interface Project {
@@ -27,6 +36,8 @@ export interface Project {
   rest: { code: string; amount: number } | null;
   brief: Answers | null;
   files: string | null;
+  /* pour rouvrir une demande ailleurs */
+  link?: string;
 }
 export interface Space {
   mail: boolean;

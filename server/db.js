@@ -119,17 +119,33 @@ create table if not exists steps (
   link text not null default '',
   at timestamptz not null default now()
 );
-/* images échangées dans le suivi : maquettes d'Enzo, captures du client */
+/* une demande a sa conversation avant même d'être une commande */
+alter table steps alter column order_id drop not null;
+alter table steps add column if not exists lead_id uuid references leads(id) on delete cascade;
+alter table leads add column if not exists marks text[] not null default '{}';
+/* fichiers échangés : gardés tels quels, par morceaux, avec une petite image pour l'affichage */
 create table if not exists step_files (
   id uuid primary key default gen_random_uuid(),
-  order_id uuid not null references orders(id) on delete cascade,
+  room uuid not null,
+  step_id bigint references steps(id) on delete cascade,
   by text not null check (by in ('me','client')),
-  type text not null check (type in ('image/webp','image/jpeg','image/png')),
-  size integer not null check (size between 1 and 4194304),
-  data bytea not null,
+  name text not null,
+  type text not null default '',
+  size integer not null check (size > 0),
+  thumb bytea,
+  done boolean not null default false,
   created_at timestamptz not null default now()
 );
-alter table steps add column if not exists pic uuid references step_files(id) on delete set null;
+create table if not exists step_parts (
+  file_id uuid not null references step_files(id) on delete cascade,
+  n integer not null,
+  data bytea not null,
+  primary key (file_id, n)
+);
+create index if not exists step_files_step on step_files (step_id);
+create index if not exists step_files_room on step_files (room);
+create index if not exists steps_lead on steps (lead_id, id);
+create index if not exists leads_marks on leads using gin (marks);
 create index if not exists steps_order on steps (order_id, id);
 create index if not exists orders_client on orders (client_id);
 create index if not exists orders_buyer on orders (buyer);

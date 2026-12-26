@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Mail, Paper, Plus } from "@getpapillon/papicons";
+import { ArrowRight, Check, Mail, Paper, Plus, TextBubble } from "@getpapillon/papicons";
 import { START, filled, planFor, relevant, stepsFor } from "../../server/brief/catalog.js";
 import { shortBrief } from "../../server/brief/write.js";
 import { useI18n } from "../i18n";
@@ -7,6 +7,7 @@ import { fill, reachable, siteState } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
 import TLink from "../components/TLink";
 import Hello from "../track/Hello";
+import { FILES } from "../track/fileWords";
 import { makeDocument, saveAs } from "./document";
 import { readFiles } from "./files";
 import { label, picked, str } from "./model";
@@ -264,8 +265,10 @@ export function Done({ a, w, sent, retry, busy }: { a: Answers; w: Words; sent: 
           </TLink>
         </>
       )}
-      <TLink href="/" className={sent.left.length || more ? "btn btn-line" : "btn btn-acid"}>
-        {t.nav.home}
+      <p>{FILES[lang].talkS}</p>
+      <TLink href="/suivi" className={sent.left.length || more ? "btn btn-line" : "btn btn-acid"}>
+        <TextBubble size={18} aria-hidden="true" />
+        {FILES[lang].talk}
       </TLink>
     </div>
   );

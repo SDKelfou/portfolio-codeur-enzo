@@ -1,4 +1,4 @@
-import { answer, forgot, isMine, join, login, logout, peek, space, visitor } from "../server/client.js";
+import { answer, forgot, openAsk, isMine, join, login, logout, peek, space, visitor } from "../server/client.js";
 import { config } from "../server/config.js";
 import { sql } from "../server/db.js";
 import { Refus, body, ip, isKey, json, limit, route, sameOrigin } from "../server/http.js";
@@ -34,6 +34,8 @@ export const POST = route("espace", async (request) => {
       return json({ ok: true }, 200, await join(request, i));
     case "peek":
       return json(await peek(request, i));
+    case "open":
+      return json({ ok: true }, 200, await openAsk(request, i));
     case "forgot":
       return json(await forgot(request, i));
     case "ok":

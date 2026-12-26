@@ -1,16 +1,43 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Calendar, Mail, Phone, TextBubble } from "@getpapillon/papicons";
+import type { ReactNode } from "react";
+import { ArrowLeft, Calendar, Folder, Link, Mail, Phone, TextBubble } from "@getpapillon/papicons";
 import { nameOf } from "../../server/track.js";
 import type { Lang } from "../i18n";
-import { euro } from "../lib/pay";
+import type { Answers } from "../brief/model";
+import type { Drive, ProjectFile } from "../brief/BriefView";
+import { euro, post } from "../lib/pay";
 import { loadWords, readWords } from "../brief/words";
 import { Line } from "./Line";
 import Move, { Money } from "./Move";
 import Talk from "./Talk";
 import type { Tracked } from "./Move";
-import type { Step } from "./types";
+import type { FileItem, Step } from "./types";
 
 export type Order = Tracked & { ref: string; label: string; amount: number; status: string; at: string; lead: string | null; note: string; paused: boolean; archived: boolean };
+export interface Lead {
+  id: string;
+  code: string;
+  name: string;
+  contact: string;
+  trade: string;
+  goals: string;
+  offer: string;
+  care: boolean;
+  deadline: string;
+  site: string;
+  message: string;
+  note: string;
+  lang: string;
+  status: string;
+  created_at: string;
+  steps: Step[];
+  /* a déjà ouvert la conversation */
+  joined: boolean;
+  brief?: Answers | null;
+  files?: ProjectFile[];
+  drive?: Drive | null;
+  ask?: string;
+}
 const active = (o: Order) => Boolean(o.stage && o.status === "paid");
 const lastFrom = (o: Order, by: Step["by"]) => o.steps.findLast((s) => s.by === by);
 
@@ -40,56 +67,87 @@ function calendar(o: Order) {
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
-/* Une ligne par client : qui, où on en est, ce qu'il attend. */
-export function Rows({ list, open }: { list: Order[]; open: (id: string) => void }) {
+/* Une ligne par personne, comme dans une messagerie : qui, ce qui attend, le dernier mot. */
+export interface Person {
+  id: string;
+  name: string;
+  todo: string;
+  last: string;
+  at: string;
+}
+const wordOf = (steps: Step[]) => {
+  const s = steps.findLast((x) => x.word || x.files.length);
+  return s ? `${s.by === "me" ? "Vous : " : ""}${s.word || `${s.files.length} fichier${s.files.length > 1 ? "s" : ""}`}` : "";
+};
+export const orderRow = (o: Order): Person => ({ id: o.id, name: nameFor(o), todo: todoOf(o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
+export const leadTodo = (l: Lead) => {
+  if (l.steps.at(-1)?.by === "client") return "Vous a écrit";
+  if (l.status !== "new" && l.status !== "study") return "";
+  return Date.now() - new Date(l.created_at).getTime() > 1728e5 && !l.steps.length ? "Demande en retard : à répondre" : l.steps.length ? "" : "Demande à étudier";
+};
+export const leadRow = (l: Lead): Person => ({ id: l.id, name: l.name, todo: leadTodo(l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
+const ago = (s: string) => {
+  const d = new Date(s);
+  return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+};
+
+export function Rows({ list, open, on }: { list: Person[]; open: (id: string) => void; on?: string }) {
+  if (!list.length) return null;
   return (
     <ul className="man-rows">
-      {list.map((o) => {
-        const todo = todoOf(o);
-        return (
-          <li key={o.id}>
-            <button type="button" onClick={() => open(o.id)}>
-              <b>{nameFor(o)}</b>
-              {todo && <mark>{todo}</mark>}
-              <span>
-                {o.paused ? "En pause, " : ""}
-                {nameOf("fr", o.stage!, o.version)}, {o.ref}
-              </span>
-            </button>
-          </li>
-        );
-      })}
+      {list.map((p) => (
+        <li key={p.id}>
+          <button type="button" onClick={() => open(p.id)} aria-current={p.id === on || undefined}>
+            <b>{p.name}</b>
+            <time dateTime={p.at}>{ago(p.at)}</time>
+            {p.todo && <mark>{p.todo}</mark>}
+            <span>{p.last}</span>
+          </button>
+        </li>
+      ))}
     </ul>
   );
 }
 
-/* La fiche d'un client : le joindre, lui parler, faire avancer son site. Rien d'autre. */
-export default function Client({ o, act, busy, demo, mail, close, project }: { o: Order; act: (x: Record<string, unknown>, ask?: string) => Promise<boolean>; busy: boolean; demo: boolean; mail: boolean; close: () => void; project?: () => void }) {
+/* La conversation au centre, la fiche à côté. Sur téléphone et petit écran, deux onglets. */
+function Room({ name, sub, close, focus, chat, side }: { name: string; sub: string; close: () => void; focus: boolean; chat: ReactNode; side: ReactNode }) {
   const head = useRef<HTMLHeadingElement>(null);
-  const [ready, setReady] = useState(Boolean(readWords("fr")));
+  const [tab, setTab] = useState(0);
   useEffect(() => {
-    window.scrollTo({ top: 0 });
-    head.current?.focus({ preventScroll: true });
-    loadWords("fr").then(() => setReady(true), () => {});
-  }, []);
-  const [tried, setTry] = useState("");
-  const tel = o.phone?.replace(/[^\d+]/g, "");
-  const todo = todoOf(o);
+    if (focus) head.current?.focus({ preventScroll: true });
+  }, [focus]);
   return (
-    <div className="cl">
-      <button type="button" className="ask-back" onClick={close}>
-        <ArrowLeft size={18} aria-hidden="true" />
-        Tous les clients
-      </button>
-      <h1 ref={head} tabIndex={-1} className="display sec-title">
-        {nameFor(o)}
-      </h1>
-      <p className="tk-soft">
-        {o.ref}, {o.label}, {euro(o.amount)}
-      </p>
-      {todo && <p className="cl-todo">{todo}</p>}
-      {o.paused && <p className="cl-todo">En pause : le client le voit, et il n'y a plus de rappel.</p>}
-      {o.note && <p className="man-words cl-note">{o.note}</p>}
+    <div className="cl" data-tab={tab}>
+      <header className="cl-top">
+        <button type="button" className="cl-back" onClick={close} aria-label="Tous les clients">
+          <ArrowLeft size={22} aria-hidden="true" />
+        </button>
+        <div>
+          <h1 ref={head} tabIndex={-1}>
+            {name}
+          </h1>
+          <p>{sub}</p>
+        </div>
+      </header>
+      <div className="cl-tabs" role="group" aria-label="Affichage">
+        {["Messages", "Fiche"].map((x, n) => (
+          <button key={x} type="button" aria-pressed={tab === n} onClick={() => setTab(n)}>
+            {x}
+          </button>
+        ))}
+      </div>
+      <div className="cl-chat">{chat}</div>
+      <div className="cl-side">{side}</div>
+    </div>
+  );
+}
+
+/* Les façons de joindre la personne. En démonstration, elles disent ce qu'elles feraient. */
+function Reach({ phone, email, code, demo, children }: { phone: string | null; email: string | null; code: string; demo: boolean; children?: ReactNode }) {
+  const [tried, setTry] = useState("");
+  const tel = phone?.replace(/[^\d+]/g, "");
+  return (
+    <>
       <div
         className="cl-reach"
         onClickCapture={(e) => {
@@ -111,48 +169,158 @@ export default function Client({ o, act, busy, demo, mail, close, project }: { o
             </a>
           </>
         )}
-        {o.email && (
-          <a className="btn btn-line" href={`mailto:${o.email}?subject=${encodeURIComponent(o.ref)}`}>
+        {email && (
+          <a className="btn btn-line" href={`mailto:${email}?subject=${encodeURIComponent(code)}`}>
             <Mail size={18} aria-hidden="true" />
             E-mail
           </a>
         )}
-        {active(o) && o.stage !== "online" && (
-          <a className="btn btn-line" href={calendar(o)} target="_blank" rel="noopener noreferrer">
-            <Calendar size={18} aria-hidden="true" />
-            Rappel tous les jours
-          </a>
-        )}
-        {project && (
-          <button type="button" className="btn btn-line" onClick={project}>
-            Son projet
-          </button>
-        )}
+        {children}
       </div>
-      <p role="status" hidden={!demo}>
+      <p role="status" hidden={!tried}>
         {tried}
       </p>
-      <Line stage={o.stage!} lang="fr" />
-      {active(o) && <Move o={o} act={act} busy={busy} demo={demo} mail={mail} />}
-      {ready && (
-        <Talk
-          id={o.id}
-          stage={o.stage!}
-          version={o.version}
-          due={o.due}
-          at={o.at}
-          steps={o.steps}
-          side="me"
-          lang="fr"
-          speak={o.lang as Lang}
-          demo={demo}
-          drop={active(o) ? (step) => act({ do: "step.delete", id: o.id, step }, "Retirer ce message ? Le client ne le verra plus.") : undefined}
-          off={!active(o)}
-          send={async (x) => ((await act({ do: "step", id: o.id, stage: "", ...x })) ? "" : "Le message n'est pas parti. Réessayez.")}
-        />
-      )}
-      <Keep o={o} act={act} busy={busy} demo={demo} />
-    </div>
+    </>
+  );
+}
+
+type Act = (x: Record<string, unknown>, ask?: string) => Promise<boolean>;
+const useWords = () => {
+  const [ready, setReady] = useState(Boolean(readWords("fr")));
+  useEffect(() => {
+    loadWords("fr").then(() => setReady(true), () => {});
+  }, []);
+  return ready;
+};
+const sender = (act: Act, id: string, demo: boolean) => async (x: { word: string; files: FileItem[] }) =>
+  (await act({ do: "step", id, stage: "", word: x.word, files: demo ? x.files : x.files.map((f) => f.id) })) ? "" : "Le message n'est pas parti. Réessayez.";
+const NODROP = "Retirer ce message ? Le client ne le verra plus.";
+
+/* Un client : lui parler, faire avancer son site. Rien d'autre. */
+export default function Client({ o, act, busy, demo, mail, close, focus, project }: { o: Order; act: Act; busy: boolean; demo: boolean; mail: boolean; close: () => void; focus: boolean; project?: () => void }) {
+  const ready = useWords();
+  const todo = todoOf(o);
+  return (
+    <Room
+      name={nameFor(o)}
+      sub={`${o.ref}, ${nameOf("fr", o.stage!, o.version)}`}
+      close={close}
+      focus={focus}
+      chat={
+        ready && (
+          <Talk
+            id={o.id}
+            name={o.ref}
+            stage={o.stage!}
+            version={o.version}
+            due={o.due}
+            at={o.at}
+            steps={o.steps}
+            side="me"
+            lang="fr"
+            speak={o.lang as Lang}
+            demo={demo}
+            drop={active(o) ? (step) => act({ do: "step.delete", id: o.id, step }, NODROP) : undefined}
+            off={!active(o)}
+            send={sender(act, o.id, demo)}
+          />
+        )
+      }
+      side={
+        <>
+          {todo && <p className="cl-todo">{todo}</p>}
+          {o.paused && <p className="cl-todo">En pause : le client le voit, et il n'y a plus de rappel.</p>}
+          {active(o) && <Move o={o} act={act} busy={busy} demo={demo} mail={mail} />}
+          <Line stage={o.stage!} lang="fr" />
+          <p className="tk-soft">
+            {o.label}, {euro(o.amount)}
+          </p>
+          {o.note && <p className="man-words cl-note">{o.note}</p>}
+          <Reach phone={o.phone} email={o.email} code={o.ref} demo={demo}>
+            {active(o) && o.stage !== "online" && (
+              <a className="btn btn-line" href={calendar(o)} target="_blank" rel="noopener noreferrer">
+                <Calendar size={18} aria-hidden="true" />
+                Rappel tous les jours
+              </a>
+            )}
+            {project && (
+              <button type="button" className="btn btn-line" onClick={project}>
+                Son projet
+              </button>
+            )}
+          </Reach>
+          <Keep o={o} act={act} busy={busy} demo={demo} />
+        </>
+      }
+    />
+  );
+}
+
+/* Une demande : on se parle déjà, avant tout paiement. */
+export function LeadRoom({ l, act, demo, close, focus, project, tools }: { l: Lead; act: Act; demo: boolean; close: () => void; focus: boolean; project?: () => void; tools: ReactNode }) {
+  const ready = useWords();
+  const [said, setSaid] = useState("");
+  const mail = l.contact.includes("@");
+  const link = async () => {
+    if (demo) return setSaid("Démonstration : ici, son lien personnel serait copié.");
+    const r = await post<{ link?: string }>("/api/admin", { do: "access", id: l.id }).catch(() => ({ link: undefined }));
+    if (!r.link) return setSaid("Le lien n'a pas pu être créé. Réessayez.");
+    await navigator.clipboard.writeText(r.link).then(() => setSaid("Lien copié, valable 30 jours. Envoyez-le seulement à cette personne."), () => setSaid(r.link!));
+  };
+  const drive = l.drive?.url ?? (typeof l.brief?.drive === "string" ? l.brief.drive : undefined);
+  return (
+    <Room
+      name={l.name}
+      sub={`${l.code}${l.trade ? `, ${l.trade}` : ""}`}
+      close={close}
+      focus={focus}
+      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} side="me" lang="fr" speak={l.lang as Lang} demo={demo} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
+      side={
+        <>
+          {leadTodo(l) && <p className="cl-todo">{leadTodo(l)}</p>}
+          <dl className="cl-facts">
+            {[
+              ["Besoins", l.goals],
+              ["Pour quand", l.deadline],
+              ["Formule", l.offer],
+              ["Site actuel", l.site],
+              ["Hébergement", l.care ? "oui" : ""],
+              ["Contact", l.contact],
+            ].map(([k, v]) =>
+              v ? (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ) : null
+            )}
+          </dl>
+          {l.message && !l.brief && <p className="man-words">{l.message}</p>}
+          {project && (
+            <button type="button" className="btn btn-acid" onClick={project}>
+              Voir le projet
+            </button>
+          )}
+          {drive?.startsWith("https://") && (
+            <a href={drive} target="_blank" rel="noopener noreferrer" className="btn btn-line">
+              <Folder size={18} aria-hidden="true" />
+              Ouvrir son dossier reçu
+            </a>
+          )}
+          <Reach phone={mail ? null : l.contact} email={mail ? l.contact : null} code={l.code} demo={demo}>
+            <button type="button" className="btn btn-line" onClick={link}>
+              <Link size={18} aria-hidden="true" />
+              Copier son lien
+            </button>
+          </Reach>
+          {!l.joined && <p className="tk-soft">Cette personne n'a pas encore ouvert la conversation. Envoyez-lui son lien : elle pourra vous répondre ici.</p>}
+          <p role="status" className="man-link">
+            {said}
+          </p>
+          <div className="cl-keep">{tools}</div>
+        </>
+      }
+    />
   );
 }
 

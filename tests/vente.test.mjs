@@ -30,7 +30,7 @@ before(async () => {
   delete process.env.VERCEL_ENV;
   faux = await start();
   db = await import("../server/db.js");
-  await db.sql("drop table if exists steps, step_files, client_sessions, clients, journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
+  await db.sql("drop table if exists steps, step_files, step_parts, client_sessions, clients, journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
   await db.close();
   api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep", "brief", "file", "drive"].map(async (k) => [k, await import(`../api/${k}.js`)])));
   const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: "un-mot-de-passe-long" })));
@@ -761,27 +761,155 @@ test("payé hors du site : le suivi s'ouvre, une seule fois", async () => {
   assert.equal((await manage({ do: "quote.paid", id: m.id })).error, "busy");
 });
 
-test("conversation : images des deux côtés, jamais visibles par un autre", async () => {
+const PART = 3 * 1024 * 1024;
+/* Un fichier comme le navigateur l'envoie : annonce, puis morceaux. */
+const talkUp = (cookie, room, q, body, h = {}) =>
+  got(api.file.POST(new Request(`https://${H}/api/file?salon=${room}${q}`, { method: "POST", headers: { host: H, origin: `https://${H}`, "x-real-ip": `10.${1 + (n >> 8)}.0.${n++ & 255}`, cookie, ...h }, body })));
+const sendFile = async (cookie, room, name, bytes, q = "") => {
+  const f = await talkUp(cookie, room, q, JSON.stringify({ name, size: bytes.length }));
+  if (f.code !== 200) return f;
+  let r;
+  for (let i = 0; i * PART < bytes.length; i++) r = await talkUp(cookie, room, `${q}&id=${f.id}&n=${i}`, bytes.subarray(i * PART, (i + 1) * PART));
+  return { ...r, id: f.id };
+};
+const readFile = (id, cookie = "", h = {}, q = "") => api.file.GET(req(`/api/file?suivi=1&id=${id}${q}`, undefined, { cookie, ...h }));
+const ftyp = (brand, size = 64) => Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from(`ftyp${brand}`), Buffer.alloc(size - 12, 7)]);
+
+test("conversation : plusieurs fichiers, dans les deux sens, jamais visibles par un autre", async () => {
   const r = await paidBy("images@example.com");
   const me = bag(r), id = r.order;
   const other = bag(await paidBy("curieux@example.com"));
-  const png = Buffer.concat([Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"), Buffer.from([0, 0, 0, 9, 0, 0, 0, 9]), Buffer.alloc(20)]);
-  const up = (cookie, q = "", body = png, h = {}) => got(api.file.POST(new Request(`https://${H}/api/file?suivi=${id}${q}`, { method: "POST", headers: { host: H, origin: `https://${H}`, "x-real-ip": `10.1.0.${n++}`, cookie, ...h }, body })));
-  const see = async (pic, cookie = "") => (await api.file.GET(req(`/api/file?suivi=1&id=${pic}`, undefined, { cookie }))).status;
-  assert.equal((await up("")).code, 404);
-  assert.equal((await up(other)).code, 404, "pas dans la commande d'un autre");
-  assert.equal((await up(me, "&gestion=1")).code, 401, "un client ne parle pas à la place d'Enzo");
-  assert.equal((await up(me, "", Buffer.from("%PDF-1.4 essai long %%EOF"))).code, 415);
-  assert.equal((await up(me, "", png, { origin: "https://pirate.fr" })).code, 403);
-  const mock = (await up(admin, "&gestion=1")).id;
-  assert.equal((await manage({ do: "step", id, stage: "", pic: mock })).code, 200, "une image seule suffit");
-  assert.equal((await space(me)).projects[0].steps.at(-1).pic, mock);
+  const pic = png();
+  const see = async (f, cookie) => (await readFile(f, cookie)).status;
+  assert.equal((await sendFile("", id, "a.png", pic)).code, 404);
+  assert.equal((await sendFile(other, id, "a.png", pic)).code, 404, "pas dans la commande d'un autre");
+  assert.equal((await sendFile(me, id, "a.png", pic, "&gestion=1")).code, 401, "un client ne parle pas à la place d'Enzo");
+  assert.equal((await talkUp(me, id, "", JSON.stringify({ name: "a.png", size: 9 }), { origin: "https://pirate.fr" })).code, 403);
+  const mock = (await sendFile(admin, id, "maquette.png", pic, "&gestion=1")).id;
+  assert.equal((await manage({ do: "step", id, stage: "", files: [mock] })).code, 200, "un fichier seul suffit");
+  const [f] = (await space(me)).projects[0].steps.at(-1).files;
+  assert.deepEqual([f.id, f.name, f.type, f.size, f.thumb], [mock, "maquette.png", "image/png", pic.length, false]);
   assert.deepEqual([await see(mock, me), await see(mock, admin), await see(mock, other), await see(mock)], [200, 200, 401, 401]);
-  assert.equal((await space(me, { do: "say", id, pic: mock })).error, "pic", "l'image d'Enzo ne se renvoie pas");
-  const shot = (await up(me)).id;
-  assert.equal((await space(me, { do: "say", id, pic: shot })).code, 200);
+  assert.equal((await space(me, { do: "say", id, files: [mock] })).error, "files", "le fichier d'Enzo ne se renvoie pas");
+  /* photo d'iPhone, vidéo, note vocale, document : tous ensemble */
+  const list = [["IMG_1.HEIC", ftyp("heic")], ["film.MOV", ftyp("qt  ")], ["vocal.m4a", ftyp("M4A ")], ["note.webm", Buffer.concat([Buffer.from("1a45dfa3", "hex"), Buffer.alloc(40)])], ["carte.pdf", Buffer.from("%PDF-1.4 essai long %%EOF")], ["logo.ai", Buffer.from("fichier inconnu mais permis")]];
+  const ids = [];
+  for (const [name, bytes] of list) ids.push((await sendFile(me, id, name, bytes)).id);
+  assert.equal(await see(ids[0], me), 401, "pas lisible avant l'envoi");
+  assert.equal((await space(me, { do: "say", id, files: ids, word: "Tout est là" })).code, 200);
+  assert.equal((await space(me, { do: "say", id, files: [ids[0]] })).error, "files", "un fichier part une seule fois");
   const g = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
-  assert.equal(g.orders.find((x) => x.id === id).steps.at(-1).pic, shot);
+  const step = g.orders.find((x) => x.id === id).steps.at(-1);
+  assert.deepEqual(step.files.map((x) => x.type), ["image/heic", "video/quicktime", "audio/mp4", "video/webm", "application/pdf", "application/octet-stream"]);
+  const doc = await readFile(ids[4], admin);
+  assert.match(doc.headers.get("content-disposition"), /^attachment/, "un document se télécharge, il ne s'ouvre pas dans le site");
+  assert.equal(doc.headers.get("content-type"), "application/octet-stream");
+  assert.match((await readFile(ids[0], admin, {}, "&dl=1")).headers.get("content-disposition"), /^attachment.*IMG_1\.HEIC/);
+  /* petite image */
+  const jpg = Buffer.concat([Buffer.from("ffd8ffe000104a464946", "hex"), Buffer.alloc(40)]);
+  const v = await talkUp(me, id, "", JSON.stringify({ name: "b.png", size: pic.length }));
+  assert.equal((await talkUp(me, id, `&id=${v.id}&vignette=1`, pic)).code, 415);
+  await db.sql("delete from step_files where id = $1", [v.id]);
+  assert.equal((await talkUp(me, id, `&id=${v.id}&vignette=1`, jpg)).code, 404);
+});
+
+test("conversation : gros fichier en morceaux, relu à l'identique, par tranches", async () => {
+  const r = await paidBy("video@example.com");
+  const me = bag(r), id = r.order;
+  const film = Buffer.concat([ftyp("isom"), crypto.randomBytes(PART * 2 + 12345)]);
+  const f = await talkUp(me, id, "", JSON.stringify({ name: "clip été.mp4", size: film.length }));
+  const part = (i) => film.subarray(i * PART, (i + 1) * PART);
+  const put = (i, b = part(i)) => talkUp(me, id, `&id=${f.id}&n=${i}`, b);
+  assert.equal((await put(0)).done, false);
+  assert.equal((await space(me, { do: "say", id, files: [f.id] })).error, "files", "incomplet : pas envoyé");
+  assert.equal((await put(1, Buffer.alloc(5))).code, 400);
+  assert.equal((await put(3)).code, 400);
+  await put(2);
+  await put(2);
+  assert.equal((await put(1)).done, true, "l'ordre ne compte pas");
+  assert.equal((await space(me, { do: "say", id, files: [f.id] })).code, 200);
+  assert.ok(Buffer.from(await (await readFile(f.id, me)).arrayBuffer()).equals(film), "qualité d'origine");
+  const slice = async (range) => {
+    const x = await readFile(f.id, me, { range });
+    return [x.status, x.headers.get("content-range"), Buffer.from(await x.arrayBuffer())];
+  };
+  let [code, where, bytes] = await slice("bytes=0-1");
+  assert.deepEqual([code, where, bytes.length], [206, `bytes 0-1/${film.length}`, 2]);
+  [code, where, bytes] = await slice(`bytes=${PART - 10}-`);
+  assert.equal(where, `bytes ${PART - 10}-${PART - 1}/${film.length}`);
+  assert.ok(bytes.equals(film.subarray(PART - 10, PART)));
+  [code, , bytes] = await slice("bytes=-100");
+  assert.ok(bytes.equals(film.subarray(-100)));
+  assert.equal((await slice(`bytes=${film.length}-`))[0], 416);
+  await talkUp(me, id, `&id=${f.id}&n=0`, part(0)).then((x) => assert.equal(x.code, 404, "envoyé : plus modifiable"));
+});
+
+test("conversation : fichiers dangereux ou trop lourds refusés, place partagée", async () => {
+  const r = await paidBy("limites@example.com");
+  const me = bag(r), id = r.order;
+  const say = (name, size) => talkUp(me, id, "", JSON.stringify({ name, size }));
+  for (const x of ["virus.exe", "page.html", "a.svg", "x.JS", "app.apk"]) assert.equal((await say(x, 10)).code, 415, x);
+  assert.equal((await say("a.mp4", 61 * 1024 * 1024)).code, 413);
+  for (const x of [0, -1, 1.5, "9", null]) assert.equal((await say("a.png", x)).code, 400);
+  assert.equal((await sendFile(me, id, "photo.png", Buffer.from("  <!DOCTYPE html><script>alert(1)</script>"))).code, 415, "page web déguisée");
+  assert.equal((await sendFile(me, id, "photo.png", Buffer.concat([Buffer.from("MZ"), Buffer.alloc(60)]))).code, 415, "programme déguisé");
+  for (let i = 0; i < 3; i++) assert.equal((await say(`${i}.mov`, 60 * 1024 * 1024)).code, 200);
+  assert.equal((await say("4.mov", 60 * 1024 * 1024)).error, "full");
+  await db.sql("delete from step_files where room = $1", [id]);
+});
+
+test("demande : on se parle avant de payer, puis la conversation suit la commande", async () => {
+  const l = await got(api.lead.POST(req("/api/lead", { key: uid(), name: "Nora", contact: "nora@example.com", trade: "Fleuriste", lang: "en" })));
+  const me = bag(l);
+  assert.ok(me, "l'appareil retrouve sa demande");
+  let p = (await space(me)).projects[0];
+  assert.deepEqual([p.stage, p.ref, p.label, p.rest], ["ask", l.ref, "Fleuriste", null]);
+  assert.ok(!JSON.stringify(p).includes("nora@"));
+  const id = p.id;
+  const other = bag(await paidBy("voisin@example.com"));
+  assert.equal((await space(other, { do: "say", id, word: "Coucou" })).code, 404);
+  assert.equal((await space(me, { do: "ok", id, version: 0 })).code, 409);
+  const f = (await sendFile(me, id, "vitrine.png", png())).id;
+  assert.equal((await space(me, { do: "say", id, word: "Voici ma vitrine", files: [f] })).code, 200);
+  assert.equal((await manage({ do: "step", id, stage: "build" })).code, 404, "pas d'étape sans commande");
+  const sent = mails("talk-").length;
+  assert.equal((await manage({ do: "step", id, stage: "", word: "Belle vitrine !" })).code, 200);
+  assert.equal(mails("talk-").length, sent + 1);
+  assert.match(mails("talk-").at(-1).text ?? JSON.stringify(mails("talk-").at(-1)), /en\/suivi#demande\./);
+  const g = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  const mine = g.leads.find((x) => x.id === id);
+  assert.deepEqual(mine.steps.map((s) => s.word), ["Voici ma vitrine", "Belle vitrine !"]);
+  assert.equal(mine.marks, undefined);
+  /* le lien rouvre la conversation ailleurs, un lien trafiqué non */
+  const { link } = await manage({ do: "access", id });
+  const pass = link.split("#")[1];
+  assert.equal((await space(null, { do: "open", pass: `${pass.slice(0, -3)}abc` })).code, 403);
+  assert.equal((await space(null, { do: "open", pass: pass.replace(id, uid()) })).code, 403);
+  const phone = bag(await space(null, { do: "open", pass }));
+  assert.equal((await space(phone)).projects[0].steps.length, 2);
+  assert.equal((await space(me)).projects.length, 1, "le premier appareil garde le sien");
+  /* un devis arrive dans la conversation, puis il est payé */
+  const d = await newQuote({ leadId: id });
+  p = (await space(me)).projects[0];
+  assert.equal(p.rest.amount, 450);
+  const b = await buy({ kind: "quote", code: p.rest.code }, { cookie: me });
+  await hook(event("checkout.session.completed", pay(sid(b), "nora@example.com")));
+  p = (await space(me)).projects;
+  assert.equal(p.length, 1);
+  assert.equal(p[0].stage, "learn");
+  assert.deepEqual(p[0].steps.map((s) => s.word), ["Voici ma vitrine", "Belle vitrine !"]);
+  assert.equal((await readFile(f, me)).status, 200);
+  assert.equal((await readFile(f, phone)).status, 401, "la commande est à celui qui a payé");
+});
+
+test("demande effacée : sa conversation et ses fichiers aussi", async () => {
+  const l = await got(api.lead.POST(req("/api/lead", { key: uid(), name: "Zoé", contact: "0611223344", lang: "fr" })));
+  const me = bag(l), id = (await space(me)).projects[0].id;
+  const f = (await sendFile(me, id, "a.png", png())).id;
+  await space(me, { do: "say", id, files: [f] });
+  assert.equal((await manage({ do: "lead.delete", id })).code, 200);
+  assert.equal((await space(me)).projects.length, 0);
+  assert.equal((await db.sql("select count(*)::int n from step_parts where file_id = $1", [f]))[0].n, 0);
 });
 
 test("entretien : client sans nouvelle signalé, image abandonnée effacée", async () => {
@@ -789,9 +917,9 @@ test("entretien : client sans nouvelle signalé, image abandonnée effacée", as
   const run = () => got(api.upkeep.GET(req("/api/upkeep", undefined, { authorization: "Bearer cron-essai" })));
   const before = (await run()).quiet;
   await db.sql("update orders set paid_at = now() - interval '2 days' where id = $1", [r.order]);
-  await db.sql("insert into step_files (order_id, by, type, size, data, created_at) values ($1,'me','image/png',1,'a', now() - interval '2 days')", [r.order]);
+  await db.sql("insert into step_files (room, by, name, type, size, created_at) values ($1,'me','a','image/png',1, now() - interval '2 days')", [r.order]);
   assert.equal((await run()).quiet, before + 1);
-  assert.equal((await db.sql("select count(*)::int n from step_files where order_id = $1", [r.order]))[0].n, 0);
+  assert.equal((await db.sql("select count(*)::int n from step_files where room = $1", [r.order]))[0].n, 0);
   await manage({ do: "step", id: r.order, stage: "", word: "J'avance" });
   assert.equal((await run()).quiet, before);
 });

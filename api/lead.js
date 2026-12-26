@@ -1,3 +1,4 @@
+import { welcome } from "../server/client.js";
 import { LANGS, config } from "../server/config.js";
 import { tx } from "../server/db.js";
 import { Refus, body, ip, isKey, isMail, isPhone, json, limit, line, route, sameOrigin, text } from "../server/http.js";
@@ -23,11 +24,13 @@ export const POST = route("demande", async (request) => {
   const v = { trade: line(i.trade, 80), goals: line(i.goals, 300), offer: line(i.offer, 80), care: i.care === true, when: line(i.when, 60), current: line(i.current, 200), message: text(i.message, 3000) };
   /* une confirmation par jour et par adresse, comptée seulement si la demande est vraiment nouvelle */
   let greet = false;
+  /* cet appareil retrouve sa demande et peut écrire tout de suite */
+  const { who, headers } = await welcome(request);
   const d = await tx(async (q) => {
     const [made] = await q(
-      `insert into leads (code, attempt_key, name, contact, trade, goals, offer, care, deadline, site, message, lang) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+      `insert into leads (code, attempt_key, name, contact, trade, goals, offer, care, deadline, site, message, lang, marks) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
        on conflict (attempt_key) do nothing returning id, code`,
-      [newCode("R"), i.key, name, contact, v.trade, v.goals, v.offer, v.care, v.when, v.current, v.message, lang]
+      [newCode("R"), i.key, name, contact, v.trade, v.goals, v.offer, v.care, v.when, v.current, v.message, lang, [who.client || who.mark]]
     );
     if (!made) return (await q("select id, code from leads where attempt_key = $1", [i.key]))[0];
     greet = mail && (await limit(contact.toLowerCase(), "accuse", 1, 1440, q).then(() => true, (e) => (e instanceof Refus ? false : Promise.reject(e))));
@@ -43,5 +46,5 @@ export const POST = route("demande", async (request) => {
     return { ...made, fresh: true };
   });
   await Promise.all([flush(), d.fresh && ring()]);
-  return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()) });
+  return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()) }, 200, headers);
 });

@@ -5,6 +5,7 @@ const fr = {
   guest: "Où en est votre site ? Entrez avec l'adresse donnée au paiement.",
   short: ["Infos", "Schémas", "Création", "Votre avis", "En ligne"],
   say: {
+    ask: "Enzo la lit en personne et vous répond ici, sous 48\u00a0h. Rien à payer pour l'instant.",
     learn: "Je lis votre demande et je regarde votre métier, vos concurrents, vos envies.",
     sketch: "Je place chaque rubrique avant de toucher aux couleurs et au code.",
     build: "Je monte les vraies pages, avec vos textes et vos images.",
@@ -36,6 +37,7 @@ export const TRACK: Record<Lang, TrackWords> = {
     guest: "How is your website coming along? Sign in with the address you gave when paying.",
     short: ["Info", "Layouts", "Build", "Your call", "Live"],
     say: {
+      ask: "Enzo reads it personally and replies here within 48 hours. Nothing to pay for now.",
       learn: "I'm reading your request and looking at your trade, your competitors and what you like.",
       sketch: "I place every section before touching colours and code.",
       build: "I'm building the real pages, with your words and pictures.",
@@ -63,6 +65,7 @@ export const TRACK: Record<Lang, TrackWords> = {
     guest: "¿Cómo va su web? Entre con la dirección que dio al pagar.",
     short: ["Datos", "Esquemas", "Creación", "Su opinión", "En línea"],
     say: {
+      ask: "Enzo la lee en persona y le responde aquí en 48 horas. No hay nada que pagar por ahora.",
       learn: "Leo su solicitud y miro su oficio, sus competidores y lo que le gusta.",
       sketch: "Coloco cada sección antes de tocar los colores y el código.",
       build: "Monto las páginas reales, con sus textos y sus imágenes.",
@@ -90,6 +93,7 @@ export const TRACK: Record<Lang, TrackWords> = {
     guest: "Wie weit ist Ihre Website? Melden Sie sich mit der Adresse an, die Sie bei der Zahlung angegeben haben.",
     short: ["Infos", "Entwurf", "Aufbau", "Feedback", "Online"],
     say: {
+      ask: "Enzo liest sie persönlich und antwortet hier innerhalb von 48 Stunden. Vorerst ist nichts zu bezahlen.",
       learn: "Ich lese Ihre Anfrage und sehe mir Ihr Fach, Ihre Mitbewerber und Ihre Wünsche an.",
       sketch: "Ich ordne jeden Bereich an, bevor es an Farben und Code geht.",
       build: "Ich baue die echten Seiten, mit Ihren Texten und Bildern.",
@@ -117,6 +121,7 @@ export const TRACK: Record<Lang, TrackWords> = {
     guest: "A che punto è il Suo sito? Entri con l'indirizzo dato al pagamento.",
     short: ["Info", "Schemi", "Creazione", "Il Suo sì", "Online"],
     say: {
+      ask: "Enzo la legge di persona e Le risponde qui entro 48 ore. Per ora non c'è nulla da pagare.",
       learn: "Leggo la Sua richiesta e guardo il Suo mestiere, i concorrenti, i Suoi gusti.",
       sketch: "Sistemo ogni sezione prima di toccare i colori e il codice.",
       build: "Costruisco le pagine vere, con i Suoi testi e le Sue immagini.",
@@ -144,6 +149,7 @@ export const TRACK: Record<Lang, TrackWords> = {
     guest: "Em que ponto está o seu site? Entre com o endereço indicado no pagamento.",
     short: ["Dados", "Esquemas", "Criação", "A sua vez", "Online"],
     say: {
+      ask: "O Enzo lê-o pessoalmente e responde-lhe aqui em 48 horas. Por agora não há nada a pagar.",
       learn: "Leio o seu pedido e vejo a sua atividade, os concorrentes e o que gosta.",
       sketch: "Coloco cada secção antes de mexer nas cores e no código.",
       build: "Monto as páginas reais, com os seus textos e as suas imagens.",
@@ -171,6 +177,7 @@ export const TRACK: Record<Lang, TrackWords> = {
     guest: "Hoe ver is uw website? Log in met het adres dat u bij de betaling opgaf.",
     short: ["Info", "Schetsen", "Bouwen", "Uw mening", "Online"],
     say: {
+      ask: "Enzo leest ze zelf en antwoordt hier binnen 48 uur. Voorlopig is er niets te betalen.",
       learn: "Ik lees uw aanvraag en bekijk uw vak, uw concurrenten en uw smaak.",
       sketch: "Ik geef elk onderdeel een plek, nog voor de kleuren en de code.",
       build: "Ik bouw de echte pagina's, met uw teksten en beelden.",
