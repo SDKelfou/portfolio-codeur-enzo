@@ -34,7 +34,7 @@ before(async () => {
   db = await import("../server/db.js");
   await db.sql("drop table if exists steps, step_files, step_parts, client_sessions, clients, journal, sessions, hits, mails, withdrawals, lead_files, leads, stripe_events, orders, quotes cascade");
   await db.close();
-  api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep", "brief", "file", "drive"].map(async (k) => [k, await import(`../api/${k}.js`)])));
+  api = Object.fromEntries(await Promise.all(["checkout", "order", "quote", "webhook", "lead", "withdraw", "admin", "upkeep", "brief", "file", "drive", "visit"].map(async (k) => [k, await import(`../api/${k}.js`)])));
   const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: "un-mot-de-passe-long" })));
   assert.equal(r.code, 200);
   admin = r.cookie.split(";")[0];
@@ -939,6 +939,108 @@ test("demande : on se parle avant de payer, puis la conversation suit la command
   assert.deepEqual(p[0].steps.map((s) => s.word), ["Voici ma vitrine", "Belle vitrine !"]);
   assert.equal((await readFile(f, me)).status, 200);
   assert.equal((await readFile(f, phone)).status, 401, "la commande est à celui qui a payé");
+});
+
+test("maquettes : montrées d'un coup, choisies par le client, gardées à la commande", async () => {
+  const l = await got(api.lead.POST(req("/api/lead", { key: uid(), name: "Ida", contact: "ida@example.com", trade: "Traiteur", lang: "fr" })));
+  const me = bag(l);
+  const { id } = (await space(me)).projects[0];
+  const mocks = (list, more = {}) => manage({ do: "mocks", id, list, ...more });
+  assert.equal((await mocks([])).code, 400);
+  assert.equal((await mocks([{}])).code, 400);
+  assert.equal((await mocks([{ link: "javascript:alert(1)" }])).error, "link");
+  assert.equal((await mocks(Array(4).fill({ link: "https://a.example" }))).code, 400);
+  /* une ligne fausse : rien ne part */
+  assert.equal((await mocks([{ link: "https://a.example" }, { file: uid() }])).code >= 400, true);
+  assert.equal((await space(me)).projects[0].steps.length, 0);
+  const n = mails("talk-").length;
+  assert.equal((await mocks([{ link: "https://a.example/1" }, { link: "https://a.example/2" }], { word: "Dites-moi" })).code, 200);
+  assert.equal(mails("talk-").length, n + 1, "un seul e-mail");
+  assert.deepEqual((await space(me)).projects[0].steps.map((s) => [s.mock, s.word]), [[1, "Dites-moi"], [2, ""]]);
+  for (const mock of [0, 3, "1", null]) assert.equal((await space(me, { do: "pick", id, mock })).code, 409);
+  const other = bag(await paidBy("voisine@example.com"));
+  assert.equal((await space(other, { do: "pick", id, mock: 1 })).code, 404);
+  assert.equal((await space(me, { do: "pick", id, mock: 2 })).code, 200);
+  assert.equal((await mocks([{ link: "https://a.example/3" }])).code, 200);
+  assert.equal((await space(me)).projects[0].steps.at(-1).mock, 3, "la numérotation continue");
+  /* choisies, elles suivent la commande ; une fois le site montré, le choix est fermé */
+  const d = await newQuote({ leadId: id });
+  const b = await buy({ kind: "quote", code: d.code }, { cookie: me });
+  await hook(event("checkout.session.completed", pay(sid(b), "ida@example.com")));
+  const p = (await space(me)).projects[0];
+  assert.deepEqual(p.steps.map((s) => s.mock), [1, 2, 2, 3]);
+  assert.equal((await space(me, { do: "pick", id: p.id, mock: 3 })).code, 200);
+  await manage({ do: "step", id: p.id, stage: "review", link: "https://a.example/v1" });
+  assert.equal((await space(me, { do: "pick", id: p.id, mock: 1 })).code, 409);
+  assert.equal((await manage({ do: "mocks", id: p.id, list: [{ link: "https://a.example/4" }] })).code, 409);
+});
+
+test("visites : comptées par jour, sans robots ni gestion, rien de personnel", async () => {
+  const seen = async () => (await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })))).visits;
+  const come = (h) => api.visit.POST(req("/api/visit", {}, { "user-agent": "Mozilla/5.0 (Android)", ...h }));
+  const was = await seen();
+  assert.equal(was.week.length, 7);
+  assert.equal((await come()).status, 200);
+  await come();
+  await come({ "user-agent": "Googlebot/2.1" });
+  await come({ cookie: admin });
+  assert.equal((await come({ origin: "https://ailleurs.example" })).status, 403);
+  const now = await seen();
+  assert.equal(now.week[6].n, was.week[6].n + 2);
+  assert.equal(now.month, was.month + 2);
+});
+
+test("parcours, lecture et sonnette du client", async () => {
+  const l = await got(api.lead.POST(req("/api/lead", { key: uid(), name: "Lia", contact: "lia@example.com", trade: "Coiffure", lang: "fr" })));
+  const me = bag(l);
+  const { id } = (await space(me)).projects[0];
+  const row = async () => (await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })))).leads.find((x) => x.id === id);
+  assert.equal((await manage({ do: "path", id, path: { ask: true, pick: 2, "+pay": true } })).code, 200);
+  await manage({ do: "path", id, path: { ask: false } });
+  assert.deepEqual((await row()).path, { ask: false, pick: 2, "+pay": true });
+  for (const path of [{}, null, [1], { "a'b": true }, { ask: "x" }, { pick: -1 }]) assert.equal((await manage({ do: "path", id, path })).code, 400);
+  assert.equal((await manage({ do: "path", id: uid(), path: { ask: true } })).code, 404);
+  assert.ok(!JSON.stringify(await space(me)).includes("+pay"), "le client ne voit pas le parcours");
+  /* lecture */
+  const other = bag(await paidBy("curieux@example.com"));
+  assert.equal((await space(other, { do: "seen", id })).code, 404);
+  assert.equal((await row()).seen, null);
+  assert.equal((await space(me, { do: "seen", id })).code, 200);
+  assert.ok((await row()).seen);
+  /* sonnette : ses conversations seulement, adresses connues seulement */
+  const at = "https://fcm.googleapis.com/fcm/send/client-lia";
+  assert.equal((await space(me, { do: "bell.on", endpoint: "https://mechant.example/x" })).code, 400);
+  assert.equal((await space(null, { do: "bell.on", endpoint: at })).code, 401);
+  assert.ok((await space(me, { do: "bell.key" })).key);
+  const real = globalThis.fetch;
+  const rung = [];
+  globalThis.fetch = async (u, o) => (String(u) === at ? (rung.push(o), new Response("", { status: 201 })) : real(u, o));
+  try {
+    await space(me, { do: "bell.on", endpoint: at });
+    await manage({ do: "step", id, stage: "", word: "Bonjour" });
+    assert.equal(rung.length, 1);
+    assert.equal(rung[0].body, undefined, "la notification est vide");
+    await space(me, { do: "say", id, word: "Merci" });
+    assert.equal(rung.length, 1, "ses propres messages ne sonnent pas chez lui");
+    await space(me, { do: "bell.off", endpoint: at });
+    await manage({ do: "step", id, stage: "", word: "Encore" });
+    assert.equal(rung.length, 1);
+    await space(me, { do: "bell.on", endpoint: at });
+    await manage({ do: "lead.delete", id });
+    const { sql } = await import("../server/db.js");
+    assert.equal((await sql("select 1 from bells where room = $1", [id])).length, 0);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("objectif du mois : gardé, borné, jamais montré au public", async () => {
+  for (const goal of [-1, 1.5, "x", 2e6]) assert.equal((await manage({ do: "site", goal })).code, 400);
+  assert.equal((await manage({ do: "site" })).code, 400);
+  await manage({ do: "site", goal: 2000 });
+  const g = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  assert.equal(g.site.goal, 2000);
+  assert.equal((await got(api.checkout.GET(req("/api/checkout")))).goal, undefined);
 });
 
 test("demande effacée : sa conversation et ses fichiers aussi", async () => {

@@ -14,6 +14,8 @@ export interface Step {
   id?: number;
   stage: Stage | "balance" | "";
   version: number;
+  /* maquette montrée, ou choisie par le client */
+  mock?: number;
   by: "me" | "client";
   word: string;
   link: string;
@@ -31,6 +33,8 @@ export interface Project {
   version: number;
   due: string | null;
   paused?: boolean;
+  /* dernière lecture des messages par le client */
+  seen?: string | null;
   steps: Step[];
   pays: { ref: string; label: string; amount: number; refunded: number; at: string }[];
   rest: { code: string; amount: number } | null;

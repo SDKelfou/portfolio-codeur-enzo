@@ -9,11 +9,15 @@ import { euro, post } from "../lib/pay";
 import { loadWords, readWords } from "../brief/words";
 import { Line } from "./Line";
 import Move, { Money } from "./Move";
+import Studio, { Copy } from "./Studio";
+import { plugsOf, questOf } from "./quest";
+import type { Path, Work } from "./quest";
 import Talk from "./Talk";
+import Veil from "./Veil";
 import type { Tracked } from "./Move";
 import type { FileItem, Step } from "./types";
 
-export type Order = Tracked & { ref: string; label: string; amount: number; status: string; at: string; lead: string | null; note: string; paused: boolean; archived: boolean };
+export type Order = Tracked & { ref: string; label: string; amount: number; status: string; at: string; lead: string | null; note: string; paused: boolean; archived: boolean; seen?: string | null; path?: Path };
 export interface Lead {
   id: string;
   code: string;
@@ -31,6 +35,8 @@ export interface Lead {
   status: string;
   created_at: string;
   steps: Step[];
+  seen?: string | null;
+  path?: Path;
   /* a déjà ouvert la conversation */
   joined: boolean;
   brief?: Answers | null;
@@ -45,7 +51,7 @@ const lastFrom = (o: Order, by: Step["by"]) => o.steps.findLast((s) => s.by === 
 export function todoOf(o: Order): string {
   if (!active(o)) return "";
   const last = o.steps.at(-1);
-  if (last?.by === "client") return last.stage === "launch" ? "A validé : préparer la mise en ligne" : last.stage === "fix" ? "Demande des changements" : last.stage === "balance" ? "A réglé le solde" : "Vous a écrit";
+  if (last?.by === "client") return last.mock ? `A choisi la maquette ${last.mock}` : last.stage === "launch" ? "A validé : préparer la mise en ligne" : last.stage === "fix" ? "Demande des changements" : last.stage === "balance" ? "A réglé le solde" : "Vous a écrit";
   if (o.paused || o.archived || o.stage === "review" || o.stage === "online") return "";
   if (!o.steps.length && Date.now() - new Date(o.at).getTime() < 72e6) return "Nouveau client : dites-lui bonjour";
   return Date.now() - new Date(lastFrom(o, "me")?.at ?? o.at).getTime() > 72e6 ? "Sans nouvelle depuis hier" : "";
@@ -74,22 +80,33 @@ export interface Person {
   todo: string;
   last: string;
   at: string;
+  /* dernier mot du client, sans réponse */
+  fresh: boolean;
+  done: number;
+  total: number;
 }
-const wordOf = (steps: Step[]) => {
-  const s = steps.findLast((x) => x.word || x.files.length);
-  return s ? `${s.by === "me" ? "Vous : " : ""}${s.word || `${s.files.length} fichier${s.files.length > 1 ? "s" : ""}`}` : "";
+const part = (x: Work) => {
+  const { list, now } = questOf(x);
+  return { done: now, total: list.length };
 };
-export const orderRow = (o: Order): Person => ({ id: o.id, name: nameFor(o), todo: todoOf(o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
+const wordOf = (steps: Step[]) => {
+  const s = steps.findLast((x) => x.word || x.mock || x.files.length);
+  return s ? `${s.by === "me" ? "Vous : " : ""}${s.word || (s.mock ? `Maquette ${s.mock}` : "") || `${s.files.length} fichier${s.files.length > 1 ? "s" : ""}`}` : "";
+};
+export const orderRow = (o: Order, l?: Lead): Person => ({ fresh: o.steps.at(-1)?.by === "client", ...part(orderWork(o, l)), id: o.id, name: nameFor(o), todo: todoOf(o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
 export const leadTodo = (l: Lead) => {
-  if (l.steps.at(-1)?.by === "client") return "Vous a écrit";
+  const last = l.steps.at(-1);
+  if (last?.by === "client") return last.mock ? `A choisi la maquette ${last.mock}` : "Vous a écrit";
   if (l.status !== "new" && l.status !== "study") return "";
   return Date.now() - new Date(l.created_at).getTime() > 1728e5 && !l.steps.length ? "Demande en retard : à répondre" : l.steps.length ? "" : "Demande à étudier";
 };
-export const leadRow = (l: Lead): Person => ({ id: l.id, name: l.name, todo: leadTodo(l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
+export const leadRow = (l: Lead): Person => ({ fresh: l.steps.at(-1)?.by === "client", ...part(leadWork(l)), id: l.id, name: l.name, todo: leadTodo(l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
 const ago = (s: string) => {
   const d = new Date(s);
   return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 };
+
+export const first = (name: string) => (name.trim()[0] ?? "?").toUpperCase();
 
 export function Rows({ list, open, on }: { list: Person[]; open: (id: string) => void; on?: string }) {
   if (!list.length) return null;
@@ -98,10 +115,14 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
       {list.map((p) => (
         <li key={p.id}>
           <button type="button" onClick={() => open(p.id)} aria-current={p.id === on || undefined}>
+            <i className="pn-face" data-fresh={p.fresh || undefined} aria-hidden="true">
+              {first(p.name)}
+            </i>
             <b>{p.name}</b>
             <time dateTime={p.at}>{ago(p.at)}</time>
-            {p.todo && <mark>{p.todo}</mark>}
             <span>{p.last}</span>
+            {p.todo && <mark>{p.todo}</mark>}
+            <progress max={p.total} value={p.done} aria-label={`${p.done} étapes faites sur ${p.total}`} />
           </button>
         </li>
       ))}
@@ -110,9 +131,9 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
 }
 
 /* La conversation au centre, la fiche à côté. Sur téléphone et petit écran, deux onglets. */
-function Room({ name, sub, close, focus, chat, side }: { name: string; sub: string; close: () => void; focus: boolean; chat: ReactNode; side: ReactNode }) {
+function Room({ name, sub, close, focus, start = 0, chat, work, side }: { name: string; sub: string; close: () => void; focus: boolean; start?: number; chat: ReactNode; work: ReactNode; side: ReactNode }) {
   const head = useRef<HTMLHeadingElement>(null);
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(start);
   useEffect(() => {
     if (focus) head.current?.focus({ preventScroll: true });
   }, [focus]);
@@ -122,6 +143,9 @@ function Room({ name, sub, close, focus, chat, side }: { name: string; sub: stri
         <button type="button" className="cl-back" onClick={close} aria-label="Tous les clients">
           <ArrowLeft size={22} aria-hidden="true" />
         </button>
+        <i className="pn-face" aria-hidden="true">
+          {first(name)}
+        </i>
         <div>
           <h1 ref={head} tabIndex={-1}>
             {name}
@@ -130,14 +154,17 @@ function Room({ name, sub, close, focus, chat, side }: { name: string; sub: stri
         </div>
       </header>
       <div className="cl-tabs" role="group" aria-label="Affichage">
-        {["Messages", "Fiche"].map((x, n) => (
+        {["Messages", "Fiche", "Étapes"].map((x, n) => (
           <button key={x} type="button" aria-pressed={tab === n} onClick={() => setTab(n)}>
             {x}
           </button>
         ))}
       </div>
       <div className="cl-chat">{chat}</div>
-      <div className="cl-side">{side}</div>
+      <div className="cl-side">
+        <div className="cl-work">{work}</div>
+        <div className="cl-info">{side}</div>
+      </div>
     </div>
   );
 }
@@ -175,6 +202,7 @@ function Reach({ phone, email, code, demo, children }: { phone: string | null; e
             E-mail
           </a>
         )}
+        {(phone || email) && <Copy text={() => [phone, email].filter(Boolean).join("\n")}>Copier ses coordonnées</Copy>}
         {children}
       </div>
       <p role="status" hidden={!tried}>
@@ -196,16 +224,37 @@ const sender = (act: Act, id: string, demo: boolean) => async (x: { word: string
   (await act({ do: "step", id, stage: "", word: x.word, files: demo ? x.files : x.files.map((f) => f.id) })) ? "" : "Le message n'est pas parti. Réessayez.";
 const NODROP = "Retirer ce message ? Le client ne le verra plus.";
 
+/* De quoi tracer le parcours et écrire les consignes pour Claude : la fiche complète, sinon ce que la personne a dit. */
+const sheet = (l?: Lead) => {
+  const drive = l?.drive;
+  const brief = l?.brief ? { ...l.brief, ...(drive ? { drive: drive.url, ...(drive.assets.length ? { assets: drive.assets } : {}) } : {}) } : null;
+  return {
+    brief: brief as Answers | null,
+    info: l ? { ref: l.code, at: l.created_at, lang: l.lang, received: (l.files ?? []).map((f) => f.key) } : undefined,
+    facts: (l ? [["Métier", l.trade], ["Besoins", l.goals], ["Formule", l.offer], ["Pour quand", l.deadline], ["Site actuel", l.site], ["Message", l.message]] : []) as [string, string][],
+  };
+};
+export const leadWork = (l: Lead): Work => ({ id: l.id, name: l.name, stage: "ask", version: 0, steps: l.steps, lang: l.lang, rest: null, quoted: l.status === "sent", path: l.path ?? {}, ...sheet(l) });
+/* ce qui était coché avant le paiement reste coché */
+export const orderWork = (o: Order, l?: Lead): Work => {
+  const x = sheet(l);
+  return { id: o.id, name: nameFor(o), stage: o.stage!, version: o.version, steps: o.steps, lang: o.lang, rest: o.rest, path: { ...l?.path, ...o.path }, ...x, facts: [...x.facts, ["Formule", o.label]] };
+};
+/* phrases prêtes de la conversation : ce que ce projet demande */
+const askFor = (x: Work) => plugsOf(x).filter((p) => !x.path[p.k]).map((p) => ({ tag: p.tag, text: p.ask }));
+
 /* Un client : lui parler, faire avancer son site. Rien d'autre. */
-export default function Client({ o, act, busy, demo, mail, close, focus, project }: { o: Order; act: Act; busy: boolean; demo: boolean; mail: boolean; close: () => void; focus: boolean; project?: () => void }) {
+export default function Client({ o, act, busy, demo, mail, close, focus, start, project, lead, quote }: { o: Order; lead?: Lead; start?: number; quote?: () => void; act: Act; busy: boolean; demo: boolean; mail: boolean; close: () => void; focus: boolean; project?: () => void }) {
   const ready = useWords();
   const todo = todoOf(o);
+  const x = orderWork(o, lead);
   return (
     <Room
       name={nameFor(o)}
       sub={`${o.ref}, ${nameOf("fr", o.stage!, o.version)}`}
       close={close}
       focus={focus}
+      start={start}
       chat={
         ready && (
           <Talk
@@ -216,6 +265,9 @@ export default function Client({ o, act, busy, demo, mail, close, focus, project
             due={o.due}
             at={o.at}
             steps={o.steps}
+            seen={o.seen}
+            who={nameFor(o)}
+            asks={askFor(x)}
             side="me"
             lang="fr"
             speak={o.lang as Lang}
@@ -226,6 +278,7 @@ export default function Client({ o, act, busy, demo, mail, close, focus, project
           />
         )
       }
+      work={<Studio x={x} act={act} busy={busy} demo={demo} off={!active(o)} project={project} quote={quote} />}
       side={
         <>
           {todo && <p className="cl-todo">{todo}</p>}
@@ -257,7 +310,7 @@ export default function Client({ o, act, busy, demo, mail, close, focus, project
 }
 
 /* Une demande : on se parle déjà, avant tout paiement. */
-export function LeadRoom({ l, act, demo, close, focus, project, tools }: { l: Lead; act: Act; demo: boolean; close: () => void; focus: boolean; project?: () => void; tools: ReactNode }) {
+export function LeadRoom({ l, act, demo, close, focus, start, project, tools, quote }: { l: Lead; start?: number; quote: () => void; act: Act; demo: boolean; close: () => void; focus: boolean; project?: () => void; tools: ReactNode }) {
   const ready = useWords();
   const [said, setSaid] = useState("");
   const mail = l.contact.includes("@");
@@ -274,10 +327,13 @@ export function LeadRoom({ l, act, demo, close, focus, project, tools }: { l: Le
       sub={`${l.code}${l.trade ? `, ${l.trade}` : ""}`}
       close={close}
       focus={focus}
-      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} side="me" lang="fr" speak={l.lang as Lang} demo={demo} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
+      start={start}
+      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} seen={l.seen} who={l.name} asks={askFor(leadWork(l))} side="me" lang="fr" speak={l.lang as Lang} demo={demo} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
+      work={<Studio x={leadWork(l)} act={act} busy={false} demo={demo} project={project} quote={quote} />}
       side={
         <>
           {leadTodo(l) && <p className="cl-todo">{leadTodo(l)}</p>}
+          <Veil label="Lire sa fiche">
           <dl className="cl-facts">
             {[
               ["Besoins", l.goals],
@@ -295,9 +351,10 @@ export function LeadRoom({ l, act, demo, close, focus, project, tools }: { l: Le
               ) : null
             )}
           </dl>
+          </Veil>
           {l.message && !l.brief && <p className="man-words">{l.message}</p>}
           {project && (
-            <button type="button" className="btn btn-acid" onClick={project}>
+            <button type="button" className="btn btn-line" onClick={project}>
               Voir le projet
             </button>
           )}

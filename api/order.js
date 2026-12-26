@@ -1,4 +1,4 @@
-import { answer, forgot, openAsk, isMine, join, login, logout, peek, space, visitor } from "../server/client.js";
+import { answer, bell, forgot, openAsk, isMine, join, login, logout, peek, seen, space, visitor } from "../server/client.js";
 import { config } from "../server/config.js";
 import { sql } from "../server/db.js";
 import { Refus, body, ip, isKey, json, limit, route, sameOrigin } from "../server/http.js";
@@ -38,9 +38,18 @@ export const POST = route("espace", async (request) => {
       return json({ ok: true }, 200, await openAsk(request, i));
     case "forgot":
       return json(await forgot(request, i));
+    case "bell.key":
+    case "bell.on":
+    case "bell.off":
+      return json(await bell(request, i));
+    case "seen":
+      if (!isKey(i.id)) throw new Refus(400, "invalid");
+      await seen(request, i);
+      return json({ ok: true });
     case "ok":
     case "fix":
     case "say":
+    case "pick":
       if (!isKey(i.id)) throw new Refus(400, "invalid");
       await answer(request, i);
       return json({ ok: true });

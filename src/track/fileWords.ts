@@ -1,7 +1,8 @@
 import type { Lang } from "../i18n";
 
 const fr = {
-  photos: "Photos", file: "Fichier", voice: "Vocal", stop: "Terminer", cancel: "Annuler", rec: "Enregistrement en cours",
+  bell: "Me prévenir des réponses", belled: "C'est activé : cet appareil sonnera à chaque réponse.", unbell: "Ne plus me prévenir", noBell: "Les notifications sont bloquées dans votre navigateur.",
+    photos: "Photos", file: "Fichier", voice: "Vocal", stop: "Terminer", cancel: "Annuler", rec: "Enregistrement en cours",
   files: "Fichiers", none: "Les photos, vidéos et documents échangés ici se rangent tout seuls.",
   all: "Tout choisir", noneOf: "Ne rien choisir", get: "Télécharger", save: "Enregistrer sur le téléphone", wait: "Préparation {x}", lost: "Un fichier n'a pas pu être repris. Réessayez.",
   prev: "Précédent", next: "Suivant", close: "Fermer", zoom: "Voir en grand", remove: "Retirer {x}", choose: "Choisir {x}",
@@ -17,6 +18,7 @@ export type FileWords = typeof fr;
 export const FILES: Record<Lang, FileWords> = {
   fr,
   en: {
+    bell: "Notify me of replies", belled: "You'll be notified here of every reply.", unbell: "Stop notifying me", noBell: "Notifications are blocked in your browser.",
     photos: "Photos", file: "File", voice: "Voice", stop: "Finish", cancel: "Cancel", rec: "Recording",
     files: "Files", none: "Photos, videos and documents shared here are filed automatically.",
     all: "Select all", noneOf: "Select none", get: "Download", save: "Save to phone", wait: "Preparing {x}", lost: "One file could not be fetched. Try again.",
@@ -29,6 +31,7 @@ export const FILES: Record<Lang, FileWords> = {
     talk: "Write to Enzo", talkS: "Photos, videos, voice messages: send everything here, right away.",
   },
   es: {
+    bell: "Avisarme de las respuestas", belled: "Recibirá aquí un aviso con cada respuesta.", unbell: "No avisarme más", noBell: "Las notificaciones están bloqueadas en su navegador.",
     photos: "Fotos", file: "Archivo", voice: "Voz", stop: "Terminar", cancel: "Cancelar", rec: "Grabación en curso",
     files: "Archivos", none: "Las fotos, vídeos y documentos enviados aquí se ordenan solos.",
     all: "Elegir todo", noneOf: "No elegir nada", get: "Descargar", save: "Guardar en el teléfono", wait: "Preparación {x}", lost: "No se ha podido recuperar un archivo. Inténtelo de nuevo.",
@@ -41,6 +44,7 @@ export const FILES: Record<Lang, FileWords> = {
     talk: "Escribir a Enzo", talkS: "Fotos, vídeos, mensajes de voz: envíelo todo aquí, sin esperar.",
   },
   de: {
+    bell: "Bei Antworten benachrichtigen", belled: "Sie werden hier bei jeder Antwort benachrichtigt.", unbell: "Nicht mehr benachrichtigen", noBell: "Benachrichtigungen sind in Ihrem Browser blockiert.",
     photos: "Fotos", file: "Datei", voice: "Sprache", stop: "Fertig", cancel: "Abbrechen", rec: "Aufnahme läuft",
     files: "Dateien", none: "Fotos, Videos und Dokumente von hier werden automatisch abgelegt.",
     all: "Alle auswählen", noneOf: "Nichts auswählen", get: "Herunterladen", save: "Auf dem Handy sichern", wait: "Vorbereitung {x}", lost: "Eine Datei konnte nicht geladen werden. Versuchen Sie es erneut.",
@@ -53,6 +57,7 @@ export const FILES: Record<Lang, FileWords> = {
     talk: "Enzo schreiben", talkS: "Fotos, Videos, Sprachnachrichten: Senden Sie alles gleich hier.",
   },
   it: {
+    bell: "Avvisami delle risposte", belled: "Riceverà qui un avviso a ogni risposta.", unbell: "Non avvisarmi più", noBell: "Le notifiche sono bloccate nel suo browser.",
     photos: "Foto", file: "File", voice: "Voce", stop: "Terminare", cancel: "Annullare", rec: "Registrazione in corso",
     files: "File", none: "Foto, video e documenti scambiati qui si ordinano da soli.",
     all: "Scegliere tutto", noneOf: "Non scegliere nulla", get: "Scaricare", save: "Salvare sul telefono", wait: "Preparazione {x}", lost: "Un file non è stato recuperato. Riprovi.",
@@ -65,6 +70,7 @@ export const FILES: Record<Lang, FileWords> = {
     talk: "Scrivere a Enzo", talkS: "Foto, video, messaggi vocali: invii tutto qui, senza aspettare.",
   },
   pt: {
+    bell: "Avisar-me das respostas", belled: "Receberá aqui um aviso a cada resposta.", unbell: "Deixar de me avisar", noBell: "As notificações estão bloqueadas no seu navegador.",
     photos: "Fotos", file: "Ficheiro", voice: "Voz", stop: "Terminar", cancel: "Cancelar", rec: "Gravação em curso",
     files: "Ficheiros", none: "As fotos, vídeos e documentos trocados aqui arrumam-se sozinhos.",
     all: "Escolher tudo", noneOf: "Não escolher nada", get: "Transferir", save: "Guardar no telemóvel", wait: "Preparação {x}", lost: "Não foi possível obter um ficheiro. Tente de novo.",
@@ -77,6 +83,7 @@ export const FILES: Record<Lang, FileWords> = {
     talk: "Escrever ao Enzo", talkS: "Fotos, vídeos, mensagens de voz: envie tudo aqui, sem esperar.",
   },
   nl: {
+    bell: "Meld mij antwoorden", belled: "U krijgt hier bij elk antwoord een melding.", unbell: "Geen meldingen meer", noBell: "Meldingen zijn geblokkeerd in uw browser.",
     photos: "Foto's", file: "Bestand", voice: "Spraak", stop: "Klaar", cancel: "Annuleren", rec: "Opname loopt",
     files: "Bestanden", none: "Foto's, video's en documenten van hier worden vanzelf bewaard.",
     all: "Alles kiezen", noneOf: "Niets kiezen", get: "Downloaden", save: "Op de telefoon bewaren", wait: "Voorbereiding {x}", lost: "Een bestand kon niet worden opgehaald. Probeer het opnieuw.",

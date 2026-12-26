@@ -7,7 +7,7 @@ import { attach, dropPass, filesOf, withFiles } from "./files.js";
 import { Refus, ip, isKey, isMail, isPhone, limit, line, text } from "./http.js";
 import { siteLink } from "./link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "./mails.js";
-import { ring } from "./push.js";
+import { goodEndpoint, publicKey, ring, ringClient } from "./push.js";
 import { nameOf } from "./track.js";
 import { siteSet } from "./site.js";
 import { clientLabel, clientMail } from "./words.js";
@@ -66,12 +66,12 @@ export async function space(who) {
   const ids = list.map((o) => o.id);
   /* demandes sans commande : la conversation est déjà ouverte */
   const waiting = await sql(
-    `select l.id, l.code, l.trade, l.goals, l.brief, l.created_at, l.lang from leads l where l.marks && $1 and l.status <> 'lost' and l.created_at > now() - interval '1 year'
+    `select l.id, l.code, l.trade, l.goals, l.brief, l.created_at, l.lang, l.seen_at from leads l where l.marks && $1 and l.status <> 'lost' and l.created_at > now() - interval '1 year'
      and not exists (select 1 from orders o where o.lead_id = l.id and o.stage is not null and o.status in ('paid','refunded')) order by l.created_at desc limit 10`,
     [[who.mark, who.client].filter(Boolean)]
   );
   const [steps, rests, dues] = await Promise.all([
-    sql("select id, order_id, lead_id, stage, version, by, word, link, at from steps where order_id = any($1) or lead_id = any($2) order by id", [ids, waiting.map((l) => l.id)]),
+    sql("select id, order_id, lead_id, stage, version, mock, by, word, link, at from steps where order_id = any($1) or lead_id = any($2) order by id", [ids, waiting.map((l) => l.id)]),
     sql("select o.*, d.order_id as parent from orders o join quotes d on d.id = o.quote_id where d.order_id = any($1) and o.status in ('paid','refunded') order by o.paid_at", [ids]),
     sql(
       `select d.order_id, d.code, d.amount from quotes d where d.order_id = any($1) and d.cancelled_at is null and d.valid_until >= (now() at time zone 'Europe/Paris')::date
@@ -107,6 +107,7 @@ export async function space(who) {
         version: o.version,
         due: o.day,
         paused: o.paused,
+        seen: o.seen_at,
         steps: talk("order_id", o.id),
         pays: [pay(o), ...rests.filter((r) => r.parent === o.id).map(pay)],
         rest: due && o.status === "paid" ? { code: due.code, amount: due.amount / 100 } : null,
@@ -127,6 +128,7 @@ export async function space(who) {
         version: 0,
         due: null,
         paused: false,
+        seen: l.seen_at,
         steps: talk("lead_id", l.id),
         pays: [],
         rest: due ? { code: due.code, amount: due.amount / 100 } : null,
@@ -251,7 +253,7 @@ export async function forgot(request, i) {
   return { mail: true };
 }
 
-const TOLD = { ok: "V{x} validée", fix: "Changements demandés sur la V{x}", say: "Message du client" };
+const TOLD = { ok: "V{x} validée", fix: "Changements demandés sur la V{x}", say: "Message du client", pick: "Maquette choisie" };
 /* Salon : une commande payée, ou une demande qui attend sa réponse. */
 const ROOM = "select o.*, 'order' as room from orders o where o.id = $1 and o.stage is not null";
 async function roomRow(id, q = sql, lock = "") {
@@ -308,23 +310,66 @@ export async function answer(request, i) {
   await limit(who.mark, "reponse", 40, 30);
   const word = text(i.word, 4000);
   const files = i.do === "ok" ? [] : picked(i.files);
-  if (i.do !== "ok" && !word && !files.length) throw new Refus(400, "empty");
+  if (!["ok", "pick"].includes(i.do) && !word && !files.length) throw new Refus(400, "empty");
   await tx(async (q) => {
     const r = await roomRow(i.id, q, "lock");
     if (!r || !holds(who, r)) throw new Refus(404, "unknown");
     const o = r.row;
-    if (r.kind === "order" ? o.status !== "paid" : i.do !== "say") throw new Refus(409, "stage");
+    if (r.kind === "order" ? o.status !== "paid" : !["say", "pick"].includes(i.do)) throw new Refus(409, "stage");
     /* un écran resté ouvert ne valide pas une autre version que celle affichée */
-    if (i.do !== "say" && (o.stage !== "review" || i.version !== o.version)) throw new Refus(409, "stage");
-    const stage = { ok: "launch", fix: "fix", say: "" }[i.do];
+    if (["ok", "fix"].includes(i.do) && (o.stage !== "review" || i.version !== o.version)) throw new Refus(409, "stage");
+    if (i.do === "pick") {
+      /* une maquette se choisit parmi celles montrées, avant la construction du site */
+      const [m] = Number.isInteger(i.mock) && i.mock > 0 ? await q(`select 1 from steps where ${r.kind}_id = $1 and by = 'me' and mock = $2`, [o.id, i.mock]) : [];
+      if (!m || (r.kind === "order" && !["learn", "sketch", "build"].includes(o.stage))) throw new Refus(409, "stage");
+    }
+    const stage = { ok: "launch", fix: "fix" }[i.do] ?? "";
     if (stage) await q("update orders set stage = $2, due = null, updated_at = now() where id = $1", [o.id, stage]);
-    const [s] = await q(`insert into steps (${r.kind}_id, by, stage, version, word) values ($1, 'client', $2, $3, $4) returning id`, [o.id, stage, o.version ?? 0, i.do === "ok" ? "" : word]);
+    const [s] = await q(`insert into steps (${r.kind}_id, by, stage, version, word, mock) values ($1, 'client', $2, $3, $4, $5) returning id`, [o.id, stage, o.version ?? 0, i.do === "ok" ? "" : word, i.do === "pick" ? i.mock : 0]);
     await attach(q, files, o.id, "client", s.id);
     const what = TOLD[i.do].replace("{x}", o.version);
     const more = files.length ? `\n\n${files.length} fichier${files.length > 1 ? "s" : ""}, à voir dans la gestion : ${siteLink("/gestion")}` : "";
-    if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${r.kind === "order" ? orderRef(o.number) : o.code}`, `${o.customer_name || o.name || "Client"}, ${o.label || o.trade || "demande"}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : word}${more}`);
+    if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${r.kind === "order" ? orderRef(o.number) : o.code}`, `${o.customer_name || o.name || "Client"}, ${o.label || o.trade || "demande"}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : i.do === "pick" ? `Maquette ${i.mock}.` : word}${more}`);
   });
   await Promise.all([flush(), ring()]);
+}
+
+/* Le client a les messages sous les yeux : Enzo le voit, et le compteur retombe. */
+export async function seen(request, i) {
+  const who = await visitor(request);
+  const r = who && (await roomRow(i.id));
+  if (!r || !holds(who, r)) throw new Refus(who ? 404 : 401, who ? "unknown" : "login");
+  await sql(`update ${r.kind}s set seen_at = now() where id = $1`, [i.id]);
+}
+
+/* Le client demande à être prévenu sur cet appareil, pour ses conversations. */
+export async function bell(request, i) {
+  const who = await visitor(request);
+  if (!who) throw new Refus(401, "login");
+  await limit(who.mark, "sonnette", 20, 30);
+  if (i.do === "bell.key") return { key: await publicKey() };
+  if (typeof i.endpoint !== "string" || !goodEndpoint(i.endpoint)) throw new Refus(400, "endpoint");
+  if (i.do === "bell.off") {
+    await sql("delete from bells where endpoint = $1", [i.endpoint]);
+    return { ok: true };
+  }
+  const { projects } = await space(who);
+  for (const p of projects) {
+    await sql("insert into bells (endpoint, room) values ($1, $2) on conflict do nothing", [i.endpoint, p.id]);
+    /* quatre appareils au plus par conversation */
+    await sql("delete from bells where room = $1 and endpoint not in (select endpoint from bells where room = $1 order by created_at desc limit 4)", [p.id]);
+  }
+  return { ok: true };
+}
+
+/* Une étape cochée dans le parcours. Le client ne le voit pas. */
+export async function setPath(id, path) {
+  const list = path && typeof path === "object" && !Array.isArray(path) ? Object.entries(path) : [];
+  const good = ([k, v]) => /^\+?[a-z]{2,12}$/.test(k) && (typeof v === "boolean" || (Number.isInteger(v) && v > 0 && v < 1000));
+  if (!list.length || list.length > 10 || !list.every(good)) throw new Refus(400, "invalid");
+  const r = await roomRow(id);
+  if (!r) throw new Refus(404, "unknown");
+  await sql(`update ${r.kind}s set path = path || $2::jsonb where id = $1`, [id, JSON.stringify(Object.fromEntries(list))]);
 }
 
 /* Fiche d'un client, tenue par Enzo : ses coordonnées, une note, la pause, le rangement. */
@@ -365,12 +410,48 @@ export async function forget(id) {
     if (!o) throw new Refus(404, "unknown");
     await q("delete from steps where order_id = $1", [id]);
     await q("delete from step_files where room = $1", [id]);
+    await q("delete from bells where room = $1 or room = (select lead_id from orders where id = $1)", [id]);
     await q("delete from mails where key like $1 or key like $2 or key like $3", [`step-${id}-%`, `answer-${id}-%`, `access-${id}-%`]);
     await q("update orders set client_id = null, buyer = null, note = '', paused = false, archived_at = coalesce(archived_at, now()), updated_at = now() where id = $1", [id]);
     /* un autre site en cours garde son accès */
     if (o.client_id) await q("delete from clients c where id = $1 and not exists (select 1 from orders o where o.client_id = c.id and o.stage is not null)", [o.client_id]);
     return orderRef(o.number);
   });
+}
+
+/* Deux ou trois maquettes montrées d'un coup : un lien ou une image chacune. Tout part, ou rien. */
+export async function showMocks(i) {
+  if (!Array.isArray(i.list) || !i.list.length || i.list.length > 3) throw new Refus(400, "empty");
+  const list = i.list.map((x) => {
+    const link = cleanUrl(x?.link, 800);
+    if (x?.link && !link) throw new Refus(400, "link");
+    const files = picked(x?.file ? [x.file] : []);
+    if (!link && !files.length) throw new Refus(400, "empty");
+    return { link, files };
+  });
+  const word = text(i.word, 4000);
+  const out = await tx(async (q) => {
+    const r = await roomRow(i.id, q, "lock");
+    if (!r || (r.kind === "order" && r.row.status !== "paid")) throw new Refus(404, "unknown");
+    const o = r.row;
+    if (r.kind === "order" && !["learn", "sketch", "build"].includes(o.stage)) throw new Refus(409, "stage");
+    const lead = r.kind === "lead";
+    const [{ n }] = await q(`select coalesce(max(mock), 0)::int as n from steps where ${r.kind}_id = $1 and by = 'me'`, [o.id]);
+    let last;
+    /* les maquettes font avancer le suivi du client */
+    const stage = !lead && o.stage === "learn" ? "sketch" : "";
+    if (stage) await q("update orders set stage = $2, updated_at = now() where id = $1", [o.id, stage]);
+    for (const [k, x] of list.entries()) {
+      [last] = await q(`insert into steps (${r.kind}_id, by, version, word, link, mock, stage) values ($1, 'me', $2, $3, $4, $5, $6) returning id`, [o.id, o.version ?? 0, k ? "" : word, x.link, n + k + 1, k ? "" : stage]);
+      await attach(q, x.files, o.id, "me", last.id);
+    }
+    const to = lead ? (isMail(o.contact) ? o.contact : "") : o.customer_email;
+    if (to && mailReady())
+      await queue(q, { key: `${lead ? "talk" : "step"}-${o.id}-${last.id}`, to, replyTo: config().owner, ...clientMail("talk", o.lang, { ref: lead ? o.code : orderRef(o.number), word: word ? `\n${word}\n` : "", link: lead ? askLink(o) : siteLink(pagePath(o.lang, "/suivi")) }) });
+    return { ref: lead ? o.code : orderRef(o.number), n: list.length, rooms: [o.id, o.lead_id] };
+  });
+  await Promise.all([flush(), ringClient(out.rooms)]);
+  return out;
 }
 
 /* Avancée annoncée depuis la gestion. */
@@ -391,7 +472,7 @@ export async function advance(i, stages) {
       const [s] = await q("insert into steps (lead_id, by, word, link) values ($1, 'me', $2, $3) returning id", [o.id, word, link]);
       await attach(q, files, o.id, "me", s.id);
       if (isMail(o.contact) && mailReady()) await queue(q, { key: `talk-${o.id}-${s.id}`, to: o.contact, replyTo: config().owner, ...clientMail("talk", o.lang, { ref: o.code, word: word ? `\n${word}\n` : "", link: askLink(o) }) });
-      return { ref: o.code, title: "", stage: false };
+      return { ref: o.code, title: "", stage: false, rooms: [o.id] };
     }
     const version = o.version + (i.stage === "review" ? 1 : 0);
     await q("update orders set stage = coalesce($2, stage), version = $3, due = case when $5 then $4::date else due end, updated_at = now() where id = $1", [o.id, i.stage || null, version, i.due || null, Boolean(i.stage) || Boolean(i.due)]);
@@ -406,8 +487,8 @@ export async function advance(i, stages) {
         replyTo: config().owner,
         ...clientMail("step", o.lang, { ref: orderRef(o.number), title, word: word ? `\n${word}\n` : "", link: siteLink(pagePath(o.lang, "/suivi")) }),
       });
-    return { ref: orderRef(o.number), title: nameOf("fr", i.stage || o.stage, version), stage: Boolean(i.stage) };
+    return { ref: orderRef(o.number), title: nameOf("fr", i.stage || o.stage, version), stage: Boolean(i.stage), rooms: [o.id, o.lead_id] };
   });
-  await flush();
+  await Promise.all([flush(), ringClient(out.rooms)]);
   return out;
 }

@@ -7,8 +7,10 @@ import type { Lang } from "../i18n";
 import { weight } from "../track/send";
 import Ask from "../components/Ask";
 import Bell from "../components/Bell";
-import Client, { LeadRoom, Rows, leadRow, leadTodo, orderRow, todoOf } from "../track/Client";
+import Client, { LeadRoom, Rows, leadRow, leadTodo, leadWork, orderRow, orderWork, todoOf } from "../track/Client";
 import type { Lead, Order } from "../track/Client";
+import Today from "../track/Today";
+import { questOf } from "../track/quest";
 
 /* vrai seulement hors du site en ligne */
 declare const __PREVIEW__: boolean;
@@ -18,11 +20,12 @@ interface Data {
   quotes: { id: string; lead: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }[];
   leads: Lead[];
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
-  site: { hold: boolean; away: string | null };
+  site: { hold: boolean; away: string | null; goal: number };
   mails: { n: number; dead: number; error: string | null };
   journal: { what: string; at: string }[];
   sessions: number;
   month: { total: number; n: number };
+  visits: { week: { day: string; n: number }[]; month: number };
   space: { used: number; max: number };
   setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; legal: boolean; mail: boolean; cron: boolean };
 }
@@ -81,7 +84,10 @@ export default function Manage() {
   const [who, setWho] = useState<string | null>(null);
   const place = useRef(0);
   const back = useRef(1);
-  const visit = (id: string) => {
+  /* onglet ouvert en arrivant chez un client */
+  const [start, setStart] = useState(0);
+  const visit = (id: string, on = 0) => {
+    setStart(on);
     if (!who) {
       place.current = window.scrollY;
       back.current = tab;
@@ -101,6 +107,15 @@ export default function Manage() {
     setTab(back.current);
     requestAnimationFrame(() => window.scrollTo({ top: place.current, behavior: "instant" }));
   };
+  /* raccourcis de l'icône posée sur l'écran d'accueil */
+  useEffect(() => {
+    const to = new URLSearchParams(window.location.search).get("ouvrir");
+    if (!to) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (to === "clients") setTab(1);
+    if (to === "demandes") (setTab(1), setSort(1));
+    if (to === "devis") (setTab(2), setFresh(true));
+  }, []);
   const top = useRef<HTMLHeadingElement>(null);
   /* grand écran : liste et conversation côte à côte */
   const [wide, setWide] = useState(false);
@@ -149,7 +164,8 @@ export default function Manage() {
     const { demoLeads, ownTry } = await import("../brief/demo");
     const mine = await ownTry();
     const { demoOrders, demoQuotes } = await import("../track/panelDemo");
-    setData({ orders: demoOrders(), quotes: demoQuotes(), site: { hold: false, away: null }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
+    setData({ orders: demoOrders(), quotes: demoQuotes(), site: { hold: false, away: null, goal: 2000 },
+  visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86 }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
     setShow("all");
     setState("demo");
   };
@@ -380,14 +396,26 @@ export default function Manage() {
   const clients = data.orders.filter((o) => o.stage && (o.status === "paid" || o.status === "refunded"));
   const ended = (o: Order) => o.archived || o.stage === "online" || o.status === "refunded";
   const newest = (x: { at: string }, y: { at: string }) => y.at.localeCompare(x.at);
-  const todos = [...clients.filter(todoOf).map(orderRow), ...data.leads.filter(leadTodo).map(leadRow)].sort(newest);
+  const from_ = (o: Order) => data.leads.find((l) => l.id === o.lead);
+  /* la prochaine chose à faire, tous clients confondus : répondre d'abord, avancer ensuite */
+  const works = [
+    ...clients.filter((o) => !ended(o) && !o.paused).map((o) => orderWork(o, from_(o))),
+    ...data.leads.filter((l) => !["won", "lost"].includes(l.status) && !clients.some((o) => o.lead === l.id)).map(leadWork),
+  ].map((x) => {
+    const { list, now } = questOf(x);
+    const last = x.steps.at(-1);
+    const talk = last?.by === "client" && !last.mock && !last.stage;
+    return { id: x.id, name: x.name, title: talk ? "Répondre à son message" : (list[now]?.title ?? ""), talk, wait: !talk && (!list[now] || Boolean(list[now].wait)), at: last?.at ?? "", n: now, total: list.length };
+  });
+  const next = works.filter((x) => !x.wait).sort((x, y) => Number(y.talk) - Number(x.talk) || x.at.localeCompare(y.at))[0];
+  const todos = [...clients.filter(todoOf).map((o) => orderRow(o, from_(o))), ...data.leads.filter(leadTodo).map(leadRow)].sort(newest);
   const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + toRefund.length;
   const owed = data.quotes.filter((d) => d.state === "open");
   const jobs = todos.length + flagged;
   const q = flat(find.trim());
   const asks = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note, l.brief?.name ?? ""].join(" ")).includes(q) : show === "all" || (show === "open" ? !["won", "lost"].includes(l.status) : l.status === show)));
   const seen = [
-    ...(q || sort !== 1 ? clients.filter((o) => (q ? flat([o.name, o.email, o.phone, o.ref, o.note, o.label].join(" ")).includes(q) : ended(o) === (sort === 2))).map(orderRow) : []),
+    ...(q || sort !== 1 ? clients.filter((o) => (q ? flat([o.name, o.email, o.phone, o.ref, o.note, o.label].join(" ")).includes(q) : ended(o) === (sort === 2))).map((o) => orderRow(o, from_(o))) : []),
     ...(q || sort === 1 ? asks.map(leadRow) : []),
   ].sort(newest);
   /* sur grand écran, la première conversation est déjà ouverte */
@@ -416,7 +444,8 @@ export default function Manage() {
         </button>
       </nav>
       <div className="gx-in">
-        {tab !== 1 && (
+        {tab === 0 && <Today jobs={jobs} next={next} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} />}
+        {tab > 1 && (
           <header className="man-top">
             <h1 className="display sec-title">{TABS[tab]}</h1>
           </header>
@@ -431,11 +460,11 @@ export default function Manage() {
               {!demo && <Bell />}
               {demo && (
                 <p>
-                  Ouvrez un client, écrivez-lui, faites avancer son site. Puis ouvrez <a href="/suivi">ce que voit « Client exemple »</a>.
+                  Ouvrez un client, écrivez-lui, faites avancer son site. Puis ouvrez <a href="/suivi#exemple">ce que voit « Client exemple »</a>.
                 </p>
               )}
               {jobs === 0 && <p>Personne n'attend de réponse.</p>}
-              <Rows list={todos} open={visit} />
+              <Rows list={todos} open={(id) => visit(id)} />
               {flagged > 0 && (
                 <ul className="man-rows">
                   <li>
@@ -452,7 +481,6 @@ export default function Manage() {
                 {[
                   ["Clients en cours", clients.filter((o) => !ended(o)).length],
                   ["Demandes ouvertes", data.leads.filter((l) => !["won", "lost"].includes(l.status)).length],
-                  [s.prod ? "Encaissé ce mois" : "Encaissé ce mois, en essai", euro(data.month.total)],
                   ["Devis en attente", euro(owed.reduce((n, d) => n + d.amount, 0))],
                 ].map(([k, v]) => (
                   <div key={k}>
@@ -486,7 +514,7 @@ export default function Manage() {
                   ))}
                 </div>
               )}
-              <Rows list={seen} open={visit} on={shown} />
+              <Rows list={seen} open={(id) => visit(id)} on={shown} />
               {seen.length === 0 && <p>{q ? "Rien ne correspond." : ["Aucun client en cours. Une commande payée arrive ici toute seule.", "Aucune demande ici.", "Aucun projet terminé."][sort]}</p>}
               {!q && sort === 1 && (
                 <>
@@ -546,10 +574,12 @@ export default function Manage() {
             {(who || wide) && (
               <div className="gx-room">
                 {one ? (
-                  <Client key={one.id} o={one} act={act} busy={busy} demo={demo} mail={s.mail} close={leave} focus={Boolean(who)} project={data.leads.some((l) => l.id === one.lead && l.brief) ? () => setOpen(one.lead) : undefined} />
+                  <Client key={`${one.id}${start}`} start={start} quote={() => { const l = from_(one); if (l) prepare(l); else (setFrom(null), setFresh(true), go(2)); }} o={one} act={act} busy={busy} demo={demo} mail={s.mail} lead={data.leads.find((l) => l.id === one.lead)} close={leave} focus={Boolean(who)} project={data.leads.some((l) => l.id === one.lead && l.brief) ? () => setOpen(one.lead) : undefined} />
                 ) : ask ? (
                   <LeadRoom
-                    key={ask.id}
+                    key={`${ask.id}${start}`}
+                    start={start}
+                    quote={() => prepare(ask)}
                     l={ask}
                     act={act}
                     demo={demo}

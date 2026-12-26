@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Veil from "../track/Veil";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "@getpapillon/papicons";
 import { goodSiret, relevant } from "../../server/brief/catalog.js";
@@ -266,7 +267,10 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
       </div>
       <div className="proj-out">
         <button type="button" onClick={() => copy(forClaude(a, info), "Texte pour Claude copié.")}>
-          Copier le texte
+          Copier pour Claude
+        </button>
+        <button type="button" onClick={() => copy(text, "Fiche copiée.")}>
+          Copier la fiche
         </button>
         <button type="button" onClick={print}>
           Imprimer
@@ -276,7 +280,9 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
         </button>
       </div>
       <div className="proj-doc">
-        <Doc text={text} />
+        <Veil label="Lire la fiche">
+          <Doc text={text} />
+        </Veil>
       </div>
       {see && <Big a={a} w={fr} onClose={() => setSee(false)} />}
       {big && (

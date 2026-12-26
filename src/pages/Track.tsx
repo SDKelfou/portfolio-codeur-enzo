@@ -54,6 +54,13 @@ export default function Track() {
   useEffect(() => {
     const read = async () => {
       const pass = window.location.hash.slice(1);
+      if (__PREVIEW__ && pass === "exemple") {
+        /* depuis l'essai de la gestion : le même exemple, vu par le client */
+        history.replaceState(null, "", window.location.pathname);
+        const d = await import("../track/demo");
+        setSpace(d.demoSpace(d.readDemo()));
+        return setState("demo");
+      }
       if (!pass.startsWith("demande.")) return setLink(pass);
       /* lien d'une demande : il ouvre sa conversation, sans mot de passe */
       history.replaceState(null, "", window.location.pathname);
@@ -62,8 +69,9 @@ export default function Track() {
       setPick(pass.split(".")[1]);
       load();
     };
+    const own = window.location.hash;
     read();
-    if (!window.location.hash.startsWith("#demande.")) load();
+    if (!own.startsWith("#demande.") && !(__PREVIEW__ && own === "#exemple")) load();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, [load]);
@@ -214,6 +222,17 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   const date = (s: string) => new Date(s).toLocaleDateString(lang, { day: "numeric", month: "long" });
+  /* messages pas encore lus, et lecture notée quand ils sont à l'écran */
+  const fresh = p.steps.filter((s) => s.by === "me" && (!p.seen || s.at > p.seen)).length;
+  const [wide] = useState(() => window.matchMedia("(min-width: 1000px)").matches);
+  useEffect(() => {
+    if (!fresh || off || !(tab === 1 || wide)) return;
+    const read = () => document.visibilityState === "visible" && act({ do: "seen", id: p.id });
+    read();
+    document.addEventListener("visibilitychange", read);
+    return () => document.removeEventListener("visibilitychange", read);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fresh, tab, p.id]);
   const online = p.stage === "online" ? p.steps.findLast((s) => s.stage === "online" && s.link)?.link : "";
   const say = (x: { word: string; files: FileItem[] }) => act({ do: "say", id: p.id, word: x.word, files: demo ? x.files : x.files.map((y) => y.id) });
   return (
@@ -321,7 +340,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
       </div>
       <div className="tk-chat">
         {tab === 1 && <h1 className="sr-only">{f.msgs}</h1>}
-        <Talk id={p.id} name={p.ref} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} side="client" lang={lang} demo={demo} off={off} away={space.away} send={say} />
+        <Talk id={p.id} name={p.ref} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} seen={p.seen} who="Enzo" side="client" lang={lang} demo={demo} off={off} away={space.away} send={say} pick={off || !["ask", "learn", "sketch", "build"].includes(p.stage) ? undefined : (mock) => act({ do: "pick", id: p.id, mock })} />
       </div>
       <div className="tk-tabs" role="group" aria-label={w.title}>
         <button type="button" aria-pressed={tab === 0} onClick={() => go(0)}>
@@ -331,6 +350,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
         <button type="button" aria-pressed={tab === 1} onClick={() => go(1)}>
           <TextBubble size={22} aria-hidden="true" />
           {f.msgs}
+          {fresh > 0 && tab === 0 && <mark className="tnum">{fresh}</mark>}
         </button>
       </div>
     </div>

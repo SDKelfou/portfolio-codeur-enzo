@@ -61,6 +61,8 @@ const fr: Record<LegalPageKey, LegalDoc> = {
           "Rétractation : votre nom, votre e-mail, le numéro de commande et la date de votre déclaration sont conservés 5 ans, comme preuve.",
           "Protection contre les abus : votre adresse IP est transformée en une empreinte, effacée après 2 à 3 jours.",
           "Hébergement : Vercel enregistre des journaux techniques (adresse IP, navigateur) nécessaires à la sécurité et au bon fonctionnement du site.",
+          "Notifications (seulement si vous les activez) : l'adresse technique donnée par votre navigateur est gardée pour vous prévenir d'un nouveau message. Elle est effacée quand vous les désactivez, ou avec votre conversation. La notification ne contient aucun message. L'heure de votre dernière lecture est aussi enregistrée.",
+          "Nombre de visites : le site compte ses arrivées, jour par jour. C'est un simple total : aucune page, aucun appareil et aucune personne n'y sont associés. Pour éviter les abus, votre adresse IP est transformée en une empreinte, effacée après quelques jours.",
           "Mesure d'audience (uniquement si vous l'acceptez) : Vercel Web Analytics produit des statistiques de visite agrégées et anonymes, sans cookie publicitaire et sans suivi d'un site à l'autre.",
           DATA_HOSTS && `Services qui stockent ces données pour mon compte : ${DATA_HOSTS}.`
         ),
@@ -249,6 +251,8 @@ const en: Record<LegalPageKey, LegalDoc> = {
           "Withdrawal: your name, email, order number and the date of your statement are kept for 5 years as proof.",
           "Abuse protection: your IP address is turned into a fingerprint, erased after 2 to 3 days.",
           "Hosting: Vercel keeps technical logs (IP address, browser) required for security and operation of the site.",
+          "Notifications (only if you turn them on): the technical address given by your browser is kept to tell you about a new message. It is erased when you turn them off, or with your conversation. The notification contains no message. The time you last read the conversation is also recorded.",
+          "Number of visits: the site counts arrivals, day by day. It is a plain total: no page, device or person is linked to it. To prevent abuse, your IP address is turned into a fingerprint, erased after a few days.",
           "Audience measurement (only if you accept): Vercel Web Analytics produces aggregated, anonymous visit statistics, with no advertising cookies and no cross-site tracking.",
           DATA_HOSTS && `Services storing this data on my behalf: ${DATA_HOSTS}.`
         ),

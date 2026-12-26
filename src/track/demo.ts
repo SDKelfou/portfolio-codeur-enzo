@@ -40,6 +40,11 @@ const SAYS: Partial<Record<Stage, Partial<Step>>> = {
 export const resetDemo = () => keep(start());
 export const demoSpace = (p: Project): Space => ({ mail: false, email: "client@example.com", projects: [p] });
 
+export const demoMocks = (x: Record<string, unknown>, had: Step[]) => {
+  const n = Math.max(0, ...had.map((s) => (s.by === "me" ? (s.mock ?? 0) : 0)));
+  return (x.list as { link: string; file?: FileItem }[]).map((m, i) => step("", "me", { mock: n + i + 1, link: m.link, files: m.file ? [m.file] : [], word: i ? "" : String(x.word ?? "") }));
+};
+
 const NEXT: Record<Stage, Stage> = { ask: "learn", learn: "sketch", sketch: "build", build: "review", fix: "review", review: "review", launch: "online", online: "online" };
 export function actDemo(x: Record<string, unknown>): Project {
   const p = readDemo();
@@ -59,6 +64,9 @@ export function actDemo(x: Record<string, unknown>): Project {
   if (x.do === "step.delete") return keep({ ...p, steps: p.steps.filter((s) => s.id !== x.step) });
   if (x.do === "client.forget") return keep({ ...p, steps: [] });
   if (x.do === "client") return keep({ ...p, paused: typeof x.paused === "boolean" ? x.paused : p.paused });
+  if (x.do === "seen") return keep({ ...p, seen: new Date().toISOString() });
+  if (x.do === "mocks") return keep({ ...p, stage: p.stage === "learn" ? "sketch" : p.stage, steps: [...p.steps, ...demoMocks(x, p.steps)] });
+  if (x.do === "pick") return keep({ ...p, steps: [...p.steps, step("", "client", { mock: Number(x.mock) })] });
   if (x.do === "rest") return keep({ ...p, rest: { code: "demo", amount: Number(x.amount) } });
   const stage = x.do === "ok" ? "launch" : x.do === "fix" ? "fix" : "";
   return keep({ ...p, stage: stage || p.stage, due: stage ? null : p.due, steps: [...p.steps, step(stage, "client", { version: p.version, word, files })] });

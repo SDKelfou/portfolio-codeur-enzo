@@ -122,6 +122,8 @@ create table if not exists steps (
 /* une demande a sa conversation avant même d'être une commande */
 alter table steps alter column order_id drop not null;
 alter table steps add column if not exists lead_id uuid references leads(id) on delete cascade;
+/* maquettes proposées, numérotées ; côté client, celle qu'il choisit */
+alter table steps add column if not exists mock integer not null default 0;
 alter table leads add column if not exists marks text[] not null default '{}';
 /* fichiers échangés : gardés tels quels, par morceaux, avec une petite image pour l'affichage */
 create table if not exists step_files (
@@ -201,6 +203,26 @@ create table if not exists devices (
   id uuid primary key default gen_random_uuid(),
   endpoint text not null unique,
   created_at timestamptz not null default now()
+);
+/* appareils des clients à prévenir, conversation par conversation */
+create table if not exists bells (
+  endpoint text not null,
+  room uuid not null,
+  created_at timestamptz not null default now(),
+  primary key (endpoint, room)
+);
+/* parcours d'Enzo : ce qui est coché, ajouté ou retiré */
+alter table orders add column if not exists path jsonb not null default '{}';
+alter table leads add column if not exists path jsonb not null default '{}';
+/* dernière lecture des messages par le client */
+alter table orders add column if not exists seen_at timestamptz;
+alter table leads add column if not exists seen_at timestamptz;
+/* arrivées sur le site, un nombre par jour ; essais et site ouvert séparés */
+create table if not exists visits (
+  day date not null,
+  live boolean not null,
+  n integer not null default 1,
+  primary key (day, live)
 );
 create table if not exists hits (
   key text not null,

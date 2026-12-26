@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Folder } from "@getpapillon/papicons";
+import { Dots, Folder, TextBubble } from "@getpapillon/papicons";
 import { nameOf } from "../../server/track.js";
 import type { Lang } from "../i18n";
 import { fill } from "../lib/pay";
@@ -8,6 +8,7 @@ import { BOT } from "./bot";
 import { backOn } from "./Hello";
 import Compose from "./Compose";
 import { Album, Shelf, Viewer } from "./Files";
+import Ping from "./Ping";
 import { FILES } from "./fileWords";
 import { kindOf } from "./send";
 import type { FileItem, Stage, Step } from "./types";
@@ -17,7 +18,7 @@ import "./track.css";
 const KEEP = 30;
 /* Enzo touche une phrase, la complète s'il veut, puis envoie */
 const READY = ["Bien reçu, je m'en occupe.", "Ça avance bien, voici où j'en suis.", "Je vous montre la suite demain.", "Il me manque une information :"];
-export default function Talk({ id, name, stage, version, due, at, steps, side, lang, speak = lang, demo, off, away, drop, send }: {
+export default function Talk({ id, name, stage, version, due, at, steps, seen, who, asks = [], side, lang, speak = lang, demo, off, away, drop, pick, send }: {
   id: string;
   /* nom du dossier téléchargé */
   name: string;
@@ -26,6 +27,12 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
   due: string | null;
   at: string;
   steps: Step[];
+  /* dernière lecture par le client */
+  seen?: string | null;
+  /* la personne en face */
+  who: string;
+  /* demandes prêtes, propres à ce projet */
+  asks?: { tag: string; text: string }[];
   side: "me" | "client";
   /* langue de l'écran, et langue des étapes */
   lang: Lang;
@@ -35,6 +42,8 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
   away?: string | null;
   /* Enzo peut retirer un de ses messages */
   drop?: (step: number) => void;
+  /* le client choisit une maquette */
+  pick?: (mock: number) => Promise<string>;
   send: (x: { word: string; files: FileItem[] }) => Promise<string>;
 }) {
   const w = TRACK[lang];
@@ -52,7 +61,12 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
   const f = FILES[lang];
   const client = side === "client";
   const gone = away ? fill(b.away, backOn(away, lang)) : "";
-  const when = (s: string) => new Date(s).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const hour = (s: string) => new Date(s).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+  const dayOf = (s: string) => {
+    const back = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(s).setHours(12, 0, 0, 0)) / 864e5);
+    return back < 2 ? new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-Math.max(0, back), "day") : new Date(s).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
+  };
+  const taken = steps.findLast((s) => s.by === "client" && s.mock)?.mock;
   const files = steps.flatMap((s) => s.files);
 
   /* la conversation reste sur le dernier message, sauf si on relit plus haut */
@@ -98,40 +112,58 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
 
   const last = steps.at(-1);
   const reply = last?.by === "client" && last.stage !== "balance" ? (last.stage === "fix" ? b.changed : last.stage === "launch" ? b.approved : gone || b.got) : "";
-  const rows: { key: string; node: ReactNode }[] = [
-    { key: "paid", node: <Mark text={nameOf(speak, stage === "ask" ? "ask" : "paid")} at={when(at)} /> },
-    ...(client ? [{ key: "hello", node: <div className="tk-hello"><p className="tk-who">{b.who}</p>{(stage === "ask" ? b.lead : b.paid).map((x) => <p key={x} className="tk-bubble" data-by="bot">{x}</p>)}</div> }] : []),
-    ...steps.map((s, i) => ({
-      key: `${s.at}${i}`,
-      node: (
-        <>
-          {s.stage && <Mark text={nameOf(speak, s.stage, s.version)} at={when(s.at)} />}
-          {(s.word || s.link || s.files.length > 0) && (
-            <div className="tk-turn" data-mine={s.by === side || undefined}>
-              <p className="tk-who">
-                {s.by === "me" ? "Enzo" : client ? w.you : "Client"} <time dateTime={s.at}>{when(s.at)}</time>
-              </p>
-              {s.files.length > 0 && <Album files={s.files} lang={lang} view={setView} />}
-              {s.word && (
-                <p className="tk-bubble" data-by={s.by}>
-                  {s.word}
-                </p>
-              )}
-              {s.link && (
-                <a href={s.link} target="_blank" rel="noopener noreferrer" className="tk-link">
-                  {s.stage === "review" ? fill(w.see, String(s.version)) : w.open}
-                </a>
-              )}
-              {drop && s.by === "me" && !s.stage && s.id !== undefined && (
-                <button type="button" className="tk-drop" onClick={() => drop(s.id!)}>
-                  Retirer
-                </button>
-              )}
-            </div>
-          )}
-        </>
-      ),
-    })),
+  const said = (x: Step) => Boolean(x.word || x.link || x.mock || x.files.length);
+  /* messages qui se suivent : un seul groupe, une seule heure */
+  const near = (x?: Step, y?: Step) => Boolean(x && y && said(x) && said(y) && x.by === y.by && Math.abs(+new Date(y.at) - +new Date(x.at)) < 3e5);
+  const lastMine = steps.findLast((x) => x.by === side && said(x));
+  const rows: { key: string; at: string; node: ReactNode }[] = [
+    { key: "paid", at, node: <Mark text={nameOf(speak, stage === "ask" ? "ask" : "paid")} at={hour(at)} /> },
+    ...(client ? [{ key: "hello", at, node: <Bot who={b.who} lines={stage === "ask" ? b.lead : b.paid} /> }] : []),
+    ...steps.map((s, i) => {
+      const mine = s.by === side;
+      const tail = !(near(s, steps[i + 1]) && !steps[i + 1].stage);
+      return {
+        key: `${s.at}${i}`,
+        at: s.at,
+        node: (
+          <>
+            {s.stage && <Mark text={nameOf(speak, s.stage, s.version)} at={hour(s.at)} />}
+            {said(s) && (
+              <div className="tk-turn" data-mine={mine || undefined} data-tail={tail || undefined} data-near={(near(steps[i - 1], s) && !s.stage) || undefined}>
+                {!mine && (
+                  <i className="tk-face" aria-hidden="true">
+                    {tail && who.trim()[0]?.toUpperCase()}
+                  </i>
+                )}
+                <div className="tk-said">
+                  <p className="sr-only">{s.by === "me" ? "Enzo" : client ? w.you : who}</p>
+                  {Boolean(s.mock) && <p className="tk-mock">{fill(s.by === "me" ? w.mock : w.picked, String(s.mock))}</p>}
+                  {s.files.length > 0 && <Album files={s.files} lang={lang} view={setView} />}
+                  {s.word && (
+                    <p className="tk-bubble" data-by={s.by}>
+                      {s.word}
+                    </p>
+                  )}
+                  {s.link && (
+                    <a href={s.link} target="_blank" rel="noopener noreferrer" className="tk-link">
+                      {s.stage === "review" ? fill(w.see, String(s.version)) : s.mock ? w.big : w.open}
+                    </a>
+                  )}
+                  {pick && s.by === "me" && Boolean(s.mock) && s.mock !== taken && <Choose label={w.pick} name={fill(w.mock, String(s.mock))} go={() => pick(s.mock!)} />}
+                  {tail && (
+                    <p className="tk-time">
+                      <time dateTime={s.at}>{hour(s.at)}</time>
+                      {!client && s === lastMine && (seen && seen >= s.at ? ", vu" : ", envoyé")}
+                    </p>
+                  )}
+                </div>
+                {!client && (s.word || (drop && mine && !s.stage)) && <More text={s.word} drop={drop && mine && !s.stage && s.id !== undefined ? () => drop(s.id!) : undefined} />}
+              </div>
+            )}
+          </>
+        ),
+      };
+    }),
   ];
   const hide = all ? 0 : Math.max(0, rows.length - KEEP);
 
@@ -160,10 +192,11 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
         </div>
         <button type="button" onClick={() => setShelf(true)}>
           <Folder size={20} aria-hidden="true" />
-          {f.files}
+          <b className="tk-fl">{f.files}</b>
           {files.length > 0 && <span className="tnum">{files.length}</span>}
         </button>
       </header>
+      {client && !off && !demo && <Ping lang={lang} />}
       <div
         ref={box}
         className="tk-scroll"
@@ -186,32 +219,27 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
             </button>
           )}
           <ol className="tk-feed">
-            {rows.slice(hide).map((r) => (
-              <li key={r.key}>{r.node}</li>
+            {rows.slice(hide).map((r, i, l) => (
+              <li key={r.key}>
+                {(!i || dayOf(l[i - 1].at) !== dayOf(r.at)) && <p className="tk-day">{dayOf(r.at)}</p>}
+                {r.node}
+              </li>
             ))}
           </ol>
           <div role="log" aria-live="polite" className="tk-feed">
             {client && !off && reply && (
-              <div className="tk-hello">
-                <p className="tk-who">{b.who}</p>
-                <p className="tk-bubble" data-by="bot">
-                  {reply}
-                </p>
-              </div>
+              <Bot who={b.who} lines={[reply]} />
             )}
             {asked.map((x) => (
               <div key={x.q}>
-                <div className="tk-turn" data-mine>
-                  <p className="tk-bubble" data-by="client">
-                    {x.q}
-                  </p>
+                <div className="tk-turn" data-mine data-tail>
+                  <div className="tk-said">
+                    <p className="tk-bubble" data-by="client">
+                      {x.q}
+                    </p>
+                  </div>
                 </div>
-                <div className="tk-hello">
-                  <p className="tk-who">{b.who}</p>
-                  <p className="tk-bubble" data-by="bot" style={{ animationDelay: "350ms" }}>
-                    {x.a}
-                  </p>
-                </div>
+                <Bot who={b.who} lines={[x.a]} late />
               </div>
             ))}
           </div>
@@ -228,9 +256,9 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
                     </button>
                   )
                 )
-              : ready.map((x) => (
-                  <button key={x} type="button" onClick={() => setWord(x)}>
-                    {x}
+              : [...ready.map((x) => ({ tag: x, text: x })), ...asks.map((x) => ({ tag: `Demander : ${x.tag.toLowerCase()}`, text: x.text }))].map((x) => (
+                  <button key={x.tag} type="button" onClick={() => setWord(x.text)}>
+                    {x.tag}
                   </button>
                 ))}
           </div>
@@ -243,6 +271,62 @@ export default function Talk({ id, name, stage, version, due, at, steps, side, l
     </section>
   );
 }
+
+/* Le choix part d'un toucher. Il se change en choisissant une autre maquette. */
+function Choose({ label, name, go }: { label: string; name: string; go: () => Promise<string> }) {
+  const [busy, setBusy] = useState(false);
+  const [bad, setBad] = useState("");
+  return (
+    <>
+      <button type="button" className="btn btn-acid btn-sm tk-choose" aria-label={`${label}, ${name}`} disabled={busy} onClick={async () => (setBusy(true), setBad(await go()), setBusy(false))}>
+        {label}
+      </button>
+      {bad && <p role="alert" className="pay-err">{bad}</p>}
+    </>
+  );
+}
+/* Copier ou retirer : rangé derrière un bouton discret, à côté du message. */
+function More({ text, drop }: { text: string; drop?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [ok, setOk] = useState(false);
+  return (
+    <div className="tk-more-in" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <button type="button" aria-expanded={open} aria-label="Options du message" onClick={() => setOpen(!open)}>
+        <Dots size={18} aria-hidden="true" />
+      </button>
+      {open && (
+        <p>
+          {text && (
+            <button type="button" className="tk-copy" onClick={() => navigator.clipboard.writeText(text).then(() => (setOk(true), window.setTimeout(() => setOpen(false), 900)), () => {})}>
+              {ok ? "Copié" : "Copier"}
+            </button>
+          )}
+          {drop && (
+            <button type="button" className="tk-drop" onClick={() => (setOpen(false), drop())}>
+              Retirer
+            </button>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const Bot = ({ who, lines, late }: { who: string; lines: string[]; late?: boolean }) => (
+  <div className="tk-hello tk-turn" data-tail>
+    <i className="tk-face" data-bot aria-hidden="true">
+      <TextBubble size={16} />
+    </i>
+    <div className="tk-said">
+      <p className="tk-who">{who}</p>
+      {lines.map((x) => (
+        <p key={x} className="tk-bubble" data-by="bot" style={late ? { animationDelay: "350ms" } : undefined}>
+          {x}
+        </p>
+      ))}
+    </div>
+  </div>
+);
 
 const Mark = ({ text, at }: { text: string; at: string }) => (
   <p className="tk-mark">

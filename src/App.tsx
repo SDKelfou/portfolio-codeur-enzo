@@ -3,6 +3,7 @@ import { Redirect, Route, Router, Switch, useLocation } from "wouter";
 import { ConsentProvider } from "./lib/consent";
 import { I18nProvider, langBase, splitPath } from "./i18n";
 import { usePageMeta } from "./lib/head";
+import { countVisit } from "./lib/visit";
 import { armReveals } from "./lib/reveal";
 import DemoViewer from "./components/DemoViewer";
 import CookieBanner from "./components/CookieBanner";
@@ -39,6 +40,7 @@ function Page({ k, ...props }: { k: PageKey; [prop: string]: unknown }) {
 function Routes() {
   const [location] = useLocation();
   useEffect(() => armReveals(), [location]);
+  useEffect(countVisit, []);
   return (
     <Suspense fallback={<main className="tone-base wait" aria-busy="true" />}>
     <Switch>

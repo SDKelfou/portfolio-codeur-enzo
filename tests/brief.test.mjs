@@ -131,3 +131,31 @@ test("réponses obligatoires", () => {
   assert.deepEqual(missing({ company: "company" }, "legal"), []);
   assert.deepEqual(mustOf({}, "effects"), []);
 });
+
+test("consignes pour Claude : portfolio, fiche, choix du client, rien de personnel", async () => {
+  const { buildPrompt, fixPrompt, mocksPrompt } = await import("../server/brief/prompts.js");
+  const brief = clean({ name: "Chez Lou", sector: "food", site: "vitrine", contactName: "Lou Martin", contact: "lou@example.com", company: "company", siret: "73282932000074", story: "Un site chaleureux pour mon petit restaurant." });
+  const steps = [
+    { by: "me", mock: 1, word: "", link: "https://a.example/1", stage: "" },
+    { by: "me", mock: 2, word: "", link: "https://a.example/2", stage: "" },
+    { by: "client", mock: 2, word: "", link: "", stage: "" },
+    { by: "client", word: "Plus de vert. Mon numéro : 06 11 22 33 44, lou@example.com", link: "", stage: "" },
+  ];
+  const x = { steps, version: 0, brief, facts: [] };
+  const m = mocksPrompt({ ...x, steps: [] });
+  assert.match(m, /portfolio-codeur-enzo\.vercel\.app/);
+  assert.match(m, /3 maquettes/);
+  assert.match(m, /Chez Lou/);
+  assert.match(m, /site chaleureux/);
+  const b = buildPrompt(x);
+  assert.match(b, /choisi la maquette 2 : https:\/\/a\.example\/2/);
+  assert.match(b, /Plus de vert/);
+  const f = fixPrompt({ ...x, version: 1, steps: [...steps, { by: "me", stage: "review", link: "https://a.example/v1", word: "" }, { by: "client", stage: "fix", word: "Horaires plus gros", link: "" }] });
+  assert.match(f, /version 1 de son site : https:\/\/a\.example\/v1/);
+  assert.match(f, /Horaires plus gros/);
+  assert.ok(!f.includes("Plus de vert"));
+  for (const t of [m, b, f]) for (const no of ["Lou Martin", "lou@", "06 11", "73282932000074", "undefined", "[object"]) assert.ok(!t.includes(no), no);
+  const little = mocksPrompt({ steps: [], version: 0, brief: null, facts: [["Métier", "Fleuriste"], ["Message", "Rappelez-moi au +33 6 11 22 33 44"], ["Besoins", ""]] });
+  assert.match(little, /Métier : « Fleuriste »/);
+  assert.ok(!little.includes("22 33") && !little.includes("Besoins"));
+});

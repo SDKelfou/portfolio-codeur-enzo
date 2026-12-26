@@ -31,25 +31,32 @@ async function keys() {
 }
 export const publicKey = async () => (await keys()).pub;
 
-/* Prévient chaque appareil inscrit. Ne fait jamais échouer la demande du client. */
-export async function ring() {
+/* Ne fait jamais échouer l'action en cours. */
+async function call(list, gone) {
+  if (!list.length) return 0;
+  const { secret, pub } = await keys();
+  let n = 0;
+  await Promise.all(
+    list.map(async (endpoint) => {
+      const claim = `${b64(JSON.stringify({ typ: "JWT", alg: "ES256" }))}.${b64(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 3600, sub: `mailto:${config().owner}` }))}`;
+      const sign = crypto.sign("sha256", Buffer.from(claim), { key: secret, dsaEncoding: "ieee-p1363" }).toString("base64url");
+      const r = await fetch(endpoint, { method: "POST", redirect: "manual", headers: { Authorization: `vapid t=${claim}.${sign}, k=${pub}`, TTL: "86400", Urgency: "high" }, signal: AbortSignal.timeout(4000) }).catch(() => null);
+      if (r?.ok) n++;
+      else if (r?.status === 404 || r?.status === 410) await gone(endpoint);
+    })
+  );
+  return n;
+}
+const quiet = async (work) => {
   try {
-    const devices = await sql("select id, endpoint from devices");
-    if (!devices.length) return 0;
-    const { secret, pub } = await keys();
-    let n = 0;
-    await Promise.all(
-      devices.map(async (d) => {
-        const claim = `${b64(JSON.stringify({ typ: "JWT", alg: "ES256" }))}.${b64(JSON.stringify({ aud: new URL(d.endpoint).origin, exp: Math.floor(Date.now() / 1000) + 3600, sub: `mailto:${config().owner}` }))}`;
-        const sign = crypto.sign("sha256", Buffer.from(claim), { key: secret, dsaEncoding: "ieee-p1363" }).toString("base64url");
-        const r = await fetch(d.endpoint, { method: "POST", redirect: "manual", headers: { Authorization: `vapid t=${claim}.${sign}, k=${pub}`, TTL: "86400", Urgency: "high" }, signal: AbortSignal.timeout(4000) }).catch(() => null);
-        if (r?.ok) n++;
-        else if (r?.status === 404 || r?.status === 410) await sql("delete from devices where id = $1", [d.id]);
-      })
-    );
-    return n;
+    return await work();
   } catch (e) {
     console.error("notifications", e?.code || e?.message);
     return 0;
   }
-}
+};
+
+/* Les appareils d'Enzo. */
+export const ring = () => quiet(async () => call((await sql("select endpoint from devices")).map((d) => d.endpoint), (e) => sql("delete from devices where endpoint = $1", [e])));
+/* Les appareils d'un client, pour ses conversations seulement. */
+export const ringClient = (rooms) => quiet(async () => call((await sql("select distinct endpoint from bells where room = any($1::uuid[])", [rooms.filter(Boolean)])).map((d) => d.endpoint), (e) => sql("delete from bells where endpoint = $1", [e])));

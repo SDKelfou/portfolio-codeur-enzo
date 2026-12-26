@@ -5,7 +5,7 @@ import T from "./words-fr.js";
 export const PLANS = ["Essentiel, dès 799 €", "Direction artistique, dès 990 €", "Boutique en ligne, dès 2 490 €", "Application ou SaaS, dès 4 900 €", "Création totale, sur devis"];
 
 /* Une phrase du client reste une citation sur une ligne : elle ne peut pas créer de titre ni de lien dans le document. */
-const quote = (v) => `« ${String(v).replace(/\s+/g, " ").replace(/([*_`#[\]<>|\\])/g, "\\$1").trim()} »`;
+export const quote = (v) => `« ${String(v).replace(/\s+/g, " ").replace(/([*_`#[\]<>|\\])/g, "\\$1").trim()} »`;
 const label = (k, id) => T.o[k][id];
 const list = (a, k) => [a[k] ?? []].flat().map((id) => label(k, id)).join(", ");
 const day = (d) => new Date(`${d}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -132,9 +132,14 @@ export function legalList(a) {
 const anonymous = ({ contactName: _n, contact: _c, drive: _d, siret: _s, legalText: _l, ...a }) => a;
 /* déjà répondu, mais gardé hors du dossier : la question n'a pas à y figurer */
 const without = (text, raw) => ["drive", "siret"].filter((k) => raw[k]).reduce((s, k) => s.replace(`- ${QUESTIONS[k]}\n`, ""), text);
+export const WHO = `Je suis Enzo, développeur web indépendant. Je crée des sites pour des commerces, des artisans et des indépendants.
+Mon portfolio : https://portfolio-codeur-enzo.vercel.app
+Regarde-le pour comprendre mon style et mon niveau d'exigence. Si tu ne peux pas l'ouvrir, dis-le en une ligne et continue.`;
 export const forClaude = (raw, info) => `# Fais ce site web
 
-Tu es développeur web senior et directeur artistique. Ce dossier contient tout ce que le client a demandé. Construis le site complet, prêt à être montré.
+${WHO}
+
+Un client me demande un site. Tu es développeur web senior et directeur artistique. Ce dossier contient tout ce que le client a demandé. Construis le site complet, prêt à être montré.
 
 - Lis tout le dossier et regarde chaque image avant d'écrire du code.
 - Commence par résumer le besoin en cinq lignes et la direction artistique choisie, puis construis toutes les pages demandées.
@@ -147,3 +152,14 @@ Tu es développeur web senior et directeur artistique. Ce dossier contient tout 
 ${raw.siret ? "- Le client a donné son SIRET. Je l'ajouterai moi-même dans les mentions légales.\n" : ""}${raw.drive ? "- Le client a partagé un dossier avec ses originaux. Demande-moi les fichiers utiles, et mets en attendant des emplacements clairement nommés.\n" : ""}- Paiement, comptes et données : prépare l'interface, et dis clairement ce qui reste à brancher.
 
 ${without(fullBrief(anonymous(raw), info), raw)}`;
+
+
+/* Le client a pu écrire son numéro ou son adresse dans un message : ils ne sortent pas de la gestion. */
+export const hide = (s) => String(s).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "(e-mail retiré)").replace(/(?:\+|\b0)\d(?:[\s.-]?\d){7,13}\b/g, "(téléphone retiré)");
+
+/* La fiche jointe aux consignes. Sans projet dessiné, ce que la personne a dit suffit. */
+export function factSheet({ brief, info, facts = [] }) {
+  if (brief) return without(fullBrief(anonymous(brief), info), brief);
+  const rows = facts.filter(([, v]) => v).map(([k, v]) => `- ${k} : ${quote(hide(v))}`);
+  return `# Fiche du client\n\n${rows.length ? rows.join("\n") : "- Peu d'informations pour l'instant : pose-moi trois questions courtes avant de commencer."}\n`;
+}
