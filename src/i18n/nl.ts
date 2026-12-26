@@ -174,7 +174,7 @@ const nl: Dict = {
     steps: [
       [
         "U antwoordt",
-        "6 makkelijke vragen, met beelden. Gratis.",
+        "Makkelijke vragen, met beelden. Gratis.",
       ],
       [
         "Ik geef u een prijs",

@@ -97,8 +97,11 @@ export const STEPS = [
   { id: "contact", chapter: 4, keys: ["contactName", "contact", "message"] },
 ];
 export const stepsFor = (a) => STEPS.filter((s) => !s.when || s.when(a));
-/* Le parcours : six questions, de quoi donner un prix. Tout le reste est facultatif, depuis la relecture. */
-export const QUICK = ["sector", "site", "styles", "palette", "story", "contact"];
+/* Le parcours : tout ce qu'il faut pour chiffrer et créer le site. Le reste est facultatif, depuis la relecture. */
+export const QUICK = ["sector", "site", "goal", "audience", "styles", "palette", "pages", "features", "shop", "booking", "langs", "content", "story", "legal", "budget", "contact"];
+/* Réponses obligatoires de ce parcours. Chaque choix a une issue pour qui hésite. Le contact est vérifié à part. */
+const MUST = { sector: ["sector", "name"], site: ["site"], goal: ["goal"], audience: ["audience"], styles: ["styles"], palette: ["palette", "colors"], pages: ["pages"], shop: ["shopKind", "shopCount", "shopShip"], booking: ["bookWhat", "bookHow"], langs: ["langs"], content: ["logo", "texts", "photos", "domain"], story: ["story"], legal: ["company"], budget: ["budget", "deadline"] };
+export const STORY_MIN = 20;
 
 /* Une question précise à l'intérieur d'un écran peut dépendre d'une réponse. */
 export const asks = (a, key) => {
@@ -115,6 +118,14 @@ export const asks = (a, key) => {
 };
 
 export const filled = (v) => (Array.isArray(v) ? v.length > 0 : v && typeof v === "object" ? Object.values(v).some(Boolean) : Boolean(v));
+
+export const mustOf = (a, id) => (MUST[id] ?? []).filter((k) => asks(a, k));
+export const missing = (a, id) =>
+  mustOf(a, id).filter((k) => {
+    if (k === "styles") return !filled(a.styles) && !filled(a.styleMore);
+    if (k === "story") return String(a.story ?? "").trim().length < STORY_MIN;
+    return !filled(typeof a[k] === "string" ? a[k].trim() : a[k]);
+  });
 
 /* Coche ce qui va de soi. Le client reste libre de tout changer. */
 const PAGES_BY_GOAL = { sell: ["shop", "product", "cart", "checkout"], book: ["services", "booking"], showcase: ["portfolio"], publish: ["blog"], leads: ["services", "faq"], present: ["about", "services"], gather: ["about", "account"] };

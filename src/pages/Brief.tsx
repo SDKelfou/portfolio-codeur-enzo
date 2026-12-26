@@ -1,6 +1,6 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, Check, Cross, List, Pen } from "@getpapillon/papicons";
-import { QUICK, filled, stepsFor, suggestFeatures, suggestPages } from "../../server/brief/catalog.js";
+import { QUICK, filled, missing, mustOf, stepsFor, suggestFeatures, suggestPages } from "../../server/brief/catalog.js";
 import Layout from "../components/Layout";
 import StepList from "../components/Steps";
 import { takeWish } from "../lib/wish";
@@ -72,6 +72,7 @@ export default function Brief() {
   const [note, setNote] = useState("");
   const [bad, setBad] = useState<{ name: boolean; contact: boolean }>();
   const [pre, setPre] = useState<Record<string, boolean>>({});
+  const [tried, setTried] = useState(""); // écran que le client a voulu quitter sans répondre
   const [again, setAgain] = useState("");
   const [writing, setWriting] = useState(false);
   const [big, setBig] = useState(false);
@@ -92,6 +93,7 @@ export default function Brief() {
   /* une question disparue (réponse changée ailleurs) renvoie à la suivante */
   const at = Math.max(0, ids.indexOf(step));
   const current = steps[at];
+  const hole = quick ? stepsFor(a).find((s) => QUICK.includes(s.id) && missing(a, s.id).length)?.id : undefined;
 
   /* Au chargement : reprendre là où on en était si la page a été rechargée. */
   useEffect(() => {
@@ -187,7 +189,18 @@ export default function Brief() {
       setBad(wrong);
       if (wrong.name || wrong.contact) return document.getElementById(wrong.name ? "bf-nom" : "bf-contact")?.focus();
     }
-    if (quick && (fromRecap.current || detour)) return go("recap");
+    if (quick && missing(a, step).length) {
+      setTried(step);
+      setNote(step === "story" ? w.ui.needStory : w.ui.need);
+      requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLElement>(".bf-in [data-miss], .bf-story");
+        el?.scrollIntoView({ block: "center", behavior: "instant" });
+        el?.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+      });
+      return;
+    }
+    /* une réponse corrigée peut en demander une autre : elle est posée avant de revenir à la relecture */
+    if (quick && (fromRecap.current || detour)) return go(hole ?? "recap");
     if (fromRecap.current) {
       /* une réponse modifiée peut ouvrir une nouvelle question : on la pose avant de revenir */
       const added = ids.find((x) => !fromRecap.current!.has(x));
@@ -315,7 +328,9 @@ export default function Brief() {
 
   const [title, hint] = (w.steps as Record<string, string[]>)[isRecap ? "recap" : current.id];
   const Screen = isRecap ? null : SCREENS[current.id];
-  const answered = !isRecap && current.keys.some((k) => filled(a[k]));
+  const must = quick && !isRecap ? mustOf(a, current.id) : [];
+  const miss = must.length ? missing(a, current.id) : [];
+  const answered = !isRecap && (must.length ? !miss.length : current.keys.some((k) => filled(a[k])));
   const chapter = isRecap ? 4 : current.chapter;
   return (
     <main className="tone-base bf">
@@ -371,7 +386,7 @@ export default function Brief() {
             <Hide w={w} onHide={() => look(true)} />
           </div>
         )}
-        {Screen ? <Screen a={a} w={w} set={set} toggle={toggle} next={soon} shelf={shelf} quick={quick} pre={Boolean(pre[current.id])} say={setNote} bad={bad} /> : <Recap a={a} w={w} draft={draft} shelf={shelf} edit={edit} onSent={onSent} see={() => setBig(true)} />}
+        {Screen ? <Screen a={a} w={w} set={set} toggle={toggle} next={soon} shelf={shelf} quick={quick} must={must} miss={tried === current.id ? miss : []} pre={Boolean(pre[current.id])} say={setNote} bad={bad} /> : <Recap a={a} w={w} draft={draft} shelf={shelf} edit={edit} onSent={onSent} see={() => setBig(true)} hole={hole} />}
       </div>
         {!isRecap && !draft.hide && (
           <aside className="bf-side">
@@ -410,7 +425,7 @@ export default function Brief() {
             </button>
           ) : (
             <button type="button" className={answered || step === "contact" ? "btn btn-acid" : "btn btn-line"} onClick={next}>
-              {fromRecap.current || detour ? w.ui.toRecap : step === "contact" ? w.ui.next : answered ? w.ui.next : w.ui.skip}
+              {fromRecap.current || detour ? w.ui.toRecap : step === "contact" ? w.ui.next : answered || must.length ? w.ui.next : w.ui.skip}
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           )}

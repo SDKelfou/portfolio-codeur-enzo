@@ -17,7 +17,7 @@ Une demande du configurateur est une demande ordinaire avec un brief en plus. Il
 
 ## Parcours
 
-C'est la seule façon de demander un site : tous les boutons « Demander mon site » y mènent, et `/contact` y renvoie. 6 questions (`QUICK` dans `server/brief/catalog.js`) : activité, type de site, style, couleurs, texte libre, contact. Les autres questions sont facultatives, repliées sous « Ajouter des détails » à la relecture. Tout peut être passé, sauf le nom et le contact à la fin. Les questions laissées de côté se retrouvent dans la relecture.
+C'est la seule façon de demander un site : tous les boutons « Demander mon site » y mènent, et `/contact` y renvoie. Parcours : `QUICK` dans `server/brief/catalog.js`, 13 écrans, plus boutique, réservation ou langues si le projet en a. Réponses obligatoires : `MUST`, au même endroit ; le SIRET, lui, reste facultatif. Les autres questions sont facultatives, repliées sous « Ajouter des détails » à la relecture. Tout peut être passé, sauf le nom et le contact à la fin. Les questions laissées de côté se retrouvent dans la relecture.
 
 1. Projet : activité et nom, objectif, public
 2. Style : galerie, rendu 2D ou 3D (puis détails 3D), animations, couleurs, typographie

@@ -35,7 +35,7 @@ export async function upload(pass: string, keys: string[], tell: (n: number) => 
   return left;
 }
 
-export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: () => void; a: Answers; w: Words; draft: Draft; shelf: Shelf; edit: (step: string) => void; onSent: (s: NonNullable<Draft["sent"]>) => void }) {
+export default function Recap({ a, w, draft, shelf, edit, onSent, see, hole }: { hole?: string; see: () => void; a: Answers; w: Words; draft: Draft; shelf: Shelf; edit: (step: string) => void; onSent: (s: NonNullable<Draft["sent"]>) => void }) {
   const { t, lang } = useI18n();
   const r = w.recap;
   const [open, setOpen] = useState<boolean | null>(null);
@@ -59,6 +59,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: 
   };
 
   const send = async () => {
+    if (hole) return edit(hole);
     if (!str(a, "contactName").trim() || !reachable(str(a, "contact"))) return edit("contact!");
     setError("");
     setBusy(r.sending);
@@ -202,7 +203,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see }: { see: 
           </button>
         )}
         {(open === false || error) && (
-          <a className={open === false ? "btn btn-acid" : "btn btn-line"} href={mail}>
+          <a className={open === false ? "btn btn-acid" : "btn btn-line"} href={mail} onClick={(e) => hole && (e.preventDefault(), edit(hole))}>
             <Mail size={18} aria-hidden="true" />
             {r.mail}
           </a>

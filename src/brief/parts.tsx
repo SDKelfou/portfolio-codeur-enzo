@@ -13,6 +13,9 @@ export interface StepProps {
   set: (k: string, v: Answers[string]) => void;
   toggle: (k: ChoiceKey, id: string) => void;
   next: () => void;
+  /* réponses obligatoires de l'écran, et celles qui manquent après un essai */
+  must?: string[];
+  miss?: string[];
 }
 
 const ICONS: Record<string, Record<string, typeof Plus>> = {
@@ -24,12 +27,13 @@ const ICONS: Record<string, Record<string, typeof Plus>> = {
 export const iconOf = (k: string, id: string) => ICONS[k]?.[id];
 
 /* Liste de choix à toucher. */
-export function Chips({ k, a, w, toggle, title, then, wide, only }: { k: ChoiceKey; a: Answers; w: Words; toggle: StepProps["toggle"]; title?: string; then?: () => void; wide?: boolean; only?: string[] }) {
+export function Chips({ k, a, w, toggle, title, then, wide, only, miss }: { miss?: string[]; k: ChoiceKey; a: Answers; w: Words; toggle: StepProps["toggle"]; title?: string; then?: () => void; wide?: boolean; only?: string[] }) {
   const mine = picked(a, k);
   const many = maxOf(k) > 1;
   return (
-    <fieldset className="bf-set">
+    <fieldset className="bf-set" data-miss={miss?.includes(k) || undefined}>
       {title ? <legend>{title}</legend> : <legend className="sr-only">{(w.f as Record<string, string>)[k]}</legend>}
+      {miss?.includes(k) && <p className="ask-err">{w.ui.must}</p>}
       <ul className="bf-chips" data-wide={wide || undefined}>
         {idsOf(k).filter((id) => !only || only.includes(id) || mine.includes(id)).map((id) => {
           const on = mine.includes(id);
@@ -56,7 +60,7 @@ export function Chips({ k, a, w, toggle, title, then, wide, only }: { k: ChoiceK
   );
 }
 
-export function Field({ k, a, w, set, long, open, ...rest }: { k: string; a: Answers; w: Words; set: StepProps["set"]; long?: boolean; open?: boolean; placeholder?: string; maxLength: number; inputMode?: "url" | "numeric" | "text"; autoCapitalize?: string }) {
+export function Field({ k, a, w, set, long, open, must, miss, ...rest }: { must?: string[]; miss?: string[]; k: string; a: Answers; w: Words; set: StepProps["set"]; long?: boolean; open?: boolean; placeholder?: string; maxLength: number; inputMode?: "url" | "numeric" | "text"; autoCapitalize?: string }) {
   const v = typeof a[k] === "string" ? (a[k] as string) : "";
   const [shown, setShown] = useState(Boolean(open || v));
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
@@ -79,13 +83,14 @@ export function Field({ k, a, w, set, long, open, ...rest }: { k: string; a: Ans
         {name}
       </button>
     );
-  const p = { ref, value: v, onChange: (e: { target: { value: string } }) => set(k, e.target.value || undefined), ...rest };
+  const p = { ref, "aria-required": must?.includes(k) || undefined, "aria-invalid": miss?.includes(k) || undefined, value: v, onChange: (e: { target: { value: string } }) => set(k, e.target.value || undefined), ...rest };
   const field = (
-    <label className="bf-field">
+    <label className="bf-field" data-miss={miss?.includes(k) || undefined}>
       <span>
-        {name} <small>({w.ui.optional})</small>
+        {name} {!must?.includes(k) && <small>({w.ui.optional})</small>}
       </span>
       {long ? <textarea rows={2} {...p} /> : <input {...p} />}
+      {miss?.includes(k) && <small className="ask-err">{w.ui.must}</small>}
     </label>
   );
   if (!long) return field;

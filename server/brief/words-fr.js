@@ -1,9 +1,9 @@
 /* Textes français du configurateur. Servent aussi à rédiger le brief côté serveur. */
 export default {
-  meta: { title: "Demander un site internet : devis gratuit sous 48 h | Enzo", desc: "6 questions en images sur votre activité et vos goûts. Réponse personnelle sous 48 h, avec un devis gratuit et sans engagement." },
-  intro: { h1: "Demandez votre site.", lead: "6 questions faciles. Vous ne savez pas ? Passez, je m'en occupe.", start: "Commencer", resume: "Reprendre mon projet", restart: "Repartir de zéro", kept: "Votre projet commencé est gardé sur cet appareil.", alt: "Exemples de styles de sites" },
+  meta: { title: "Demander un site internet : devis gratuit sous 48 h | Enzo", desc: "Des questions en images sur votre activité et vos goûts. Réponse personnelle sous 48 h, avec un devis gratuit et sans engagement." },
+  intro: { h1: "Demandez votre site.", lead: "Des questions faciles, une par écran. Vous ne savez pas ? Dites-le, je m'en occupe.", start: "Commencer", resume: "Reprendre mon projet", restart: "Repartir de zéro", kept: "Votre projet commencé est gardé sur cet appareil.", alt: "Exemples de styles de sites" },
   chapters: ["Projet", "Style", "Site", "Contenu", "Envoi"],
-  ui: { styles: "Voir plus de styles", write: "Écrire", writeHint: "Vous pouvez écrire ici à tout moment. C'est gardé avec votre projet.", from: "dès {x}", next: "Continuer", back: "Retour", skip: "Passer", recap: "Voir le récapitulatif", toRecap: "Revenir au récapitulatif", step: "Question {x} sur {y}", sum: "Récapitulatif", leave: "Quitter", more: "Voir toutes les fonctions", hello: "Bienvenue", go: "Découvrir", unsaved: "Votre navigateur bloque l'enregistrement. Ne fermez pas cette page.", upTo: "Jusqu'à {x} choix", full: "{x} choix maximum. Retirez-en un pour en ajouter un autre.", optional: "facultatif", zoom: "Agrandir", close: "Fermer", choose: "Choisir ce style", chosen: "Style choisi", prev: "Style précédent", following: "Style suivant", desk: "Sur ordinateur", tel: "Sur téléphone", pre: "J'ai coché ce qui va avec vos réponses. Changez tout ce que vous voulez.", tryIt: "Essayer un vrai exemple", heavy: "La 3D demande plus de temps de création et un peu plus de puissance au téléphone. Je prévois toujours une version légère.", mood: "Aperçu d'ambiance, pas le site final", sample: "Votre site" },
+  ui: { must: "Obligatoire", need: "Il manque une réponse ici. J'en ai besoin pour créer votre site.", needStory: "Dites-m'en un peu plus : une phrase suffit.", styles: "Voir plus de styles", write: "Écrire", writeHint: "Vous pouvez écrire ici à tout moment. C'est gardé avec votre projet.", from: "dès {x}", next: "Continuer", back: "Retour", skip: "Passer", recap: "Voir le récapitulatif", toRecap: "Revenir au récapitulatif", step: "Question {x} sur {y}", sum: "Récapitulatif", leave: "Quitter", more: "Voir toutes les fonctions", hello: "Bienvenue", go: "Découvrir", unsaved: "Votre navigateur bloque l'enregistrement. Ne fermez pas cette page.", upTo: "Jusqu'à {x} choix", full: "{x} choix maximum. Retirez-en un pour en ajouter un autre.", optional: "facultatif", zoom: "Agrandir", close: "Fermer", choose: "Choisir ce style", chosen: "Style choisi", prev: "Style précédent", following: "Style suivant", desk: "Sur ordinateur", tel: "Sur téléphone", pre: "J'ai coché ce qui va avec vos réponses. Changez tout ce que vous voulez.", tryIt: "Essayer un vrai exemple", heavy: "La 3D demande plus de temps de création et un peu plus de puissance au téléphone. Je prévois toujours une version légère.", mood: "Aperçu d'ambiance, pas le site final", sample: "Votre site" },
   cats: { all: "Tous", calm: "Sobres", bold: "Expressifs", digital: "Numériques", sell: "Pour vendre" },
   steps: {
     legal: ["Votre entreprise", "Pour les mentions obligatoires de votre site. Le SIRET suffit, je retrouve le reste."],
@@ -27,9 +27,9 @@ export default {
     members: ["Votre espace membre", ""],
     editing: ["Qui changera les textes et les photos ?", ""],
     langs: ["En quelles langues ?", ""],
-    content: ["Qu'avez-vous déjà ?", "Rien n'est obligatoire : je peux vous aider pour tout."],
+    content: ["Qu'avez-vous déjà ?", "Une réponse par ligne. Il vous manque tout ? Je peux vous aider."],
     refs: ["Montrez ce qui vous plaît", "Images, captures ou liens. Je m'en inspire, je ne copie jamais un site existant."],
-    budget: ["Budget et délai", "De simples repères pour vous proposer juste. Vous pouvez passer."],
+    budget: ["Budget et délai", "De simples repères pour vous proposer juste."],
     contact: ["Où vous répondre ?", "Je vous envoie votre prix ici, sous 48 h."],
     recap: ["Tout est bon ?", "Il ne reste qu'à envoyer. C'est gratuit et sans engagement."],
   },

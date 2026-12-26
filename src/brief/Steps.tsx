@@ -227,10 +227,13 @@ function Styles(p: Props) {
       {all ? (
         <Chips {...p} k="styleMore" />
       ) : (
-        <button type="button" className="btn btn-line gal-all" onClick={() => setAll(true)}>
-          <Plus size={18} aria-hidden="true" />
-          {w.ui.styles}
-        </button>
+        <>
+          <button type="button" className="btn btn-line gal-all" onClick={() => setAll(true)}>
+            <Plus size={18} aria-hidden="true" />
+            {w.ui.styles}
+          </button>
+          <Chips {...p} k="styleMore" only={["unsure"]} />
+        </>
       )}
       {(more.includes("mix") || more.includes("other")) && <Field {...p} k="styleText" long open maxLength={len.styleText} />}
       {zoom && (

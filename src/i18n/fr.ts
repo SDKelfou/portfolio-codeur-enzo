@@ -172,7 +172,7 @@ const fr = {
     steps: [
       [
         "Vous répondez",
-        "6 questions faciles, en images. C'est gratuit.",
+        "Des questions faciles, en images. C'est gratuit.",
       ],
       [
         "Je vous donne un prix",

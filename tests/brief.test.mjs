@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { QUICK, CHOICES, PALETTES, STEPS, TEXTS, clean, cleanUrl, planFor, relevant, stepsFor, suggestFeatures, suggestPages, goodSiret, legalAsk, previewHome } from "../server/brief/catalog.js";
+import { QUICK, missing, mustOf, CHOICES, PALETTES, STEPS, TEXTS, clean, cleanUrl, planFor, relevant, stepsFor, suggestFeatures, suggestPages, goodSiret, legalAsk, previewHome } from "../server/brief/catalog.js";
 import { forClaude, fullBrief, openQuestions, shortBrief, warnings } from "../server/brief/write.js";
 import T from "../server/brief/words-fr.js";
 
@@ -78,7 +78,6 @@ test("formule, alertes et questions ouvertes", () => {
 test("parcours court et dossier partagé", () => {
   const ids = STEPS.map((s) => s.id);
   assert.ok(QUICK.every((x) => ids.includes(x)));
-  assert.equal(QUICK.length, 6);
   const a = clean({ sector: "shop", site: "shop", goal: "sell", story: "Un étal.", contactName: "Lou Martin", contact: "lou@example.com", assets: ["logo", "x"], drive: "drive.google.com/drive/folders/1a_B" });
   assert.equal(a.drive, "https://drive.google.com/drive/folders/1a_B");
   assert.deepEqual(a.assets, ["logo"]);
@@ -112,4 +111,20 @@ test("aperçu : l'accueil suit les réponses", () => {
   assert.deepEqual(previewHome({ pages: ["home", "about", "contact"], features: ["booking"] }), ["about", "booking", "contact"]);
   assert.ok(previewHome({ goal: "sell", site: "shop" }).includes("shop"));
   assert.match(fullBrief({ pages: ["home", "about"] }), /dans l'ordre : grande accroche.*, À propos/);
+});
+
+test("réponses obligatoires", () => {
+  const open = (a) => stepsFor(a).filter((s) => QUICK.includes(s.id) && missing(a, s.id).length).map((s) => s.id);
+  assert.deepEqual(open({}), ["sector", "site", "goal", "audience", "styles", "palette", "pages", "content", "story", "legal", "budget"]);
+  /* qui hésite partout peut quand même finir */
+  const lost = { sector: "other", name: "Projet", site: "unsure", goal: "unsure", audience: ["all"], styleMore: ["unsure"], palette: "unsure", pages: ["home"], logo: "no", texts: "no", photos: "no", domain: "unsure", story: "Je ne sais pas trop, aidez-moi.", company: "none", budget: "unsure", deadline: "unsure" };
+  assert.deepEqual(open(lost), []);
+  /* une boutique ouvre ses propres questions ; la livraison seulement pour des objets */
+  assert.deepEqual(open({ ...lost, site: "shop" }), ["shop"]);
+  assert.deepEqual(open({ ...lost, site: "shop", shopKind: ["digital"], shopCount: "unsure" }), []);
+  assert.deepEqual(missing({ shopKind: ["physical"], shopCount: "few" }, "shop"), ["shopShip"]);
+  assert.deepEqual(open({ ...lost, story: "  ok  ", name: "   " }), ["sector", "story"]);
+  /* le SIRET se demande, sans bloquer */
+  assert.deepEqual(missing({ company: "company" }, "legal"), []);
+  assert.deepEqual(mustOf({}, "effects"), []);
 });

@@ -174,7 +174,7 @@ const it: Dict = {
     steps: [
       [
         "Lei risponde",
-        "6 domande facili, con immagini. È gratis.",
+        "Domande facili, con immagini. È gratis.",
       ],
       [
         "Le do un prezzo",
