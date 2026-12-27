@@ -9,7 +9,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Exemplos de sites: restaurante, salão, loja | Enzo",
-      description: "15 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 13 demos.",
+      description: "18 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 16 demos.",
     },
     method: {
       title: "Método | Enzo, programador web",
@@ -207,7 +207,7 @@ const pt: Dict = {
     demos: "Sites de exemplo",
     demosLead: "Estes negócios não existem, mas os seus sites funcionam mesmo. Entre como um cliente.",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e treze demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e dezasseis demos. Cada projeto está identificado pelo que é.",
     kinds: {
       client: "Cliente real",
       soft: "Software próprio",
@@ -248,14 +248,14 @@ const pt: Dict = {
       },
       {
         type: "E-commerce · bebida · 3D",
-        text: "Uma marca de refrigerante imaginária com uma lata 3D em tempo real: roda, muda de sabor ao fazer scroll e cobre-se de condensação.",
-        role: "Direção de arte, 3D WebGL e código",
+        text: "Uma marca de refrigerante imaginária em quatro páginas: oito sabores, uma lata 3D que roda com o scroll, uma loja e um pack à escolha.",
+        role: "Direção de arte, imagens 3D e código",
         gain: "O produto em 3D no centro da página dá vontade de comprar.",
       },
       {
         type: "E-commerce · roupa · 3D",
-        text: "Uma marca de roupa imaginária: uma t-shirt 3D vestida por um manequim invisível, que se pode rodar e mudar de cor.",
-        role: "Direção de arte, 3D WebGL e código",
+        text: "Uma marca de roupa imaginária: uma t-shirt 3D que se roda e muda de cor, uma loja completa e um guia para encontrar o tamanho.",
+        role: "Direção de arte, imagens 3D e código",
         gain: "Ver a peça de todos os ângulos, em cada cor, antes de comprar.",
       },
       {
@@ -278,8 +278,8 @@ const pt: Dict = {
       },
       {
         type: "Site institucional · relojoaria",
-        text: "Um relógio de luxo em 3D real: luneta canelada e mostrador guilloché, vista explodida das peças com o scroll, mecanismo visível pelo fundo e alterna entre duas edições, ouro rosa ou aço preto.",
-        role: "Modelo 3D, WebGL, direção de arte",
+        text: "Uma casa de relógios imaginária: o relógio desmonta-se peça a peça com o scroll, vê-se como é feito, compõe-se o próprio e percorre-se a coleção.",
+        role: "Direção de arte, imagens 3D e código",
         gain: "O produto manuseia-se como na loja, antes mesmo da marcação.",
       },
       {
@@ -311,6 +311,24 @@ const pt: Dict = {
         text: "Uma agência de viagens vista da janela do avião: um dia inteiro passa na abertura, e depois seis destinos em 3D real para sobrevoar livremente, com o rato ou com o dedo.",
         role: "Motor 3D, design, código",
         gain: "Visita-se o lugar antes de reservar, e o preço acompanha a cidade e o mês escolhidos.",
+      },
+      {
+        type: "E-commerce · objetos para a casa",
+        text: "Loja de loiça e objetos para a casa: puxa-se o cordão do estore, o sol entra na sala em 3D e todo o site passa da noite ao dia. 14 objetos, fichas de produto, carrinho e encomenda sem conta.",
+        role: "Cena 3D, fotos, design, código",
+        gain: "A data de entrega e o total são conhecidos antes de pagar, e a encomenda cabe numa página.",
+      },
+      {
+        type: "Loja · iluminação",
+        text: "Um candeeiro de vidro numa sala em 3D: puxa-se a correntinha, que se move como uma corda real, e a luz muda toda a sala. Três vidros, duas decorações, vista explodida, oficina animada e cesto de demonstração.",
+        role: "Modelação 3D, luz, direção de arte, código",
+        gain: "Já se imagina o candeeiro em casa antes de ver o preço.",
+      },
+      {
+        type: "Hotel subaquático",
+        text: "Um hotel imaginário no fundo do mar: ao deslizar, uma cápsula desce do cimo de um fiorde até aos quartos virados para o recife, e depois reserva-se a noite.",
+        role: "Mundo 3D, direção artística, código",
+        gain: "O visitante vive a chegada ao hotel antes de escolher o quarto.",
       },
     ],
     cats: [

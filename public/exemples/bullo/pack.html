@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composer son pack Bullo</title>
+<meta name="description" content="Douze canettes, choisies une par une. Marque inventée, site de démonstration.">
+<meta name="theme-color" content="#0fa9b4">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_kit/boutique.css">
+<link rel="stylesheet" href="style.css">
+<script src="../_kit/boutique.js" defer></script>
+<script src="bullo.js" defer></script>
+</head>
+<body class="nuit">
+<main>
+<section class="wrap pack-in">
+  <div>
+    <h1>Douze canettes. Vous choisissez tout.</h1>
+    <p class="aide">Touchez une saveur pour la mettre dans la caisse. Touchez une canette de la caisse pour l'enlever.</p>
+    <div class="pioche" id="pioche"></div>
+  </div>
+  <div class="caisse">
+    <ul id="caisse" aria-label="Votre caisse"></ul>
+    <div class="caisse-bas"><p id="reste" role="status"></p><button type="button" class="k-btn" id="ajout-pack"></button><button type="button" class="k-link" id="hasard">Remplir au hasard</button></div>
+  </div>
+</section>
+</main>
+</body>
+</html>

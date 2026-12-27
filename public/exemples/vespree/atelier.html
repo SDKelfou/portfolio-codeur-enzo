@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr" data-lampe="off" data-teinte="ambre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’atelier Vesprée, du verre en fusion à la lampe</title>
+<meta name="description" content="Faites défiler la page et regardez une goutte de verre en fusion devenir une lampe, en 3D.">
+<meta name="theme-color" content="#0d1018">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/federo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="commun.js">
+<link rel="modulepreload" href="lib/three.js">
+<link rel="modulepreload" href="verre.js">
+<link rel="modulepreload" href="lampe.js">
+<link rel="modulepreload" href="profil.js">
+<link rel="modulepreload" href="plateau.js">
+<script type="module" src="atelier.js"></script>
+</head>
+<body>
+<p class="maquette">Site maquette créé par <a href="/">enzo.dev</a>. Vesprée est une marque imaginaire, aucune commande n’est réelle.</p>
+<header class="tete">
+<a class="marque" href="./">Vesprée</a>
+<nav aria-label="Navigation"><a href="lampe.html">La lampe</a><a href="atelier.html" aria-current="page">L’atelier</a><a href="commande.html" data-panier>Panier</a></nav>
+</header>
+<main>
+<section class="scene forge" id="scene">
+<div class="toile"><canvas id="four" role="img" aria-label="Une goutte de verre en fusion devient une lampe, en 3D"></canvas><img class="repli" loading="lazy" src="img/fenetre-on.webp" alt="La lampe Vesprée allumée"></div>
+<div class="actes" id="actes">
+<div class="acte milieu"><div><h1>Au début, une goutte de feu</h1><p>Le verre sort du four au bout d’une canne. Il coule comme du miel, il faut tourner sans s’arrêter. Descendez, la lampe se fabrique sous vos yeux.</p></div></div>
+<div class="acte milieu"><div><h2>La couleur se ramasse</h2><p>On roule la goutte dans des poudres de verre. Elles fondent, s’étirent et forment ces nuages qu’on ne refait jamais à l’identique.</p></div></div>
+<div class="acte milieu"><div><h2>Un souffle, et le dôme s’ouvre</h2><p>L’air gonfle la matière, la main l’aplatit. Le champignon apparaît, puis le verre refroidit lentement.</p></div></div>
+<div class="acte milieu"><div><h2>Le ginkgo sort du verre</h2><p>La couche sombre est retirée tout autour du dessin. Il reste des branches en léger relief, que l’on sent sous le doigt.</p></div></div>
+<div class="acte milieu"><div><h2>Et le premier soir</h2><p>Pied, monture, ampoule, chaînette. On tire une fois pour vérifier. On la laisse allumée un peu plus longtemps que nécessaire.</p><div class="actions"><a class="bouton" href="lampe.html">Choisir ma lampe</a></div></div></div>
+</div>
+</section>
+</main>
+<footer class="pied">
+<div><a class="marque" href="./">Vesprée</a><p>Cette boutique est une démonstration. La lampe, les prix et la marque sont inventés pour montrer ce qu’un site peut faire.</p></div>
+<nav aria-label="Pied de page"><button class="lien" data-interrupteur aria-pressed="false">Allumer la lampe</button><a href="/projets">Voir les autres sites d’Enzo</a><a href="/contact">Demander un site comme celui-ci</a></nav>
+</footer>
+</body>
+</html>

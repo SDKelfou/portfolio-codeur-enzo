@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr" data-lampe="off" data-teinte="ambre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vesprée, la lampe champignon en verre orangé</title>
+<meta name="description" content="Une lampe champignon en verre orangé, à allumer en tirant sur sa chaînette. Site maquette en 3D par enzo.dev.">
+<meta name="theme-color" content="#0d1018">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/federo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="commun.js">
+<link rel="modulepreload" href="lib/three.js">
+<link rel="modulepreload" href="verre.js">
+<link rel="modulepreload" href="lampe.js">
+<link rel="modulepreload" href="profil.js">
+<link rel="modulepreload" href="piece.js">
+<link rel="modulepreload" href="echelles.js">
+<script type="module" src="accueil.js"></script>
+</head>
+<body>
+<p class="maquette">Site maquette créé par <a href="/">enzo.dev</a>. Vesprée est une marque imaginaire, aucune commande n’est réelle.</p>
+<header class="tete">
+<a class="marque" href="./">Vesprée</a>
+<nav aria-label="Navigation"><a href="lampe.html">La lampe</a><a href="atelier.html">L’atelier</a><a href="commande.html" data-panier>Panier</a></nav>
+</header>
+<main>
+<section class="scene" id="scene">
+<div class="toile"><canvas id="piece" aria-label="Lampe Vesprée en 3D posée sur un meuble en noyer. Tirez sur la chaînette pour l’allumer." role="img"></canvas><picture><source media="(max-width: 860px)" srcset="img/affiche-m.webp"><img class="affiche" src="img/affiche.webp" alt="" fetchpriority="high"></picture><img class="repli" loading="lazy" src="img/fenetre-on.webp" alt="La lampe Vesprée allumée devant une fenêtre"><span class="invite" id="invite" aria-hidden="true">Tirez-moi</span></div>
+<div class="actes" id="actes">
+<div class="acte"><h1 class="volets"><span class="eteint">Il manque une lumière.</span><span class="allume">Là, on est bien.</span></h1>
+<div class="volets"><p class="eteint">Attrapez la chaînette et tirez.</p><p class="allume">Vesprée est une lampe champignon en verre épais, dans l’esprit des lampes de 1900. Une fois allumée, toute la pièce prend sa couleur.</p></div>
+<div class="actions"><a class="bouton" href="lampe.html">Choisir ma lampe</a><button class="lien" data-interrupteur aria-pressed="false">Allumer la lampe</button></div></div>
+<div class="acte droite milieu"><div><h2>De la couleur dans l’épaisseur du verre</h2><p>L’orange n’est pas peint. Il est pris dans la matière, avec ses nuages et ses endroits plus denses. Les feuilles de ginkgo sont gravées par-dessus, et la lumière les découpe.</p></div></div>
+<div class="acte"><div><h2>Une ampoule en haut, une lueur en bas</h2><p>Le dôme éclaire la table, le pied s’illumine de l’intérieur. Personne n’est ébloui, et le livre reste lisible.</p></div></div>
+<div class="acte droite milieu"><div><h2>Laquelle rentre chez vous ?</h2><p class="large-seul">Changez le verre, la pièce entière change avec lui.</p><div class="versions"><fieldset><legend>Le verre</legend><div class="rangee"><button type="button" class="pastille" data-teinte="ambre" aria-pressed="false"><i style="--c:#ee7a1f"></i>Ambre</button><button type="button" class="pastille" data-teinte="griotte" aria-pressed="false"><i style="--c:#c9281f"></i>Griotte</button><button type="button" class="pastille" data-teinte="mousse" aria-pressed="false"><i style="--c:#98a62e"></i>Mousse</button></div></fieldset><fieldset><legend>Le décor</legend><div class="rangee"><button type="button" class="pastille texte" data-motif="true" aria-pressed="false">Branches de ginkgo</button><button type="button" class="pastille texte" data-motif="false" aria-pressed="false">Verre uni</button></div></fieldset></div><div class="actions"><a class="bouton" href="lampe.html">Voir cette version de près</a></div></div></div>
+</div>
+</section>
+<section class="sol">
+<h2>Posez-la où le soir tombe</h2>
+<p class="intro">Touchez une photo pour allumer la lampe dans la pièce.</p>
+<div class="photos">
+<figure class="photo"><button type="button" data-photo style="--x:42%;--y:46%"><img src="img/fenetre-off.webp" alt="" width="1920" height="1080" loading="lazy"><img class="jour" src="img/fenetre-on.webp" alt="Un soir de pluie, la lampe Vesprée allumée" width="1920" height="1080" loading="lazy"><span class="cache">Allumer ou éteindre la lampe</span></button><figcaption><h3>Un soir de pluie</h3><p>Derrière la vitre, la ville. Devant, un thé et le verre ambre gravé de ginkgo.</p></figcaption></figure>
+<figure class="photo"><button type="button" data-photo style="--x:38%;--y:44%"><img src="img/chambre-off.webp" alt="" width="1500" height="1200" loading="lazy"><img class="jour" src="img/chambre-on.webp" alt="Au bord du lit, la lampe Vesprée allumée" width="1500" height="1200" loading="lazy"><span class="cache">Allumer ou éteindre la lampe</span></button><figcaption><h3>Au bord du lit</h3><p>En verre griotte, elle donne juste assez de lumière pour finir le chapitre.</p></figcaption></figure>
+<figure class="photo"><button type="button" data-photo style="--x:36%;--y:46%"><img src="img/bureau-off.webp" alt="" width="1200" height="1500" loading="lazy"><img class="jour" src="img/bureau-on.webp" alt="Sur le bureau, la lampe Vesprée allumée" width="1200" height="1500" loading="lazy"><span class="cache">Allumer ou éteindre la lampe</span></button><figcaption><h3>Sur le bureau</h3><p>La version en verre uni, pour une lettre qu’on écrit à la main.</p></figcaption></figure>
+</div>
+</section>
+<section class="sol finale">
+<h2>Il ne reste qu’à l’allumer.</h2>
+<div><p>Trois verres, avec ou sans ginkgo. À vous de composer la vôtre.</p><div class="actions"><a class="bouton" href="lampe.html">Choisir ma lampe</a></div></div>
+</section>
+</main>
+<footer class="pied">
+<div><a class="marque" href="./">Vesprée</a><p>Cette boutique est une démonstration. La lampe, les prix et la marque sont inventés pour montrer ce qu’un site peut faire.</p></div>
+<nav aria-label="Pied de page"><button class="lien" data-interrupteur aria-pressed="false">Allumer la lampe</button><a href="/projets">Voir les autres sites d’Enzo</a><a href="/contact">Demander un site comme celui-ci</a></nav>
+</footer>
+</body>
+</html>

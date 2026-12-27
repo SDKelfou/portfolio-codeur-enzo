@@ -303,6 +303,9 @@ ${fr.offers.note}
 - Dix œuvres rouges — ${fr.work.items[10].text} (${SITE}/exemples/oeuvres-rouges/)
 - Tapage — ${fr.work.items[12].text} (${SITE}/exemples/tapage/)
 - Longjour — ${fr.work.items[13].text} (${SITE}/exemples/longjour/)
+- Tantine — ${fr.work.items[14].text} (${SITE}/exemples/tantine/)
+- Vesprée — ${fr.work.items[15].text} (${SITE}/exemples/vespree/)
+- Nadir — ${fr.work.items[16].text} (${SITE}/exemples/nadir/)
 
 ## Contact
 - E-mail: ${EMAIL}

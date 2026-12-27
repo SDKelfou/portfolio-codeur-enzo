@@ -9,7 +9,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Voorbeelden van websites: restaurant, salon, winkel | Enzo",
-      description: "15 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 13 demo's.",
+      description: "18 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 16 demo's.",
     },
     method: {
       title: "Werkwijze | Enzo, webontwikkelaar",
@@ -207,7 +207,7 @@ const nl: Dict = {
     demos: "Voorbeeldsites",
     demosLead: "Deze bedrijven bestaan niet, maar hun websites werken echt. Kijk rond als een klant.",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en dertien demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en zestien demo's. Elk project is gelabeld voor wat het is.",
     kinds: {
       client: "Echte klant",
       soft: "Eigen software",
@@ -248,14 +248,14 @@ const nl: Dict = {
       },
       {
         type: "E-commerce · drank · 3D",
-        text: "Een verzonnen frisdrankmerk met een realtime 3D-blikje: het draait, wisselt van smaak tijdens het scrollen en is bedekt met condens.",
-        role: "Art direction, WebGL-3D en code",
+        text: "Een verzonnen frisdrankmerk op vier pagina's: acht smaken, een 3D-blikje dat draait tijdens het scrollen, een winkel en een zelf samengesteld pakket.",
+        role: "Art direction, 3D-beelden en code",
         gain: "Het product in 3D in het hart van de pagina maakt dat mensen het willen.",
       },
       {
         type: "E-commerce · kleding · 3D",
-        text: "Een verzonnen kledingmerk: een 3D-T-shirt gedragen door een onzichtbare paspop, dat je kunt draaien en van kleur kunt veranderen.",
-        role: "Art direction, WebGL-3D en code",
+        text: "Een verzonnen kledingmerk: een 3D-T-shirt dat je draait en van kleur verandert, een complete winkel en een maatgids.",
+        role: "Art direction, 3D-beelden en code",
         gain: "Het stuk van alle kanten en in elke kleur zien voor je koopt.",
       },
       {
@@ -278,8 +278,8 @@ const nl: Dict = {
       },
       {
         type: "Website · horlogerie",
-        text: "Een luxehorloge in echt 3D: gecanneleerde lunette en guilloché wijzerplaat, exploded view tijdens het scrollen, uurwerk zichtbaar door de bodem en wisselt tussen twee edities, roségoud of zwart staal.",
-        role: "3D-model, WebGL, art direction",
+        text: "Een verzonnen horlogehuis: het horloge valt tijdens het scrollen stuk voor stuk uiteen, je ziet hoe het gemaakt wordt, stelt je eigen samen en bekijkt de collectie.",
+        role: "Art direction, 3D-beelden en code",
         gain: "Je bekijkt het product als in de winkel, nog voor de afspraak.",
       },
       {
@@ -311,6 +311,24 @@ const nl: Dict = {
         text: "Een reisbureau vanaf de raamplaats: bij het openen trekt een hele dag voorbij, daarna zes bestemmingen in echt 3D waar je vrij overheen vliegt, met de muis of je vinger.",
         role: "3D-engine, design, code",
         gain: "Je bezoekt de plek voor je boekt, en de prijs volgt de gekozen stad en maand.",
+      },
+      {
+        type: "E-commerce · woonaccessoires",
+        text: "Winkel voor servies en woonaccessoires: trek aan het koord van de jaloezie, de zon valt de 3D-kamer binnen en de hele site gaat van nacht naar dag. 14 producten, productpagina's, winkelmand en bestellen zonder account.",
+        role: "3D-scène, foto's, design, code",
+        gain: "Leverdatum en totaal zijn bekend voor het betalen, en bestellen past op één pagina.",
+      },
+      {
+        type: "Winkel · verlichting",
+        text: "Een glazen lamp in een 3D-kamer: trek aan het kettinkje, het beweegt als een echt koord, en het licht verandert de hele kamer. Drie soorten glas, twee decors, opengewerkte weergave, geanimeerd atelier en demowinkelmandje.",
+        role: "3D-modellering, licht, art direction, code",
+        gain: "Je ziet de lamp al bij je thuis staan voordat je de prijs hebt gezien.",
+      },
+      {
+        type: "Onderwaterhotel",
+        text: "Een verzonnen hotel op de zeebodem: al scrollend daalt een capsule af van de top van een fjord naar kamers met uitzicht op het rif, en daarna boek je je nacht.",
+        role: "3D-wereld, art direction, code",
+        gain: "Bezoekers beleven de aankomst in het hotel voordat ze hun kamer kiezen.",
       },
     ],
     cats: [

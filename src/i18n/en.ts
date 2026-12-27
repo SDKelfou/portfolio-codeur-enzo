@@ -9,7 +9,7 @@ const en: Dict = {
   pages: {
     work: {
       title: "Website examples: restaurant, salon, online shop | Enzo",
-      description: "15 websites to visit on computer and phone: restaurant, butcher, hair salon, shop, pool builder. One real client, one software product and 13 demos.",
+      description: "18 websites to visit on computer and phone: restaurant, butcher, hair salon, shop, pool builder. One real client, one software product and 16 demos.",
     },
     method: {
       title: "Process | Enzo, web developer",
@@ -207,7 +207,7 @@ const en: Dict = {
     demos: "Example sites",
     demosLead: "These businesses don't exist, but their websites really work. Step in like a customer.",
     filterAll: "All",
-    lead: "One real client, one in-house software and thirteen demos. Every project is labelled for what it is.",
+    lead: "One real client, one in-house software and sixteen demos. Every project is labelled for what it is.",
     kinds: {
       client: "Real client",
       soft: "In-house software",
@@ -248,14 +248,14 @@ const en: Dict = {
       },
       {
         type: "E-commerce · drinks · 3D",
-        text: "An imaginary soda brand with a real-time 3D can: it spins, changes flavour as you scroll and drips with condensation.",
-        role: "Art direction, WebGL 3D and code",
+        text: "An imaginary soda brand across four pages: eight flavours, a 3D can that spins as you scroll, a shop and a pack you build yourself.",
+        role: "Art direction, 3D images and code",
         gain: "The product in 3D at the heart of the page makes people want it.",
       },
       {
         type: "E-commerce · clothing · 3D",
-        text: "An imaginary clothing brand: a 3D t-shirt worn by an invisible mannequin, that you can spin and recolour.",
-        role: "Art direction, WebGL 3D and code",
+        text: "An imaginary clothing brand: a 3D t-shirt you can spin and recolour, a full shop and a guide to find your size.",
+        role: "Art direction, 3D images and code",
         gain: "See the piece from every angle, in every colour, before buying.",
       },
       {
@@ -278,8 +278,8 @@ const en: Dict = {
       },
       {
         type: "Showcase site · watchmaking",
-        text: "A luxury watch in real 3D: fluted bezel and guilloché dial, an exploded view of the parts as you scroll, the movement seen through the caseback, and switches between two editions, rose gold or black steel.",
-        role: "3D model, WebGL, art direction",
+        text: "An imaginary watchmaker: the watch comes apart piece by piece as you scroll, you follow how it is made, build your own, then browse the collection.",
+        role: "Art direction, 3D images and code",
         gain: "The product handles like it would in store, before the appointment.",
       },
       {
@@ -311,6 +311,24 @@ const en: Dict = {
         text: "A travel agency seen from the window seat: a whole day flies by as the page opens, then six destinations in real 3D you can fly over freely, by mouse or by touch.",
         role: "3D engine, design, code",
         gain: "You visit the place before booking, and the price follows the city and month you pick.",
+      },
+      {
+        type: "E-commerce · homeware",
+        text: "Tableware and homeware shop: pull the blind's cord, sunlight fills the 3D room and the whole site goes from night to day. 14 products, product pages, cart and guest checkout.",
+        role: "3D scene, photos, design, code",
+        gain: "Delivery date and total are known before paying, and checkout fits on one page.",
+      },
+      {
+        type: "Shop · lighting",
+        text: "A glass lamp in a 3D room: pull the chain, it moves like a real cord, and the light changes the whole room. Three glasses, two finishes, exploded view, animated workshop and demo basket.",
+        role: "3D modelling, lighting, art direction, code",
+        gain: "You picture the lamp in your own home before you even see the price.",
+      },
+      {
+        type: "Undersea hotel",
+        text: "An imaginary hotel on the sea floor: scroll to ride a capsule down from the top of a fjord to rooms facing the reef, then book your night.",
+        role: "3D world, art direction, code",
+        gain: "Visitors live the arrival at the hotel before choosing their room.",
       },
     ],
     cats: [

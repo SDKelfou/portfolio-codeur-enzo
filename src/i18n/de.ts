@@ -9,7 +9,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Website-Beispiele: Restaurant, Salon, Shop | Enzo",
-      description: "15 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 13 Demos.",
+      description: "18 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 16 Demos.",
     },
     method: {
       title: "Vorgehen | Enzo, Webentwickler",
@@ -207,7 +207,7 @@ const de: Dict = {
     demos: "Beispiel-Websites",
     demosLead: "Diese Betriebe gibt es nicht, aber ihre Websites funktionieren wirklich. Schauen Sie sich um wie ein Kunde.",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und dreizehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und sechzehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     kinds: {
       client: "Echter Kunde",
       soft: "Eigene Software",
@@ -248,14 +248,14 @@ const de: Dict = {
       },
       {
         type: "E-Commerce · Getränk · 3D",
-        text: "Eine erfundene Limonadenmarke mit einer Echtzeit-3D-Dose: Sie dreht sich, wechselt beim Scrollen die Sorte und ist mit Kondenswasser bedeckt.",
-        role: "Art Direction, WebGL-3D und Code",
+        text: "Eine erfundene Limonadenmarke auf vier Seiten: acht Sorten, eine 3D-Dose, die sich beim Scrollen dreht, ein Shop und ein selbst gemischtes Paket.",
+        role: "Art Direction, 3D-Bilder und Code",
         gain: "Das Produkt in 3D im Zentrum der Seite macht Lust auf den Kauf.",
       },
       {
         type: "E-Commerce · Mode · 3D",
-        text: "Eine erfundene Modemarke: ein 3D-T-Shirt an einer unsichtbaren Puppe, das man drehen und umfärben kann.",
-        role: "Art Direction, WebGL-3D und Code",
+        text: "Eine erfundene Modemarke: ein 3D-T-Shirt zum Drehen und Umfärben, ein kompletter Shop und ein Größenberater.",
+        role: "Art Direction, 3D-Bilder und Code",
         gain: "Das Teil vor dem Kauf aus jedem Winkel und in jeder Farbe sehen.",
       },
       {
@@ -278,8 +278,8 @@ const de: Dict = {
       },
       {
         type: "Website · Uhrmacherei",
-        text: "Eine Luxusuhr in echtem 3D: kannelierte Lünette und guillochiertes Zifferblatt, Explosionsansicht beim Scrollen, Uhrwerk durch den Glasboden, und wechselt zwischen zwei Editionen, Roségold oder schwarzer Stahl.",
-        role: "3D-Modell, WebGL, Art Direction",
+        text: "Eine erfundene Uhrenmanufaktur: Beim Scrollen zerlegt sich die Uhr Teil für Teil, man sieht ihre Herstellung, stellt die eigene zusammen und stöbert in der Kollektion.",
+        role: "Art Direction, 3D-Bilder und Code",
         gain: "Das Produkt lässt sich wie im Laden in die Hand nehmen, schon vor dem Termin.",
       },
       {
@@ -311,6 +311,24 @@ const de: Dict = {
         text: "Ein Reisebüro vom Fensterplatz aus: Beim Öffnen zieht ein ganzer Tag vorbei, danach sechs Reiseziele in echtem 3D, die man frei überfliegt, mit Maus oder Finger.",
         role: "3D-Engine, Design, Code",
         gain: "Man besucht den Ort vor der Buchung, und der Preis folgt der gewählten Stadt und dem Monat.",
+      },
+      {
+        type: "E-Commerce · Wohnobjekte",
+        text: "Shop für Geschirr und Wohnobjekte: An der Jalousieschnur ziehen, die Sonne füllt den 3D-Raum und die ganze Website wechselt von Nacht zu Tag. 14 Produkte, Produktseiten, Warenkorb und Bestellung ohne Konto.",
+        role: "3D-Szene, Fotos, Design, Code",
+        gain: "Lieferdatum und Gesamtpreis stehen vor dem Bezahlen fest, und die Bestellung passt auf eine Seite.",
+      },
+      {
+        type: "Shop · Leuchten",
+        text: "Eine Glaslampe in einem 3D-Raum: Man zieht an der Kette, sie bewegt sich wie eine echte Schnur, und das Licht verändert den ganzen Raum. Drei Gläser, zwei Dekore, Explosionsansicht, animierte Werkstatt und Demo-Warenkorb.",
+        role: "3D-Modellierung, Licht, Art Direction, Code",
+        gain: "Man stellt sich die Lampe schon zu Hause vor, bevor man den Preis gesehen hat.",
+      },
+      {
+        type: "Unterwasserhotel",
+        text: "Ein erfundenes Hotel auf dem Meeresgrund: Beim Scrollen fährt eine Kapsel vom Gipfel eines Fjords bis zu den Zimmern am Riff, danach bucht man seine Nacht.",
+        role: "3D-Welt, Art Direction, Code",
+        gain: "Besucher erleben die Ankunft im Hotel, bevor sie ihr Zimmer wählen.",
       },
     ],
     cats: [

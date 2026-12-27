@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr" data-lampe="off" data-teinte="ambre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choisir sa lampe Vesprée</title>
+<meta name="description" content="Tournez la lampe Vesprée en 3D, changez son verre, son décor et son intensité.">
+<meta name="theme-color" content="#0d1018">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/federo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="commun.js">
+<link rel="modulepreload" href="lib/three.js">
+<link rel="modulepreload" href="verre.js">
+<link rel="modulepreload" href="lampe.js">
+<link rel="modulepreload" href="profil.js">
+<link rel="modulepreload" href="plateau.js">
+<script type="module" src="fiche.js"></script>
+</head>
+<body>
+<p class="maquette">Site maquette créé par <a href="/">enzo.dev</a>. Vesprée est une marque imaginaire, aucune commande n’est réelle.</p>
+<header class="tete">
+<a class="marque" href="./">Vesprée</a>
+<nav aria-label="Navigation"><a href="lampe.html" aria-current="page">La lampe</a><a href="atelier.html">L’atelier</a><a href="commande.html" data-panier>Panier</a></nav>
+</header>
+<main>
+<section class="fiche" id="fiche">
+<canvas id="plateau" role="img" aria-label="Lampe Vesprée en 3D, à faire tourner avec la souris ou le doigt"></canvas>
+<span class="piece" data-piece="dome"><b>Le dôme</b>Verre coloré, deux couches</span>
+<span class="piece" data-piece="ampoule"><b>L’ampoule</b>Blanc très chaud, variable</span>
+<span class="piece" data-piece="monture"><b>La monture</b>Laiton, trois bras</span>
+<span class="piece" data-piece="pied"><b>Le pied</b>Verre, éclairé de l’intérieur</span>
+<div class="commandes-3d"><button type="button" class="pastille texte" id="eclater" aria-pressed="false">Séparer les pièces</button><button type="button" class="pastille texte" data-interrupteur aria-pressed="false">Allumer la lampe</button></div>
+<div class="reglages"><h1>Vesprée</h1><p>Faites-la tourner, tirez sur la chaînette, essayez les verres. Elle est faite pour ça.</p>
+<div class="versions"><fieldset><legend>Le verre</legend><div class="rangee"><button type="button" class="pastille" data-teinte="ambre" aria-pressed="false"><i style="--c:#ee7a1f"></i>Ambre</button><button type="button" class="pastille" data-teinte="griotte" aria-pressed="false"><i style="--c:#c9281f"></i>Griotte</button><button type="button" class="pastille" data-teinte="mousse" aria-pressed="false"><i style="--c:#98a62e"></i>Mousse</button></div></fieldset><fieldset><legend>Le décor</legend><div class="rangee"><button type="button" class="pastille texte" data-motif="true" aria-pressed="false">Branches de ginkgo</button><button type="button" class="pastille texte" data-motif="false" aria-pressed="false">Verre uni</button></div></fieldset><fieldset><legend><label for="intensite">L’intensité</label></legend><input class="curseur" type="range" id="intensite" min="0.25" max="1.25" step="0.01"></fieldset></div>
+<div class="bas"><p class="prix"><span id="prix">490 €</span><small>prix fictif</small></p><button type="button" class="bouton" id="ajouter">Ajouter au panier</button></div></div>
+</section>
+<section class="sol"><h2>Assez grande pour compter, assez petite pour le chevet</h2>
+<div class="mesures"><dl><dt>Hauteur</dt><dd>39 cm</dd><dt>Dôme</dt><dd>31 cm de diamètre</dd><dt>Pied</dt><dd>18 cm de diamètre</dd><dt>Matières</dt><dd>Verre coloré et laiton</dd><dt>Allumage</dt><dd>Chaînette en laiton</dd></dl>
+<div><p>Éteinte, c’est un bel objet de verre qui attrape la lumière du jour. Allumée, elle devient le centre de la pièce.</p><p>Le variateur règle son humeur. En bas, une veilleuse pour la nuit. En haut, de quoi lire et dîner à deux.</p></div></div></section>
+</main>
+<footer class="pied">
+<div><a class="marque" href="./">Vesprée</a><p>Cette boutique est une démonstration. La lampe, les prix et la marque sont inventés pour montrer ce qu’un site peut faire.</p></div>
+<nav aria-label="Pied de page"><button class="lien" data-interrupteur aria-pressed="false">Allumer la lampe</button><a href="/projets">Voir les autres sites d’Enzo</a><a href="/contact">Demander un site comme celui-ci</a></nav>
+</footer>
+</body>
+</html>

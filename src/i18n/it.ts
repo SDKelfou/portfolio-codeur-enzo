@@ -9,7 +9,7 @@ const it: Dict = {
   pages: {
     work: {
       title: "Esempi di siti web: ristorante, salone, negozio | Enzo",
-      description: "15 siti da visitare su computer e telefono: ristorante, macelleria, parrucchiere, negozio, piscine. Un cliente reale, un software e 13 demo.",
+      description: "18 siti da visitare su computer e telefono: ristorante, macelleria, parrucchiere, negozio, piscine. Un cliente reale, un software e 16 demo.",
     },
     method: {
       title: "Metodo | Enzo, sviluppatore web",
@@ -207,7 +207,7 @@ const it: Dict = {
     demos: "Siti di esempio",
     demosLead: "Queste attività non esistono, ma i loro siti funzionano davvero. Entri come un cliente.",
     filterAll: "Tutti",
-    lead: "Un cliente reale, un software proprio e tredici demo. Ogni progetto è etichettato per quello che è.",
+    lead: "Un cliente reale, un software proprio e sedici demo. Ogni progetto è etichettato per quello che è.",
     kinds: {
       client: "Cliente reale",
       soft: "Software proprio",
@@ -248,14 +248,14 @@ const it: Dict = {
       },
       {
         type: "E-commerce · bevanda · 3D",
-        text: "Un marchio di bibite immaginario con una lattina 3D in tempo reale: ruota, cambia gusto allo scroll e si copre di condensa.",
-        role: "Direzione artistica, 3D WebGL e codice",
+        text: "Un marchio di bibite immaginario in quattro pagine: otto gusti, una lattina 3D che ruota allo scroll, un negozio e una confezione da comporre.",
+        role: "Direzione artistica, immagini 3D e codice",
         gain: "Il prodotto in 3D al centro della pagina fa venire voglia di comprarlo.",
       },
       {
         type: "E-commerce · abbigliamento · 3D",
-        text: "Un marchio di abbigliamento immaginario: una t-shirt 3D indossata da un manichino invisibile, da far girare e cambiare colore.",
-        role: "Direzione artistica, 3D WebGL e codice",
+        text: "Un marchio di abbigliamento immaginario: una t-shirt 3D da far girare e cambiare colore, un negozio completo e una guida alla taglia.",
+        role: "Direzione artistica, immagini 3D e codice",
         gain: "Vedere il capo da ogni angolo e in ogni colore prima di comprare.",
       },
       {
@@ -278,8 +278,8 @@ const it: Dict = {
       },
       {
         type: "Sito vetrina · orologeria",
-        text: "Un orologio di lusso in vero 3D: lunetta zigrinata e quadrante guilloché, vista esplosa dei pezzi con lo scroll, movimento visibile dal fondello e passa tra due edizioni, oro rosa o acciaio nero.",
-        role: "Modello 3D, WebGL, direzione artistica",
+        text: "Una casa di orologi immaginaria: l'orologio si smonta pezzo per pezzo con lo scroll, si segue la sua fabbricazione, si compone il proprio e si sfoglia la collezione.",
+        role: "Direzione artistica, immagini 3D e codice",
         gain: "Il prodotto si maneggia come in negozio, ancora prima dell'appuntamento.",
       },
       {
@@ -311,6 +311,24 @@ const it: Dict = {
         text: "Un'agenzia di viaggi vista dal finestrino: all'apertura scorre un'intera giornata, poi sei destinazioni in vero 3D da sorvolare liberamente, con il mouse o con il dito.",
         role: "Motore 3D, design, codice",
         gain: "Si visita il luogo prima di prenotare, e il prezzo segue la città e il mese scelti.",
+      },
+      {
+        type: "E-commerce · oggetti per la casa",
+        text: "Negozio di stoviglie e oggetti per la casa: si tira il cordino della veneziana, il sole entra nella stanza in 3D e tutto il sito passa dalla notte al giorno. 14 oggetti, schede prodotto, carrello e ordine senza account.",
+        role: "Scena 3D, foto, design, codice",
+        gain: "Data di consegna e totale sono noti prima di pagare, e l'ordine sta in una sola pagina.",
+      },
+      {
+        type: "Negozio · illuminazione",
+        text: "Una lampada in vetro in una stanza 3D: si tira la catenella, che si muove come una corda reale, e la luce cambia tutta la stanza. Tre vetri, due decori, vista esplosa, laboratorio animato e carrello dimostrativo.",
+        role: "Modellazione 3D, luce, direzione artistica, codice",
+        gain: "Ci si immagina già la lampada in casa prima ancora di vedere il prezzo.",
+      },
+      {
+        type: "Hotel sottomarino",
+        text: "Un hotel immaginario in fondo al mare: scorrendo, una capsula scende dalla cima di un fiordo fino alle camere davanti alla barriera, poi si prenota la notte.",
+        role: "Mondo 3D, direzione artistica, codice",
+        gain: "Il visitatore vive l'arrivo in hotel prima di scegliere la camera.",
       },
     ],
     cats: [

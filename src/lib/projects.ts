@@ -51,6 +51,28 @@ export const PROJECTS: Project[] = [
     tech: ["WebGL2", "3D", "JS"],
   },
   {
+    slug: "nadir",
+    name: "Nadir",
+    href: "/exemples/nadir/",
+    external: false,
+    example: true,
+    copy: 16,
+    image: "/projets/nadir-hd.webp",
+    mobile: "/projets/nadir-m.webp",
+    tech: ["WebGL2", "three.js", "Blender"],
+  },
+  {
+    slug: "tantine",
+    name: "Tantine",
+    href: "/exemples/tantine/",
+    external: false,
+    example: true,
+    copy: 14,
+    image: "/projets/tantine-hd.webp",
+    mobile: "/projets/tantine-m.webp",
+    tech: ["WebGL", "three.js", "JS"],
+  },
+  {
     slug: "tapage",
     name: "Tapage",
     href: "/exemples/tapage/",
@@ -70,7 +92,7 @@ export const PROJECTS: Project[] = [
     copy: 8,
     image: "/projets/montre-rose-hd.webp",
     mobile: "/projets/montre-rose-m.webp",
-    tech: ["WebGL", "three.js", "JS"],
+    tech: ["3D", "HTML", "JS"],
   },
   {
     slug: "oeuvres-rouges",
@@ -114,7 +136,7 @@ export const PROJECTS: Project[] = [
     copy: 3,
     image: "/projets/bullo-hd.webp",
     mobile: "/projets/bullo-m.webp",
-    tech: ["WebGL2", "3D", "JS"],
+    tech: ["3D", "HTML", "JS"],
   },
   {
     slug: "ecume",
@@ -125,7 +147,7 @@ export const PROJECTS: Project[] = [
     copy: 4,
     image: "/projets/ecume-hd.webp",
     mobile: "/projets/ecume-m.webp",
-    tech: ["WebGL2", "3D", "JS"],
+    tech: ["3D", "HTML", "JS"],
   },
   {
     slug: "calanque",
@@ -148,6 +170,17 @@ export const PROJECTS: Project[] = [
     image: "/projets/boucherie-ferrand-hd.webp",
     mobile: "/projets/boucherie-ferrand-m.webp",
     tech: ["HTML", "SVG", "JS"],
+  },
+  {
+    slug: "vespree",
+    name: "Vesprée",
+    href: "/exemples/vespree/",
+    external: false,
+    example: true,
+    copy: 15,
+    image: "/projets/vespree-hd.webp",
+    mobile: "/projets/vespree-m.webp",
+    tech: ["three.js", "Blender", "JS"],
   },
   {
     slug: "soleiade",
@@ -184,13 +217,13 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const DEMOS = ["longjour", "tapage", "boucherie-ferrand", "soleiade", "cafe-mistral", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
+export const DEMOS = ["longjour", "nadir", "tantine", "boucherie-ferrand", "vespree", "soleiade", "cafe-mistral", "tapage", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
 
 /* Même ordre que work.cats dans les traductions */
 export const KINDS = [
   ["boucherie-ferrand", "soleiade", "cafe-mistral", "bullo"],
-  ["tapage", "montre-rose", "ecume"],
-  ["longjour", "atelier-lune", "calanque"],
+  ["tantine", "tapage", "vespree", "montre-rose", "ecume"],
+  ["longjour", "nadir", "atelier-lune", "calanque"],
   ["escalade", "oeuvres-rouges", "radio"],
 ];
 
