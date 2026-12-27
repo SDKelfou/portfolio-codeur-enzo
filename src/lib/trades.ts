@@ -13,6 +13,8 @@ export interface Trade {
   like: string;
   /* "job" : l'aperçu du métier. "all" : l'aperçu avec le choix du métier. "none" : pas d'aperçu */
   demo: "job" | "all" | "none";
+  /* villes desservies, pour la page locale */
+  area?: string[];
   priceT: string;
   price: string;
 }
@@ -128,6 +130,26 @@ export const TRADES: Trade[] = [
     like: "leos-export",
     priceT: "Combien coûte un développeur web ?",
     price: "Ici, vous payez un site et non des journées. Un site vitrine commence à 799\u00a0€, un site avec sa propre identité visuelle à 990\u00a0€. Une boutique ou un outil sur mesure se chiffre sur devis.",
+  },
+  {
+    path: "/creation-site-internet-pierrelatte",
+    link: "Pierrelatte, Drôme provençale",
+    title: "Création de site internet à Pierrelatte et Saint-Paul-Trois-Châteaux",
+    desc: "Site internet pour commerces et artisans de Pierrelatte, Saint-Paul-Trois-Châteaux et Drôme provençale. Dès 799\u00a0€, prêt en 1 à 3 semaines, devis gratuit.",
+    h1: "Votre site internet à Pierrelatte et autour.",
+    leadT: "Être trouvé près de chez vous",
+    points: [
+      ["Votre ville écrite clairement", "« Boucherie à Pierrelatte », « coiffeur à Saint-Paul-Trois-Châteaux » : votre site reprend les mots que vos clients tapent."],
+      ["Votre fiche Google et votre site, d'accord entre eux", "Même nom, même adresse, mêmes horaires des deux côtés. Je vous montre quoi vérifier."],
+      ["Jours de marché et saison d'été", "Horaires d'été, fermeture annuelle, jours de marché : une information qui change se corrige vite."],
+      ["Les clients de passage", "L'itinéraire s'ouvre dans le téléphone, et le site peut exister en plusieurs langues pour les vacanciers."],
+      ["Les villes voisines aussi", "Montélimar, Bollène, Donzère, Suze-la-Rousse, Grignan. Tout se fait à distance, donc partout ailleurs en France également."],
+    ],
+    demo: "all",
+    like: "cafe-mistral",
+    area: ["Pierrelatte", "Saint-Paul-Trois-Châteaux", "Montélimar", "Bollène", "Donzère", "Suze-la-Rousse", "Grignan"],
+    priceT: "Et le prix ?",
+    price: "Le même que partout : dès 799\u00a0€ pour une page complète avec vos horaires, vos photos et vos contacts. Un site plus petit peut coûter moins, le devis est gratuit.",
   },
 ];
 export const TRADE_FAQ = [3, 5, 6, 8];

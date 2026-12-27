@@ -10,7 +10,7 @@
   ],
   "redirects": [
     {
-      "source": "/:lang(en|es|de|it|pt|nl)/developpeur-web-freelance",
+      "source": "/:lang(en|es|de|it|pt|nl)/:page(developpeur-web-freelance|creation-site-internet-pierrelatte)",
       "destination": "/:lang",
       "permanent": false
     },

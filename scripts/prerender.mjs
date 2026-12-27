@@ -90,10 +90,11 @@ function jsonLd(lang, route, t) {
     blocks.push({
       "@context": "https://schema.org",
       "@type": "Service",
-      name: job.title.replace(/ dès .*/, ""),
+      name: job.title.replace(/ dès .*| \| .*/, ""),
       serviceType: job.link,
       description: job.desc,
       url: abs(route),
+      ...(job.area ? { areaServed: job.area.map((name) => ({ "@type": "City", name })) } : {}),
       provider: { "@type": "ProfessionalService", name: "enzo.dev", url: SITE, image: `${SITE}/og.png` },
       offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: "799", priceCurrency: "EUR" } },
     });
