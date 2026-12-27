@@ -135,6 +135,29 @@ const without = (text, raw) => ["drive", "siret"].filter((k) => raw[k]).reduce((
 export const WHO = `Je suis Enzo, développeur web indépendant. Je crée des sites pour des commerces, des artisans et des indépendants.
 Mon portfolio : https://portfolio-codeur-enzo.vercel.app
 Regarde-le pour comprendre mon style et mon niveau d'exigence. Si tu ne peux pas l'ouvrir, dis-le en une ligne et continue.`;
+/* Le plan d'action part avec chaque fiche : dans une discussion neuve, Claude ne le connaît pas. */
+export const PLAN = `# Mon plan d'action
+
+Suis ce plan pour ce client. Trouve d'abord à quelle étape on en est, avec la fiche et ce que je t'ai demandé, et dis-le-moi en une phrase. Ma demande du début passe avant le plan : fais-la, puis dis-moi la prochaine étape. Si je suis perdu, donne-moi une seule chose à faire.
+
+1. Comprendre. C'est bon quand son besoin tient en une phrase.
+2. Proposer trois maquettes vraiment différentes. C'est bon quand il en a choisi une.
+3. Signer : prix, délai, ce qui est inclus ou non. C'est bon quand il a dit oui par écrit et que l'acompte est reçu.
+4. Construire, téléphone d'abord. C'est bon quand toutes les pages marchent sur un vrai téléphone.
+5. Valider : toutes ses remarques en une fois. C'est bon quand son oui est écrit et que le solde est reçu.
+6. Ouvrir le site. C'est bon quand la vraie adresse s'ouvre, que le formulaire arrive et que l'avis est demandé.
+
+On ne passe pas à l'étape suivante tant que la précédente n'est pas bonne. Rien n'est publié, payé ou envoyé sans mon accord.
+
+Si ça se complique :
+- Il trouve ça trop cher : garde le tarif, retire des choses.
+- Il est pressé : garde la date, réduis le contenu.
+- Il demande plus que prévu : relis ce qui était compris. Le reste a un prix, ou attend après l'ouverture.
+- Il change souvent d'avis : une seule liste, validée par écrit, faite en une fois.
+- Il ne répond plus : une seule relance, à laquelle il peut répondre par oui ou par non.
+- Il est désagréable ou ne paie pas : réponds au problème, jamais au ton, et garde tout par écrit.
+`;
+
 export const forClaude = (raw, info) => `# Fais ce site web
 
 ${WHO}
@@ -151,6 +174,7 @@ Un client me demande un site. Tu es développeur web senior et directeur artisti
 - Ne copie aucun site de référence à l'identique et n'invente ni avis, ni chiffre, ni information légale.
 ${raw.siret ? "- Le client a donné son SIRET. Je l'ajouterai moi-même dans les mentions légales.\n" : ""}${raw.drive ? "- Le client a partagé un dossier avec ses originaux. Demande-moi les fichiers utiles, et mets en attendant des emplacements clairement nommés.\n" : ""}- Paiement, comptes et données : prépare l'interface, et dis clairement ce qui reste à brancher.
 
+${PLAN}
 ${without(fullBrief(anonymous(raw), info), raw)}`;
 
 
@@ -159,7 +183,7 @@ export const hide = (s) => String(s).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "(e-
 
 /* La fiche jointe aux consignes. Sans projet dessiné, ce que la personne a dit suffit. */
 export function factSheet({ brief, info, facts = [] }) {
-  if (brief) return without(fullBrief(anonymous(brief), info), brief);
+  if (brief) return `${PLAN}\n${without(fullBrief(anonymous(brief), info), brief)}`;
   const rows = facts.filter(([, v]) => v).map(([k, v]) => `- ${k} : ${quote(hide(v))}`);
-  return `# Fiche du client\n\n${rows.length ? rows.join("\n") : "- Peu d'informations pour l'instant : pose-moi trois questions courtes avant de commencer."}\n`;
+  return `${PLAN}\n# Fiche du client\n\n${rows.length ? rows.join("\n") : "- Peu d'informations pour l'instant : pose-moi trois questions courtes avant de commencer."}\n`;
 }

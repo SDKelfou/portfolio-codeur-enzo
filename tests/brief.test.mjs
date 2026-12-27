@@ -133,7 +133,7 @@ test("réponses obligatoires", () => {
 });
 
 test("consignes pour Claude : portfolio, fiche, choix du client, rien de personnel", async () => {
-  const { buildPrompt, fixPrompt, mocksPrompt } = await import("../server/brief/prompts.js");
+  const { buildPrompt, callPrompt, fixPrompt, ideaPrompt, mocksPrompt, nudgePrompt, replyPrompt, troublePrompt } = await import("../server/brief/prompts.js");
   const brief = clean({ name: "Chez Lou", sector: "food", site: "vitrine", contactName: "Lou Martin", contact: "lou@example.com", company: "company", siret: "73282932000074", story: "Un site chaleureux pour mon petit restaurant." });
   const steps = [
     { by: "me", mock: 1, word: "", link: "https://a.example/1", stage: "" },
@@ -155,6 +155,11 @@ test("consignes pour Claude : portfolio, fiche, choix du client, rien de personn
   assert.match(f, /Horaires plus gros/);
   assert.ok(!f.includes("Plus de vert"));
   for (const t of [m, b, f]) for (const no of ["Lou Martin", "lou@", "06 11", "73282932000074", "undefined", "[object"]) assert.ok(!t.includes(no), no);
+  /* le plan accompagne chaque fiche, une seule fois */
+  const odd = { title: "Il ne répond plus", todo: ["Attendre"], then: "Classer" };
+  const none = { ...x, brief: null, facts: [["Métier", "Fleuriste"]] };
+  for (const t of [m, b, f, forClaude(brief, {}), ...[x, none].flatMap((y) => [callPrompt(y), ideaPrompt(y), nudgePrompt(y), replyPrompt(y), troublePrompt(odd, y)]), troublePrompt(odd)]) assert.equal(t.split("# Mon plan d'action").length, 2);
+  assert.ok(!fullBrief(brief, {}).includes("Mon plan d'action"));
   const little = mocksPrompt({ steps: [], version: 0, brief: null, facts: [["Métier", "Fleuriste"], ["Message", "Rappelez-moi au +33 6 11 22 33 44"], ["Besoins", ""]] });
   assert.match(little, /Métier : « Fleuriste »/);
   assert.ok(!little.includes("22 33") && !little.includes("Besoins"));

@@ -144,15 +144,10 @@ export function frame(mood: Mood, t: number): string[] {
       body({ eyes: lid ? "shut" : "wide", mouth: "o", left: beat(4, 2) ? "up" : "out", right: beat(4, 2) ? "out" : "up", tip: beat(4, 2) ? 1 : -1 });
       if (beat(8, 5)) stamp(28, 1, HEY);
       break;
-    case "done": {
-      const far = t % 24;
-      body({ eyes: "happy", left: "up", right: "up", tip: beat(4, 2) ? 1 : -1 });
-      if (far < 14) for (const [x, y, c] of [[2, 6, "Y"], [6, 2, "W"], [25, 2, "Y"], [29, 7, "W"], [1, 14, "W"], [30, 15, "Y"]] as const) {
-        const go = Math.min(3, far / 2);
-        box(x < 16 ? x + 3 - go : x - 3 + go, y + 3 - go + (far > 8 ? far - 8 : 0), far > 9 ? 1 : 2, far > 9 ? 1 : 2, c);
-      }
+    /* c'est copié : il ferme les yeux un instant, sans fête */
+    case "done":
+      body({ eyes: "happy" });
       break;
-    }
     case "love":
       body({ eyes: "happy", left: "out", right: "out", tip: beat(8, 4) ? 1 : -1 });
       for (let i = 0; i < 3; i++) {

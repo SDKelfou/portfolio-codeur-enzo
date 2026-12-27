@@ -375,7 +375,7 @@ export default function Studio({ x, act, busy, demo, off, shut, project, quote }
       lead ? (
         <NoOrder quote={quote} />
       ) : s.done ? (
-        <p>Le site est en ligne. Bravo !</p>
+        <p>Le site est en ligne.</p>
       ) : (
         <>
           <ul className="st-check">

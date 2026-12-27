@@ -74,7 +74,7 @@ export default function Today({ jobs, others, list, next, soon, go, badge, total
             <b className="tnum"><Count n={Math.round(part * 100)} show={(n) => `${n}\u00a0%`} /></b>
           </Tank>
         )}
-        {goal > 0 && <p>{part === 1 ? "Objectif atteint. Bravo !" : `Encore ${euro(goal - total)} pour votre objectif.`}</p>}
+        {goal > 0 && <p>{part === 1 ? "Objectif atteint." : `Encore ${euro(goal - total)} pour votre objectif.`}</p>}
         {edit ? (
           <form
             onSubmit={async (e) => {

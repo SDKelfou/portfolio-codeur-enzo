@@ -19,7 +19,7 @@ import Today from "../track/Today";
 import Pal from "../track/Pal";
 import { questOf } from "../track/quest";
 import { depositOf, when } from "../track/Studio";
-import { doneWord, press, splash } from "../track/feel";
+import { doneWord, press } from "../track/feel";
 
 /* vrai seulement hors du site en ligne */
 declare const __PREVIEW__: boolean;
@@ -151,10 +151,7 @@ export default function Manage() {
   const say = (text: string, bad = false) => {
     if (!text) return;
     setNote((x) => ({ n: (x?.n ?? 0) + 1, text, bad }));
-    if (!bad) {
-      navigator.vibrate?.(12);
-      splash();
-    }
+    if (!bad) navigator.vibrate?.(12);
   };
   useEffect(() => {
     if (!note) return;

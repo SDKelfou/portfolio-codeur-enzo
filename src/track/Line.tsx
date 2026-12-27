@@ -32,7 +32,6 @@ export function Line({ stage, lang }: { stage: Stage; lang: Lang }) {
 /* La réussite, montrée seulement quand Stripe a confirmé. */
 export const Tick = () => (
   <span className="tk-tick" aria-hidden="true">
-    <i />
     <Check size={52} />
   </span>
 );

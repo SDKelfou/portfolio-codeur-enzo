@@ -32,7 +32,7 @@ export function Buddy({ mood }: { mood: Mood }) {
     let t = 0;
     draw(t);
     /* il se tasse puis rebondit quand il change d'humeur */
-    at.current?.parentElement?.animate([{ transform: "scale(1.12, 0.82)" }, { transform: "scale(0.94, 1.1)", offset: 0.45 }, { transform: "scale(1.03, 0.97)", offset: 0.75 }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    if (mood !== "done") at.current?.parentElement?.animate([{ transform: "scale(1.12, 0.82)" }, { transform: "scale(0.94, 1.1)", offset: 0.45 }, { transform: "scale(1.03, 0.97)", offset: 0.75 }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
     const id = window.setInterval(() => document.visibilityState === "visible" && at.current?.offsetParent !== null && draw(++t), 125);
     return () => window.clearInterval(id);
   }, [mood]);
@@ -131,10 +131,10 @@ export default function Pal({ works, first, jobs, busy, visit, numbers }: { work
       on.forEach((n) => window.removeEventListener(n, wake, { capture: true }));
     };
   }, []);
-  /* il fête la copie, puis se met au travail */
+  /* il confirme la copie, puis se met au travail */
   useEffect(() => {
     if (pose !== "done") return;
-    const id = window.setTimeout(() => setPose(mark === "site" ? "read" : "work"), 3000);
+    const id = window.setTimeout(() => setPose(mark === "site" ? "read" : "work"), 1400);
     return () => window.clearTimeout(id);
   }, [pose, mark]);
   useEffect(() => {
