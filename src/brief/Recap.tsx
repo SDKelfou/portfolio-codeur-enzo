@@ -4,6 +4,7 @@ import { START, filled, planFor, relevant, stepsFor } from "../../server/brief/c
 import { shortBrief } from "../../server/brief/write.js";
 import { useI18n } from "../i18n";
 import { fill, reachable, siteState } from "../lib/pay";
+import { act } from "../lib/measure";
 import { CONTACT_EMAIL } from "../lib/site";
 import TLink from "../components/TLink";
 import Hello from "../track/Hello";
@@ -42,6 +43,8 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see, hole }: {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [trap, setTrap] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [raw, setRaw] = useState(false);
   useEffect(() => {
     siteState().then((s) => setOpen(s.leads));
   }, []);
@@ -100,7 +103,19 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see, hole }: {
   ]
     .filter(Boolean)
     .join("\n\n");
-  const mail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${r.docT}${str(a, "name") ? ` : ${str(a, "name")}` : ""}`)}&body=${encodeURIComponent(fill(r.mailBody, summary))}`;
+  const letter = fill(r.mailBody, summary);
+  /* sans application e-mail, le bouton « écrire » ne fait rien : la demande se copie, et s'affiche si la copie est refusée */
+  const copy = async () => {
+    if (hole) return edit(hole);
+    act("demande");
+    try {
+      await navigator.clipboard.writeText(letter);
+      setCopied(true);
+    } catch {
+      setRaw(true);
+    }
+  };
+  const mail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${r.docT}${str(a, "name") ? ` : ${str(a, "name")}` : ""}`)}&body=${encodeURIComponent(letter)}`;
 
   return (
     <>
@@ -191,6 +206,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see, hole }: {
         {open === false && (
           <p className="bf-note" role="status">
             {r.offline}
+            {files.length > 0 && ` ${r.attach}`}
           </p>
         )}
         {error && (
@@ -210,10 +226,23 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see, hole }: {
             {r.mail}
           </a>
         )}
+        {(open === false || error) && (
+          <button type="button" className="btn btn-line" onClick={copy}>
+            {copied ? <Check size={18} aria-hidden="true" /> : <Paper size={18} aria-hidden="true" />}
+            <span role="status">{copied ? r.copied : r.copy}</span>
+          </button>
+        )}
         <button type="button" className="ask-back" onClick={save}>
           <Paper size={18} aria-hidden="true" />
           {r.save}
         </button>
+        {(open === false || error) && (
+          <p className="rc-stuck">
+            {fill(r.stuck, "")}
+            <b>{CONTACT_EMAIL}</b>
+          </p>
+        )}
+        {raw && <textarea className="rc-raw" readOnly rows={8} value={letter} aria-label={r.copy} onFocus={(e) => e.currentTarget.select()} />}
         <p className="bf-hint">
           {r.rgpd}{" "}
           <TLink href="/confidentialite" className="link">
