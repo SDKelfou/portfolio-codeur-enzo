@@ -38,7 +38,7 @@
   --dur-comp: 200ms;
   --dur-reveal: 280ms;
 
-  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --gutter: clamp(min(1.25rem, 6.5vw), 4vw, 4.5rem);
   --nav-h: 4.25rem;
   --sec-y: clamp(5rem, 10vw, 9rem);
   --radius: 10px;
@@ -604,7 +604,7 @@ details[open] > summary .plus {
 }
 
 .sec-title {
-  font-size: clamp(1.75rem, 4vw, 3.75rem);
+  font-size: clamp(min(1.75rem, 9.6vw), 4vw, 3.75rem);
   line-height: 0.98;
   max-width: 18ch;
 }
@@ -753,7 +753,7 @@ details[open] > summary .plus {
 }
 
 .phero-title {
-  font-size: clamp(1.95rem, 5.4vw, 5rem);
+  font-size: clamp(min(1.95rem, 10.5vw), 5.4vw, 5rem);
   line-height: 0.98;
   max-width: 16ch;
 }
@@ -768,7 +768,7 @@ details[open] > summary .plus {
 /* Tarifs */
 
 .faq .sec-title {
-  font-size: clamp(1.6rem, 2.9vw, 3rem);
+  font-size: clamp(min(1.6rem, 9.6vw), 2.9vw, 3rem);
 }
 
 /* Contact */
@@ -907,7 +907,7 @@ details[open] > summary .plus {
 
 .outro-title,
 .ask-q {
-  font-size: clamp(2rem, 6vw, 5.4rem);
+  font-size: clamp(min(2rem, 10.5vw), 6vw, 5.4rem);
   line-height: 1.02;
   max-width: 16ch;
   overflow-wrap: anywhere;
@@ -1523,7 +1523,7 @@ main:has(.outro:last-child) + .site-footer {
 }
 
 .hero-title {
-  font-size: clamp(2.1rem, 9.6vw, 4rem);
+  font-size: clamp(min(2.1rem, 12vw), 9.6vw, 4rem);
 }
 
 .hero-sub {
@@ -2215,7 +2215,7 @@ main:has(.outro:last-child) + .site-footer {
 
 .offer-top .phero-title {
   max-width: 14ch;
-  font-size: clamp(1.75rem, min(8.4vw, 5vw + 1rem), 4.4rem);
+  font-size: clamp(min(1.75rem, 9.6vw), min(8.4vw, 5vw + 1rem), 4.4rem);
 }
 
 .offer-price {
@@ -2262,7 +2262,7 @@ main:has(.outro:last-child) + .site-footer {
 
 .offer-inc li {
   display: grid;
-  grid-template-columns: 2.25rem 1fr;
+  grid-template-columns: min(2.25rem, 11vw) minmax(0, 1fr);
   padding-block: 0.9rem;
   border-bottom: 1px solid var(--line);
 }
@@ -2572,4 +2572,54 @@ main:has(.outro:last-child) + .site-footer {
 
 .care-more {
   grid-column: 1 / -1;
+}
+
+/* Texte très agrandi sur téléphone (réglage du système) : tout grossit, rien ne sort de l'écran */
+@media (max-width: 700px) {
+  .outro-grid,
+  .faq-grid,
+  .offer-grid,
+  .v,
+  .v-form,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .offer-inc h3,
+  .offer-inc p {
+    overflow-wrap: break-word;
+  }
+
+  .outro-mail {
+    overflow-wrap: anywhere;
+  }
+
+  .brand {
+    font-size: min(0.95rem, 5vw);
+    gap: min(0.6rem, 2.6vw);
+  }
+
+  .nav-me,
+  .theme-switch {
+    width: max(44px, min(2.75rem, 12.5vw));
+  }
+
+  .theme-switch .core {
+    width: min(1rem, 24px);
+    height: min(1rem, 24px);
+  }
+
+  .lang-btn {
+    padding-inline: min(0.75rem, 3.2vw);
+    font-size: min(0.875rem, 5vw);
+    gap: min(0.4rem, 1.7vw);
+  }
+
+  .tabbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(min(7.4rem, 32vw), auto);
+  }
+
+  .tabbar a {
+    font-size: min(0.75rem, 3.4vw);
+  }
 }
