@@ -323,3 +323,19 @@ if (real && `https://${real}` !== SITE)
     }
 
 console.log(`prerendered ${count} pages + 404, sitemap.xml, llms.txt`);
+
+/* Bing et les autres moteurs d'IndexNow apprennent chaque mise en ligne. La clé est publique : elle prouve seulement que le site est le nôtre.
+   Un refus ou une panne n'arrête jamais la mise en ligne. */
+if (process.env.VERCEL && real) {
+  const key = "562ed9e4e3fcbc89716640edd97fc71b";
+  const urlList = [...fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)/g)].map((m) => m[1]);
+  await fetch("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "content-type": "application/json; charset=utf-8" },
+    body: JSON.stringify({ host: real, key, keyLocation: `https://${real}/${key}.txt`, urlList }),
+    signal: AbortSignal.timeout(8000),
+  }).then(
+    (r) => console.log(`IndexNow : ${urlList.length} pages, réponse ${r.status}`),
+    (e) => console.log(`IndexNow : non envoyé (${e.name})`)
+  );
+}
