@@ -1113,7 +1113,7 @@ body:has(.tk-app) .tabbar { display: none; }
   .gx-in { padding: 1.75rem clamp(1.5rem, 2.2vw, 2.75rem) 3rem; font-size: 0.95rem; }
   .gx-in > .hq { margin: -1.75rem calc(clamp(1.5rem, 2.2vw, 2.75rem) * -1) 0; padding: 1.75rem clamp(1.5rem, 2.2vw, 2.75rem) 1.25rem; }
   .gx .hq h1, .dk h1, .gx .man-top h1 { font-size: 1.75rem; line-height: 1.1; }
-  .gx-in .btn { min-height: 2.6rem; padding: 0.5rem 1rem; font-size: 0.9rem; }
+  .gx-in .btn { min-height: 2.75rem; padding: 0.5rem 1rem; font-size: 0.9rem; }
   .gx-in .kp b { font-size: 1.75rem; }
   .gx-in .man-block { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line-strong); }
   .gx-in .man-block h2, .gx-in .sx-in h2 { font-size: 1.15rem; }
@@ -1139,7 +1139,7 @@ body:has(.tk-app) .tabbar { display: none; }
   .dk .ch-spark { height: 1.4rem; margin: 0; }
   .dk .wg details { border-top: 1px solid var(--line); }
   .dk .wg summary { min-height: 2.2rem; font-size: 0.85rem; color: var(--ink-2); }
-  .dk .wg [role="group"] button { min-height: 2.4rem; }
+  .dk .wg [role="group"] button { min-height: 2.75rem; }
 
   .dk-main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem; align-content: start; min-width: 0; }
   .dk-part { min-width: 0; }
@@ -1160,7 +1160,7 @@ body:has(.tk-app) .tabbar { display: none; }
   .dk .ch-cols button { grid-template-rows: 7.5rem auto; }
   .dk .ch-cols [aria-pressed="true"] i { background: #fff010; }
   .dk .ch-heat { max-width: none; }
-  .dk .ch-heat button { height: 1.55rem; }
+  .dk .ch-heat button { height: 2rem; }
   .dk .ch-heat i { border-radius: 3px; }
   .dk-quotes { margin-top: 1rem; }
   .dk-quotes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 0.5rem; border-top: 1px solid var(--line); }
@@ -1225,7 +1225,7 @@ body:has(.tk-app) .tabbar { display: none; }
   .sx-in .kp { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .sx-in .sx-pies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sx-in .ch-heat { max-width: none; }
-  .sx-in .ch-heat button { height: 2.1rem; }
+  .sx-in .ch-heat button { height: 2.75rem; }
 
   /* argent */
   .gx[data-tab="2"] .gx-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; align-content: start; }
