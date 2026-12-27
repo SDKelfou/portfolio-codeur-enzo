@@ -218,7 +218,7 @@ export default function BriefView({ p, onClose, tools, give, tag }: { p: Project
           ))}
           {RENDERS[str(a, "render")] && (
             <li>
-              <img src={`${RENDERS[str(a, "render")]}.webp`} alt="" width={640} height={400} />
+              <img src={RENDERS[str(a, "render")]} alt="" width={640} height={400} />
               {label(fr, "render", str(a, "render"))}
             </li>
           )}

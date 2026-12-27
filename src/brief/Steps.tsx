@@ -273,7 +273,7 @@ function Styles(p: Props) {
 }
 
 /* --- Rendu 2D ou 3D --- */
-export const RENDERS: Record<string, string> = { flat: "/styles/moderne", depth: "/styles/r-depth", illus3d: "/styles/r-illus3d", object3d: "/projets/bullo", world3d: "/styles/r-world3d" };
+export const RENDERS: Record<string, string> = { flat: "/styles/moderne.webp", depth: "/styles/r-depth.webp", illus3d: "/styles/r-illus3d.webp", object3d: "/projets/bullo.webp", world3d: "/styles/r-world3d.webp" };
 const TRY: Record<string, string> = { object3d: "ecume", world3d: "longjour" };
 function Render(p: Props) {
   const { a, w, toggle } = p;
@@ -286,7 +286,7 @@ function Render(p: Props) {
             <li key={r} data-on={a.render === r || undefined}>
               <button type="button" className="gal-pick" aria-pressed={a.render === r} onClick={() => toggle("render", r)}>
                 <span className="gal-img">
-                  <img src={`${RENDERS[r]}.webp`} alt="" width={640} height={400} loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                  <img src={RENDERS[r]} alt="" width={640} height={400} loading={i < 3 ? "eager" : "lazy"} decoding="async" />
                   <Check size={20} aria-hidden="true" />
                 </span>
                 <b>{label(w, "render", r)}</b>

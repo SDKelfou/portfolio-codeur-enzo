@@ -149,7 +149,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see, hole }: {
             {s.id === "render" && RENDERS[str(a, "render")] && (
               <ul className="rc-pics">
                 <li>
-                  <img src={`${RENDERS[str(a, "render")]}.webp`} alt="" width={640} height={400} loading="lazy" />
+                  <img src={RENDERS[str(a, "render")]} alt="" width={640} height={400} loading="lazy" />
                   {label(w, "render", str(a, "render"))}
                 </li>
               </ul>
