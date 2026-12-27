@@ -173,6 +173,23 @@ export default function Brief() {
     set(k, [...mine, id]);
   };
 
+  /* client déjà connecté : son pseudo et son e-mail sont proposés, sans rien écraser */
+  useEffect(() => {
+    if (step !== "contact") return;
+    let on = true;
+    fetch("/api/order")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me: { email?: string | null; name?: string | null } | null) => {
+        const email = me?.email;
+        if (!on || !email) return;
+        setDraft((d) => d && { ...d, answers: { ...d.answers, contactName: str(d.answers, "contactName") || me.name || "", contact: str(d.answers, "contact") || email } });
+      })
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, [step]);
+
   const look = (hide: boolean) => setDraft((d) => d && { ...d, hide });
   const go = (to: string, replace = false) => {
     moved.current = true;
