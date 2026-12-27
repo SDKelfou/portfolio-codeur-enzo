@@ -10,8 +10,8 @@ const products = [
   P("bouee", "Grande bouée", "1 mètre de large", "jouer", 24, "Elle porte un adulte et un livre, dans cet ordre.", "L'été en rond"),
   P("ballon", "Ballon de plage", "40 cm", "jouer", 9, "Léger, il finit toujours chez le voisin."),
   P("canard", "Canard flotteur", "Garde le chlore au sec", "eau", 16, "On glisse une pastille dedans, il fait le tour du bassin et surveille.", "Utile et beau"),
-  P("robot", "Robot nettoyeur", "Fond et parois, 2 heures", "eau", 690, "Vous le posez, il descend, il travaille. Vous restez sur le transat."),
-  P("transat", "Transat Midi", "Toile jaune, dossier réglable", "autour", 189, "Cinq positions, dont une pour ne rien faire du tout.", "", { Vendu: ["À l'unité", "Par deux"] }),
+  P("robot", "Robot nettoyeur", "Fond et parois, 2 heures", "eau", 690, "Deux chenilles pour grimper, deux brosses pour frotter. Vous le posez, il travaille, vous restez sur le transat."),
+  P("transat", "Transat Midi", "Matelas jaune, dossier réglable", "autour", 189, "Matelas épais, accoudoirs en teck et cinq positions, dont une pour ne rien faire du tout.", "", { Vendu: ["À l'unité", "Par deux"] }),
   P("echelle", "Échelle inox", "Trois marches larges", "autour", 245, "Des marches antidérapantes, douces sous les pieds."),
   { ...P("hiver", "Mise en hivernage", "Une visite en octobre", "service", 180, "On nettoie, on protège, on couvre. Vous n'y pensez plus jusqu'au printemps."), img: "img/robot.webp" },
   { ...P("reveil", "Réveil de printemps", "Une visite en avril", "service", 160, "L'eau redevient claire en trois jours, juste avant les beaux jours."), img: "img/bouee.webp" },
@@ -21,42 +21,8 @@ init({ id: "calanque", products, cats: { jouer: "Pour jouer", eau: "Pour l'eau",
 
 const pool = document.getElementById("bassin");
 if (pool) {
-  const water = Eau(document.getElementById("eau"), pool), out = [];
-  [["bouee", 24, 0.62, 0.26], ["canard", 15, 0.86, 0.56], ["ballon", 14, 0.4, 0.14]].forEach(([k, w, x, y], i) => {
-    const n = el("img", { class: "flotte", src: `img/nu/${k}.webp`, alt: "", width: 800, height: 800, draggable: "false", style: { "--w": w + "vw" } });
-    pool.append(n);
-    const o = { n, x, y, vx: 0, vy: 0, a: 0, va: 0, s: i * 2.1, held: null };
-    n.addEventListener("pointerdown", (e) => { o.held = [e.clientX, e.clientY]; n.setPointerCapture(e.pointerId); water.drop(e.clientX, e.clientY, 0.9); });
-    n.addEventListener("pointermove", (e) => { if (!o.held) return; o.vx = (e.clientX - o.held[0]) / pool.clientWidth; o.vy = (e.clientY - o.held[1]) / pool.clientHeight; o.x += o.vx; o.y += o.vy; o.va = o.vx * 60; o.held = [e.clientX, e.clientY]; });
-    ["pointerup", "pointercancel"].forEach((t) => n.addEventListener(t, () => (o.held = null)));
-    out.push(o);
-  });
-  let mx = -1, my = -1, pull = 0;
-  pool.addEventListener("pointermove", (e) => { const r = pool.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; pull = 1; });
-  const run = (t) => {
-    requestAnimationFrame(run);
-    if (document.hidden || scrollY > innerHeight) return;
-    water.depth = Math.min(0.85, scrollY / innerHeight);
-    const asp = pool.clientWidth / pool.clientHeight;
-    out.forEach((o, i) => {
-      if (!o.held && !reduce) {
-        const dx = (o.x - mx) * asp, dy = o.y - my, d = Math.hypot(dx, dy);
-        if (pull && d < 0.24 && d > 0.001) { o.vx += (dx / d) * 0.0004; o.vy += (dy / d) * 0.0004; o.va += dx * 0.12; }
-        o.vx += Math.sin(t / 2900 + o.s) * 0.0000042;
-        o.vy += Math.cos(t / 2300 + o.s) * 0.0000042;
-        out.forEach((q, k) => { if (k === i) return; const ex = (o.x - q.x) * asp, ey = o.y - q.y, e = Math.hypot(ex, ey) || 1; if (e < 0.36) { o.vx += (ex / e) * 0.00025; o.vy += (ey / e) * 0.00025; } });
-        o.x += o.vx; o.y += o.vy; o.vx *= 0.985; o.vy *= 0.985; o.a += o.va * 0.1; o.va *= 0.97;
-        if (o.x < 0.08) { o.x = 0.08; o.vx = Math.abs(o.vx) * 0.6; }
-        if (o.x > 0.92) { o.x = 0.92; o.vx = -Math.abs(o.vx) * 0.6; }
-        if (o.y < 0.12) { o.y = 0.12; o.vy = Math.abs(o.vy) * 0.6; }
-        if (o.y > 0.84) { o.y = 0.84; o.vy = -Math.abs(o.vy) * 0.6; }
-        if (Math.hypot(o.vx, o.vy) > 0.0022 && Math.random() < 0.06) { const r = o.n.getBoundingClientRect(); water.drop(r.left + r.width / 2, r.top + r.height * 0.6, 0.5); }
-      }
-      const w = o.n.offsetWidth, bob = reduce ? 0 : Math.sin(t / 700 + o.s);
-      o.n.style.transform = `translate(${o.x * pool.clientWidth - w / 2}px,${o.y * pool.clientHeight - w / 2 + bob * 5}px) rotate(${o.a + bob * 2.5}deg)`;
-    });
-  };
-  requestAnimationFrame(run);
+  const water = Eau(document.getElementById("eau"), pool);
+  addEventListener("scroll", () => { water.depth = Math.min(0.85, scrollY / innerHeight); }, { passive: true });
 
   const dig = document.getElementById("creuse"), four = document.getElementById("quatre");
   const E = [["On vient voir", "On mesure, on dessine, on vous donne le plan. C'est offert."], ["On creuse", "Avec nos pelles. La terre repart le jour même."], ["On construit", "Béton, étanchéité, filtration. Garantie dix ans."], ["Vous plongez", "On remplit, on règle l'eau et on vous montre tout."]];

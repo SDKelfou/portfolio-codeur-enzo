@@ -8,9 +8,11 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="tissu.bin" as="fetch" type="application/octet-stream" crossorigin>
 <link rel="stylesheet" href="../_kit/boutique.css">
 <link rel="stylesheet" href="style.css">
 <script src="../_kit/boutique.js" defer></script>
+<script src="tissu.js" defer></script>
 <script src="ecume.js" defer></script>
 </head>
 <body class="accueil">
@@ -18,7 +20,7 @@
 <section class="tour" id="tour" aria-label="Le t-shirt Horizon sous tous les angles">
   <div class="tour-s">
     <p class="fond" id="fond" aria-hidden="true">Horizon</p>
-    <canvas id="tee" role="img" aria-label="T-shirt Horizon. Il tourne quand on descend, et on peut le faire tourner à la main."></canvas>
+    <canvas id="tee" role="img" aria-label="T-shirt Horizon. Il tourne quand on descend. On peut aussi le faire tourner et tirer sur le tissu."></canvas>
     <div class="wrap dits" id="dits"></div>
     <div class="nuancier" id="nuancier" role="group" aria-label="Couleur du t-shirt"></div>
   </div>

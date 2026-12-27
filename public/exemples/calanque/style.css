@@ -13,8 +13,6 @@ h1,h2{letter-spacing:-.045em;line-height:.95}
 .bassin p{font-size:21px;font-weight:600;max-width:36ch;margin:24px 0 20px}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 .bassin .k-btn.alt{background:#fff;color:#06384a;box-shadow:none}
-.flotte{position:absolute;left:0;top:0;width:var(--w);z-index:2;cursor:grab;touch-action:none;will-change:transform;user-select:none;-webkit-user-drag:none}
-.flotte:active{cursor:grabbing}
 .etapes{padding-block:130px 60px}
 .etapes h2,.jeu h2{font-size:clamp(44px,6.6vw,108px);max-width:12ch}
 .creuse{position:relative;margin-top:60px;height:460px;background:#8dbd5a;overflow:hidden}
@@ -55,7 +53,6 @@ h1,h2{letter-spacing:-.045em;line-height:.95}
 .bassin{height:calc(100svh - 150px)}
 .bassin h1{font-size:20.6vw}
 .bassin p{font-size:18px;margin:16px 0}
-.flotte{width:calc(var(--w)*1.7)}
 .etapes{padding-block:76px 40px}
 .creuse{height:300px}
 .creuse img{width:120px}

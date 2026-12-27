@@ -31,7 +31,7 @@ Tantine (27 décembre 2026) est une boutique fictive d'objets de maison : une pi
 
 Sept démos ont été entièrement refaites le 25 décembre 2026 : Café Mistral, Atelier Lune, Maison Ferrand, Soleiade, Dévers, Grésil et Dix œuvres rouges. Deux pages chacune : un accueil qui donne envie, et une page où l'on agit (réserver, commander, prendre un billet). Photos Unsplash. Rien n'est envoyé ni payé, c'est voulu.
 
-Quatre autres démos ont été refaites en boutiques complètes et mises à jour le 27 décembre 2026 : Aurèle (`montre-rose/`), Bullo, Écume et Calanque. Elles partagent `public/exemples/_kit/` : `boutique.js` (catalogue, fiches, panier, commande fictive), `boutique.css` et `icones.svg` (Papicons). Leurs photos de produits sont des rendus Blender ; Aurèle montre le démontage de la montre image par image.
+Quatre autres démos ont été refaites en boutiques complètes et mises à jour le 27 décembre 2026 : Aurèle (`montre-rose/`), Bullo, Écume et Calanque. Elles partagent `public/exemples/_kit/` : `boutique.js` (catalogue, fiches, panier, commande fictive), `boutique.css` et `icones.svg` (Papicons). Leurs photos de produits sont des rendus Blender ; Aurèle montre le démontage de la montre image par image. Écume affiche un t-shirt 3D en temps réel, avec un tissu simulé (`ecume/tissu.js`, forme dans `tissu.bin`).
 
 Vesprée (27 décembre 2026) est la boutique fictive d'une lampe champignon en verre orangé, en 3D : on tire sur la chaînette, la lampe s'allume et toute la page change. Quatre pages. La commande est fictive, rien n'est envoyé.
 

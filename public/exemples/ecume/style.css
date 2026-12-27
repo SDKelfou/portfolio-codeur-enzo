@@ -12,6 +12,8 @@ h1,h2,.logo{font-stretch:68%;letter-spacing:-.02em;line-height:.92}
 .tour-s{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--mer)}
 .fond{position:absolute;left:50%;top:50%;transform:translate(calc(-50% + var(--x,0px)),-50%);font-size:min(34vw,86svh);font-weight:900;font-stretch:62%;line-height:.8;letter-spacing:-.03em;color:#fff;text-transform:uppercase;white-space:nowrap}
 #tee{position:absolute;left:50%;top:52%;height:116svh;width:98svh;transform:translate(-50%,-50%);cursor:grab}
+#tee:not(.pret):not(.fixe){background:url(img/tee-ecume.webp) center/auto 98.5% no-repeat}
+img.fixe{object-fit:contain}
 #tee:active{cursor:grabbing}
 .dits{position:absolute;inset:0;pointer-events:none}
 .dits div{position:absolute;left:0;bottom:7svh;width:330px;visibility:hidden}
@@ -71,4 +73,4 @@ h1,h2,.logo{font-stretch:68%;letter-spacing:-.02em;line-height:.92}
 :root{--gap:30px 10px}
 }
 @media(prefers-reduced-motion:reduce){.tour{height:240svh}}
-@media(min-width:900px){.nuancier{left:72%}}
+@media(min-width:821px){.nuancier{left:auto;right:18px;top:46%;bottom:auto;transform:translateY(-50%);flex-direction:column}}
