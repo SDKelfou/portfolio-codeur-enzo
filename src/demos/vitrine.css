@@ -823,3 +823,8 @@
     font-size: 1.6rem;
   }
 }
+@media (max-width: 345px) {
+  .v-jobs button {
+    font-size: 0.72rem;
+  }
+}

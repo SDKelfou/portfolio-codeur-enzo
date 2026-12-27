@@ -13,3 +13,9 @@
 - Une page privée ou de paiement s'ajoute à `PRIVATE`.
 - Jamais de nom, d'adresse IP, de texte écrit ni de numéro gardé sur l'appareil. Pas d'enregistrement d'écran. Rien ne part sans accord. Refuser reste aussi simple qu'accepter.
 - Toute nouvelle donnée mesurée s'écrit aussi dans la page Confidentialité.
+
+## Prix et textes : la gestion passe avant le code
+
+- Enzo change ses prix, une annonce et des phrases dans `/gestion`, Réglages. Ces choix sont gardés en base et posés par-dessus le code (`server/live.js`).
+- Écrire les prix dans les textes avec les valeurs de `BASE`. Un nouveau texte hors du dictionnaire passe par `priced()` ou `rate()`, sinon il gardera un ancien prix.
+- Claude entre dans la gestion par `server/claude.js`. Tout ce qui touche un client, l'argent ou le site y reste une proposition, jamais un geste direct.

@@ -49,7 +49,7 @@ function jsonLd(lang, route, t) {
       description: t.meta.description,
       url: abs(localizedPath(lang, "/")),
       email: EMAIL,
-      image: `${SITE}/og.png`,
+      image: `${SITE}/og.png?v=2`,
       areaServed: ["FR", "BE", "CH", "LU", "ES", "DE", "IT", "PT", "NL"],
       availableLanguage: LANGS.map((l) => l.code),
       makesOffer: [
@@ -81,7 +81,7 @@ function jsonLd(lang, route, t) {
       serviceType: t.simple.needs[n],
       description: t.formula.items[n].desc,
       url: abs(localizedPath(lang, route)),
-      provider: { "@type": "ProfessionalService", name: "enzo.dev", url: SITE, image: `${SITE}/og.png` },
+      provider: { "@type": "ProfessionalService", name: "enzo.dev", url: SITE, image: `${SITE}/og.png?v=2` },
       ...(o.price ? { offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: o.price.replace(/[^\d]/g, ""), priceCurrency: "EUR" } } } : {}),
     });
   }
@@ -95,7 +95,7 @@ function jsonLd(lang, route, t) {
       description: job.desc,
       url: abs(route),
       ...(job.area ? { areaServed: job.area.map((name) => ({ "@type": "City", name })) } : {}),
-      provider: { "@type": "ProfessionalService", name: "enzo.dev", url: SITE, image: `${SITE}/og.png` },
+      provider: { "@type": "ProfessionalService", name: "enzo.dev", url: SITE, image: `${SITE}/og.png?v=2` },
       offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: String(PRICES[0]), priceCurrency: "EUR" } },
     });
   const crumb = job ? job.link : n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/configurateur": WORDS[lang].intro.h1.replace(/\.$/, "") }[route];
@@ -147,6 +147,12 @@ function preloads(lang, route) {
     if (!SHEETS[n] && chunk(n, ".css")) css.push(chunk(n, ".css"));
     return [...css.map((c) => `<link rel="stylesheet" crossorigin href="/assets/${c}" />`), `<link rel="modulepreload" crossorigin href="/assets/${js}" />`];
   });
+  /* un morceau partagé, comme la démonstration de l'accueil, apporte aussi sa feuille : sans elle, la page saute en s'ouvrant */
+  for (const f of more) {
+    const css = chunk(f.slice(0, -12), ".css");
+    const tag = css && `<link rel="stylesheet" crossorigin href="/assets/${css}" />`;
+    if (tag && !tags.includes(tag)) tags.unshift(tag);
+  }
   return [...tags, ...[...more].map((f) => `<link rel="modulepreload" crossorigin href="/assets/${f}" />`).filter((x) => !tags.includes(x))];
 }
 

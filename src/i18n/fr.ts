@@ -38,7 +38,7 @@ const fr = {
     toDark: "Passer au thème sombre",
   },
   tryit: {
-    lead: "Écrivez le nom de votre commerce : son site apparaît.",
+    lead: "Écrivez le nom de votre commerce : son site apparaît.",
     job: "Votre métier",
     nav: [
       "Accueil",
