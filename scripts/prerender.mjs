@@ -304,6 +304,7 @@ ${fr.offers.note}
 - Tapage — ${fr.work.items[12].text} (${SITE}/exemples/tapage/)
 - Longjour — ${fr.work.items[13].text} (${SITE}/exemples/longjour/)
 - Tantine — ${fr.work.items[14].text} (${SITE}/exemples/tantine/)
+- Vesprée — ${fr.work.items[15].text} (${SITE}/exemples/vespree/)
 
 ## Contact
 - E-mail: ${EMAIL}

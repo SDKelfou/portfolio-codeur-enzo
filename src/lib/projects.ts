@@ -161,6 +161,17 @@ export const PROJECTS: Project[] = [
     tech: ["HTML", "SVG", "JS"],
   },
   {
+    slug: "vespree",
+    name: "Vesprée",
+    href: "/exemples/vespree/",
+    external: false,
+    example: true,
+    copy: 15,
+    image: "/projets/vespree-hd.webp",
+    mobile: "/projets/vespree-m.webp",
+    tech: ["three.js", "Blender", "JS"],
+  },
+  {
     slug: "soleiade",
     name: "Soleiade",
     href: "/exemples/soleiade/",
@@ -195,12 +206,12 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const DEMOS = ["longjour", "tantine", "boucherie-ferrand", "soleiade", "cafe-mistral", "tapage", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
+export const DEMOS = ["longjour", "tantine", "boucherie-ferrand", "vespree", "soleiade", "cafe-mistral", "tapage", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
 
 /* Même ordre que work.cats dans les traductions */
 export const KINDS = [
   ["boucherie-ferrand", "soleiade", "cafe-mistral", "bullo"],
-  ["tantine", "tapage", "montre-rose", "ecume"],
+  ["tantine", "tapage", "vespree", "montre-rose", "ecume"],
   ["longjour", "atelier-lune", "calanque"],
   ["escalade", "oeuvres-rouges", "radio"],
 ];

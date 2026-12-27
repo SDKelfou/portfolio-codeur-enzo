@@ -9,7 +9,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Exemplos de sites: restaurante, salão, loja | Enzo",
-      description: "16 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 14 demos.",
+      description: "17 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 15 demos.",
     },
     method: {
       title: "Método | Enzo, programador web",
@@ -207,7 +207,7 @@ const pt: Dict = {
     demos: "Sites de exemplo",
     demosLead: "Estes negócios não existem, mas os seus sites funcionam mesmo. Entre como um cliente.",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e catorze demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e quinze demos. Cada projeto está identificado pelo que é.",
     kinds: {
       client: "Cliente real",
       soft: "Software próprio",
@@ -317,6 +317,12 @@ const pt: Dict = {
         text: "Loja de loiça e objetos para a casa: puxa-se o cordão do estore, o sol entra na sala em 3D e todo o site passa da noite ao dia. 14 objetos, fichas de produto, carrinho e encomenda sem conta.",
         role: "Cena 3D, fotos, design, código",
         gain: "A data de entrega e o total são conhecidos antes de pagar, e a encomenda cabe numa página.",
+      },
+      {
+        type: "Loja · iluminação",
+        text: "Um candeeiro de vidro numa sala em 3D: puxa-se a correntinha, que se move como uma corda real, e a luz muda toda a sala. Três vidros, duas decorações, vista explodida, oficina animada e cesto de demonstração.",
+        role: "Modelação 3D, luz, direção de arte, código",
+        gain: "Já se imagina o candeeiro em casa antes de ver o preço.",
       },
     ],
     cats: [

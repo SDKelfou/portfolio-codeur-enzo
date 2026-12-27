@@ -7,7 +7,7 @@ const fr = {
   pages: {
     work: {
       title: "Exemples de sites internet : restaurant, salon, boutique | Enzo",
-      description: "16 sites à visiter sur ordinateur et téléphone : restaurant, boucherie, salon de coiffure, boutique, pisciniste. Un client réel, un logiciel et 14 démos.",
+      description: "17 sites à visiter sur ordinateur et téléphone : restaurant, boucherie, salon de coiffure, boutique, pisciniste. Un client réel, un logiciel et 15 démos.",
     },
     method: {
       title: "Méthode | Enzo, développeur web",
@@ -205,7 +205,7 @@ const fr = {
     demos: "Exemples imaginés",
     demosLead: "Ces commerces n'existent pas, mais leurs sites se visitent vraiment. Entrez comme un client.",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et quatorze démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et quinze démos. Chaque projet est étiqueté pour ce qu'il est.",
     kinds: {
       client: "Client réel",
       soft: "Logiciel maison",
@@ -315,6 +315,12 @@ const fr = {
         text: "Boutique d'objets de table et de maison : on tire le cordon du store, le soleil entre dans la pièce en 3D et tout le site passe de la nuit au jour. 14 objets, fiches produit, panier et commande sans compte.",
         role: "Scène 3D, photos, design, code",
         gain: "La date de livraison et le total sont connus avant de payer, et la commande tient sur une page.",
+      },
+      {
+        type: "Boutique · luminaire",
+        text: "Lampe en verre dans une pièce en 3D : on tire sur la chaînette, elle réagit comme une corde réelle, et la lumière change toute la pièce. Trois verres, deux décors, vue éclatée, atelier animé et panier de démonstration.",
+        role: "Modélisation 3D, lumière, direction artistique, code",
+        gain: "On s'imagine déjà la lampe chez soi avant d'avoir vu le prix.",
       },
     ],
     cats: [

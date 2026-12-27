@@ -9,7 +9,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Voorbeelden van websites: restaurant, salon, winkel | Enzo",
-      description: "16 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 14 demo's.",
+      description: "17 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 15 demo's.",
     },
     method: {
       title: "Werkwijze | Enzo, webontwikkelaar",
@@ -207,7 +207,7 @@ const nl: Dict = {
     demos: "Voorbeeldsites",
     demosLead: "Deze bedrijven bestaan niet, maar hun websites werken echt. Kijk rond als een klant.",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en veertien demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en vijftien demo's. Elk project is gelabeld voor wat het is.",
     kinds: {
       client: "Echte klant",
       soft: "Eigen software",
@@ -317,6 +317,12 @@ const nl: Dict = {
         text: "Winkel voor servies en woonaccessoires: trek aan het koord van de jaloezie, de zon valt de 3D-kamer binnen en de hele site gaat van nacht naar dag. 14 producten, productpagina's, winkelmand en bestellen zonder account.",
         role: "3D-scène, foto's, design, code",
         gain: "Leverdatum en totaal zijn bekend voor het betalen, en bestellen past op één pagina.",
+      },
+      {
+        type: "Winkel · verlichting",
+        text: "Een glazen lamp in een 3D-kamer: trek aan het kettinkje, het beweegt als een echt koord, en het licht verandert de hele kamer. Drie soorten glas, twee decors, opengewerkte weergave, geanimeerd atelier en demowinkelmandje.",
+        role: "3D-modellering, licht, art direction, code",
+        gain: "Je ziet de lamp al bij je thuis staan voordat je de prijs hebt gezien.",
       },
     ],
     cats: [

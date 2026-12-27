@@ -9,7 +9,7 @@ const es: Dict = {
   pages: {
     work: {
       title: "Ejemplos de páginas web: restaurante, salón, tienda | Enzo",
-      description: "16 webs para visitar en ordenador y móvil: restaurante, carnicería, peluquería, tienda, piscinas. Un cliente real, un programa y 14 demos.",
+      description: "17 webs para visitar en ordenador y móvil: restaurante, carnicería, peluquería, tienda, piscinas. Un cliente real, un programa y 15 demos.",
     },
     method: {
       title: "Método | Enzo, desarrollador web",
@@ -207,7 +207,7 @@ const es: Dict = {
     demos: "Webs de ejemplo",
     demosLead: "Estos negocios no existen, pero sus webs funcionan de verdad. Entre como un cliente.",
     filterAll: "Todo",
-    lead: "Un cliente real, un software propio y catorce demos. Cada proyecto lleva la etiqueta de lo que es.",
+    lead: "Un cliente real, un software propio y quince demos. Cada proyecto lleva la etiqueta de lo que es.",
     kinds: {
       client: "Cliente real",
       soft: "Software propio",
@@ -317,6 +317,12 @@ const es: Dict = {
         text: "Tienda de vajilla y objetos para el hogar: se tira del cordón de la persiana, el sol entra en la habitación en 3D y toda la web pasa de la noche al día. 14 objetos, fichas de producto, carrito y pedido sin cuenta.",
         role: "Escena 3D, fotos, diseño, código",
         gain: "La fecha de entrega y el total se conocen antes de pagar, y el pedido cabe en una página.",
+      },
+      {
+        type: "Tienda · iluminación",
+        text: "Una lámpara de vidrio en una habitación 3D: se tira de la cadenita, que se mueve como una cuerda real, y la luz cambia toda la habitación. Tres vidrios, dos decoraciones, vista despiezada, taller animado y cesta de demostración.",
+        role: "Modelado 3D, iluminación, dirección de arte, código",
+        gain: "Uno ya se imagina la lámpara en casa antes de ver el precio.",
       },
     ],
     cats: [

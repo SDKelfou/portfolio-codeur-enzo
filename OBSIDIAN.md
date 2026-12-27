@@ -24,7 +24,7 @@ Vite, React 19, TypeScript, Tailwind 4, wouter, icônes Papicons. Chaque page es
 - `PRODUCT.md` : le positionnement et les règles du site
 
 ## Où ça en est
-Quatorze démos. Tapage (24 décembre 2026) est une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
+Quinze démos. Tapage (24 décembre 2026) est une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
 Tapage est en ligne depuis le 25 décembre 2026. Ajoutés ensuite : un menu plein écran en bandes de couleur, et sur l'accueil un essai où le commerçant écrit le nom de son commerce et choisit sa couleur.
 Longjour (25 décembre 2026) est une agence de voyage fictive vécue depuis le hublot d'un avion : ouverture en plein ciel, six mondes en 3D à survoler, séquence cinéma, globe, photos à lancer, valise et billet qui s'écrit. Rien n'est réservé ni envoyé, c'est voulu.
 Tantine (27 décembre 2026) est une boutique fictive d'objets de maison : une pièce en 3D dont on tire le cordon du store, 14 objets, fiches produit, panier, commande sans compte et aide. Rien n'est vendu ni envoyé, c'est voulu. Le dossier `public/exemples/tantine/` est le résultat fabriqué : les sources sont dans un projet à part, `tantine`, avec sa propre fiche. Pour la changer, modifier les sources, lancer `npm run build`, puis recopier `dist/`.
@@ -32,6 +32,8 @@ Tantine (27 décembre 2026) est une boutique fictive d'objets de maison : une pi
 Sept démos ont été entièrement refaites le 25 décembre 2026 : Café Mistral, Atelier Lune, Maison Ferrand, Soleiade, Dévers, Grésil et Dix œuvres rouges. Deux pages chacune : un accueil qui donne envie, et une page où l'on agit (réserver, commander, prendre un billet). Photos Unsplash. Rien n'est envoyé ni payé, c'est voulu.
 
 Quatre autres démos ont été refaites en boutiques complètes et mises à jour le 27 décembre 2026 : Aurèle (`montre-rose/`), Bullo, Écume et Calanque. Elles partagent `public/exemples/_kit/` : `boutique.js` (catalogue, fiches, panier, commande fictive), `boutique.css` et `icones.svg` (Papicons). Leurs photos de produits sont des rendus Blender ; Aurèle montre le démontage de la montre image par image.
+
+Vesprée (27 décembre 2026) est la boutique fictive d'une lampe champignon en verre orangé, en 3D : on tire sur la chaînette, la lampe s'allume et toute la page change. Quatre pages. La commande est fictive, rien n'est envoyé.
 
 ## Les sept démos refaites
 Elles partagent `public/exemples/commun/` : `base.css` et `base.js` (menu, « ouvert maintenant », dates, vérification des formulaires) et `commande.js` (panier). Chaque site a ensuite son `style.css`, son propre `.js` et son dossier `photos/`.
@@ -51,11 +53,19 @@ HTML, CSS et JavaScript sans bibliothèque, dans `public/exemples/longjour/`. Te
 - `film.js` : l'ouverture. `cine.js` : une journée entière sur l'atoll des Tuamotu, volée en 3D (trajet et lumières dans `vol.js`). `ciel.js` : shaders
 - `fiche.js` : la page d'un voyage. `jeux.js` : globe, photos, valise. `longjour.js` : prix, billet, menu, lumière
 
+## Vesprée, fichier par fichier
+HTML, CSS et JavaScript, avec three.js dans `lib/`, dans `public/exemples/vespree/`. La lumière de la pièce a été calculée dans Blender, lampe éteinte puis allumée ; le site mélange les deux images.
+- `verre.js` : le verre, ses couleurs et le rendu. `lampe.js` : la lampe et sa chaînette
+- `piece.js` : la pièce de l'accueil. `plateau.js` : la lampe qui tourne et l'atelier
+- `commun.js` : ce que le navigateur retient (verre, décor, panier), jamais le nom ni l'adresse
+- Sans 3D, des photos remplacent la lampe
+
 ## Notes à créer dans un coffre
 - Les offres et les tarifs
 - Les démos, une note par marque inventée
 - La boutique Tapage
 - Longjour, démo d'agence de voyage
+- Vesprée, démo de la lampe en 3D
 - Tantine, boutique avec une pièce en 3D
 - Les langues du site
 - La mise en ligne

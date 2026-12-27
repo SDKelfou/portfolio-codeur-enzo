@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr" data-lampe="off" data-teinte="ambre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Votre panier Vesprée</title>
+<meta name="description" content="Commande de démonstration : la lampe s’allume à mesure que vous remplissez le formulaire.">
+<meta name="theme-color" content="#0d1018">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/federo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="lib/three.js">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="commande.js"></script>
+</head>
+<body>
+<p class="maquette">Site maquette créé par <a href="/">enzo.dev</a>. Vesprée est une marque imaginaire, aucune commande n’est réelle.</p>
+<header class="tete">
+<a class="marque" href="./">Vesprée</a>
+<nav aria-label="Navigation"><a href="lampe.html">La lampe</a><a href="atelier.html">L’atelier</a><a href="commande.html" aria-current="page" data-panier>Panier</a></nav>
+</header>
+<main>
+<section class="commande">
+<div class="toile"><canvas id="plateau" role="img" aria-label="Votre lampe en 3D, plus lumineuse à chaque champ rempli"></canvas><img class="repli" src="img/fenetre-on.webp" alt="La lampe Vesprée allumée"></div>
+<div class="formulaire">
+<div id="vide" hidden><h1>Votre panier attend sa lampe</h1><p class="intro">Choisissez un verre et un décor, elle apparaîtra ici.</p><div class="actions"><a class="bouton" href="lampe.html">Choisir ma lampe</a></div></div>
+<div id="plein"><h1>Elle s’allume pour vous</h1><p class="intro">Chaque ligne remplie lui donne un peu plus de lumière. Vous pouvez tout inventer, rien n’est envoyé ni enregistré.</p>
+<div class="resume"><strong id="article"></strong><strong id="total"></strong><div class="quantite" role="group" aria-label="Quantité"><button type="button" id="moins" aria-label="Retirer une lampe">−</button><output id="quantite" aria-live="polite">1</output><button type="button" id="plus" aria-label="Ajouter une lampe">+</button></div><button type="button" class="lien" id="retirer">Vider le panier</button></div>
+<form id="formulaire" novalidate><div class="champ "><label for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" autocomplete="off" required aria-describedby="prenom-e"><span class="erreur" id="prenom-e" role="alert"></span></div><div class="champ "><label for="nom">Nom</label><input id="nom" name="nom" type="text" autocomplete="off" required aria-describedby="nom-e"><span class="erreur" id="nom-e" role="alert"></span></div><div class="champ large"><label for="rue">Adresse</label><input id="rue" name="rue" type="text" autocomplete="off" required aria-describedby="rue-e"><span class="erreur" id="rue-e" role="alert"></span></div><div class="champ "><label for="code">Code postal</label><input id="code" name="code" type="text" autocomplete="off" required aria-describedby="code-e"><span class="erreur" id="code-e" role="alert"></span></div><div class="champ "><label for="ville">Ville</label><input id="ville" name="ville" type="text" autocomplete="off" required aria-describedby="ville-e"><span class="erreur" id="ville-e" role="alert"></span></div><div class="large"><button class="bouton" type="submit">Passer la commande fictive</button></div></form></div>
+<div id="merci" hidden tabindex="-1"><h1>Bonne soirée, <span id="qui"></span>.</h1><p class="intro">Dans une boutique ouverte, votre lampe partirait maintenant de l’atelier. Ici, c’est une maquette : rien n’a été commandé, payé ni enregistré.</p><div class="actions"><a class="bouton" href="/contact">Demander un site comme celui-ci</a><a class="lien" href="./">Revenir à la lampe</a></div></div>
+</div>
+</section>
+</main>
+<footer class="pied">
+<div><a class="marque" href="./">Vesprée</a><p>Cette boutique est une démonstration. La lampe, les prix et la marque sont inventés pour montrer ce qu’un site peut faire.</p></div>
+<nav aria-label="Pied de page"><button class="lien" data-interrupteur aria-pressed="false">Allumer la lampe</button><a href="/projets">Voir les autres sites d’Enzo</a><a href="/contact">Demander un site comme celui-ci</a></nav>
+</footer>
+</body>
+</html>

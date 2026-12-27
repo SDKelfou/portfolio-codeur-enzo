@@ -9,7 +9,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Website-Beispiele: Restaurant, Salon, Shop | Enzo",
-      description: "16 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 14 Demos.",
+      description: "17 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 15 Demos.",
     },
     method: {
       title: "Vorgehen | Enzo, Webentwickler",
@@ -207,7 +207,7 @@ const de: Dict = {
     demos: "Beispiel-Websites",
     demosLead: "Diese Betriebe gibt es nicht, aber ihre Websites funktionieren wirklich. Schauen Sie sich um wie ein Kunde.",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und vierzehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und fünfzehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     kinds: {
       client: "Echter Kunde",
       soft: "Eigene Software",
@@ -317,6 +317,12 @@ const de: Dict = {
         text: "Shop für Geschirr und Wohnobjekte: An der Jalousieschnur ziehen, die Sonne füllt den 3D-Raum und die ganze Website wechselt von Nacht zu Tag. 14 Produkte, Produktseiten, Warenkorb und Bestellung ohne Konto.",
         role: "3D-Szene, Fotos, Design, Code",
         gain: "Lieferdatum und Gesamtpreis stehen vor dem Bezahlen fest, und die Bestellung passt auf eine Seite.",
+      },
+      {
+        type: "Shop · Leuchten",
+        text: "Eine Glaslampe in einem 3D-Raum: Man zieht an der Kette, sie bewegt sich wie eine echte Schnur, und das Licht verändert den ganzen Raum. Drei Gläser, zwei Dekore, Explosionsansicht, animierte Werkstatt und Demo-Warenkorb.",
+        role: "3D-Modellierung, Licht, Art Direction, Code",
+        gain: "Man stellt sich die Lampe schon zu Hause vor, bevor man den Preis gesehen hat.",
       },
     ],
     cats: [
