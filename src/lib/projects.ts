@@ -51,6 +51,17 @@ export const PROJECTS: Project[] = [
     tech: ["WebGL2", "3D", "JS"],
   },
   {
+    slug: "nadir",
+    name: "Nadir",
+    href: "/exemples/nadir/",
+    external: false,
+    example: true,
+    copy: 16,
+    image: "/projets/nadir-hd.webp",
+    mobile: "/projets/nadir-m.webp",
+    tech: ["WebGL2", "three.js", "Blender"],
+  },
+  {
     slug: "tantine",
     name: "Tantine",
     href: "/exemples/tantine/",
@@ -206,13 +217,13 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const DEMOS = ["longjour", "tantine", "boucherie-ferrand", "vespree", "soleiade", "cafe-mistral", "tapage", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
+export const DEMOS = ["longjour", "nadir", "tantine", "boucherie-ferrand", "vespree", "soleiade", "cafe-mistral", "tapage", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
 
 /* Même ordre que work.cats dans les traductions */
 export const KINDS = [
   ["boucherie-ferrand", "soleiade", "cafe-mistral", "bullo"],
   ["tantine", "tapage", "vespree", "montre-rose", "ecume"],
-  ["longjour", "atelier-lune", "calanque"],
+  ["longjour", "nadir", "atelier-lune", "calanque"],
   ["escalade", "oeuvres-rouges", "radio"],
 ];
 

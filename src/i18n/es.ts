@@ -9,7 +9,7 @@ const es: Dict = {
   pages: {
     work: {
       title: "Ejemplos de páginas web: restaurante, salón, tienda | Enzo",
-      description: "17 webs para visitar en ordenador y móvil: restaurante, carnicería, peluquería, tienda, piscinas. Un cliente real, un programa y 15 demos.",
+      description: "18 webs para visitar en ordenador y móvil: restaurante, carnicería, peluquería, tienda, piscinas. Un cliente real, un programa y 16 demos.",
     },
     method: {
       title: "Método | Enzo, desarrollador web",
@@ -207,7 +207,7 @@ const es: Dict = {
     demos: "Webs de ejemplo",
     demosLead: "Estos negocios no existen, pero sus webs funcionan de verdad. Entre como un cliente.",
     filterAll: "Todo",
-    lead: "Un cliente real, un software propio y quince demos. Cada proyecto lleva la etiqueta de lo que es.",
+    lead: "Un cliente real, un software propio y dieciséis demos. Cada proyecto lleva la etiqueta de lo que es.",
     kinds: {
       client: "Cliente real",
       soft: "Software propio",
@@ -323,6 +323,12 @@ const es: Dict = {
         text: "Una lámpara de vidrio en una habitación 3D: se tira de la cadenita, que se mueve como una cuerda real, y la luz cambia toda la habitación. Tres vidrios, dos decoraciones, vista despiezada, taller animado y cesta de demostración.",
         role: "Modelado 3D, iluminación, dirección de arte, código",
         gain: "Uno ya se imagina la lámpara en casa antes de ver el precio.",
+      },
+      {
+        type: "Hotel submarino",
+        text: "Un hotel imaginario en el fondo del mar: al desplazarse, una cápsula baja desde la cima de un fiordo hasta las habitaciones frente al arrecife, y luego se reserva la noche.",
+        role: "Mundo 3D, dirección artística, código",
+        gain: "El visitante vive la llegada al hotel antes de elegir su habitación.",
       },
     ],
     cats: [

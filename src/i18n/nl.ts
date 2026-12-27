@@ -9,7 +9,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Voorbeelden van websites: restaurant, salon, winkel | Enzo",
-      description: "17 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 15 demo's.",
+      description: "18 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 16 demo's.",
     },
     method: {
       title: "Werkwijze | Enzo, webontwikkelaar",
@@ -207,7 +207,7 @@ const nl: Dict = {
     demos: "Voorbeeldsites",
     demosLead: "Deze bedrijven bestaan niet, maar hun websites werken echt. Kijk rond als een klant.",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en vijftien demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en zestien demo's. Elk project is gelabeld voor wat het is.",
     kinds: {
       client: "Echte klant",
       soft: "Eigen software",
@@ -323,6 +323,12 @@ const nl: Dict = {
         text: "Een glazen lamp in een 3D-kamer: trek aan het kettinkje, het beweegt als een echt koord, en het licht verandert de hele kamer. Drie soorten glas, twee decors, opengewerkte weergave, geanimeerd atelier en demowinkelmandje.",
         role: "3D-modellering, licht, art direction, code",
         gain: "Je ziet de lamp al bij je thuis staan voordat je de prijs hebt gezien.",
+      },
+      {
+        type: "Onderwaterhotel",
+        text: "Een verzonnen hotel op de zeebodem: al scrollend daalt een capsule af van de top van een fjord naar kamers met uitzicht op het rif, en daarna boek je je nacht.",
+        role: "3D-wereld, art direction, code",
+        gain: "Bezoekers beleven de aankomst in het hotel voordat ze hun kamer kiezen.",
       },
     ],
     cats: [

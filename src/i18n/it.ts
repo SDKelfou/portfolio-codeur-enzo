@@ -9,7 +9,7 @@ const it: Dict = {
   pages: {
     work: {
       title: "Esempi di siti web: ristorante, salone, negozio | Enzo",
-      description: "17 siti da visitare su computer e telefono: ristorante, macelleria, parrucchiere, negozio, piscine. Un cliente reale, un software e 15 demo.",
+      description: "18 siti da visitare su computer e telefono: ristorante, macelleria, parrucchiere, negozio, piscine. Un cliente reale, un software e 16 demo.",
     },
     method: {
       title: "Metodo | Enzo, sviluppatore web",
@@ -207,7 +207,7 @@ const it: Dict = {
     demos: "Siti di esempio",
     demosLead: "Queste attività non esistono, ma i loro siti funzionano davvero. Entri come un cliente.",
     filterAll: "Tutti",
-    lead: "Un cliente reale, un software proprio e quindici demo. Ogni progetto è etichettato per quello che è.",
+    lead: "Un cliente reale, un software proprio e sedici demo. Ogni progetto è etichettato per quello che è.",
     kinds: {
       client: "Cliente reale",
       soft: "Software proprio",
@@ -323,6 +323,12 @@ const it: Dict = {
         text: "Una lampada in vetro in una stanza 3D: si tira la catenella, che si muove come una corda reale, e la luce cambia tutta la stanza. Tre vetri, due decori, vista esplosa, laboratorio animato e carrello dimostrativo.",
         role: "Modellazione 3D, luce, direzione artistica, codice",
         gain: "Ci si immagina già la lampada in casa prima ancora di vedere il prezzo.",
+      },
+      {
+        type: "Hotel sottomarino",
+        text: "Un hotel immaginario in fondo al mare: scorrendo, una capsula scende dalla cima di un fiordo fino alle camere davanti alla barriera, poi si prenota la notte.",
+        role: "Mondo 3D, direzione artistica, codice",
+        gain: "Il visitatore vive l'arrivo in hotel prima di scegliere la camera.",
       },
     ],
     cats: [

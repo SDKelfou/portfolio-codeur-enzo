@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr" data-zone="sommet" data-ink="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nadir, l'hôtel au fond de la mer</title>
+<meta name="description" content="Nadir, hôtel sous-marin : une descente en capsule depuis le sommet du fjord, des chambres face au récif et un jardin d'hiver au fond de la mer. Hôtel imaginaire, site d'exemple réalisé par enzo.dev.">
+<meta name="theme-color" content="#2b4f8f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="nadir.js" defer></script>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="load" id="load" role="status"><i></i><b></b><span>Votre capsule arrive</span></div>
+
+<header class="top">
+  <a class="mark" href="#sommet" data-go="sommet">Nadir <small>Hôtel sous-marin</small></a>
+  <nav class="menu" aria-label="Menu">
+    <a href="#nuages" data-go="nuages">La descente</a>
+    <a href="#chambres" data-go="chambres">Les chambres</a>
+    <a href="#hiver" data-go="hiver">Le jardin d'hiver</a>
+    <a class="book" href="#reserver" data-go="reserver">Réserver</a>
+  </nav>
+</header>
+
+<nav class="gauge" aria-label="Étapes de la descente">
+  <p class="alt"><span id="alt">344</span><small id="unit">m d'altitude</small></p>
+  <div class="line"><i id="bead"></i>
+    <ol>
+      <li><a href="#sommet">Sommet</a></li>
+      <li><a href="#nuages">Nuages</a></li>
+      <li><a href="#fjord">Fjord</a></li>
+      <li><a href="#surface">Surface</a></li>
+      <li><a href="#foret">Forêt de varech</a></li>
+      <li><a href="#baleine">Baleine</a></li>
+      <li><a href="#nuit">Nuit</a></li>
+      <li><a href="#jardin">Jardin</a></li>
+      <li><a href="#nadir">Nadir</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+  <section id="sommet">
+    <div class="say open">
+      <h1><span><b>L'hôtel au fond</b></span><span><b>de la mer.</b></span></h1>
+      <p><span><b>Votre capsule part du sommet du fjord et vous dépose devant votre chambre, sous l'océan.</b></span></p>
+      <div class="acts">
+        <a class="btn" href="#reserver" data-go="reserver">Réserver une nuit</a>
+        <a class="btn ghost pull" href="#nuages" data-go="nuages">Défilez pour descendre</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="nuages">
+    <div class="say">
+      <h2><span><b>Bienvenue</b></span><span><b>à bord.</b></span></h2>
+      <p><span><b>Deux fauteuils, une grande vitre, et le câble qui se déroule. Vos bagages sont déjà en bas.</b></span></p>
+    </div>
+  </section>
+
+  <section id="fjord">
+    <div class="say">
+      <h2><span><b>D'abord,</b></span><span><b>le fjord.</b></span></h2>
+      <p><span><b>Les cascades, la forêt accrochée à la roche, puis l'eau qui se rapproche.</b></span></p>
+    </div>
+  </section>
+
+  <section id="surface">
+    <div class="say">
+      <h2><span><b>On passe</b></span><span><b>sous l'eau.</b></span></h2>
+    </div>
+  </section>
+
+  <section id="foret">
+    <div class="say">
+      <h2><span><b>La forêt</b></span><span><b>de varech.</b></span></h2>
+      <p><span><b>Premier arrêt du trajet. Les bancs de poissons viennent tourner autour de la vitre.</b></span></p>
+    </div>
+  </section>
+
+  <section id="baleine">
+    <div class="say">
+      <h2><span><b>Une voisine</b></span><span><b>de l'hôtel.</b></span></h2>
+      <p><span><b>Elle passe souvent à cette profondeur. On coupe le moteur pour la laisser faire.</b></span></p>
+    </div>
+  </section>
+
+  <section id="nuit">
+    <div class="say">
+      <h2><span><b>On éteint</b></span><span><b>les phares.</b></span></h2>
+      <p><span><b>Le soleil ne descend pas plus bas. Laissez vos yeux s'habituer.</b></span></p>
+    </div>
+  </section>
+
+  <section id="jardin">
+    <div class="say">
+      <h2><span><b>L'allée</b></span><span><b>de l'hôtel.</b></span></h2>
+      <p class="mouse"><span><b>Ici, les animaux fabriquent leur lumière. Bougez la souris : le plancton s'éveille.</b></span></p>
+      <p class="touch"><span><b>Ici, les animaux fabriquent leur propre lumière.</b></span></p>
+    </div>
+  </section>
+
+  <section id="nadir">
+    <div class="say">
+      <h2><span><b>Vous êtes</b></span><span><b>arrivés.</b></span></h2>
+      <p><span><b>La capsule se pose sur le toit. Vous descendez l'escalier, votre chambre est prête.</b></span></p>
+    </div>
+  </section>
+
+  <section id="chambres">
+    <div class="say">
+      <h2><span><b>Dormir face</b></span><span><b>au récif.</b></span></h2>
+      <p><span><b>Un grand lit, une lampe de chevet et la baie vitrée. Le soir, on tire le rideau, ou on garde les méduses.</b></span></p>
+      <p><a class="btn" href="#reserver" data-go="reserver">Choisir cette chambre</a></p>
+    </div>
+  </section>
+
+  <section id="hiver">
+    <div class="say">
+      <h2><span><b>Le jardin</b></span><span><b>d'hiver.</b></span></h2>
+      <p><span><b>Des arbres en pleine terre au fond de l'océan. On y prend le petit-déjeuner, on y lit, on y regarde passer les méduses.</b></span></p>
+    </div>
+  </section>
+
+  <section id="reserver">
+    <div class="say last">
+      <h2><span><b>Réservez</b></span><span><b>votre nuit.</b></span></h2>
+      <form id="resa">
+        <label>Chambre<select name="chambre"><option>Récif</option><option>Méduse</option><option>Baleine</option><option>Varech</option></select></label>
+        <label>Voyageurs<select name="qui"><option>en solo</option><option selected>à deux</option></select></label>
+        <label>Saison<select name="quand"><option>au printemps</option><option>en été</option><option>en automne</option><option selected>cet hiver</option></select></label>
+        <div class="acts">
+          <button class="btn" type="submit">Réserver</button>
+          <button class="btn ghost" type="button" id="remonter">Remonter au sommet</button>
+        </div>
+        <p id="resa-out" role="status"></p>
+      </form>
+      <p class="foot">Hôtel imaginaire, site d'exemple réalisé par <a href="/">enzo.dev</a></p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
