@@ -113,17 +113,26 @@ const PAGE = { "/": "Home", "/projets": "Catalogue", "/tarifs": "PricingPage", "
 /* une feuille se reconnaît à une règle qu'elle est seule à définir : son nom change avec le découpage */
 const sheet = (rule) => assets.find((f) => f.endsWith(".css") && !f.startsWith("index-") && fs.readFileSync(path.join(DIST, "assets", f), "utf8").includes(`${rule}{`));
 const SHEETS = { Brief: [".bf-field"], Files: [".bf-field"], Track: [".bf-field", ".tk-line"], Pay: [".tk-line"] };
+/* les morceaux dont un morceau a besoin : annoncés d'avance, ils évitent un aller-retour avant que la page réponde */
+const needs = (js, seen = new Set()) => {
+  for (const [, f] of fs.readFileSync(path.join(DIST, "assets", js), "utf8").matchAll(/(?:from|import)\s*"\.\/([^"]+\.js)"/g))
+    if (!f.startsWith("index-") && !seen.has(f)) needs(f, seen.add(f));
+  return seen;
+};
 function preloads(lang, route) {
   const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout", ["/configurateur", "/fichiers", "/suivi"].includes(route) ? `words-${lang}` : null].filter(Boolean);
-  return need.flatMap((n) => {
+  const more = new Set();
+  const tags = need.flatMap((n) => {
     const js = chunk(n, ".js");
     if (!js) throw new Error(`Morceau introuvable : ${n}`);
+    needs(js, more);
     /* la feuille de style propre à la page doit arriver avant le premier affichage */
     const css = (SHEETS[n] ?? []).map(sheet);
     if (css.includes(undefined)) throw new Error(`Feuille de style introuvable : ${n}`);
     if (!SHEETS[n] && chunk(n, ".css")) css.push(chunk(n, ".css"));
     return [...css.map((c) => `<link rel="stylesheet" crossorigin href="/assets/${c}" />`), `<link rel="modulepreload" crossorigin href="/assets/${js}" />`];
   });
+  return [...tags, ...[...more].map((f) => `<link rel="modulepreload" crossorigin href="/assets/${f}" />`).filter((x) => !tags.includes(x))];
 }
 
 /* textes légaux : écrits en français et en anglais. Les autres langues montrent l'anglais, qui reste la seule adresse à référencer. */
