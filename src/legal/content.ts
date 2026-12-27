@@ -71,7 +71,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
         id: "cookies",
         h: "Cookies et stockage local",
         p: [
-          "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur, de vos choix de cookies et, si vous commandez, du numéro de votre tentative pour éviter un double paiement, dans le stockage local de votre navigateur. Le brouillon de votre demande de devis, sans votre nom ni votre contact, est gardé jusqu'à la fermeture de l'onglet. Le projet dessiné en ligne et ses images restent 30 jours sur votre appareil, sans votre nom ni votre contact, pour que vous puissiez le reprendre. Si vous commandez, un cookie de connexion ouvre votre suivi sur cet appareil pendant 90 jours, ou jusqu'à ce que vous vous déconnectiez.",
+          "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur, de vos choix de cookies et, si vous commandez, du numéro de votre tentative pour éviter un double paiement, dans le stockage local de votre navigateur. Le brouillon de votre demande de devis, sans votre nom ni votre contact, est gardé jusqu'à la fermeture de l'onglet. Le projet dessiné en ligne et ses images restent 30 jours sur votre appareil, sans votre nom ni votre contact, pour que vous puissiez le reprendre. Quand vous envoyez une demande ou commandez, un cookie de connexion ouvre votre suivi sur cet appareil pendant 90 jours, ou jusqu'à ce que vous vous déconnectiez.",
           "Mesure de lecture (optionnelle) : active uniquement après votre accord, et arrêtée dès que vous le retirez. Votre choix est conservé 6 mois, puis vous sera redemandé.",
           "Vous pouvez modifier votre choix à tout moment via le lien « Gérer les cookies » en bas de chaque page.",
         ],
@@ -217,7 +217,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
         id: "cookies",
         h: "Cookies and local storage",
         p: [
-          "Essential (always on, no consent required): your language, light/dark theme, accent colour, cookie choices and, if you order, your attempt number to prevent double payment, are remembered in your browser's local storage. The draft of your quote request, without your name or contact details, is kept until you close the tab. The project designed online and its images stay on your device for 30 days, without your name or contact details, so that you can pick it up again. If you order, a sign-in cookie opens your project page on this device for 90 days, or until you sign out.",
+          "Essential (always on, no consent required): your language, light/dark theme, accent colour, cookie choices and, if you order, your attempt number to prevent double payment, are remembered in your browser's local storage. The draft of your quote request, without your name or contact details, is kept until you close the tab. The project designed online and its images stay on your device for 30 days, without your name or contact details, so that you can pick it up again. When you send a request or order, a sign-in cookie opens your project page on this device for 90 days, or until you sign out.",
           "Reading measurement (optional): active only after your consent, and stopped as soon as you withdraw it. Your choice is kept for 6 months, then asked again.",
           "You can change your choice at any time with the “Manage cookies” link at the bottom of every page.",
         ],

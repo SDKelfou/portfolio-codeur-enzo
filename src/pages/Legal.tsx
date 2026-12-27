@@ -5,6 +5,9 @@ import { getLegal, isDraft } from "../legal";
 import type { LegalPageKey } from "../legal/content";
 import { usePageMeta } from "../lib/head";
 
+/* La confidentialité a changé après les autres pages. */
+const DECEMBER = { fr: "décembre", en: "December", es: "diciembre", de: "Dezember", it: "dicembre", pt: "dezembro", nl: "december" };
+
 export default function Legal({ page }: { page: LegalPageKey }) {
   const { lang, t, priced } = useI18n();
   const doc = priced(getLegal(lang, page));
@@ -18,7 +21,7 @@ export default function Legal({ page }: { page: LegalPageKey }) {
         {isDraft ? (
           <p className="pay-test mt-4">{lang === "fr" ? "Brouillon non validé, sans valeur contractuelle." : "Unvalidated draft, not contractually binding."}</p>
         ) : (
-          <p className="meta mt-4">{t.legalPage.updated}</p>
+          <p className="meta mt-4">{page === "privacy" ? t.legalPage.updated.replace(/25(\.?) (de )?nov\p{L}+/iu, (_, dot, de) => `27${dot} ${de ?? ""}${DECEMBER[lang]}`) : t.legalPage.updated}</p>
         )}
         {t.legalPage.fallback && lang !== "en" && (
           <p className="surface mt-8 p-4 text-sm" style={{ color: "var(--ink-2)" }}>
