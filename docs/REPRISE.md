@@ -41,6 +41,6 @@ Déjà branchés : la base de données et le mot de passe de la gestion. Le dét
 - `npx tsc -b --noEmit`, `npx oxlint`, `npm test` (demande une base PostgreSQL locale dans `DATABASE_URL`).
 - `VERCEL_ENV=preview npm run build`, puis `bash tests/navigateur/lot.sh perdu metier pal`. Deux ou trois essais à la fois, jamais avec `npm test`. Résultats dans `/tmp/essais`.
 - Il faut PostgreSQL 16 avec un utilisateur local `essai`, et Playwright.
-- Version de production : `SANS=1 VERCEL_ENV=production bash tests/navigateur/lot.sh compte`, un essai à la fois.
+- Version de production : `SANS=1 VERCEL_ENV=production bash tests/navigateur/lot.sh compte`, un essai à la fois. `inscription` ne marche que dans ce mode, après un build de production.
 - Quatre essais lisent aussi axe-core : `npm install --prefix /tmp/essais axe-core`, jamais dans le projet.
 - Une tâche programmée faisait avancer le brouillon toutes les 2 heures. Elle est en pause : demander à Enzo avant d'en recréer une.
