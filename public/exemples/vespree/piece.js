@@ -2,23 +2,25 @@ import {
   Color, GLTFLoader, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, Scene, ShaderMaterial,
   Vector2, Vector3, WebGLRenderTarget,
 } from "./lib/three.js";
-import { BASE, BRUIT, FENETRE, SORTIE, TEINTES, VERTEX, calme, chargerTexture, rendu } from "./verre.js";
+import { BASE, BRUIT, FENETRE, GRAIN, SORTIE, TEINTES, VERTEX, calme, chargerTexture, petit, preparer, reglerFinesse, rendu, souffler } from "./verre.js";
 import { brancherChaine, creerLampe } from "./lampe.js";
 import { ECHELLES } from "./echelles.js";
 
 export async function creerPiece({ canvas, vues, allumee, teinte, motif, surClic, surImage = () => {} }) {
-  const petit = Math.min(innerWidth, innerHeight) < 600;
-  const renderer = rendu(canvas);
   const scene = new Scene();
   scene.background = new Color(0, 0, 0);
   const camera = new PerspectiveCamera(26, 1, 0.02, 12);
   const taille = petit ? "-m" : "";
   const noms = ["mur", "plateau", "facade", "objets"];
-  const [lampe, gltf, ...cartes] = await Promise.all([
-    creerLampe(renderer),
+  const attente = Promise.all([
+    creerLampe(),
     new GLTFLoader().loadAsync(BASE + "img/piece.glb"),
-    ...noms.flatMap((n) => ["off", "on"].map((e) => chargerTexture(`img/${n}-${e}${taille}.webp`, false))),
+    ...noms.flatMap((n) => ["off", "on"].map((e) => chargerTexture(`img/${n}-${e}${taille}.webp`))),
   ]);
+  attente.catch(() => {});
+  await souffler();
+  const renderer = rendu(canvas);
+  const [lampe, gltf, ...cartes] = await attente;
   const teintePiece = new Vector3(1, 1, 1);
   const communs = { uOn: lampe.commun.uOn, uLune: lampe.commun.uLune, uTeinte: { value: teintePiece } };
 
@@ -36,14 +38,14 @@ export async function creerPiece({ canvas, vues, allumee, teinte, motif, surClic
         tNuit: { value: cartes[i * 2] },
         tFeu: { value: cartes[i * 2 + 1] },
         uE: { value: new Vector2(...ECHELLES[nom]) },
-        ...(miroitant ? { tReflet: { value: reflet.texture }, uReflet: { value: matriceReflet } } : {}),
+        ...(miroitant ? { tGrain: GRAIN, tReflet: { value: reflet.texture }, uReflet: { value: matriceReflet } } : {}),
       },
       vertexShader: miroitant
         ? `uniform mat4 uReflet;varying vec4 vR;varying vec3 vP,vN;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=uReflet*w;vN=vec3(0.,1.,0.);gl_Position=projectionMatrix*viewMatrix*w;}`
         : VERTEX,
       fragmentShader: `
 uniform sampler2D tNuit,tFeu${miroitant ? ",tReflet" : ""};uniform float uOn;uniform vec3 uTeinte;uniform vec2 uE;varying vec3 vP,vN;varying vec2 vUv;
-${miroitant ? "varying vec4 vR;" : ""}${BRUIT}${FENETRE}
+${miroitant ? `varying vec4 vR;${BRUIT}` : ""}${FENETRE}
 void main(){
 vec3 a=pow(texture2D(tNuit,vUv).rgb,vec3(2.2))*uE.x;
 vec3 b=pow(texture2D(tFeu,vUv).rgb,vec3(2.2))*uE.y;
@@ -93,8 +95,9 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
   let hauteur = 0;
   let actif = true;
   let avant = 0;
-  let lent = 0;
-  let dpr = Math.min(devicePixelRatio || 1, petit ? 1.75 : 2);
+  let fixe = 0;
+  const vu = new Float64Array(12);
+  const finesse = reglerFinesse(petit ? 1.75 : 2);
 
   const mesurer = () => {
     const w = canvas.clientWidth;
@@ -102,6 +105,8 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
     if (w === largeur && h === hauteur) return;
     largeur = w;
     hauteur = h;
+    const dpr = finesse.dpr;
+    fixe = 0;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     reflet.setSize(Math.round((w * dpr) / 2), Math.round((h * dpr) / 2));
@@ -160,6 +165,25 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
     facade.visible = true;
   };
 
+  const change = () => {
+    const { bout, pts } = lampe.chaine;
+    const milieu = pts[12];
+    const c = lampe.commun;
+    const etat = [
+      camera.position.x, camera.position.y, camera.position.z, but.x, but.y, but.z,
+      c.uOn.value, c.uMotif.value + c.uSigma.value.x + c.uSigma.value.y, teintePiece.x + teintePiece.y * 2,
+      bout.x + bout.y * 2 + bout.z * 3, milieu.x + milieu.y * 2 + milieu.z * 3, lampe.dome.rotation.z,
+    ];
+    let bouge = false;
+    etat.forEach((e, i) => {
+      if (Math.abs(e - vu[i]) < 0.00002) return;
+      vu[i] = e;
+      bouge = true;
+    });
+    fixe = bouge ? 0 : fixe + 1;
+    return fixe < 6;
+  };
+
   let prevue = 0;
   const programmer = () => {
     cancelAnimationFrame(prevue);
@@ -169,25 +193,28 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
     if (!actif) return;
     programmer();
     const dt = Math.min(0.05, (t - avant) / 1000 || 0.016);
-    if (avant && t - avant > 30 && t - avant < 200) lent++;
-    else lent = Math.max(0, lent - 0.5);
-    if (lent > 40 && dpr > 1) {
-      dpr = Math.max(1, dpr - 0.35);
-      largeur = 0;
-      lent = 0;
-    }
+    if (avant && finesse.suivre(t - avant)) largeur = 0;
     avant = t;
     mesurer();
     cadrer(dt);
     lampe.maj(dt, surClic);
     teintePiece.lerp(cibleTeinte, 1 - Math.exp(-dt / 0.24));
+    if (!change()) return;
     refleter();
     renderer.render(scene, camera);
     surImage(chaine);
   };
   mesurer();
   camera.aspect = largeur / hauteur;
-  programmer();
+  await preparer(renderer, () => {
+    scene.remove(plateau, facade);
+    renderer.setRenderTarget(reflet);
+    renderer.compile(scene, camera);
+    renderer.setRenderTarget(null);
+    scene.add(plateau, facade);
+    renderer.compile(scene, camera);
+  }, [...lampe.textures, ...cartes, GRAIN.value]);
+  image(performance.now());
 
   return {
     lampe,
@@ -200,6 +227,7 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
       if (oui && !actif) {
         actif = true;
         avant = 0;
+        fixe = 0;
         programmer();
       } else if (!oui) actif = false;
     },

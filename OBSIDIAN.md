@@ -54,7 +54,7 @@ HTML, CSS et JavaScript sans bibliothèque, dans `public/exemples/longjour/`. Te
 - `fiche.js` : la page d'un voyage. `jeux.js` : globe, photos, valise. `longjour.js` : prix, billet, menu, lumière
 
 ## Vesprée, fichier par fichier
-HTML, CSS et JavaScript, avec three.js dans `lib/`, dans `public/exemples/vespree/`. La lumière de la pièce a été calculée dans Blender, lampe éteinte puis allumée ; le site mélange les deux images.
+HTML, CSS et JavaScript, avec three.js dans `lib/`, dans `public/exemples/vespree/`. La lumière de la pièce a été calculée dans Blender, lampe éteinte puis allumée ; le site mélange les deux images. Pour charger vite, le grain du verre (petite texture 3D créée au démarrage) et les reflets du laiton (`img/reflet-*.webp`) sont préparés d'avance ; `img/affiche*.webp` montre la pièce pendant que la 3D arrive, et rien n'est redessiné quand rien ne bouge.
 - `verre.js` : le verre, ses couleurs et le rendu. `lampe.js` : la lampe et sa chaînette
 - `piece.js` : la pièce de l'accueil. `plateau.js` : la lampe qui tourne et l'atelier
 - `commun.js` : ce que le navigateur retient (verre, décor, panier), jamais le nom ni l'adresse

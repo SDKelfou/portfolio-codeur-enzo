@@ -1,7 +1,7 @@
 import {
-  AgXToneMapping, BackSide, BufferAttribute, BufferGeometry, Color, DoubleSide, LinearFilter, LinearMipmapLinearFilter, Mesh,
-  MeshBasicMaterial, NoColorSpace, PlaneGeometry, PMREMGenerator, Scene, ShaderChunk, ShaderMaterial, SphereGeometry, SRGBColorSpace,
-  TextureLoader, Vector3, WebGLRenderer,
+  AgXToneMapping, BufferAttribute, BufferGeometry, CubeReflectionMapping, CubeTexture, Data3DTexture, DataTexture, DataUtils, DoubleSide, HalfFloatType, LinearFilter,
+  LinearMipmapLinearFilter, NoColorSpace, RedFormat, RepeatWrapping, RGBAFormat, ShaderChunk, ShaderMaterial, SRGBColorSpace, Texture,
+  UnsignedByteType, Vector3, WebGLRenderer,
 } from "./lib/three.js";
 
 const COURBE = "color = AgXOutsetMatrix * color;";
@@ -30,18 +30,118 @@ export function rendu(canvas) {
   return renderer;
 }
 
-export function chargerTexture(chemin, retourner = true) {
-  return new Promise((ok, non) => {
-    new TextureLoader().load(BASE + chemin, (t) => {
-      t.colorSpace = NoColorSpace;
-      t.flipY = retourner;
-      t.generateMipmaps = true;
-      t.minFilter = LinearMipmapLinearFilter;
-      t.magFilter = LinearFilter;
-      t.anisotropy = 8;
-      ok(t);
-    }, undefined, non);
-  });
+export const petit = Math.min(innerWidth, innerHeight) < 600;
+export const souffler = () => new Promise((ok) => setTimeout(ok, 0));
+
+async function chargerImage(chemin) {
+  const r = await fetch(BASE + chemin);
+  if (!r.ok) throw new Error(chemin);
+  return createImageBitmap(await r.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+}
+
+export async function chargerTexture(chemin, gris = false) {
+  const t = new Texture(await chargerImage(chemin));
+  t.colorSpace = NoColorSpace;
+  t.flipY = false;
+  if (gris) t.format = RedFormat;
+  t.generateMipmaps = true;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.magFilter = LinearFilter;
+  t.anisotropy = petit ? 4 : 8;
+  t.needsUpdate = true;
+  return t;
+}
+
+const REFLETS = { nuit: 2.7344, feu: 3.0957, studio: 3.5371 };
+
+export async function chargerReflet(nom) {
+  const i = await chargerImage(`img/reflet-${nom}.webp`);
+  const c = document.createElement("canvas");
+  c.width = i.width;
+  c.height = i.height;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(i, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data;
+  const table = Uint16Array.from({ length: 256 }, (_, k) => DataUtils.toHalfFloat(REFLETS[nom] * (k / 255) ** 3));
+  const un = DataUtils.toHalfFloat(1);
+  const faces = (n, haut) =>
+    Array.from({ length: 6 }, (_, f) => {
+      const p = new Uint16Array(n * n * 4);
+      if (haut !== undefined)
+        for (let y = 0, o = 0; y < n; y++)
+          for (let k = ((haut + y) * c.width + f * n) * 4, fin = k + n * 4; k < fin; k++) p[o++] = k % 4 === 3 ? un : table[d[k]];
+      return new DataTexture(p, n, n, RGBAFormat, HalfFloatType);
+    });
+  const t = new CubeTexture(faces(256), CubeReflectionMapping);
+  t.mipmaps = [faces(128), faces(64, 0), faces(32, 64), faces(16, 96), faces(8, 112), faces(4)].map((image) => ({ image }));
+  t.format = RGBAFormat;
+  t.type = HalfFloatType;
+  t.colorSpace = NoColorSpace;
+  t.magFilter = LinearFilter;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.generateMipmaps = false;
+  t.isPMREMTexture = true;
+  t.needsUpdate = true;
+  return t;
+}
+
+const COTE = 32;
+function creerGrain() {
+  const fr = (x) => x - Math.floor(x);
+  const d = new Uint8Array(COTE ** 3);
+  let o = 0;
+  for (let z = 0; z < COTE; z++)
+    for (let y = 0; y < COTE; y++)
+      for (let x = 0; x < COTE; x++) {
+        let a = fr(x * 0.1031);
+        let b = fr(y * 0.1031);
+        let c = fr(z * 0.1031);
+        const k = a * (c + 31.32) + b * (b + 31.32) + c * (a + 31.32);
+        a += k;
+        b += k;
+        c += k;
+        d[o++] = Math.round(fr((a + b) * c) * 255);
+      }
+  const t = new Data3DTexture(d, COTE, COTE, COTE);
+  t.format = RedFormat;
+  t.type = UnsignedByteType;
+  t.minFilter = LinearFilter;
+  t.magFilter = LinearFilter;
+  t.wrapS = RepeatWrapping;
+  t.wrapT = RepeatWrapping;
+  t.wrapR = RepeatWrapping;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
+export const GRAIN = { value: creerGrain() };
+
+export async function preparer(renderer, compiler, textures) {
+  compiler();
+  for (const t of textures) {
+    renderer.initTexture(t);
+    await souffler();
+  }
+  const fin = performance.now() + 15000;
+  while (renderer.info.programs.some((p) => !p.isReady()) && performance.now() < fin) await new Promise((ok) => setTimeout(ok, 16));
+}
+
+export function reglerFinesse(max) {
+  let dpr = Math.min(devicePixelRatio || 1, max);
+  let lent = 0;
+  return {
+    get dpr() {
+      return dpr;
+    },
+    suivre(ecart) {
+      if (ecart > 21 && ecart < 200) lent++;
+      else lent = Math.max(0, lent - 0.5);
+      if (lent < 30 || dpr <= 1) return false;
+      dpr = Math.max(1, dpr - 0.35);
+      lent = 0;
+      return true;
+    },
+  };
 }
 
 export function ecrireTour(g, profil, seg, polaire) {
@@ -104,11 +204,9 @@ export function tour(profil, seg = 128, polaire = false) {
 }
 
 export const BRUIT = `
-float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
-mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.55;}return s*.98;}
+uniform highp sampler3D tGrain;
+float vn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(tGrain,(i+f+.5)/32.,0.).r;}
+float fbm(vec3 p){float s=.5*vn(p);p=p*2.03+7.1;s+=.275*vn(p);p=p*2.03+7.1;s+=.15125*vn(p);p=p*2.03+7.1;s+=.0831875*vn(p);p=p*2.03+7.1;s+=.045753*vn(p);return s*.98;}
 `;
 
 export const FENETRE = `
@@ -136,6 +234,7 @@ export function verre(commun, motif, centre, proche, force) {
     side: DoubleSide,
     uniforms: {
       ...commun,
+      tGrain: GRAIN,
       tMotif: { value: motif },
       uCentre: { value: new Vector3(...centre) },
       uProche: { value: proche },
@@ -171,28 +270,9 @@ float bx=smoothstep(.62,.72,dot(r,normalize(vec3(-.75,.45,.6))))*smoothstep(.02,
 float by=smoothstep(.90,.95,dot(r,normalize(vec3(.95,.25,.35))));
 env+=uStudio*(vec3(1.,.97,.93)*(bx*3.4+by*1.4)+uFond*.5);
 vec3 c=dif*(1.-f)+env*f+emis;
-float veine=fbm(vO*vec3(16.,34.,16.)+uOn);
+if(uChaud>.001){float veine=fbm(vO*vec3(16.,34.,16.)+uOn);
 vec3 fusion=mix(vec3(.62,.045,.002),vec3(1.45,.44,.03),clamp(pow(ndv,1.8)*(.15+1.5*veine),0.,1.))*(.75+1.1*smoothstep(.0,.09,.33-vO.y));
-c=mix(c,fusion,uChaud);
+c=mix(c,fusion,uChaud);}
 gl_FragColor=vec4(c,1.);${SORTIE}}`,
   });
 }
-
-function scenette(renderer, fond, panneaux) {
-  const s = new Scene();
-  s.add(new Mesh(new SphereGeometry(20, 32, 16), new MeshBasicMaterial({ color: new Color(...fond), side: BackSide })));
-  for (const [c, k, w, h, x, y, z] of panneaux) {
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(...c).multiplyScalar(k), side: DoubleSide }));
-    m.position.set(x, y, z);
-    m.lookAt(0, 0, 0);
-    s.add(m);
-  }
-  const g = new PMREMGenerator(renderer);
-  const t = g.fromScene(s, 0.02).texture;
-  g.dispose();
-  return t;
-}
-
-export const refletNuit = (r) => scenette(r, [0.012, 0.018, 0.035], [[[0.35, 0.58, 1], 3.6, 1.6, 3.4, -6, 2.4, 3.2], [[0.35, 0.58, 1], 3.6, 1.6, 3.4, -5, 2.4, 5], [[0.3, 0.5, 1], 0.35, 8, 3, 3, 4, 6]]);
-export const refletFeu = (r) => scenette(r, [0.1, 0.03, 0.012], [[[1, 0.5, 0.16], 3.2, 5, 5, 0, 5, 0.4], [[1, 0.38, 0.1], 0.9, 12, 5, 0, -5, 1], [[1, 0.6, 0.3], 2.4, 1.2, 6, 6, 1, 3], [[0.4, 0.6, 1], 1.2, 1.5, 4, -6, 2, 3]]);
-export const refletStudio = (r) => scenette(r, [0.16, 0.07, 0.04], [[[1, 0.95, 0.88], 4, 3, 6, -6, 3, 4], [[1, 0.95, 0.88], 2, 1.5, 7, 7, 1, 2], [[1, 0.95, 0.88], 2.4, 7, 2, 0, 7, 0]]);

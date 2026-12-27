@@ -8,8 +8,13 @@
 <meta name="theme-color" content="#0d1018">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/federo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="lib/three.js">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="commun.js">
+<link rel="modulepreload" href="lib/three.js">
+<link rel="modulepreload" href="verre.js">
+<link rel="modulepreload" href="lampe.js">
+<link rel="modulepreload" href="profil.js">
+<link rel="modulepreload" href="plateau.js">
 <script type="module" src="atelier.js"></script>
 </head>
 <body>
@@ -20,7 +25,7 @@
 </header>
 <main>
 <section class="scene forge" id="scene">
-<div class="toile"><canvas id="four" role="img" aria-label="Une goutte de verre en fusion devient une lampe, en 3D"></canvas><img class="repli" src="img/fenetre-on.webp" alt="La lampe Vesprée allumée"></div>
+<div class="toile"><canvas id="four" role="img" aria-label="Une goutte de verre en fusion devient une lampe, en 3D"></canvas><img class="repli" loading="lazy" src="img/fenetre-on.webp" alt="La lampe Vesprée allumée"></div>
 <div class="actes" id="actes">
 <div class="acte milieu"><div><h1>Au début, une goutte de feu</h1><p>Le verre sort du four au bout d’une canne. Il coule comme du miel, il faut tourner sans s’arrêter. Descendez, la lampe se fabrique sous vos yeux.</p></div></div>
 <div class="acte milieu"><div><h2>La couleur se ramasse</h2><p>On roule la goutte dans des poudres de verre. Elles fondent, s’étirent et forment ces nuages qu’on ne refait jamais à l’identique.</p></div></div>

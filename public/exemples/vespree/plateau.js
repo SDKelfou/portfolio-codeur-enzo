@@ -2,7 +2,7 @@ import {
   BackSide, CylinderGeometry, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, Vector3,
 } from "./lib/three.js";
 import { PROFIL } from "./profil.js";
-import { SORTIE, VERTEX, calme, ecrireTour, rendu, tour } from "./verre.js";
+import { GRAIN, SORTIE, VERTEX, calme, ecrireTour, petit, preparer, reglerFinesse, rendu, souffler, tour } from "./verre.js";
 import { brancherChaine, creerLampe } from "./lampe.js";
 
 const FONDS = { ambre: [0.42, 0.095, 0.012], griotte: [0.27, 0.022, 0.016], mousse: [0.1, 0.115, 0.018] };
@@ -32,10 +32,13 @@ const boule = (rayon, haut, y, poire = 0) =>
   });
 
 export async function creerPlateau({ canvas, etat, decalage = () => [0, 0], distance = 1.35, vue = 0.17, tourner = true, forge = false, surClic, surImage = () => {} }) {
+  const attente = creerLampe({ studio: true, fond: FONDS[etat.teinte] });
+  attente.catch(() => {});
+  await souffler();
   const renderer = rendu(canvas);
   const scene = new Scene();
   const camera = new PerspectiveCamera(24, 1, 0.02, 40);
-  const lampe = await creerLampe(renderer, { studio: true, fond: FONDS[etat.teinte] });
+  const lampe = await attente;
   scene.add(lampe.groupe);
   lampe.teindre(etat.teinte, true);
   lampe.graver(etat.motif, true);
@@ -117,6 +120,7 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
   let hauteur = 0;
   let avant = 0;
   let actif = true;
+  const finesse = reglerFinesse(petit ? 1.75 : 2);
   let elan = etat.allumee ? 1 : 0;
   const forme = Array.from({ length: N + 1 }, () => [0, 0]);
 
@@ -169,13 +173,14 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
     if (!actif) return;
     programmer();
     const dt = Math.min(0.05, (t - avant) / 1000 || 0.016);
+    if (avant && finesse.suivre(t - avant)) largeur = 0;
     avant = t;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (w !== largeur || h !== hauteur) {
       largeur = w;
       hauteur = h;
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(finesse.dpr);
       renderer.setSize(w, h, false);
     }
     const x = forge ? forger(dt) : 0;
@@ -209,6 +214,7 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
     renderer.render(scene, camera);
     surImage({ lampe, eclate, chaine, x });
   };
+  await preparer(renderer, () => renderer.compile(scene, camera), [...lampe.textures, GRAIN.value]);
   programmer();
 
   return {
@@ -223,6 +229,7 @@ gl_FragColor=vec4(c,1.);${SORTIE}}`,
     activer(oui) {
       if (oui && !actif) {
         actif = true;
+        avant = 0;
         programmer();
       } else if (!oui) actif = false;
     },

@@ -62,6 +62,9 @@ try {
       invite.style.transform = `translate(${x - r.left + 20}px, ${y - r.top - 6}px)`;
     },
   });
+  piece.lampe.regler(etat.allumee);
+  piece.teindre(etat.teinte);
+  piece.lampe.graver(etat.motif);
   suivre();
   new IntersectionObserver((e) => piece.activer(e.at(-1).isIntersecting)).observe($("#scene"));
 } catch (e) {

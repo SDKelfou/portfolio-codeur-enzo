@@ -65,6 +65,11 @@ try {
       }
     },
   });
+  p.lampe.regler(etat.allumee);
+  p.lampe.puissance = etat.puissance;
+  p.teindre(etat.teinte);
+  p.lampe.graver(etat.motif);
+  if (eclater.getAttribute("aria-pressed") === "true") p.eclater(true);
   new IntersectionObserver((e) => p.activer(e.at(-1).isIntersecting)).observe(canvas);
 } catch (e) {
   console.warn(e);

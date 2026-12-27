@@ -3,7 +3,7 @@ import {
   ShaderMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
 } from "./lib/three.js";
 import { PROFIL } from "./profil.js";
-import { TEINTES, VERTEX, SORTIE, calme, chargerTexture, refletFeu, refletNuit, refletStudio, tour, verre } from "./verre.js";
+import { TEINTES, VERTEX, SORTIE, calme, chargerReflet, chargerTexture, petit, tour, verre } from "./verre.js";
 
 const COURSE = 0.036;
 const HAUT = new Vector3(0, 1, 0);
@@ -103,8 +103,14 @@ export class Chainette {
   }
 }
 
-export async function creerLampe(renderer, { studio = false, fond = [0.3, 0.08, 0.02] } = {}) {
-  const [mDome, mPied] = await Promise.all([chargerTexture("img/motif-dome.webp"), chargerTexture("img/motif-pied.webp")]);
+export async function creerLampe({ studio = false, fond = [0.3, 0.08, 0.02] } = {}) {
+  const taille = petit ? "-m" : "";
+  const [mDome, mPied, envNuit, envFeu] = await Promise.all([
+    chargerTexture(`img/gravure-dome${taille}.webp`, true),
+    chargerTexture(`img/gravure-pied${taille}.webp`, true),
+    chargerReflet(studio ? "studio" : "nuit"),
+    chargerReflet("feu"),
+  ]);
   mPied.wrapS = RepeatWrapping;
   const commun = {
     uOn: { value: 0 },
@@ -115,8 +121,6 @@ export async function creerLampe(renderer, { studio = false, fond = [0.3, 0.08, 
     uStudio: { value: studio ? 1 : 0 },
     uFond: { value: new Vector3(...fond) },
   };
-  const envNuit = studio ? refletStudio(renderer) : refletNuit(renderer);
-  const envFeu = refletFeu(renderer);
   const laiton = new MeshStandardMaterial({ color: new Color(0.82, 0.5, 0.17), metalness: 1, roughness: 0.24, envMap: envNuit, side: DoubleSide });
   const vDome = verre(commun, mDome, [0, PROFIL.bulb[1], 0], 0.055, 3.3);
   const vPied = verre(commun, mPied, [0, 0.1, 0], 0.05, 1.15);
@@ -160,6 +164,7 @@ vec3 c=mix(vec3(.16,.12,.09)*(.3+.7*k),vec3(1.,.55,.2)*22.*uOn*(.35+.65*k),smoot
   let penche = 0;
   let vitesse = 0;
   const L = {
+    textures: [mDome, mPied, envNuit, envFeu],
     groupe, dome, pied, socle, monture, ampoule, chaine, commun, laiton, vDome, vPied,
     allumee: false, on: 0, puissance: 1, teinte: "ambre", motif: 1, sigma: new Vector3(...TEINTES.ambre.sigma), age: 9,
     regler(etat, vite = false) {

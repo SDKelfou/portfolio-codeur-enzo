@@ -95,6 +95,7 @@ try {
     distance: 1.5,
     surClic: basculer,
   });
+  p.lampe.regler(etat.allumee);
   doser();
 } catch (e) {
   console.warn(e);

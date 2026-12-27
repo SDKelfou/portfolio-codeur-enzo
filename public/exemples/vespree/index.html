@@ -8,8 +8,14 @@
 <meta name="theme-color" content="#0d1018">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/federo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="lib/three.js">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="commun.js">
+<link rel="modulepreload" href="lib/three.js">
+<link rel="modulepreload" href="verre.js">
+<link rel="modulepreload" href="lampe.js">
+<link rel="modulepreload" href="profil.js">
+<link rel="modulepreload" href="piece.js">
+<link rel="modulepreload" href="echelles.js">
 <script type="module" src="accueil.js"></script>
 </head>
 <body>
@@ -20,7 +26,7 @@
 </header>
 <main>
 <section class="scene" id="scene">
-<div class="toile"><canvas id="piece" aria-label="Lampe Vesprée en 3D posée sur un meuble en noyer. Tirez sur la chaînette pour l’allumer." role="img"></canvas><img class="repli" src="img/fenetre-on.webp" alt="La lampe Vesprée allumée devant une fenêtre"><span class="invite" id="invite" aria-hidden="true">Tirez-moi</span></div>
+<div class="toile"><canvas id="piece" aria-label="Lampe Vesprée en 3D posée sur un meuble en noyer. Tirez sur la chaînette pour l’allumer." role="img"></canvas><picture><source media="(max-width: 860px)" srcset="img/affiche-m.webp"><img class="affiche" src="img/affiche.webp" alt="" fetchpriority="high"></picture><img class="repli" loading="lazy" src="img/fenetre-on.webp" alt="La lampe Vesprée allumée devant une fenêtre"><span class="invite" id="invite" aria-hidden="true">Tirez-moi</span></div>
 <div class="actes" id="actes">
 <div class="acte"><h1 class="volets"><span class="eteint">Il manque une lumière.</span><span class="allume">Là, on est bien.</span></h1>
 <div class="volets"><p class="eteint">Attrapez la chaînette et tirez.</p><p class="allume">Vesprée est une lampe champignon en verre épais, dans l’esprit des lampes de 1900. Une fois allumée, toute la pièce prend sa couleur.</p></div>
