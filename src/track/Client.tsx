@@ -560,7 +560,7 @@ function Keep({ o, act, busy, demo }: { o: Order; act: (x: Record<string, unknow
     <section className="cl-keep">
       <details>
         <summary>Note privée</summary>
-        <form
+        <form method="post"
           className="pay-fields pay-fields-one man-form"
           onSubmit={(e) => {
             e.preventDefault();
@@ -578,7 +578,7 @@ function Keep({ o, act, busy, demo }: { o: Order; act: (x: Record<string, unknow
       </details>
       <details>
         <summary>Coordonnées</summary>
-        <form
+        <form method="post"
           className="pay-fields pay-fields-one man-form"
           onSubmit={(e) => {
             e.preventDefault();

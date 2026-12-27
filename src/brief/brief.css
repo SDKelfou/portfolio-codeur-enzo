@@ -628,3 +628,5 @@ html:has(.bf) { --tab-h: 0px; }
 }
 
 .gal-all { margin-top: 1.5rem; }
+.refs-over { display: grid; justify-items: start; gap: 0.7rem; max-width: 44rem; margin-top: 0.75rem; }
+.refs-over p { margin: 0; line-height: 1.45; }

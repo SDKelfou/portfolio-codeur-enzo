@@ -10,6 +10,7 @@ import { siteLink } from "../server/link.js";
 import { flush, mailReady, queue } from "../server/mails.js";
 import { newCode } from "../server/orders.js";
 import { ring } from "../server/push.js";
+import { calmName } from "../server/shield.js";
 import { contentSet, needDoor } from "../server/site.js";
 import { clientMail } from "../server/words.js";
 
@@ -21,6 +22,7 @@ export const POST = route("projet", async (request) => {
   const i = await body(request, 60000);
   if (i.site) return json({ ok: true });
   const a = relevant(clean(i.answers));
+  if (a.contactName) a.contactName = calmName(a.contactName);
   const contact = a.contact || "";
   const mail = isMail(contact);
   if (!isKey(i.key) || !a.contactName || !(mail || isPhone(contact))) throw new Refus(400, "invalid");

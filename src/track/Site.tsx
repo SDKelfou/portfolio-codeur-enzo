@@ -61,7 +61,7 @@ export default function Site({ content, act, busy, demo, prod }: { content: Cont
       {!demo && !prod && <p>Ces changements se voient sur ce brouillon, pas sur votre vrai site.</p>}
       <section className="man-block">
         <h2>Prix du site</h2>
-        <form className="gs-prices" onSubmit={savePrices}>
+        <form method="post" className="gs-prices" onSubmit={savePrices}>
           {NAMES.map((n, i) => (
             <label key={n}>
               <span>
@@ -89,7 +89,7 @@ export default function Site({ content, act, busy, demo, prod }: { content: Cont
 
       <section className="man-block">
         <h2>Annonce</h2>
-        <form
+        <form method="post"
           key={content?.note?.text ?? ""}
           className="pay-fields pay-fields-one man-form"
           onSubmit={(e) => {
@@ -123,7 +123,7 @@ export default function Site({ content, act, busy, demo, prod }: { content: Cont
       <section className="man-block">
         <h2>Changer une phrase</h2>
         {at ? (
-          <form className="pay-fields pay-fields-one man-form" onSubmit={saveText}>
+          <form method="post" className="pay-fields pay-fields-one man-form" onSubmit={saveText}>
             <label>
               {place(at)}
               <textarea rows={4} autoFocus required maxLength={roomFor(was)} value={next} onChange={(e) => setNext(e.target.value)} />

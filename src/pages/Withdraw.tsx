@@ -76,7 +76,7 @@ export default function Withdraw() {
   return (
     <Layout>
       <section className="tone-base pay">
-        <form className="wrap pay-narrow" onSubmit={submit}>
+        <form method="post" className="wrap pay-narrow" onSubmit={submit}>
           <h1 ref={head} tabIndex={-1} className="display sec-title">
             {step === "form" ? w.title : w.check}
           </h1>

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { ArrowUp, Check, Cross, Gallery, Paper, Play, Plus, Volume } from "@getpapillon/papicons";
+import { ArrowUp, Check, Cross, Gallery, Link, Paper, Play, Plus, Volume } from "@getpapillon/papicons";
 import Mic from "../brief/Mic";
 import { readWords } from "../brief/words";
 import type { Lang } from "../i18n";
 import { fill } from "../lib/pay";
 import { FILES } from "./fileWords";
+import Transfer from "./Transfer";
 import { Stop, check, kindOf, upload } from "./send";
 import type { FileItem } from "./types";
 import { TRACK } from "./words";
@@ -20,6 +21,7 @@ interface Item {
 }
 const ADD: Record<Lang, string> = { fr: "Ajouter", en: "Add", es: "Añadir", de: "Hinzufügen", it: "Aggiungi", pt: "Adicionar", nl: "Toevoegen" };
 const LONG = 5 * 60;
+const MANY = 40;
 const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 
 /* Écrire, choisir des photos, joindre un fichier, parler. Les envois commencent dès le choix. */
@@ -36,7 +38,7 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
   clear: () => void;
   /* phrases prêtes ou questions, rangées avec les fichiers */
   quick?: ReactNode;
-  send: (x: { word: string; files: FileItem[] }) => Promise<string>;
+  send: (x: { word: string; files: FileItem[]; link?: string }) => Promise<string>;
 }) {
   const w = FILES[lang];
   const t = TRACK[lang];
@@ -45,6 +47,12 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
   const [error, setError] = useState("");
   const [secs, setSecs] = useState(-1);
   const [more, setMore] = useState(false);
+  const [big, setBig] = useState<string | null>(null);
+  const refuse = (why: string, name: string) => {
+    const said = fill(why === "full" ? w.full : why === "type" ? w.type : why === "too_big" ? w.too_big : w.fail, name);
+    if (!enzo && (why === "full" || why === "too_big")) setBig(said);
+    else setError(said);
+  };
   const line = useRef<Promise<unknown>>(Promise.resolve());
   const stops = useRef(new Map<string, AbortController>());
   const rec = useRef<{ r: MediaRecorder; keep: boolean } | null>(null);
@@ -63,18 +71,21 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
         const why = e instanceof Stop ? e.why : "fail";
         if (why === "abort") return;
         change(key, { bad: true });
-        setError(fill(why === "full" ? w.full : why === "type" ? w.type : why === "too_big" ? w.too_big : w.fail, file.name));
+        refuse(why, file.name);
       }
     });
   };
   const add = (list: File[]) => {
     setError("");
-    for (const file of list.slice(0, 20 - items.length)) {
+    if (list.length > MANY - items.length) {
+      if (enzo) setError(w.big.many);
+      else setBig(w.big.many);
+    }
+    for (const file of list.slice(0, Math.max(0, MANY - items.length))) {
       try {
         check(file);
       } catch (e) {
-        const why = (e as Stop).why;
-        setError(fill(why === "type" ? w.type : why === "too_big" ? w.too_big : w.fail, file.name));
+        refuse((e as Stop).why, file.name);
         continue;
       }
       const key = crypto.randomUUID();
@@ -173,12 +184,13 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
   );
 
   return (
-    <form className="tk-write" onSubmit={go}>
+    <form method="post" className="tk-write" onSubmit={go}>
       {error && (
         <p role="alert" className="pay-err">
           {error}
         </p>
       )}
+      {big !== null && <Transfer lang={lang} why={big} close={() => setBig(null)} send={(link) => send({ word: "", files: [], link }).catch(() => t.fail)} />}
       <div className="tk-box" data-rec={secs >= 0 || undefined}>
         <button type="button" className="tk-plus" aria-label={ADD[lang]} aria-expanded={more} onClick={() => setMore(!more)}>
           <Plus size={22} aria-hidden="true" />
@@ -272,6 +284,12 @@ export default function Compose({ room, enzo, demo, lang, label, word, setWord, 
                 <Volume size={20} aria-hidden="true" />
                 <span>{w.voice}</span>
               </button>
+              {!enzo && (
+                <button type="button" onClick={() => (setMore(false), setBig(""))}>
+                  <Link size={20} aria-hidden="true" />
+                  <span>{w.big.go}</span>
+                </button>
+              )}
             </>
           )}
         </div>

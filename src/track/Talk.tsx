@@ -54,7 +54,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, s
   drop?: (step: number) => void;
   /* le client choisit une maquette */
   pick?: (mock: number) => Promise<string>;
-  send: (x: { word: string; files: FileItem[] }) => Promise<string>;
+  send: (x: { word: string; files: FileItem[]; link?: string }) => Promise<string>;
 }) {
   const w = TRACK[lang];
   const b = BOT[lang];
@@ -172,7 +172,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, s
                   )}
                   {s.link && (
                     <a href={s.link} target="_blank" rel="noopener noreferrer" className="tk-link">
-                      {s.stage === "review" ? fill(w.see, String(s.version)) : s.mock ? w.big : w.open}
+                      {s.stage === "review" ? fill(w.see, String(s.version)) : s.mock ? w.big : s.by === "client" ? f.big.see : w.open}
                     </a>
                   )}
                   {pick && s.by === "me" && Boolean(s.mock) && s.mock !== taken && <Choose label={w.pick} name={fill(w.mock, String(s.mock))} go={() => pick(s.mock!)} />}

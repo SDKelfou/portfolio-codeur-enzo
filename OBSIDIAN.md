@@ -18,12 +18,16 @@ Vite, React 19, TypeScript, Tailwind 4, wouter, icônes Papicons. Chaque page es
 - `src/pages/` : les pages du portfolio
 - `src/lib/projects.ts` : la liste des réalisations, dans l'ordre d'affichage
 - `src/i18n/` : les textes dans les sept langues
+- `api/` et `server/` : l'espace client, les demandes, les fichiers et la gestion. `server/shield.js` refuse les pseudos piégés et les mots de passe trop faciles
+- `src/track/` : l'écran du client. `Transfer.tsx` propose SwissTransfer quand un envoi est trop lourd
 - `scripts/prerender.mjs` : génération des pages, du plan du site et de `llms.txt`
 - `public/exemples/` : les démos, un dossier par site
 - `public/projets/` : les captures affichées dans les réalisations
 - `PRODUCT.md` : le positionnement et les règles du site
 
 ## Où ça en est
+Espace client (27 décembre 2026, sur la branche de brouillon) : photos plus grandes et plus nombreuses (100 Mo par fichier, 40 par message), lien SwissTransfer au-delà, pseudos piégés refusés, textes suspects signalés à Claude, changement de mot de passe par le client. Le paiement reste fermé.
+
 Seize démos. Nadir (27 décembre 2026) est un hôtel sous-marin fictif en 3D : on descend en capsule en défilant, puis on visite une chambre et le jardin d'hiver. Sa fiche est dans `demos/nadir/OBSIDIAN.md`. Tapage (24 décembre 2026) est une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
 Tapage est en ligne depuis le 25 décembre 2026. Ajoutés ensuite : un menu plein écran en bandes de couleur, et sur l'accueil un essai où le commerçant écrit le nom de son commerce et choisit sa couleur.
 Longjour (25 décembre 2026) est une agence de voyage fictive vécue depuis le hublot d'un avion : ouverture en plein ciel, six mondes en 3D à survoler, séquence cinéma, globe, photos à lancer, valise et billet qui s'écrit. Rien n'est réservé ni envoyé, c'est voulu.

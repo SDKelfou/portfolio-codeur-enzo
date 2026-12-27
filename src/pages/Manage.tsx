@@ -401,7 +401,7 @@ export default function Manage() {
         )}
         {state === "error" && <p className="sub-lead">{why || "La gestion ne répond pas. Rechargez la page dans un instant."}</p>}
         {state === "login" && (
-          <form onSubmit={login} className="pay-narrow">
+          <form method="post" onSubmit={login} className="pay-narrow">
             <div className="pay-fields pay-fields-one">
               <label>
                 Mot de passe
@@ -440,7 +440,7 @@ export default function Manage() {
       )}
       <details open={l.note ? true : undefined}>
         <summary>Note privée</summary>
-        <form
+        <form method="post"
           onSubmit={(e) => {
             e.preventDefault();
             act({ do: "lead.note", id: l.id, note: new FormData(e.currentTarget).get("note") });
@@ -689,7 +689,7 @@ export default function Manage() {
                 <>
                   <details className="pn-add" open={adding} onToggle={(e) => setAdding(e.currentTarget.open)}>
                     <summary className="btn btn-line">Ajouter un client</summary>
-                    <form
+                    <form method="post"
                       className="pay-fields pay-fields-one man-form"
                       onSubmit={async (e) => {
                         e.preventDefault();
@@ -743,7 +743,7 @@ export default function Manage() {
                               )}
                               <details>
                                 <summary>Changer le pseudo</summary>
-                                <form
+                                <form method="post"
                                   className="man-form"
                                   onSubmit={(e) => {
                                     e.preventDefault();
@@ -861,7 +861,7 @@ export default function Manage() {
                   </button>
                 </p>
               )}
-              <form key={from?.id ?? "vide"} onSubmit={quote} className="pay-fields man-form">
+              <form method="post" key={from?.id ?? "vide"} onSubmit={quote} className="pay-fields man-form">
                 <label>
                   Objet
                   <input name="title" required minLength={3} maxLength={120} placeholder="Site du restaurant, acompte" defaultValue={from ? `Site internet${from.trade ? `, ${from.trade}` : ""}, acompte` : ""} />
@@ -1039,7 +1039,7 @@ export default function Manage() {
             </div>
             <div>
             <Block title="Mes absences">
-              <form
+              <form method="post"
                 key={data.site.away ?? "la"}
                 className="pay-fields pay-fields-one man-form"
                 onSubmit={(e) => {

@@ -52,7 +52,7 @@ export default function Move({ o, act, busy, demo, mail }: { o: Tracked; act: (x
       )}
       <details key={`${now}${o.steps.length}`}>
         <summary className="btn btn-acid">{now === "online" ? "Changer l'étape" : now === "review" ? "Envoyer une autre version" : `Suite : ${nameOf("fr", next, o.version + 1)}`}</summary>
-        <form onSubmit={send} className="pay-fields pay-fields-one man-form">
+        <form method="post" onSubmit={send} className="pay-fields pay-fields-one man-form">
           <label>
             Ce que le client verra
             <select value={to} onChange={(e) => setTo(e.target.value)}>
@@ -101,7 +101,7 @@ export function Money({ o, act, busy, demo }: { o: Tracked; act: (x: Record<stri
     <>
       <details>
         <summary>Solde et accès</summary>
-        <form
+        <form method="post"
           className="pay-fields man-form"
           onSubmit={async (e) => {
             e.preventDefault();

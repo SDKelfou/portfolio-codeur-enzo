@@ -6,7 +6,7 @@ import { Refus } from "./http.js";
 /* Images et documents joints à un projet. Seul fichier à changer pour passer à un autre stockage. */
 export const MAX_FILE = 4 * 1024 * 1024;
 /* Garde de la place dans la base pour les demandes et les commandes. */
-export const MAX_ALL = Number(process.env.FILES_MAX_MB || 300) * 1024 * 1024;
+export const MAX_ALL = Number(process.env.FILES_MAX_MB || 400) * 1024 * 1024;
 export const usedSpace = async () => Number((await sql("select (select coalesce(sum(size), 0) from lead_files) + (select coalesce(sum(size), 0) from step_files) as n"))[0].n);
 const MAX_SIDE = 9000;
 
@@ -73,8 +73,8 @@ const askSpace = async (more) => {
 
 /* ── Conversation : images, vidéos, sons, documents ── */
 export const PART = 3 * 1024 * 1024;
-export const MAX_EACH = Number(process.env.FILE_MAX_MB || 60) * 1024 * 1024;
-const MAX_ROOM = { order: 200 * 1024 * 1024, lead: 60 * 1024 * 1024 };
+export const MAX_EACH = Number(process.env.FILE_MAX_MB || 100) * 1024 * 1024;
+const MAX_ROOM = { order: 250 * 1024 * 1024, lead: 150 * 1024 * 1024 };
 /* Programmes et pages actives : jamais, même en téléchargement. */
 const NEVER = /\.(exe|msi|bat|cmd|com|scr|pif|js|mjs|vbs|vbe|wsf|hta|ps1|jar|apk|dmg|pkg|app|deb|rpm|sh|html?|xhtml|svgz?|lnk|url|reg|dll|iso|img)$/i;
 

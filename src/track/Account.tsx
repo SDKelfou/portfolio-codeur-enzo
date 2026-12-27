@@ -12,7 +12,7 @@ import { TRACK } from "./words";
 const mailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim());
 
 /* Un seul mot de passe à taper : on peut le relire au lieu de le répéter. */
-export function Secret({ fresh }: { fresh?: boolean }) {
+export function Secret({ fresh, name = "password", label }: { fresh?: boolean; name?: string; label?: string }) {
   const { lang } = useI18n();
   const w = TRACK[lang];
   const a = ACCOUNT[lang];
@@ -20,10 +20,10 @@ export function Secret({ fresh }: { fresh?: boolean }) {
   const [seen, setSeen] = useState(false);
   return (
     <div className="ac-pass">
-      <label htmlFor={id}>{w.pass}</label>
+      <label htmlFor={id}>{label ?? w.pass}</label>
       <span>
-        <input id={id} type={seen ? "text" : "password"} name="password" required minLength={fresh ? 8 : undefined} maxLength={200} autoComplete={fresh ? "new-password" : "current-password"} autoCapitalize="none" spellCheck={false} aria-describedby={fresh ? `${id}s` : undefined} />
-        <button type="button" onClick={() => setSeen(!seen)} aria-label={`${seen ? a.hide : a.show}, ${w.pass}`}>
+        <input id={id} type={seen ? "text" : "password"} name={name} required minLength={fresh ? 8 : undefined} maxLength={200} autoComplete={fresh ? "new-password" : "current-password"} autoCapitalize="none" spellCheck={false} aria-describedby={fresh ? `${id}s` : undefined} />
+        <button type="button" onClick={() => setSeen(!seen)} aria-label={`${seen ? a.hide : a.show}, ${label ?? w.pass}`}>
           {seen ? a.hide : a.show}
         </button>
       </span>
@@ -57,7 +57,7 @@ export function Me({ email, name, face, done, children }: { email: string; name:
     setBusy(true);
     const r = await post("/api/order", { do: "name", name: nick }).catch(() => ({ error: "fail" }));
     setBusy(false);
-    setError(!r.error ? "" : r.error === "slow_down" ? w.slow : r.error === "name" ? a.nickS : w.fail);
+    setError(!r.error ? "" : r.error === "slow_down" ? w.slow : r.error === "name" ? a.nickBad : w.fail);
     if (r.error) return;
     setOpen(false);
     done();
@@ -69,7 +69,7 @@ export function Me({ email, name, face, done, children }: { email: string; name:
       <p>{fill(a.as, email)}</p>
       <details className="tk-more" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary>{a.nickGo}</summary>
-        <form className="tk-form" onSubmit={send}>
+        <form method="post" className="tk-form" onSubmit={send}>
           <div className="pay-fields pay-fields-one">
             <Nick key={name} value={name} />
           </div>
@@ -83,9 +83,53 @@ export function Me({ email, name, face, done, children }: { email: string; name:
           </button>
         </form>
       </details>
+      <Renew email={email} />
       <Leave />
       {children}
     </div>
+  );
+}
+
+function Renew({ email }: { email: string }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const a = ACCOUNT[lang].secret;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [ok, setOk] = useState(false);
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    setBusy(true);
+    setOk(false);
+    const r = await post("/api/order", { do: "secret", old: String(f.get("old")), password: String(f.get("password")) }).catch(() => ({ error: "fail" }));
+    setBusy(false);
+    setError(!r.error ? "" : r.error === "login" ? ACCOUNT[lang].leave.bad : r.error === "weak" ? a.weak : r.error === "short" ? w.passS : r.error === "slow_down" ? w.slow : w.fail);
+    if (r.error) return;
+    form.reset();
+    setOk(true);
+  };
+  return (
+    <details className="tk-more">
+      <summary>{a.t}</summary>
+      <form method="post" className="tk-form" onSubmit={send}>
+        <input type="email" name="email" value={email} autoComplete="username" readOnly hidden />
+        <div className="pay-fields pay-fields-one">
+          <Secret name="old" label={a.old} />
+          <Secret fresh label={a.fresh} />
+        </div>
+        {error && (
+          <p role="alert" className="pay-err">
+            {error}
+          </p>
+        )}
+        {ok && <p role="status">{a.ok}</p>}
+        <button type="submit" className="btn btn-line" disabled={busy} aria-busy={busy}>
+          {a.go}
+        </button>
+      </form>
+    </details>
   );
 }
 
@@ -109,7 +153,7 @@ function Leave() {
   return (
     <details className="tk-more">
       <summary>{a.leave.t}</summary>
-      <form className="tk-form" onSubmit={send}>
+      <form method="post" className="tk-form" onSubmit={send}>
         <p>{a.leave.s}</p>
         <div className="pay-fields pay-fields-one">
           <Secret />
@@ -143,12 +187,12 @@ export function Signup({ email = "", done, enter }: { email?: string; done: () =
     const r = await post("/api/order", { do: "signup", name: String(f.get("nick")), email: who, password: String(f.get("password")), site: String(f.get("site")) }).catch(() => ({ error: "fail" }));
     setBusy(false);
     setTaken(r.error === "exists");
-    if (r.error) return setError(r.error === "exists" ? a.exists : r.error === "email" ? a.mailBad : r.error === "name" ? a.nickS : r.error === "short" ? w.passS : r.error === "slow_down" ? w.slow : w.fail);
+    if (r.error) return setError(r.error === "exists" ? a.exists : r.error === "email" ? a.mailBad : r.error === "name" ? a.nickBad : r.error === "short" ? w.passS : r.error === "weak" ? a.secret.weak : r.error === "slow_down" ? w.slow : w.fail);
     mark("compte créé");
     done();
   };
   return (
-    <form className="tk-form" onSubmit={send}>
+    <form method="post" className="tk-form" onSubmit={send}>
       <div className="pay-fields pay-fields-one">
         <Nick />
         <label>
@@ -231,7 +275,7 @@ export function Start({ email, name, done }: { email: string; name: string; done
           <ArrowRight size={18} aria-hidden="true" />
         </TLink>
       </div>
-      <form className="tk-form" onSubmit={send}>
+      <form method="post" className="tk-form" onSubmit={send}>
         <h2>{a.askT}</h2>
         <p>{a.askS}</p>
         <fieldset className="ac-want">

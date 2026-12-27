@@ -322,7 +322,7 @@
 body:has(.tk-app) .tabbar { display: none; }
 .tk-draw, .tk-news { max-width: 36rem; }
 
-@media (max-width: 379px) {
+@media (max-width: 440px) {
   .tk-bar > :not([type="submit"], .tk-ok, :only-child) { flex-direction: column; gap: 0.1rem; min-height: 3rem; padding-inline: 0.5rem; font-size: 0.78rem; line-height: 1.2; }
 }
 @media (max-width: 999px) {
@@ -1257,3 +1257,13 @@ body:has(.tk-app) .tabbar { display: none; }
   .dk .wg li b { font-size: 1.45rem; }
   .dk-main { gap: 2rem 1.5rem; }
 }
+
+.tk-swiss { position: relative; display: grid; gap: 0.7rem; margin-bottom: 0.6rem; padding: 1rem; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.tk-swiss > b { padding-right: 3rem; font-size: 1.02rem; line-height: 1.3; overflow-wrap: anywhere; }
+.tk-swiss > p { margin: 0; font-size: 0.95rem; line-height: 1.45; }
+.tk-swiss > .btn { justify-self: start; min-height: 2.75rem; }
+.tk-swiss label { display: grid; gap: 0.35rem; font-weight: 650; font-size: 0.95rem; }
+.tk-swiss input { width: 100%; min-height: 2.9rem; padding: 0 0.9rem; border: 1.5px solid var(--line-strong); border-radius: 9px; background: var(--bg); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 450; }
+.tk-swiss input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.tk-swiss-x { position: absolute; top: 0.35rem; right: 0.35rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 9px; }
+.tk-swiss-x:hover { background: var(--bg-2); }

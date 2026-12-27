@@ -43,7 +43,7 @@ export const CHOICES = {
 /* Réponses libres : longueur maximale. */
 export const TEXTS = { sectorText: 120, goalText: 400, audienceText: 300, name: 80, styleText: 600, text3d: 400, pagesText: 300, featuresText: 800, shopText: 400, bookText: 300, worksText: 400, memberText: 400, langsText: 120, contentText: 400, current: 200, tools: 400, avoid: 600, priorityText: 400, contactName: 80, contact: 160, message: 2000, story: 8000, siret: 40, legalText: 500 };
 export const LINKS = 6;
-export const FILES = 8;
+export const FILES = 20;
 /* Les liens de partage sont parfois très longs. */
 export const DRIVE = 800;
 
@@ -199,6 +199,14 @@ export function cleanUrl(v, max = 300) {
   } catch {
     return "";
   }
+}
+
+const TRANSFER = /(^|\.)(swisstransfer\.com|wetransfer\.com|we\.tl|drive\.google\.com|docs\.google\.com|photos\.app\.goo\.gl|photos\.google\.com|dropbox\.com|1drv\.ms|onedrive\.live\.com|icloud\.com|fromsmash\.com|grosfichiers\.com)$/i;
+export function transferUrl(v) {
+  const u = cleanUrl(v, 800);
+  if (!u) return "";
+  const { protocol, hostname, port, pathname } = new URL(u);
+  return protocol === "https:" && !port && pathname.length > 1 && TRANSFER.test(hostname) ? u : "";
 }
 
 /* Ne garde que ce qui est prévu. Rien de ce que le navigateur ajoute d'autre ne passe. */

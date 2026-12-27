@@ -1,7 +1,7 @@
 /* Images de référence : préparées et gardées sur l'appareil jusqu'à l'envoi. */
 const DB = "enzo-projet";
 const TOP = 4 * 1024 * 1024;
-const SIDE = 1600;
+const SIDE = 3200;
 
 function open(): Promise<IDBDatabase> {
   return new Promise((ok, no) => {
@@ -63,7 +63,7 @@ export async function prepare(file: File): Promise<Blob> {
     if (file.size > TOP) throw new Bad("big");
     return new Blob([await file.arrayBuffer()], { type: "application/pdf" });
   }
-  if (file.size > 40 * 1024 * 1024) throw new Bad("big");
+  if (file.size > 120 * 1024 * 1024) throw new Bad("big");
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -81,7 +81,11 @@ export async function prepare(file: File): Promise<Blob> {
     g.fillRect(0, 0, c.width, c.height);
     g.drawImage(img, 0, 0, c.width, c.height);
     /* JPEG : le seul format qui entre tel quel dans le dossier PDF */
-    const b = await toBlob(c, "image/jpeg", 0.86);
+    let b: Blob | null = null;
+    for (const q of [0.92, 0.84, 0.74, 0.6]) {
+      b = await toBlob(c, "image/jpeg", q);
+      if (!b || b.size <= TOP) break;
+    }
     if (!b) throw new Bad("unread");
     if (b.size > TOP) throw new Bad("big");
     return b;

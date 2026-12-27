@@ -1,6 +1,7 @@
 import type { Lang } from "../i18n";
 
 const fr = {
+    secret: { t: "Changer mon mot de passe", old: "Mot de passe actuel", fresh: "Nouveau mot de passe", go: "Changer", ok: "C'est changé. Vos autres appareils sont déconnectés.", weak: "Ce mot de passe est trop facile à deviner. Choisissez-en un autre." }, nickBad: "Écrivez un prénom, un surnom ou le nom de votre commerce, sans lien ni symbole.",
   face: { add: "Ajouter une photo", change: "Changer la photo", off: "Retirer la photo", bad: "Cette photo n'a pas pu être ajoutée. Essayez-en une autre, en JPEG ou en PNG.", why: "Vue par vous et par Enzo seulement." },
   leave: { t: "Supprimer mon compte", s: "Votre photo, vos demandes, nos messages et vos fichiers sont effacés tout de suite, pour toujours. Une commande déjà payée reste chez Enzo avec ses messages : c'est la preuve de l'achat.", go: "Tout supprimer", ok: "Votre compte est supprimé.", bad: "Ce n'est pas le bon mot de passe." },
   drop: { t: "Supprimer cette demande", s: "Le dessin, les messages et les fichiers de cette demande sont effacés pour toujours.", go: "Supprimer la demande" },
@@ -32,6 +33,7 @@ export type AccountWords = typeof fr;
 export const ACCOUNT: Record<Lang, AccountWords> = {
   fr,
   en: {
+    secret: { t: "Change my password", old: "Current password", fresh: "New password", go: "Change", ok: "Done. Your other devices are signed out.", weak: "This password is too easy to guess. Choose another one." }, nickBad: "Enter a first name, nickname or business name, without links or symbols.",
     face: { add: "Add a photo", change: "Change the photo", off: "Remove the photo", bad: "This photo could not be added. Try another one, in JPEG or PNG.", why: "Seen only by you and Enzo." },
     leave: { t: "Delete my account", s: "Your photo, requests, our messages and your files are erased right away, for good. An order you have already paid for stays with Enzo along with its messages: it is the proof of purchase.", go: "Delete everything", ok: "Your account is deleted.", bad: "This is not the right password." },
     drop: { t: "Delete this request", s: "The drawing, messages and files of this request are erased for good.", go: "Delete the request" },
@@ -59,6 +61,7 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Signed in as {x}",
   },
   es: {
+    secret: { t: "Cambiar mi contraseña", old: "Contraseña actual", fresh: "Nueva contraseña", go: "Cambiar", ok: "Hecho. Sus otros dispositivos se han desconectado.", weak: "Esta contraseña es demasiado fácil de adivinar. Elija otra." }, nickBad: "Escriba un nombre, un apodo o el nombre de su negocio, sin enlaces ni símbolos.",
     face: { add: "Añadir una foto", change: "Cambiar la foto", off: "Quitar la foto", bad: "No se pudo añadir esta foto. Pruebe con otra, en JPEG o PNG.", why: "Solo la ven usted y Enzo." },
     leave: { t: "Eliminar mi cuenta", s: "Su foto, sus solicitudes, nuestros mensajes y sus archivos se borran de inmediato y para siempre. Un pedido ya pagado se queda con Enzo junto con sus mensajes: es la prueba de la compra.", go: "Eliminar todo", ok: "Su cuenta se ha eliminado.", bad: "La contraseña no es correcta." },
     drop: { t: "Eliminar esta solicitud", s: "El dibujo, los mensajes y los archivos de esta solicitud se borran para siempre.", go: "Eliminar la solicitud" },
@@ -86,6 +89,7 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Conectado con {x}",
   },
   de: {
+    secret: { t: "Mein Passwort ändern", old: "Aktuelles Passwort", fresh: "Neues Passwort", go: "Ändern", ok: "Geändert. Ihre anderen Geräte sind abgemeldet.", weak: "Dieses Passwort ist zu leicht zu erraten. Wählen Sie ein anderes." }, nickBad: "Geben Sie einen Vornamen, Spitznamen oder Firmennamen ein, ohne Links oder Symbole.",
     face: { add: "Foto hinzufügen", change: "Foto ändern", off: "Foto entfernen", bad: "Dieses Foto konnte nicht hinzugefügt werden. Versuchen Sie ein anderes, als JPEG oder PNG.", why: "Nur für Sie und Enzo sichtbar." },
     leave: { t: "Mein Konto löschen", s: "Ihr Foto, Ihre Anfragen, unsere Nachrichten und Ihre Dateien werden sofort und endgültig gelöscht. Eine bereits bezahlte Bestellung bleibt mit ihren Nachrichten bei Enzo: Sie ist der Kaufnachweis.", go: "Alles löschen", ok: "Ihr Konto ist gelöscht.", bad: "Das Passwort stimmt nicht." },
     drop: { t: "Diese Anfrage löschen", s: "Die Skizze, die Nachrichten und die Dateien dieser Anfrage werden endgültig gelöscht.", go: "Anfrage löschen" },
@@ -113,6 +117,7 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Angemeldet als {x}",
   },
   it: {
+    secret: { t: "Cambiare la mia password", old: "Password attuale", fresh: "Nuova password", go: "Cambiare", ok: "Fatto. Gli altri dispositivi sono stati disconnessi.", weak: "Questa password è troppo facile da indovinare. Ne scelga un'altra." }, nickBad: "Scriva un nome, un soprannome o il nome della sua attività, senza link né simboli.",
     face: { add: "Aggiungi una foto", change: "Cambia la foto", off: "Togli la foto", bad: "Non è stato possibile aggiungere questa foto. Provi con un'altra, in JPEG o PNG.", why: "La vedete solo Lei ed Enzo." },
     leave: { t: "Elimina il mio account", s: "La Sua foto, le Sue richieste, i nostri messaggi e i Suoi file vengono cancellati subito e per sempre. Un ordine già pagato resta a Enzo con i suoi messaggi: è la prova dell'acquisto.", go: "Elimina tutto", ok: "Il Suo account è stato eliminato.", bad: "La password non è corretta." },
     drop: { t: "Elimina questa richiesta", s: "Il disegno, i messaggi e i file di questa richiesta vengono cancellati per sempre.", go: "Elimina la richiesta" },
@@ -140,6 +145,7 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Accesso con {x}",
   },
   pt: {
+    secret: { t: "Alterar a minha palavra-passe", old: "Palavra-passe atual", fresh: "Nova palavra-passe", go: "Alterar", ok: "Está alterada. Os seus outros aparelhos foram desligados.", weak: "Esta palavra-passe é demasiado fácil de adivinhar. Escolha outra." }, nickBad: "Escreva um nome, uma alcunha ou o nome do seu negócio, sem links nem símbolos.",
     face: { add: "Adicionar uma foto", change: "Mudar a foto", off: "Retirar a foto", bad: "Não foi possível adicionar esta foto. Experimente outra, em JPEG ou PNG.", why: "Vista apenas por si e pelo Enzo." },
     leave: { t: "Eliminar a minha conta", s: "A sua foto, os seus pedidos, as nossas mensagens e os seus ficheiros são apagados de imediato e para sempre. Uma encomenda já paga fica com o Enzo, com as suas mensagens: é a prova da compra.", go: "Eliminar tudo", ok: "A sua conta foi eliminada.", bad: "A palavra-passe não está correta." },
     drop: { t: "Eliminar este pedido", s: "O desenho, as mensagens e os ficheiros deste pedido são apagados para sempre.", go: "Eliminar o pedido" },
@@ -167,6 +173,7 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Sessão iniciada com {x}",
   },
   nl: {
+    secret: { t: "Mijn wachtwoord wijzigen", old: "Huidig wachtwoord", fresh: "Nieuw wachtwoord", go: "Wijzigen", ok: "Gewijzigd. Uw andere apparaten zijn uitgelogd.", weak: "Dit wachtwoord is te makkelijk te raden. Kies een ander." }, nickBad: "Vul een voornaam, bijnaam of bedrijfsnaam in, zonder links of symbolen.",
     face: { add: "Foto toevoegen", change: "Foto wijzigen", off: "Foto verwijderen", bad: "Deze foto kon niet worden toegevoegd. Probeer een andere, in JPEG of PNG.", why: "Alleen zichtbaar voor u en Enzo." },
     leave: { t: "Mijn account verwijderen", s: "Uw foto, uw aanvragen, onze berichten en uw bestanden worden meteen en voorgoed gewist. Een al betaalde bestelling blijft bij Enzo, met de berichten: dat is het aankoopbewijs.", go: "Alles verwijderen", ok: "Uw account is verwijderd.", bad: "Dit is niet het juiste wachtwoord." },
     drop: { t: "Deze aanvraag verwijderen", s: "De schets, de berichten en de bestanden van deze aanvraag worden voorgoed gewist.", go: "Aanvraag verwijderen" },

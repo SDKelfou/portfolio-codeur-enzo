@@ -134,7 +134,7 @@ function Say({ x, text, act, busy, label, stage = "", go = "Envoyer ce message",
       </p>
     );
   return (
-    <form
+    <form method="post"
       className="st-say"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -166,7 +166,7 @@ function Say({ x, text, act, busy, label, stage = "", go = "Envoyer ce message",
 /* Un lien à montrer : une version du site, ou son adresse définitive. */
 function Show({ x, stage, label, go, act, busy, demo }: { x: Work; stage: "review" | "online"; label: string; go: string; act: Act; busy: boolean; demo: boolean }) {
   return (
-    <form
+    <form method="post"
       className="st-say"
       onSubmit={(e) => {
         e.preventDefault();
@@ -470,7 +470,7 @@ function Balance({ x, act, busy, shut, done }: { x: Work; act: Act; busy: boolea
           text={`Votre site est prêt à ouvrir. Il reste le solde de ${euro(x.bill.amount)}, devis ${x.bill.code}.${shut ? " Le règlement se fait par virement." : ` Vous pouvez le régler ici :\n${x.bill.link}\n\n`}${shut ? " " : ""}Dès qu'il est reçu, je mets votre site en ligne.`}
         />
       ) : (
-        <form
+        <form method="post"
           className="st-say"
           onSubmit={(e) => {
             e.preventDefault();
@@ -540,7 +540,7 @@ function Send({ id, from, act, busy, demo }: { id: string; from: number; act: Ac
     setWork(false);
   };
   return (
-    <form onSubmit={send} className="st-say">
+    <form method="post" onSubmit={send} className="st-say">
       {ROWS.map((n) => (
         <div key={n} className="st-row">
           <label>

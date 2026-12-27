@@ -1,5 +1,5 @@
 /* répétition : vrai site, espace fermé puis ouvert, client sur téléphone, Enzo de l'autre côté */
-const { chromium } = require("playwright");const V="http://localhost:4320";let f=0;const ok=(n,x,m="")=>{if(!x)f++;console.log(x?"ok":"ECHEC",n,x?"":m)};
+const { chromium } = require("playwright");const V=process.env.SITE||"http://localhost:4320";let f=0;const ok=(n,x,m="")=>{if(!x)f++;console.log(x?"ok":"ECHEC",n,x?"":m)};
 const pick = () => {
   for (const s of document.querySelectorAll(".bf-in .bf-set, .bf-in ul")) if (!s.querySelector("[aria-pressed=true], [aria-checked=true]")) s.querySelector("[aria-pressed], [aria-checked]")?.click();
 };

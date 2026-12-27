@@ -1,7 +1,7 @@
 import type { FileItem } from "./types";
 
 /* Envoi des fichiers d'une conversation : l'original part tel quel, en morceaux, avec une petite image pour l'affichage. */
-export const MAX = 60 * 1024 * 1024;
+export const MAX = 100 * 1024 * 1024;
 const NEVER = /\.(exe|msi|bat|cmd|com|scr|pif|js|mjs|vbs|vbe|wsf|hta|ps1|jar|apk|dmg|pkg|app|deb|rpm|sh|html?|xhtml|svgz?|lnk|url|reg|dll|iso|img)$/i;
 
 export type Kind = "image" | "video" | "audio" | "doc";

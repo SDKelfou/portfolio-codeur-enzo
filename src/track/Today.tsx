@@ -24,7 +24,7 @@ export function Goal({ total, trial, goal, act, busy }: { total: number; trial: 
         )}
         {goal > 0 && <p>{part === 1 ? "Objectif atteint." : `Encore ${euro(goal - total)} pour votre objectif.`}</p>}
         {edit ? (
-          <form
+          <form method="post"
             onSubmit={async (e) => {
               e.preventDefault();
               if (await act({ do: "site", goal: Math.round(Number(new FormData(e.currentTarget).get("goal"))) })) setEdit(false);

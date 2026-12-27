@@ -174,7 +174,7 @@ export default function Pay() {
   return (
     <Layout>
       <section className="tone-base pay">
-        <form className="wrap pay-grid" onSubmit={submit}>
+        <form method="post" className="wrap pay-grid" onSubmit={submit}>
           <div>
             <h1 className="display sec-title">{p.title}</h1>
               <div className="pay-fields pay-fields-one">

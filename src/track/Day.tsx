@@ -150,7 +150,7 @@ export default function Day({ todo, later, waiting, list, act, busy, visit, name
         </details>
       )}
       {add ? (
-        <form onSubmit={save}>
+        <form method="post" onSubmit={save}>
           <label>
             À ne pas oublier
             <input name="word" required minLength={2} maxLength={160} autoFocus autoComplete="off" placeholder="Rappeler la boulangerie" />

@@ -7,6 +7,7 @@ import TLink from "../components/TLink";
 import Mic from "../brief/Mic";
 import { loadWords, readWords } from "../brief/words";
 import { useI18n } from "../i18n";
+import type { Lang } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { euro, fill, post } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
@@ -274,7 +275,7 @@ function View({ p, act, head, space, demo, done, next, reload }: { p: Project; a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fresh, tab, p.id]);
   const online = p.stage === "online" ? p.steps.findLast((s) => s.stage === "online" && s.link)?.link : "";
-  const say = (x: { word: string; files: FileItem[] }) => act({ do: "say", id: p.id, word: x.word, files: demo ? x.files : x.files.map((y) => y.id) });
+  const say = (x: { word: string; files: FileItem[]; link?: string }) => act({ do: "say", id: p.id, word: x.word, link: x.link, files: demo ? x.files : x.files.map((y) => y.id) });
   return (
     <div className="tk-app" data-tab={tab}>
       <div className="tk-main">
@@ -510,7 +511,7 @@ function Write({ label, send, busy, back }: { label: string; send: (word: string
   const w = TRACK[lang];
   const [word, setWord] = useState("");
   return (
-    <form
+    <form method="post"
       className="tk-step"
       onSubmit={(e) => {
         e.preventDefault();
@@ -536,7 +537,7 @@ function Write({ label, send, busy, back }: { label: string; send: (word: string
   );
 }
 
-const errorOf = (w: (typeof TRACK)["fr"], e: string) => (e === "login" ? w.bad : e === "slow_down" ? w.slow : e === "exists" ? w.exists : e === "link" ? w.old : e === "short" ? w.passS : w.fail);
+const errorOf = (w: (typeof TRACK)["fr"], e: string, lang: Lang) => (e === "login" ? w.bad : e === "slow_down" ? w.slow : e === "exists" ? w.exists : e === "link" ? w.old : e === "short" ? w.passS : e === "weak" ? ACCOUNT[lang].secret.weak : w.fail);
 
 /* L'e-mail est posé dans le formulaire pour que le téléphone propose d'enregistrer les deux. */
 function Pass({ email, ask, go, extra }: { email: string; ask?: boolean; go: string; extra: Record<string, unknown> & { done: () => void } }) {
@@ -551,11 +552,11 @@ function Pass({ email, ask, go, extra }: { email: string; ask?: boolean; go: str
     setBusy(true);
     const r = await post("/api/order", { do: "join", password: String(f.get("password")), email: String(f.get("email")), ...rest }).catch(() => ({ error: "fail" }));
     setBusy(false);
-    if (r.error) return setError(r.error === "contact" ? ACCOUNT[lang].freshNo : errorOf(w, r.error));
+    if (r.error) return setError(r.error === "contact" ? ACCOUNT[lang].freshNo : errorOf(w, r.error, lang));
     done();
   };
   return (
-    <form className="tk-form" onSubmit={send}>
+    <form method="post" className="tk-form" onSubmit={send}>
       {!ask && <input type="email" name="email" value={email} autoComplete="username" readOnly hidden />}
       <div className="pay-fields pay-fields-one">
         {ask && (
@@ -653,13 +654,13 @@ function Claim({ pass, done }: { pass: string; done: () => void }) {
     setBusy(true);
     const r = await post("/api/order", { do: "open", pass, contact }).catch(() => ({ error: "fail" }));
     setBusy(false);
-    if (r.error) return setError(r.error === "contact" || r.error === "check" ? a.youNo : r.error === "account" ? a.locked : errorOf(w, r.error));
+    if (r.error) return setError(r.error === "contact" || r.error === "check" ? a.youNo : r.error === "account" ? a.locked : errorOf(w, r.error, lang));
     done();
   };
   return (
     <>
       <p className="phero-lead">{a.youS}</p>
-      <form className="tk-form" onSubmit={send}>
+      <form method="post" className="tk-form" onSubmit={send}>
         <div className="pay-fields pay-fields-one">
           <label>
             {a.youL}
@@ -686,10 +687,10 @@ function Fresh({ pass, done }: { pass: string; done: () => void }) {
   const [error, setError] = useState("");
   useEffect(() => {
     post<{ email?: string }>("/api/order", { do: "peek", pass }).then(
-      (r) => (r.email ? setEmail(r.email) : setError(errorOf(w, r.error ?? ""))),
+      (r) => (r.email ? setEmail(r.email) : setError(errorOf(w, r.error ?? "", lang))),
       () => setError(w.fail)
     );
-  }, [pass, w]);
+  }, [pass, w, lang]);
   if (error)
     return (
       <>
@@ -728,7 +729,7 @@ function Enter({ mail, wait, done, email = "", bare }: { mail: boolean; wait: bo
     setBusy(true);
     const r = await post("/api/order", { do: "login", email: who, password }).catch(() => ({ error: "fail" }));
     setBusy(false);
-    if (r.error) return setError(errorOf(w, r.error));
+    if (r.error) return setError(errorOf(w, r.error, lang));
     setError("");
     done();
   };
@@ -736,10 +737,10 @@ function Enter({ mail, wait, done, email = "", bare }: { mail: boolean; wait: bo
     setBusy(true);
     const r = await post<{ mail?: boolean }>("/api/order", { do: "forgot", email: who }).catch(() => ({ error: "fail", mail: false }));
     setBusy(false);
-    setSaid(r.error ? (r.error === "email" ? w.bad : errorOf(w, r.error)) : r.mail ? w.lostOk : w.lostNo);
+    setSaid(r.error ? (r.error === "email" ? w.bad : errorOf(w, r.error, lang)) : r.mail ? w.lostOk : w.lostNo);
   };
   return (
-    <form className="tk-form" onSubmit={send}>
+    <form method="post" className="tk-form" onSubmit={send}>
       <div className="pay-fields pay-fields-one">
         <label>
           {w.mail}

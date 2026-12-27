@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Cross, Plus, Search, Trash } from "@getpapillon/papicons";
-import { CHOICES, PALETTES, START, asks, cleanUrl, goodSiret, legalAsk, is3d, suggestPages } from "../../server/brief/catalog.js";
+import { CHOICES, FILES, PALETTES, START, asks, cleanUrl, goodSiret, legalAsk, is3d, suggestPages } from "../../server/brief/catalog.js";
 import { fill, newKey } from "../lib/pay";
 import { openDemo } from "../lib/viewer";
 import { bySlug } from "../lib/projects";
 import { price } from "../lib/offers";
 import { useI18n } from "../i18n";
+import { FILES as TALK } from "../track/fileWords";
 import { Bad, prepare } from "./files";
 import { idsOf, label, picked, str } from "./model";
 import type { Answers, Colors, FileRef, LinkRef } from "./model";
@@ -569,7 +570,9 @@ function Refs(p: Props) {
   const files = a.files ?? [];
   const links = a.links ?? [];
   const [busy, setBusy] = useState(false);
+  const { lang } = useI18n();
   const [errors, setErrors] = useState<string[]>([]);
+  const [over, setOver] = useState(false);
   const [zoom, setZoom] = useState<string | null>(null);
   const [url, setUrl] = useState("");
   const [bad, setBad] = useState(false);
@@ -584,9 +587,11 @@ function Refs(p: Props) {
   const add = async (chosen: File[]) => {
     setBusy(true);
     const wrong: string[] = [];
+    let much = false;
     for (const f of chosen) {
-      if (list.current.length >= 8) {
+      if (list.current.length >= FILES) {
         wrong.push(r.many);
+        much = true;
         break;
       }
       try {
@@ -596,10 +601,13 @@ function Refs(p: Props) {
         list.current = [...list.current, { key, name: f.name.slice(0, 80), like: "" }];
         set("files", list.current);
       } catch (e) {
-        wrong.push(fill(e instanceof Bad && e.why === "big" ? r.big : r.unread, f.name));
+        const big = e instanceof Bad && e.why === "big";
+        much ||= big;
+        wrong.push(fill(big ? r.big : r.unread, f.name));
       }
     }
     setErrors(wrong);
+    setOver(much);
     setBusy(false);
   };
   const like = (key: string, v: string) => set("files", files.map((f) => (f.key === key ? { ...f, like: v } : f)));
@@ -619,14 +627,14 @@ function Refs(p: Props) {
   return (
     <>
       <section className="bf-set" aria-label={r.imgs}>
-        <label className="bf-drop btn btn-line" data-busy={busy || undefined} aria-disabled={busy || files.length >= 8 || undefined}>
+        <label className="bf-drop btn btn-line" data-busy={busy || undefined} aria-disabled={busy || files.length >= FILES || undefined}>
           <Plus size={20} aria-hidden="true" />
           {r.addFile}
           <input
             type="file"
             multiple
             accept="image/*,application/pdf"
-            disabled={busy || files.length >= 8}
+            disabled={busy || files.length >= FILES}
             onChange={(e) => {
               const chosen = [...(e.target.files ?? [])];
               e.target.value = "";
@@ -641,6 +649,14 @@ function Refs(p: Props) {
             {errors.map((x) => (
               <p key={x}>{x}</p>
             ))}
+          </div>
+        )}
+        {over && (
+          <div className="refs-over">
+            <p>{r.swiss}</p>
+            <a className="btn btn-acid" href="https://www.swisstransfer.com/" target="_blank" rel="noopener noreferrer">
+              {TALK[lang].big.open}
+            </a>
           </div>
         )}
         {files.length > 0 && (
@@ -670,7 +686,7 @@ function Refs(p: Props) {
       </section>
       <section className="bf-set" aria-label={w.f.links}>
         {links.length < 6 && (
-          <form
+          <form method="post"
             className="bf-link"
             noValidate
             onSubmit={(e) => {

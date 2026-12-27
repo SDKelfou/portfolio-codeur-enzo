@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { promisify } from "node:util";
-import { cleanUrl } from "./brief/catalog.js";
+import { cleanUrl, transferUrl } from "./brief/catalog.js";
 import { config, pagePath } from "./config.js";
 import { sql, tx } from "./db.js";
 import { attach, dropPass, filesOf, sniff, withFiles } from "./files.js";
@@ -9,6 +9,7 @@ import { siteLink } from "./link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "./mails.js";
 import { goodEndpoint, publicKey, ring, ringClient } from "./push.js";
 import { nameOf } from "./track.js";
+import { goodName, weak } from "./shield.js";
 import { siteSet } from "./site.js";
 import { clientLabel, clientMail } from "./words.js";
 
@@ -151,12 +152,15 @@ export async function space(who) {
 /* Mots de passe : seule une empreinte lente est gardée. */
 async function seal(password) {
   const salt = crypto.randomBytes(16);
-  return `${salt.toString("base64url")}.${(await scrypt(password, salt, 32)).toString("base64url")}`;
+  return `${salt.toString("base64url")}.${(await scrypt(password, salt, 32, HARD)).toString("base64url")}.2`;
 }
-const NONE = `${Buffer.alloc(16).toString("base64url")}.${Buffer.alloc(32).toString("base64url")}`;
+const HARD = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
+const NONE = `${Buffer.alloc(16).toString("base64url")}.${Buffer.alloc(32).toString("base64url")}.2`;
+const dated = (secret) => !secret.endsWith(".2");
 async function fits(password, secret) {
-  const [salt, good] = (secret || NONE).split(".").map((x) => Buffer.from(x, "base64url"));
-  return crypto.timingSafeEqual(await scrypt(password, salt, 32), good) && Boolean(secret);
+  const [salt, good, kind] = (secret || NONE).split(".");
+  const got = await scrypt(password, Buffer.from(salt, "base64url"), 32, kind === "2" ? HARD : {});
+  return crypto.timingSafeEqual(got, Buffer.from(good, "base64url")) && Boolean(secret);
 }
 const good = (p) => typeof p === "string" && p.length >= 8 && p.length <= 200;
 
@@ -196,7 +200,29 @@ export async function login(request, i) {
   const [c] = await sql("select id, secret from clients where email = $1", [email]);
   if (!(await fits(i.password, c?.secret))) throw new Refus(401, "login");
   const before = await visitor(request);
-  return tx((q) => enter(q, c.id, before));
+  const fresh = dated(c.secret) ? await seal(i.password) : null;
+  return tx(async (q) => {
+    if (fresh) await q("update clients set secret = $2 where id = $1 and secret = $3", [c.id, fresh, c.secret]);
+    return enter(q, c.id, before);
+  });
+}
+
+export async function changeSecret(request, i) {
+  await limit(ip(request), "espace", 10, 15);
+  const who = await visitor(request);
+  if (!who?.client) throw new Refus(401, "session");
+  await limit(who.client, "secret", 8, 60);
+  if (!good(i.password)) throw new Refus(400, "short");
+  const [c] = await sql("select id, email, name, secret from clients where id = $1", [who.client]);
+  if (typeof i.old !== "string" || i.old.length > 200 || !(await fits(i.old, c?.secret))) throw new Refus(401, "login");
+  if (weak(i.password, c.email, c.name)) throw new Refus(400, "weak");
+  const secret = await seal(i.password);
+  return tx(async (q) => {
+    const [done] = await q("update clients set secret = $2 where id = $1 and secret = $3 returning id", [c.id, secret, c.secret]);
+    if (!done) throw new Refus(409, "busy");
+    await q("delete from client_sessions where client_id = $1", [c.id]);
+    return (await open(c.id, q)).headers;
+  });
 }
 
 export async function logout(request) {
@@ -232,6 +258,7 @@ export async function join(request, i) {
       email = o.customer_email.toLowerCase();
     }
     if (!email) throw new Refus(400, "email");
+    if (weak(i.password, email)) throw new Refus(400, "weak");
     const [c] = await q(
       `insert into clients (email, secret) values ($1, $2) on conflict (email) do ${i.pass ? "update set secret = excluded.secret" : "nothing"} returning id`,
       [email, secret]
@@ -254,7 +281,8 @@ export async function signup(request, i) {
   if (!isMail(email)) throw new Refus(400, "email");
   if (!good(i.password)) throw new Refus(400, "short");
   const name = line(i.name, 40);
-  if (name.length < 2) throw new Refus(400, "name");
+  if (name.length < 2 || !goodName(name)) throw new Refus(400, "name");
+  if (weak(i.password, email, name)) throw new Refus(400, "weak");
   const before = await visitor(request);
   if (before?.client) throw new Refus(409, "exists");
   await limit(ip(request), "compte", 5, 60);
@@ -283,6 +311,7 @@ export async function callMe(request, i) {
   const who = await visitor(request);
   if (!who?.client) throw new Refus(401, "login");
   await limit(who.client, "pseudo", 10, 30);
+  if (!goodName(line(i.name, 40))) throw new Refus(400, "name");
   await rename(who.client, i.name);
 }
 
@@ -439,7 +468,7 @@ export const canSee = async (request, f) => {
 };
 const picked = (v) => {
   const ids = Array.isArray(v) ? [...new Set(v)] : [];
-  if (ids.length > 20 || !ids.every(isKey)) throw new Refus(400, "files");
+  if (ids.length > 40 || !ids.every(isKey)) throw new Refus(400, "files");
   return ids;
 };
 
@@ -483,7 +512,9 @@ export async function answer(request, i) {
   await limit(who.mark, "reponse", 40, 30);
   const word = text(i.word, 4000);
   const files = i.do === "ok" ? [] : picked(i.files);
-  if (!["ok", "pick"].includes(i.do) && !word && !files.length) throw new Refus(400, "empty");
+  const link = i.do === "say" && i.link ? transferUrl(i.link) : "";
+  if (i.do === "say" && i.link && !link) throw new Refus(400, "link");
+  if (!["ok", "pick"].includes(i.do) && !word && !files.length && !link) throw new Refus(400, "empty");
   const loud = await tx(async (q) => {
     const r = await roomRow(i.id, q, "lock");
     if (!r || !holds(who, r)) throw new Refus(404, "unknown");
@@ -498,10 +529,10 @@ export async function answer(request, i) {
     }
     const stage = { ok: "launch", fix: "fix" }[i.do] ?? "";
     if (stage) await q("update orders set stage = $2, due = null, updated_at = now() where id = $1", [o.id, stage]);
-    const [s] = await q(`insert into steps (${r.kind}_id, by, stage, version, word, mock) values ($1, 'client', $2, $3, $4, $5) returning id`, [o.id, stage, o.version ?? 0, i.do === "ok" ? "" : word, i.do === "pick" ? i.mock : 0]);
+    const [s] = await q(`insert into steps (${r.kind}_id, by, stage, version, word, mock, link) values ($1, 'client', $2, $3, $4, $5, $6) returning id`, [o.id, stage, o.version ?? 0, i.do === "ok" ? "" : word, i.do === "pick" ? i.mock : 0, link]);
     await attach(q, files, o.id, "client", s.id);
     const what = TOLD[i.do].replace("{x}", o.version);
-    const more = files.length ? `\n\n${files.length} fichier${files.length > 1 ? "s" : ""}, à voir dans la gestion : ${siteLink("/gestion")}` : "";
+    const more = files.length ? `\n\n${files.length} fichier${files.length > 1 ? "s" : ""}, à voir dans la gestion : ${siteLink("/gestion")}` : link ? `\n\nSes fichiers : ${link}` : "";
     /* en silencieux, un message attend dans la gestion. Une validation, un changement ou un choix préviennent toujours. */
     if (o.hush && i.do === "say") return false;
     if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${r.kind === "order" ? orderRef(o.number) : o.code}`, `${o.customer_name || o.name || "Client"}, ${o.label || o.trade || "demande"}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : i.do === "pick" ? `Maquette ${i.mock}.` : word}${more}`);

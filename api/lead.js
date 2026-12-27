@@ -6,6 +6,7 @@ import { flush, mailReady, queue } from "../server/mails.js";
 import { newCode } from "../server/orders.js";
 import { ring } from "../server/push.js";
 import { needDoor } from "../server/site.js";
+import { calmName } from "../server/shield.js";
 import { WANTS } from "../server/track.js";
 import { clientMail } from "../server/words.js";
 
@@ -19,7 +20,8 @@ export const POST = route("demande", async (request) => {
   if (i.site) return json({ ok: true });
   const contact = line(i.contact, 160);
   const mail = isMail(contact);
-  const name = line(i.name, 80);
+  const said = line(i.name, 80);
+  const name = said && calmName(said);
   if (!isKey(i.key) || !name || !(mail || isPhone(contact))) throw new Refus(400, "invalid");
   await limit(ip(request), "demande", 6, 30);
   const lang = LANGS.includes(i.lang) ? i.lang : "fr";

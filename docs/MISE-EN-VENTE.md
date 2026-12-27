@@ -91,7 +91,7 @@ Garde-fous : une clé réelle est refusée hors du site public, une clé de test
 - Chaque demande ouvre une conversation, avant tout paiement et sans numéro de téléphone. Le client la retrouve sur son appareil, ou ailleurs avec son lien personnel (30 jours). Quand il commande, la conversation suit.
 - Envoyer : plusieurs photos et vidéos d'un coup, documents, messages vocaux. Sur ordinateur, glisser les fichiers ou les coller marche aussi. Formats : PNG, JPG, WebP, HEIC, MP4, MOV, WebM, MP3, M4A, WAV, PDF, Word, Excel, ZIP et les autres. Les programmes sont refusés.
 - Récupérer : bouton « Fichiers » en haut de la conversation. Choisir, puis télécharger : un ZIP sur ordinateur, le partage du téléphone sur mobile. Ce sont les originaux, sans perte.
-- Limites : 60 Mo par fichier, 60 Mo par demande, 200 Mo par commande. L'offre gratuite de Neon est petite (vérifier sa taille le jour venu) : une longue vidéo passe mieux par un lien.
+- Limites : 100 Mo par fichier, 150 Mo par demande, 250 Mo par commande, 40 fichiers par message. Au-delà, le site propose SwissTransfer et le client colle son lien. L'offre gratuite de Neon est petite (vérifier sa taille le jour venu) : une longue vidéo passe mieux par un lien.
 - Donner des nouvelles : dans la fiche du client, une photo ou une phrase suffit. Il la voit en haut de son suivi en moins de 20 secondes si la page est ouverte. Un message envoyé trop vite se retire.
 - « Rappel tous les jours » ouvre Google Agenda avec un rappel à 18 h déjà rempli, 30 jours. Il suffit d'enregistrer. Une fois le site en production, une notification part aussi chaque matin si un client n'a rien reçu depuis 20 h.
 - L'assistant du client répond avec des phrases écrites d'avance, dans `src/track/bot.ts`. Aucun abonnement.
