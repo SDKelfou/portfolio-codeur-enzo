@@ -733,6 +733,7 @@ export default function Manage() {
             )}
             {new Set(data.quotes.map((d) => d.state)).size > 1 && <Donut top title="Vos devis" unit="devis" list={[["paid", "Payés"], ["open", "En cours"], ["late", "Expirés"], ["cancelled", "Annulés"]].map(([k, name]) => ({ k, name, n: data.quotes.filter((d) => d.state === k).length })).filter((x) => x.n)} />}
             <Block title="Devis" head={top}>
+              {!s.pay && !demo && <p data-pay="closed">Le paiement en ligne est fermé. Gardez vos devis ici, sans envoyer leur lien : le client ne pourrait pas payer.</p>}
               <details className="qt-new" open={fresh} onToggle={(e) => setFresh(e.currentTarget.open)}>
               <summary className="btn btn-acid">Nouveau devis</summary>
               {from && (
@@ -789,7 +790,7 @@ export default function Manage() {
               </details>
               {link && (
                 <p className="pay-quote" role="status">
-                  <b>Lien à envoyer au client</b>
+                  <b>{s.pay || demo ? "Lien à envoyer au client" : "Devis gardé. Lien à envoyer quand le paiement sera ouvert"}</b>
                   <span className="man-link">{link}</span>
                   <button type="button" className="btn btn-line btn-sm" onClick={() => copy(link)}>
                     {copied === link ? "Copié" : "Copier le lien"}
