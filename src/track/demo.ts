@@ -64,6 +64,11 @@ export function actDemo(x: Record<string, unknown>): Project {
   if (x.do === "step.delete") return keep({ ...p, steps: p.steps.filter((s) => s.id !== x.step) });
   if (x.do === "client.forget") return keep({ ...p, steps: [] });
   if (x.do === "client") return keep({ ...p, paused: typeof x.paused === "boolean" ? x.paused : p.paused });
+  if (x.do === "read") {
+    const at = new Date().toISOString();
+    return keep({ ...p, own: at, read: p.tell ? at : p.read });
+  }
+  if (x.do === "quiet") return keep({ ...p, tell: (x.tell as boolean) ?? p.tell, hush: (x.hush as boolean) ?? p.hush, read: x.tell ? (p.own ?? p.read) : p.read });
   if (x.do === "seen") return keep({ ...p, seen: new Date().toISOString() });
   if (x.do === "mocks") return keep({ ...p, stage: p.stage === "learn" ? "sketch" : p.stage, steps: [...p.steps, ...demoMocks(x, p.steps)] });
   if (x.do === "pick") return keep({ ...p, steps: [...p.steps, step("", "client", { mock: Number(x.mock) })] });

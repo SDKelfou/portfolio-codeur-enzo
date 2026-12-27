@@ -220,6 +220,16 @@ alter table leads add column if not exists path jsonb not null default '{}';
 /* dernière lecture des messages par le client */
 alter table orders add column if not exists seen_at timestamptz;
 alter table leads add column if not exists seen_at timestamptz;
+/* et par Enzo */
+alter table orders add column if not exists read_at timestamptz;
+alter table leads add column if not exists read_at timestamptz;
+/* ce que le client sait de cette lecture (seulement si Enzo l'accepte), et ses messages sans sonnerie */
+alter table orders add column if not exists told_at timestamptz;
+alter table leads add column if not exists told_at timestamptz;
+alter table orders add column if not exists tell boolean not null default false;
+alter table leads add column if not exists tell boolean not null default false;
+alter table orders add column if not exists hush boolean not null default false;
+alter table leads add column if not exists hush boolean not null default false;
 /* arrivées sur le site, un nombre par jour ; essais et site ouvert séparés */
 create table if not exists visits (
   day date not null,

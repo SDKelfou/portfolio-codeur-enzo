@@ -227,7 +227,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
   const [wide] = useState(() => window.matchMedia("(min-width: 1000px)").matches);
   useEffect(() => {
     if (!fresh || off || !(tab === 1 || wide)) return;
-    const read = () => document.visibilityState === "visible" && act({ do: "seen", id: p.id });
+    const read = () => document.visibilityState === "visible" && act({ do: "seen", id: p.id, at: p.steps.findLast((s) => s.by === "me")?.at });
     read();
     document.addEventListener("visibilitychange", read);
     return () => document.removeEventListener("visibilitychange", read);
@@ -340,7 +340,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
       </div>
       <div className="tk-chat">
         {tab === 1 && <h1 className="sr-only">{f.msgs}</h1>}
-        <Talk id={p.id} name={p.ref} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} seen={p.seen} who="Enzo" side="client" lang={lang} demo={demo} off={off} away={space.away} send={say} pick={off || !["ask", "learn", "sketch", "build"].includes(p.stage) ? undefined : (mock) => act({ do: "pick", id: p.id, mock })} />
+        <Talk id={p.id} name={p.ref} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} seen={p.read} since={p.seen} who="Enzo" side="client" lang={lang} demo={demo} off={off} away={space.away} send={say} pick={off || !["ask", "learn", "sketch", "build"].includes(p.stage) ? undefined : (mock) => act({ do: "pick", id: p.id, mock })} />
       </div>
       <div className="tk-tabs" role="group" aria-label={w.title}>
         <button type="button" aria-pressed={tab === 0} onClick={() => go(0)}>

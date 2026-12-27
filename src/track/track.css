@@ -482,7 +482,7 @@ body:has(.tk-app) .tabbar { display: none; }
 
 /* Liste des clients, comme une messagerie */
 .pn-face { position: relative; flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 12px; font-style: normal; font-size: 1.15rem; font-weight: 850; color: #fff010; background: #0e0e10; box-shadow: 0 0 0 1px var(--line-strong); }
-.pn-face[data-fresh]::after { content: ""; position: absolute; top: -0.25rem; right: -0.25rem; width: 0.95rem; height: 0.95rem; border-radius: 5px; border: 2px solid var(--bg); background: #d3261b; }
+.pn-face[data-fresh]::after { content: ""; position: absolute; top: -0.25rem; right: -0.25rem; width: 0.95rem; height: 0.95rem; border-radius: 5px; border: 2px solid var(--bg); background: #fff010; }
 .man-rows button:has(.pn-face) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.9rem; }
 .man-rows .pn-face { grid-row: 1 / 3; align-self: center; }
 .man-rows button:has(.pn-face) > :is(span, mark, progress) { grid-column: 2 / -1; }
@@ -608,7 +608,15 @@ body:has(.tk-app) .tabbar { display: none; }
 .tk-sent { white-space: nowrap; }
 .tk-sent svg { display: inline-block; vertical-align: -0.15em; margin-left: 0.15rem; animation: tk-pop 320ms var(--ease-out); }
 .tk-sent svg + svg { margin-left: -0.5rem; }
-.tk-sent[data-state="à envoyer"] { font-weight: 700; color: var(--ink); }
+.tk-sent[data-n="0"] { font-weight: 700; color: var(--ink); }
+.tk-sent[data-n="2"] { font-weight: 700; color: var(--ink); }
+/* ce qui est arrivé depuis la dernière visite */
+.tk-fresh { display: flex; align-items: center; gap: 0.75rem; width: 100%; margin-block: 0.5rem; font-size: 0.88rem; font-weight: 750; color: var(--ink); }
+.tk-fresh::before, .tk-fresh::after { content: ""; flex: 1; height: 2px; background: var(--line-strong); }
+.man-rows em { font-style: normal; font-weight: 700; margin-right: 0.45rem; }
+.man-rows em svg { display: inline-block; vertical-align: -0.15em; }
+.man-rows em svg + svg { margin: 0 0.2rem 0 -0.5rem; }
+.cl-tabs mark { min-width: 1.3rem; margin-left: 0.35rem; padding: 0 0.35rem; border-radius: 6px; font-size: 0.78rem; line-height: 1.3rem; color: #0e0e10; background: #fff010; }
 
 /* La confirmation apparaît, la coche se trace, et c'est tout */
 .gx-notes { position: fixed; z-index: 60; top: max(0.75rem, env(safe-area-inset-top)); left: 0; right: 0; display: grid; justify-items: center; padding-inline: 1rem; pointer-events: none; }
@@ -955,3 +963,13 @@ body:has(.tk-app) .tabbar { display: none; }
 .sx-made { color: #b9b8b2; font-size: 0.95rem; }
 .sx-half { max-width: 38rem; font-size: 1.2rem; }
 .sx-half b { font-weight: 850; }
+
+/* garder la main sur un client */
+.cl-quiet { display: grid; width: 100%; }
+.cl-quiet legend { font-weight: 750; }
+.cl-quiet label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.85rem; min-height: 3.6rem; padding-block: 0.4rem; cursor: pointer; }
+.cl-quiet label + label { border-top: 1px solid var(--line); }
+.cl-quiet input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: #0e0e10; }
+[data-theme="dark"] .cl-quiet input { accent-color: #fff010; }
+.cl-quiet span { font-weight: 700; line-height: 1.3; }
+.cl-quiet small { display: block; font-size: 0.9rem; font-weight: 400; color: var(--ink-2); }

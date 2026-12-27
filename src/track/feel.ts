@@ -28,5 +28,6 @@ export function doneWord(x: Record<string, unknown>, closed: boolean, joined: bo
     if (!joined) return "Déposé dans son espace. Envoyez-lui son lien";
     return x.do === "mocks" ? DONE.mocks : x.stage === "review" ? "Version montrée au client" : x.stage === "online" ? "Ouverture annoncée" : x.stage && !x.word ? "Suivi mis à jour" : "Message envoyé";
   }
+  if (x.do === "quiet") return x.tell === undefined ? (x.hush ? "Silencieux pour ce client" : "Ses messages sonnent") : x.tell ? "Il verra quand vous lisez" : "Vos lectures restent cachées";
   return DONE[String(x.do)] ?? "";
 }

@@ -7,7 +7,7 @@ import type { Lang } from "../i18n";
 import { weight } from "../track/send";
 import Ask from "../components/Ask";
 import Bell from "../components/Bell";
-import Client, { LeadRoom, Rows, leadRow, leadTodo, leadWork, orderRow, orderWork, todoOf } from "../track/Client";
+import Client, { LeadRoom, Rows, leadRow, leadTodo, leadWork, orderRow, orderWork, todoOf, unread } from "../track/Client";
 import type { Lead, Order } from "../track/Client";
 import { Columns, Count, Donut } from "../track/Charts";
 import Widgets from "../track/Widgets";
@@ -242,6 +242,19 @@ export default function Manage() {
     else say(wordFor(body));
     await load();
     return !r.error;
+  };
+
+  /* conversation ouverte : lue, sans bruit ni attente */
+  const read = async (id: string, at: string) => {
+    if (demo) {
+      if (!__PREVIEW__) return;
+      const { demoAct } = await import("../track/panelDemo");
+      return setData((d) => d && demoAct(d, { do: "read", id }));
+    }
+    const r = await post<{ at?: string }>("/api/admin", { do: "read", id, at }).catch(() => ({ at: undefined }));
+    if (!r.at) return load();
+    const put = <T extends { id: string }>(l: T[]) => l.map((x) => (x.id === id ? { ...x, read: r.at } : x));
+    setData((d) => d && { ...d, orders: put(d.orders), leads: put(d.leads) });
   };
 
   const login = async (e: FormEvent) => {
@@ -480,6 +493,8 @@ export default function Manage() {
   const todos = [...clients.filter(todoOf).map((o) => orderRow(o)), ...data.leads.filter(leadTodo).map(leadRow)].sort(newest);
   const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + toRefund.length;
   const jobs = todos.length + flagged;
+  /* une demande devenue commande n'a plus de messages à elle */
+  const mails = [...clients, ...data.leads].filter((x) => unread(x) > 0).length;
   const q = flat(find.trim());
   const asks = data.leads.filter((l) => (q ? flat([l.name, l.contact, l.code, l.trade, l.message, l.note, l.brief?.name ?? ""].join(" ")).includes(q) : show === "all" || (show === "open" ? !["won", "lost"].includes(l.status) : l.status === show)));
   const seen = [
@@ -524,7 +539,7 @@ export default function Manage() {
         <i className="gx-drop" aria-hidden="true" />
         {TABS.map((x, n) => {
           const Icon = ICONS[n];
-          const count = n === 0 ? jobs : n === 2 ? flagged : 0;
+          const count = n === 0 ? jobs : n === 1 ? mails : n === 2 ? flagged : 0;
           return (
             <button key={x} type="button" aria-pressed={tab === n} onClick={() => go(n)}>
               <Icon size={22} aria-hidden="true" />
@@ -646,13 +661,14 @@ export default function Manage() {
             {(who || wide) && (
               <div className="gx-room">
                 {one ? (
-                  <Client key={`${one.id}${start}`} start={start} quote={() => { const l = from_(one); if (l) prepare(l); else (setFrom(null), setFresh(true), go(2)); }} o={one} act={act} busy={busy} demo={demo} mail={s.mail} bills={data.quotes} shut={!demo && !s.pay} closed={closed} lead={data.leads.find((l) => l.id === one.lead)} close={leave} focus={Boolean(who)} project={data.leads.some((l) => l.id === one.lead && l.brief) ? () => setOpen(one.lead) : undefined} />
+                  <Client key={`${one.id}${start}`} start={start} quote={() => { const l = from_(one); if (l) prepare(l); else (setFrom(null), setFresh(true), go(2)); }} o={one} look={(at) => read(one.id, at)} act={act} busy={busy} demo={demo} mail={s.mail} bills={data.quotes} shut={!demo && !s.pay} closed={closed} lead={data.leads.find((l) => l.id === one.lead)} close={leave} focus={Boolean(who)} project={data.leads.some((l) => l.id === one.lead && l.brief) ? () => setOpen(one.lead) : undefined} />
                 ) : ask ? (
                   <LeadRoom
                     key={`${ask.id}${start}`}
                     start={start}
                     quote={() => prepare(ask)}
                     l={ask}
+                    look={(at) => read(ask.id, at)}
                     bills={data.quotes}
                     shut={!demo && !s.pay}
                     closed={closed}

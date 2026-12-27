@@ -1091,6 +1091,33 @@ test("parcours, lecture et sonnette du client", async () => {
   assert.equal((await row()).seen, null);
   assert.equal((await space(me, { do: "seen", id })).code, 200);
   assert.ok((await row()).seen);
+  /* « vu » dans les deux sens, et jamais pour un message arrivé entre-temps */
+  const mine = async () => (await space(me)).projects.find((x) => x.id === id);
+  await space(me, { do: "say", id, word: "Un" });
+  const one = (await row()).steps.at(-1).at;
+  assert.equal((await mine()).read, null, "pas encore ouvert");
+  await space(me, { do: "say", id, word: "Deux" });
+  assert.equal((await manage({ do: "read", id, at: one })).at, null);
+  assert.equal((await mine()).read, null, "le deuxième message n'était pas à l'écran");
+  const { at: when } = await manage({ do: "read", id, at: (await row()).steps.at(-1).at });
+  assert.ok(when);
+  assert.equal((await row()).read, when);
+  assert.equal((await mine()).read, null, "caché tant qu'Enzo ne l'a pas choisi");
+  assert.ok(!/"(tell|hush|told_at)"/.test(JSON.stringify(await space(me))), "le client ne voit pas ces réglages");
+  assert.equal((await manage({ do: "quiet", id, tell: "oui" })).code, 400);
+  await manage({ do: "quiet", id, tell: true });
+  assert.equal((await mine()).read, when);
+  await manage({ do: "quiet", id, tell: false });
+  await space(me, { do: "say", id, word: "Trois" });
+  await manage({ do: "read", id, at: (await row()).steps.at(-1).at });
+  assert.equal((await mine()).read, when, "la nouvelle lecture reste cachée, l'ancienne n'est pas reprise");
+  assert.ok((await row()).read > when);
+  assert.equal((await manage({ do: "read", id: uid(), at: one })).code, 404);
+  assert.equal((await api.admin.POST(req("/api/admin", { do: "read", id }))).status, 401);
+  const before = (await row()).seen;
+  await manage({ do: "step", id, stage: "", word: "Vu ?" });
+  await space(me, { do: "seen", id, at: before });
+  assert.equal((await row()).seen, before, "le client n'avait pas ce message à l'écran");
   /* sonnette : ses conversations seulement, adresses connues seulement */
   const at = "https://fcm.googleapis.com/fcm/send/client-lia";
   assert.equal((await space(me, { do: "bell.on", endpoint: "https://mechant.example/x" })).code, 400);
@@ -1106,6 +1133,22 @@ test("parcours, lecture et sonnette du client", async () => {
     assert.equal(rung[0].body, undefined, "la notification est vide");
     await space(me, { do: "say", id, word: "Merci" });
     assert.equal(rung.length, 1, "ses propres messages ne sonnent pas chez lui");
+    /* silencieux : le message arrive, le téléphone d'Enzo ne sonne pas */
+    const own = "https://fcm.googleapis.com/fcm/send/enzo-silence";
+    const loud = [];
+    const was = globalThis.fetch;
+    globalThis.fetch = async (u, o) => (String(u) === own ? (loud.push(o), new Response("", { status: 201 })) : was(u, o));
+    await manage({ do: "push.on", endpoint: own });
+    loud.length = 0;
+    await manage({ do: "quiet", id, hush: true });
+    await space(me, { do: "say", id, word: "Alors ?" });
+    assert.equal(loud.length, 0);
+    assert.equal((await row()).steps.at(-1).word, "Alors ?");
+    await manage({ do: "quiet", id, hush: false });
+    await space(me, { do: "say", id, word: "Et là ?" });
+    assert.equal(loud.length, 1);
+    globalThis.fetch = was;
+    await manage({ do: "push.off", endpoint: own });
     await space(me, { do: "bell.off", endpoint: at });
     await manage({ do: "step", id, stage: "", word: "Encore" });
     assert.equal(rung.length, 1);

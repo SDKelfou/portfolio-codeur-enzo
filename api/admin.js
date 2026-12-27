@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { checkAll } from "../server/check.js";
-import { accessLink, advance, askLink, forget, manage, unsay, setPath, showMocks } from "../server/client.js";
+import { accessLink, advance, askLink, forget, manage, unsay, setPath, showMocks, quiet, readBy } from "../server/client.js";
 import { LANGS, OFFERS, config } from "../server/config.js";
 import { sql, tx } from "../server/db.js";
 import { MAX_ALL, usedSpace, dropPass, filesOf, list, withFiles } from "../server/files.js";
@@ -95,9 +95,9 @@ export const GET = route("gestion", async (request) => {
   const all = withFiles(steps, await filesOf(steps)).reverse();
   const talk = (key, id) => all.filter((s) => s[key] === id).map(({ order_id: _o, lead_id: _l, ...s }) => ({ ...s, id: Number(s.id) }));
   return json({
-    orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), rest: o.offer === null ? null : (OFFERS[o.offer].total - o.amount) / 100, steps: talk("order_id", o.id), seen: o.seen_at, path: o.path, note: o.note, paused: o.paused, archived: Boolean(o.archived_at) })),
+    orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), rest: o.offer === null ? null : (OFFERS[o.offer].total - o.amount) / 100, steps: talk("order_id", o.id), seen: o.seen_at, read: o.read_at, tell: o.tell, hush: o.hush, path: o.path, note: o.note, paused: o.paused, archived: Boolean(o.archived_at) })),
     quotes: quotes.map((d) => ({ id: d.id, lead: d.lead_id, order: d.order_id, code: d.code, title: d.title, client: d.client_name, amount: d.amount / 100, until: d.until, link: siteLink(`/paiement?devis=${d.code}`), state: d.paid ? "paid" : d.cancelled_at ? "cancelled" : d.late ? "late" : "open", test: !d.live })),
-    leads: leads.map(({ attempt_key: _k, marks, seen_at, ...l }) => ({ ...l, seen: seen_at, joined: marks.length > 0, steps: talk("lead_id", l.id), ask: siteLink(`${l.lang === "fr" ? "" : `/${l.lang}`}/fichiers#${dropPass(l.id)}`), files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
+    leads: leads.map(({ attempt_key: _k, marks, seen_at, read_at, told_at: _t, ...l }) => ({ ...l, seen: seen_at, read: read_at, joined: marks.length > 0, steps: talk("lead_id", l.id), ask: siteLink(`${l.lang === "fr" ? "" : `/${l.lang}`}/fichiers#${dropPass(l.id)}`), files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
     mails: late[0],
     site,
@@ -213,6 +213,10 @@ export const POST = route("gestion", async (request) => {
   } else if (i.do === "step") {
     const s = await advance(i, STAGES);
     await note(`${s.ref} : ${s.stage ? s.title : "message envoyé"}`);
+  } else if (i.do === "quiet") {
+    await quiet(i);
+  } else if (i.do === "read") {
+    return json({ at: await readBy(i.id, i.at) });
   } else if (i.do === "path") {
     await setPath(i.id, i.path);
   } else if (i.do === "mocks") {

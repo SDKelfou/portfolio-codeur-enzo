@@ -7,7 +7,7 @@ import type { FileItem, Project, Step } from "./types";
 /* Clients inventés pour essayer le panneau sur un site d'essai. Jamais inclus dans le site en ligne. */
 type Row = Order & { refunded: number; care: boolean; flag: string | null; test: boolean };
 interface Quote { id: string; lead: string | null; order?: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }
-interface Lead { id: string; status: string; note: string; steps: Step[]; path?: Path; joined: boolean }
+interface Lead { id: string; status: string; note: string; steps: Step[]; path?: Path; joined: boolean; read?: string | null }
 interface Some { orders: Row[]; quotes: Quote[]; leads: Lead[]; site: { hold: boolean; away: string | null; goal: number }; journal: { what: string; at: string }[]; month: { total: number; n: number } }
 
 const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString();
@@ -15,12 +15,12 @@ let n = 1;
 const say = (by: Step["by"], h: number, word: string, x: Partial<Step> = {}): Step => ({ id: n++, by, stage: "", version: 0, word, link: "", files: [], at: ago(h), ...x });
 const row = (x: Partial<Row>): Row => ({ id: "", ref: "", label: "Site Essentiel, acompte", amount: 240, refunded: 0, status: "paid", care: false, name: null, email: null, phone: null, flag: null, test: true, at: ago(100), lang: "fr", lead: null, stage: "learn", version: 0, due: null, account: true, rest: 559, steps: [], note: "", paused: false, archived: false, ...x });
 
-const mine = (p: Project, old?: Row): Row => ({ ...row({ name: "Client exemple", email: "client@example.com" }), ...old, id: p.id, ref: p.ref, stage: p.stage, version: p.version, due: p.due, steps: p.steps, seen: p.seen, paused: Boolean(p.paused), at: p.at });
+const mine = (p: Project, old?: Row): Row => ({ ...row({ name: "Client exemple", email: "client@example.com" }), ...old, id: p.id, ref: p.ref, stage: p.stage, version: p.version, due: p.due, steps: p.steps, seen: p.seen, read: p.own, tell: p.tell, hush: p.hush, paused: Boolean(p.paused), at: p.at });
 
 export const demoOrders = (): Row[] => [
   mine(readDemo()),
   row({ id: "demo-2", ref: "C-00012", name: "Nour, fleuriste (exemple)", email: "nour@example.com", phone: "06 00 00 00 01", stage: "fix", version: 1, at: ago(190), note: "Préfère les SMS le matin.", steps: [say("me", 160, "Bonjour ! Je dessine les schémas.", { stage: "sketch" }), say("me", 60, "La première version est là.", { stage: "review", version: 1, link: "/exemples/cafe-mistral/" }), say("client", 3, "Très joli ! Je voudrais les horaires plus visibles.", { stage: "fix", version: 1 })] }),
-  row({ id: "demo-3", ref: "C-00011", label: "Site Direction artistique, acompte", amount: 300, rest: 690, name: "Garage Ribeiro (exemple)", email: "garage@example.com", stage: "build", at: ago(260), steps: [say("me", 200, "", { stage: "sketch" }), say("me", 50, "Je construis la page des tarifs.", { stage: "build", files: [MOCK] })] }),
+  row({ id: "demo-3", ref: "C-00011", label: "Site Direction artistique, acompte", amount: 300, rest: 690, name: "Garage Ribeiro (exemple)", email: "garage@example.com", stage: "build", at: ago(260), seen: ago(20), steps: [say("me", 200, "", { stage: "sketch" }), say("me", 50, "Je construis la page des tarifs.", { stage: "build", files: [MOCK] })] }),
   row({ id: "demo-4", ref: "C-00009", name: "Salon Alix (exemple)", email: "alix@example.com", phone: "06 00 00 00 04", stage: "online", version: 2, at: ago(900), rest: null, archived: true, steps: [say("me", 500, "Votre site est ouvert. Merci !", { stage: "online", version: 2, link: "/exemples/cafe-mistral/" })] }),
 ];
 export const demoQuotes = (): Quote[] => [{ id: "demo-q", lead: null, link: `${window.location.origin}/paiement`, code: "D-EXEMP-LE234", title: "Site du salon, solde", client: "Alix (exemple)", amount: 559, until: new Date(Date.now() + 20 * 864e5).toLocaleDateString("sv-SE"), state: "open", test: true }];
@@ -29,11 +29,17 @@ export const demoQuotes = (): Quote[] => [{ id: "demo-q", lead: null, link: `${w
 export function demoAct<T extends Some>(d: T, x: Record<string, unknown>): T {
   const one = (change: (o: Row) => Row) => ({ ...d, orders: d.orders.map((o) => (o.id === x.id ? change(o) : o)) });
   const lead = (change: (l: Lead) => Lead) => ({ ...d, leads: d.leads.map((l) => (l.id === x.id ? change(l) : l)) });
-  if (x.id === "demo" && ["step", "mocks", "step.delete", "client.forget"].includes(String(x.do))) {
+  if (x.id === "demo" && ["step", "mocks", "step.delete", "client.forget", "read", "quiet"].includes(String(x.do))) {
     const p = actDemo(x);
     return one((o) => ({ ...mine(p, o), archived: x.do === "client.forget" || o.archived, note: x.do === "client.forget" ? "" : o.note }));
   }
   switch (x.do) {
+    case "quiet": {
+      const { do: _q, id: _r, ...set } = x;
+      return d.leads.some((l) => l.id === x.id) ? lead((l) => ({ ...l, ...set })) : one((o) => ({ ...o, ...(set as Partial<Row>) }));
+    }
+    case "read":
+      return d.leads.some((l) => l.id === x.id) ? lead((l) => ({ ...l, read: ago(0) })) : one((o) => ({ ...o, read: ago(0) }));
     case "step": {
       if (d.leads.some((l) => l.id === x.id)) return lead((l) => ({ ...l, steps: [...l.steps, say("me", 0, String(x.word ?? ""), { files: (x.files as FileItem[]) ?? [] })] }));
       const stage = (x.stage || "") as Step["stage"];

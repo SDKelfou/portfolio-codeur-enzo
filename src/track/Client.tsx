@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowLeft, Calendar, Folder, Link, Mail, Phone, TextBubble } from "@getpapillon/papicons";
+import { ArrowLeft, Calendar, Check, Folder, Link, Mail, Phone, TextBubble } from "@getpapillon/papicons";
 import { nameOf } from "../../server/track.js";
 import type { Lang } from "../i18n";
 import type { Answers } from "../brief/model";
@@ -16,7 +16,7 @@ import Veil from "./Veil";
 import type { Tracked } from "./Move";
 import type { FileItem, Step } from "./types";
 
-export type Order = Tracked & { ref: string; label: string; amount: number; status: string; at: string; lead: string | null; note: string; paused: boolean; archived: boolean; seen?: string | null; path?: Path };
+export type Order = Tracked & { ref: string; label: string; amount: number; status: string; at: string; lead: string | null; note: string; paused: boolean; archived: boolean; seen?: string | null; read?: string | null; tell?: boolean; hush?: boolean; path?: Path };
 export interface Lead {
   id: string;
   code: string;
@@ -35,6 +35,9 @@ export interface Lead {
   created_at: string;
   steps: Step[];
   seen?: string | null;
+  read?: string | null;
+  tell?: boolean;
+  hush?: boolean;
   path?: Path;
   /* a déjà ouvert la conversation */
   joined: boolean;
@@ -79,21 +82,33 @@ export interface Person {
   todo: string;
   last: string;
   at: string;
-  /* dernier mot du client, sans réponse */
-  fresh: boolean;
+  /* messages du client pas encore ouverts */
+  fresh: number;
+  /* mon dernier message, vu par le client */
+  seen: boolean;
 }
+type Read = { steps: Step[]; read?: string | null };
+/* Ma dernière lecture. Avant qu'elle soit notée, une réponse vaut lecture. */
+const readOf = (x: Read) => x.read ?? x.steps.findLast((s) => s.by === "me")?.at ?? null;
+export const unread = (x: Read) => x.steps.filter((s) => s.by === "client" && s.stage !== "balance" && s.at > (readOf(x) ?? "")).length;
+const marks = (x: Read & { seen?: string | null }) => {
+  const s = x.steps.findLast((y) => y.word || y.mock || y.files.length);
+  return { fresh: unread(x), seen: Boolean(s?.by === "me" && x.seen && x.seen >= s.at) };
+};
+/* ouvert, mais pas encore répondu */
+const told = (todo: string, x: Read) => (todo === "Vous a écrit" && !unread(x) ? "Lu, à répondre" : todo);
 const wordOf = (steps: Step[]) => {
   const s = steps.findLast((x) => x.word || x.mock || x.files.length);
   return s ? `${s.by === "me" ? "Vous : " : ""}${s.word || (s.mock ? `Maquette ${s.mock}` : "") || `${s.files.length} fichier${s.files.length > 1 ? "s" : ""}`}` : "";
 };
-export const orderRow = (o: Order): Person => ({ fresh: o.steps.at(-1)?.by === "client", id: o.id, name: nameFor(o), todo: todoOf(o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
+export const orderRow = (o: Order): Person => ({ ...marks(o), id: o.id, name: nameFor(o), todo: told(todoOf(o), o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
 export const leadTodo = (l: Lead) => {
   const last = l.steps.at(-1);
   if (last?.by === "client") return last.mock ? `A choisi la maquette ${last.mock}` : "Vous a écrit";
   if (l.status !== "new" && l.status !== "study") return "";
   return Date.now() - new Date(l.created_at).getTime() > 1728e5 && !l.steps.length ? "Demande en retard : à répondre" : l.steps.length ? "" : "Demande à étudier";
 };
-export const leadRow = (l: Lead): Person => ({ fresh: l.steps.at(-1)?.by === "client", id: l.id, name: l.name, todo: leadTodo(l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
+export const leadRow = (l: Lead): Person => ({ ...marks(l), id: l.id, name: l.name, todo: told(leadTodo(l), l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
 const ago = (s: string) => {
   const d = new Date(s);
   return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
@@ -108,12 +123,26 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
       {list.map((p) => (
         <li key={p.id}>
           <button type="button" onClick={() => open(p.id)} aria-current={p.id === on || undefined}>
-            <i className="pn-face" data-fresh={p.fresh || undefined} aria-hidden="true">
+            <i className="pn-face" data-fresh={p.fresh > 0 || undefined} aria-hidden="true">
               {first(p.name)}
             </i>
             <b>{p.name}</b>
             <time dateTime={p.at}>{ago(p.at)}</time>
-            <span data-todo={p.todo ? "" : undefined}>{p.todo || p.last}</span>
+            <span data-todo={p.todo ? "" : undefined}>
+              {!p.todo && p.seen && (
+                <em>
+                  <Check size={14} aria-hidden="true" />
+                  <Check size={14} aria-hidden="true" />
+                  Vu
+                </em>
+              )}
+              {p.todo || p.last}
+            </span>
+            {p.fresh > 0 && (
+              <mark>
+                {p.fresh} non lu{p.fresh > 1 ? "s" : ""}
+              </mark>
+            )}
           </button>
         </li>
       ))}
@@ -122,7 +151,7 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
 }
 
 /* La conversation au centre, la fiche à côté. Sur téléphone et petit écran, deux onglets. */
-function Room({ name, sub, close, focus, start = 0, chat, work, side, out }: { out?: ReactNode; name: string; sub: string; close: () => void; focus: boolean; start?: number; chat: ReactNode; work: ReactNode; side: ReactNode }) {
+function Room({ name, sub, close, focus, start = 0, fresh, chat, work, side, out }: { fresh: number; out?: ReactNode; name: string; sub: string; close: () => void; focus: boolean; start?: number; chat: ReactNode; work: ReactNode; side: ReactNode }) {
   const head = useRef<HTMLHeadingElement>(null);
   const [tab, setTab] = useState(start);
   useEffect(() => {
@@ -148,6 +177,7 @@ function Room({ name, sub, close, focus, start = 0, chat, work, side, out }: { o
         {["Messages", "Fiche", "Étapes"].map((x, n) => (
           <button key={x} type="button" aria-pressed={tab === n} onClick={() => setTab(n)}>
             {x}
+            {n === 0 && tab > 0 && fresh > 0 && <mark className="tnum">{fresh}</mark>}
           </button>
         ))}
       </div>
@@ -274,7 +304,7 @@ export const orderWork = (o: Order, l?: Lead, bills: Bill[] = []): Work => {
 const askFor = (x: Work) => plugsOf(x).filter((p) => !x.path[p.k]).map((p) => ({ tag: p.tag, text: p.ask }));
 
 /* Un client : lui parler, faire avancer son site. Rien d'autre. */
-export default function Client({ o, act, busy, demo, mail, close, focus, start, project, lead, bills, shut, closed, quote }: { o: Order; lead?: Lead; bills: Bill[]; shut: boolean; closed: boolean; start?: number; quote?: () => void; act: Act; busy: boolean; demo: boolean; mail: boolean; close: () => void; focus: boolean; project?: () => void }) {
+export default function Client({ o, look, act, busy, demo, mail, close, focus, start, project, lead, bills, shut, closed, quote }: { o: Order; look: (at: string) => void; lead?: Lead; bills: Bill[]; shut: boolean; closed: boolean; start?: number; quote?: () => void; act: Act; busy: boolean; demo: boolean; mail: boolean; close: () => void; focus: boolean; project?: () => void }) {
   const ready = useWords();
   const todo = todoOf(o);
   const x = orderWork(o, lead, bills);
@@ -285,6 +315,7 @@ export default function Client({ o, act, busy, demo, mail, close, focus, start, 
       close={close}
       focus={focus}
       start={start}
+      fresh={unread(o)}
       chat={
         ready && (
           <Talk
@@ -296,6 +327,9 @@ export default function Client({ o, act, busy, demo, mail, close, focus, start, 
             at={o.at}
             steps={o.steps}
             seen={o.seen}
+            since={readOf(o)}
+            tell={o.tell}
+            look={focus ? look : undefined}
             who={nameFor(o)}
             asks={askFor(x)}
             side="me"
@@ -326,6 +360,7 @@ export default function Client({ o, act, busy, demo, mail, close, focus, start, 
               </button>
             )}
           </Reach>
+          <Quiet x={o} act={act} />
           <details className="cl-more">
             <summary>Gérer ce client</summary>
             <div>
@@ -346,8 +381,29 @@ export default function Client({ o, act, busy, demo, mail, close, focus, start, 
   );
 }
 
+/* Garder la main : ce que le client sait, et ce qui sonne. */
+function Quiet({ x, act }: { x: { id: string; tell?: boolean; hush?: boolean }; act: Act }) {
+  return (
+    <fieldset className="cl-quiet">
+      <legend>Garder la main</legend>
+      <label>
+        <input type="checkbox" checked={Boolean(x.tell)} onChange={(e) => act({ do: "quiet", id: x.id, tell: e.target.checked })} />
+        <span>
+          Lui montrer « vu »<small>{x.tell ? "Il voit quand vous ouvrez ses messages." : "Vous lisez sans qu'il le sache."}</small>
+        </span>
+      </label>
+      <label>
+        <input type="checkbox" checked={Boolean(x.hush)} onChange={(e) => act({ do: "quiet", id: x.id, hush: e.target.checked })} />
+        <span>
+          Silencieux<small>{x.hush ? "Ses messages arrivent sans sonner. Ses validations sonnent toujours." : "Ses messages vous préviennent."}</small>
+        </span>
+      </label>
+    </fieldset>
+  );
+}
+
 /* Une demande : on se parle déjà, avant tout paiement. */
-export function LeadRoom({ l, act, demo, close, focus, start, project, tools, bills, shut, closed, quote }: { l: Lead; bills: Bill[]; shut: boolean; closed: boolean; start?: number; quote: () => void; act: Act; demo: boolean; close: () => void; focus: boolean; project?: () => void; tools: ReactNode }) {
+export function LeadRoom({ l, look, act, demo, close, focus, start, project, tools, bills, shut, closed, quote }: { l: Lead; look: (at: string) => void; bills: Bill[]; shut: boolean; closed: boolean; start?: number; quote: () => void; act: Act; demo: boolean; close: () => void; focus: boolean; project?: () => void; tools: ReactNode }) {
   const ready = useWords();
   const [said, setSaid] = useState("");
   const mail = l.contact.includes("@");
@@ -366,7 +422,8 @@ export function LeadRoom({ l, act, demo, close, focus, start, project, tools, bi
       close={close}
       focus={focus}
       start={start}
-      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} seen={l.seen} who={l.name} asks={askFor(x)} side="me" lang="fr" speak={l.lang as Lang} demo={demo} out={closed ? outOf(x) : undefined} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
+      fresh={unread(l)}
+      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} seen={l.seen} since={readOf(l)} tell={l.tell} look={focus ? look : undefined} who={l.name} asks={askFor(x)} side="me" lang="fr" speak={l.lang as Lang} demo={demo} out={closed ? outOf(x) : undefined} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
       work={<Studio x={x} act={act} busy={false} demo={demo} shut={shut} project={project} quote={quote} />}
       out={closed ? <Out x={x} phone={mail ? null : l.contact} email={mail ? l.contact : null} act={act} busy={false} /> : undefined}
       side={
@@ -399,6 +456,7 @@ export function LeadRoom({ l, act, demo, close, focus, start, project, tools, bi
           )}
           <Reach phone={mail ? null : l.contact} email={mail ? l.contact : null} code={l.code} demo={demo} />
           {!l.joined && <p className="tk-soft">Pas encore venue ici. Envoyez-lui son lien, dans « Gérer cette demande ».</p>}
+          <Quiet x={l} act={act} />
           <details className="cl-more">
             <summary>Gérer cette demande</summary>
             <div>

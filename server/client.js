@@ -66,7 +66,7 @@ export async function space(who) {
   const ids = list.map((o) => o.id);
   /* demandes sans commande : la conversation est déjà ouverte */
   const waiting = await sql(
-    `select l.id, l.code, l.trade, l.goals, l.brief, l.created_at, l.lang, l.seen_at from leads l where l.marks && $1 and l.status <> 'lost' and l.created_at > now() - interval '1 year'
+    `select l.id, l.code, l.trade, l.goals, l.brief, l.created_at, l.lang, l.seen_at, l.told_at from leads l where l.marks && $1 and l.status <> 'lost' and l.created_at > now() - interval '1 year'
      and not exists (select 1 from orders o where o.lead_id = l.id and o.stage is not null and o.status in ('paid','refunded')) order by l.created_at desc limit 10`,
     [[who.mark, who.client].filter(Boolean)]
   );
@@ -108,6 +108,7 @@ export async function space(who) {
         due: o.day,
         paused: o.paused,
         seen: o.seen_at,
+        read: o.told_at,
         steps: talk("order_id", o.id),
         pays: [pay(o), ...rests.filter((r) => r.parent === o.id).map(pay)],
         rest: due && o.status === "paid" ? { code: due.code, amount: due.amount / 100 } : null,
@@ -129,6 +130,7 @@ export async function space(who) {
         due: null,
         paused: false,
         seen: l.seen_at,
+        read: l.told_at,
         steps: talk("lead_id", l.id),
         pays: [],
         rest: due ? { code: due.code, amount: due.amount / 100 } : null,
@@ -285,6 +287,8 @@ export async function moveTalk(q, lead, order) {
   if (!lead || !order) return;
   await q("update step_files set room = $2 where room = $1", [lead, order]);
   await q("update steps set order_id = $2, lead_id = null where lead_id = $1", [lead, order]);
+  /* ce qui était lu le reste */
+  await q("update orders o set seen_at = coalesce(o.seen_at, l.seen_at), read_at = coalesce(o.read_at, l.read_at), told_at = coalesce(o.told_at, l.told_at), tell = o.tell or l.tell, hush = o.hush or l.hush from leads l where l.id = $1 and o.id = $2", [lead, order]);
 }
 
 /* Lien pour rouvrir une demande depuis un autre appareil. Il n'ouvre que sa conversation. */
@@ -311,7 +315,7 @@ export async function answer(request, i) {
   const word = text(i.word, 4000);
   const files = i.do === "ok" ? [] : picked(i.files);
   if (!["ok", "pick"].includes(i.do) && !word && !files.length) throw new Refus(400, "empty");
-  await tx(async (q) => {
+  const loud = await tx(async (q) => {
     const r = await roomRow(i.id, q, "lock");
     if (!r || !holds(who, r)) throw new Refus(404, "unknown");
     const o = r.row;
@@ -329,9 +333,35 @@ export async function answer(request, i) {
     await attach(q, files, o.id, "client", s.id);
     const what = TOLD[i.do].replace("{x}", o.version);
     const more = files.length ? `\n\n${files.length} fichier${files.length > 1 ? "s" : ""}, à voir dans la gestion : ${siteLink("/gestion")}` : "";
+    /* en silencieux, un message attend dans la gestion. Une validation, un changement ou un choix préviennent toujours. */
+    if (o.hush && i.do === "say") return false;
     if (mailReady()) await alertMail(q, `answer-${o.id}-${s.id}`, `${what} : ${r.kind === "order" ? orderRef(o.number) : o.code}`, `${o.customer_name || o.name || "Client"}, ${o.label || o.trade || "demande"}\n\n${i.do === "ok" ? "Vous pouvez préparer la mise en ligne." : i.do === "pick" ? `Maquette ${i.mock}.` : word}${more}`);
+    return true;
   });
-  await Promise.all([flush(), ring()]);
+  await Promise.all([flush(), loud && ring()]);
+}
+
+/* « Vu » ne se dit que si tout ce qui est arrivé était à l'écran : un message reçu entre-temps annule, la page se remet à jour et recommence. */
+async function look(kind, id, col, by, at) {
+  const upto = typeof at === "string" && !Number.isNaN(Date.parse(at)) ? new Date(at) : null;
+  const [r] = await sql(
+    `update ${kind}s set ${col} = now()${col === "read_at" ? ", told_at = case when tell then now() else told_at end" : ""} where id = $1 and ($3::timestamptz is null or not exists (select 1 from steps where ${kind}_id = $1 and by = $2 and date_trunc('milliseconds', at) > $3)) returning ${col} as at`,
+    [id, by, upto]
+  );
+  return r?.at ?? null;
+}
+/* Enzo choisit, client par client, s'il montre qu'il a lu et si ses messages sonnent. Un « vu » déjà montré n'est pas repris. */
+export async function quiet(i) {
+  const r = await roomRow(i.id);
+  if (!r) throw new Refus(404, "unknown");
+  if (typeof i.tell !== "boolean" && typeof i.hush !== "boolean") throw new Refus(400, "invalid");
+  await sql(`update ${r.kind}s set told_at = case when $2 then coalesce(read_at, told_at) else told_at end, tell = coalesce($2, tell), hush = coalesce($3, hush) where id = $1`, [i.id, i.tell ?? null, i.hush ?? null]);
+}
+/* Enzo a ouvert la conversation. */
+export async function readBy(id, at) {
+  const r = await roomRow(id);
+  if (!r) throw new Refus(404, "unknown");
+  return look(r.kind, id, "read_at", "client", at);
 }
 
 /* Le client a les messages sous les yeux : Enzo le voit, et le compteur retombe. */
@@ -339,7 +369,7 @@ export async function seen(request, i) {
   const who = await visitor(request);
   const r = who && (await roomRow(i.id));
   if (!r || !holds(who, r)) throw new Refus(who ? 404 : 401, who ? "unknown" : "login");
-  await sql(`update ${r.kind}s set seen_at = now() where id = $1`, [i.id]);
+  await look(r.kind, i.id, "seen_at", "me", i.at);
 }
 
 /* Le client demande à être prévenu sur cet appareil, pour ses conversations. */
@@ -412,7 +442,7 @@ export async function forget(id) {
     await q("delete from step_files where room = $1", [id]);
     await q("delete from bells where room = $1 or room = (select lead_id from orders where id = $1)", [id]);
     await q("delete from mails where key like $1 or key like $2 or key like $3", [`step-${id}-%`, `answer-${id}-%`, `access-${id}-%`]);
-    await q("update orders set client_id = null, buyer = null, note = '', paused = false, archived_at = coalesce(archived_at, now()), updated_at = now() where id = $1", [id]);
+    await q("update orders set client_id = null, buyer = null, seen_at = null, read_at = null, told_at = null, note = '', paused = false, archived_at = coalesce(archived_at, now()), updated_at = now() where id = $1", [id]);
     /* un autre site en cours garde son accès */
     if (o.client_id) await q("delete from clients c where id = $1 and not exists (select 1 from orders o where o.client_id = c.id and o.stage is not null)", [o.client_id]);
     return orderRef(o.number);

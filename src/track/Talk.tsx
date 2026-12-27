@@ -16,9 +16,10 @@ import { TRACK } from "./words";
 import "./track.css";
 
 const KEEP = 30;
+const said = (x: Step) => Boolean(x.word || x.link || x.mock || x.files.length);
 /* Enzo touche une phrase, la complète s'il veut, puis envoie */
 const READY = ["Bien reçu, je m'en occupe.", "Ça avance bien, voici où j'en suis.", "Je vous montre la suite demain.", "Il me manque une information :"];
-export default function Talk({ id, name, stage, version, due, at, steps, seen, who, asks = [], side, lang, speak = lang, demo, off, away, out, drop, pick, send }: {
+export default function Talk({ id, name, stage, version, due, at, steps, seen, since, look, tell: shown, who, asks = [], side, lang, speak = lang, demo, off, away, out, drop, pick, send }: {
   id: string;
   /* nom du dossier téléchargé */
   name: string;
@@ -27,8 +28,13 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
   due: string | null;
   at: string;
   steps: Step[];
-  /* dernière lecture par le client */
+  /* dernière lecture par la personne en face */
   seen?: string | null;
+  /* ma dernière lecture, et ce qu'on fait quand un nouveau message est sous les yeux */
+  since?: string | null;
+  look?: (at: string) => void;
+  /* Enzo montre-t-il qu'il a lu ? */
+  tell?: boolean;
   /* la personne en face */
   who: string;
   /* demandes prêtes, propres à ce projet */
@@ -58,6 +64,25 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
   const [over, setOver] = useState(false);
   const [asked, setAsked] = useState<{ q: string; a: string }[]>([]);
   const box = useRef<HTMLDivElement>(null);
+  /* ce qui était nouveau en ouvrant reste repéré tant que la page est là */
+  const [mark] = useState(() => steps.findIndex((s) => s.by !== side && said(s) && (!since || s.at > since)));
+  const late = look ? steps.findLast((s) => s.by !== side && (!since || s.at > since))?.at : undefined;
+  const tell = useRef(look);
+  useEffect(() => {
+    tell.current = look;
+  });
+  useEffect(() => {
+    if (!late) return;
+    let on = false;
+    const go = () => on && document.visibilityState === "visible" && tell.current?.(late);
+    const eye = new IntersectionObserver(([x]) => ((on = x.isIntersecting), go()));
+    eye.observe(box.current!);
+    document.addEventListener("visibilitychange", go);
+    return () => {
+      eye.disconnect();
+      document.removeEventListener("visibilitychange", go);
+    };
+  }, [late]);
   const stick = useRef(true);
   const was = useRef(0);
   const f = FILES[lang];
@@ -114,9 +139,9 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
 
   const last = steps.at(-1);
   const reply = last?.by === "client" && last.stage !== "balance" ? (last.stage === "fix" ? b.changed : last.stage === "launch" ? b.approved : gone || b.got) : "";
-  const said = (x: Step) => Boolean(x.word || x.link || x.mock || x.files.length);
   /* messages qui se suivent : un seul groupe, une seule heure */
   const near = (x?: Step, y?: Step) => Boolean(x && y && said(x) && said(y) && x.by === y.by && Math.abs(+new Date(y.at) - +new Date(x.at)) < 3e5);
+  const seenAt = (s: string) => (new Date(s).toDateString() === new Date().toDateString() ? fill(f.seen, hour(s)) : fill(f.seenOn, new Date(s).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })));
   const lastMine = steps.findLast((x) => x.by === side && said(x));
   const rows: { key: string; at: string; node: ReactNode }[] = [
     { key: "paid", at, node: <Mark text={nameOf(speak, stage === "ask" ? "ask" : "paid")} at={hour(at)} /> },
@@ -129,6 +154,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
         at: s.at,
         node: (
           <>
+            {i === mark && i > 0 && !steps.slice(i).some((x) => x.by === side) && <p className="tk-fresh">{f.fresh}</p>}
             {s.stage && <Mark text={nameOf(speak, s.stage, s.version)} at={hour(s.at)} />}
             {said(s) && (
               <div className="tk-turn" data-mine={mine || undefined} data-tail={tail || undefined} data-near={(near(steps[i - 1], s) && !s.stage) || undefined}>
@@ -155,7 +181,8 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
                   {tail && (
                     <p className="tk-time">
                       <time dateTime={s.at}>{hour(s.at)}</time>
-                      {!client && s === lastMine && <Sent state={out !== undefined && (s.id ?? 0) > out ? "à envoyer" : seen && seen >= s.at ? "vu" : "envoyé"} />}
+                      {s === lastMine && (out !== undefined && (s.id ?? 0) > out ? <Sent text="à envoyer" n={0} /> : seen && seen >= s.at ? <Sent text={seenAt(seen)} n={2} /> : <Sent text={f.sent} n={1} />)}
+                      {!client && s === steps.at(-1) && !mine && since && since >= s.at && <span>{shown ? ", lu, il le voit" : ", lu, il ne le voit pas"}</span>}
                     </p>
                   )}
                 </div>
@@ -274,13 +301,13 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, w
   );
 }
 
-/* Une coche : envoyé. Deux : lu par le client. */
-const Sent = ({ state }: { state: string }) => (
-  <span className="tk-sent" data-state={state} key={state}>
+/* Une coche : envoyé. Deux : vu par la personne en face. */
+const Sent = ({ text, n }: { text: string; n: 0 | 1 | 2 }) => (
+  <span className="tk-sent" data-n={n} key={n}>
     {", "}
-    {state}
-    {state !== "à envoyer" && <Check size={14} aria-hidden="true" />}
-    {state === "vu" && <Check size={14} aria-hidden="true" />}
+    {text}
+    {n > 0 && <Check size={14} aria-hidden="true" />}
+    {n > 1 && <Check size={14} aria-hidden="true" />}
   </span>
 );
 /* Le choix part d'un toucher. Il se change en choisissant une autre maquette. */

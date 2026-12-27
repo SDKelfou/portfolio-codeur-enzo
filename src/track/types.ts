@@ -35,6 +35,12 @@ export interface Project {
   paused?: boolean;
   /* dernière lecture des messages par le client */
   seen?: string | null;
+  /* et par Enzo, s'il a choisi de le montrer */
+  read?: string | null;
+  /* démonstration : le côté d'Enzo */
+  own?: string | null;
+  tell?: boolean;
+  hush?: boolean;
   steps: Step[];
   pays: { ref: string; label: string; amount: number; refunded: number; at: string }[];
   rest: { code: string; amount: number } | null;
