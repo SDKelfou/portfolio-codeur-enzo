@@ -431,6 +431,14 @@ const es: Dict = {
         q: "¿Me pertenece el dominio?",
         a: "Sí. Con el plan Tranquilidad, el dominio se registra a su nombre: le pertenece legalmente. Yo solo me ocupo de la parte técnica (hosting, seguridad, actualizaciones).",
       },
+      {
+        q: "¿Cómo creo mi cuenta?",
+        a: "Toque «Mi cuenta» y escriba un nombre, un correo y una contraseña. Es gratis y sin compromiso. Allí encontrará su solicitud, nuestros mensajes y el avance de su web, en todos sus dispositivos.",
+      },
+      {
+        q: "¿Cómo le escribo y le envío mis fotos?",
+        a: "En «Mi cuenta», abra «Mensajes». Puede escribir o enviar fotos, vídeos, documentos o un mensaje de voz. Respondo en 48 horas.",
+      },
     ],
   },
   contact: {
@@ -447,7 +455,7 @@ const es: Dict = {
     text: "¿Tiene un proyecto en mente?",
   },
   footer: {
-    track: "Mi proyecto",
+    track: "Mi cuenta",
     tagline: "Webs rápidas y a medida.",
     legal: "Aviso legal",
     privacy: "Privacidad",

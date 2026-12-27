@@ -8,6 +8,7 @@ import { act } from "../lib/measure";
 import { CONTACT_EMAIL } from "../lib/site";
 import TLink from "../components/TLink";
 import Hello from "../track/Hello";
+import { ACCOUNT } from "../track/accountWords";
 import { FILES } from "../track/fileWords";
 import { makeDocument, saveAs } from "./document";
 import { readFiles } from "./files";
@@ -79,7 +80,7 @@ export default function Recap({ a, w, draft, shelf, edit, onSent, see, hole }: {
       }
       const todo = files.map((f) => f.key).filter((k) => !d.has.includes(k));
       const left = await upload(d.pass, todo, (n) => setBusy(fill(r.up, String(n), String(todo.length))));
-      onSent({ ref: d.ref, pass: d.pass, mailed: Boolean(d.mailed), drop: d.drop, left });
+      onSent({ ref: d.ref, pass: d.pass, mailed: Boolean(d.mailed), drop: d.drop, left, account: Boolean(d.account) });
     } catch {
       setBusy("");
       setError(r.fail);
@@ -310,6 +311,14 @@ export function Done({ a, w, sent, retry, busy }: { a: Answers; w: Words; sent: 
         <TextBubble size={18} aria-hidden="true" />
         {FILES[lang].talk}
       </TLink>
+      {!sent.account && (
+        <>
+          <p>{ACCOUNT[lang].keepS}</p>
+          <TLink href="/suivi" className="btn btn-line">
+            {ACCOUNT[lang].make}
+          </TLink>
+        </>
+      )}
     </div>
   );
 }

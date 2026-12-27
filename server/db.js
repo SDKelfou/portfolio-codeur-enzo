@@ -96,6 +96,7 @@ create table if not exists clients (
   secret text not null,
   created_at timestamptz not null default now()
 );
+alter table clients add column if not exists name text not null default '';
 create table if not exists client_sessions (
   mark text primary key,
   client_id uuid references clients(id) on delete cascade,

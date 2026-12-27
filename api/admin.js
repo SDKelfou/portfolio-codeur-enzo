@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { checkAll } from "../server/check.js";
-import { accessLink, advance, askLink, forget, manage, unsay, setPath, showMocks, quiet, readBy } from "../server/client.js";
+import { accessLink, accounts, advance, askLink, dropAccount, dropIdle, forget, manage, rename, unsay, setPath, showMocks, quiet, readBy } from "../server/client.js";
 import { LANGS, OFFERS, config } from "../server/config.js";
 import { sql, tx } from "../server/db.js";
 import { MAX_ALL, usedSpace, dropPass, filesOf, list, withFiles } from "../server/files.js";
@@ -68,7 +68,7 @@ async function panel() {
   const c = config();
   await refreshAll();
   await flush();
-  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits, cash, content, todos, claude] = await Promise.all([
+  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits, cash, content, todos, claude, people] = await Promise.all([
     sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 200"),
     sql(`select q.*, to_char(q.valid_until, 'YYYY-MM-DD') as until, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
          exists (select 1 from orders o where o.quote_id = q.id and o.status in ('paid','refunded')) as paid
@@ -90,6 +90,7 @@ async function panel() {
     contentSet(),
     todoList(),
     claudeSet(),
+    accounts(),
   ]);
   const all = withFiles(steps, await filesOf(steps)).reverse();
   const said = (key, id) => all.filter((s) => s[key] === id).map(({ order_id: _o, lead_id: _l, ...s }) => ({ ...s, id: Number(s.id) }));
@@ -107,6 +108,7 @@ async function panel() {
     content,
     todos,
     claude,
+    accounts: people,
     cash: cash.map((x) => ({ month: x.month, total: x.total / 100 })),
     month: { total: sums[0].total / 100, n: sums[0].n },
     setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: c.allowed, pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, door: doorOpen(site, c), mail: mailReady(), cron: Boolean(c.cron) },
@@ -284,6 +286,12 @@ async function perform(i) {
     const link = l ? askLink(l) : await accessLink(i.id);
     await note("Lien d'accès client créé");
     return json({ link });
+  } else if (i.do === "account.name") {
+    await rename(i.id, i.name);
+    await note("Pseudo d'un compte modifié");
+  } else if (i.do === "account.drop") {
+    await dropAccount(i.id);
+    await note("Compte client effacé");
   } else if (i.do === "rest") {
     const d = await tx(async (q) => {
       const [o] = await q("select * from orders where id = $1 and stage is not null and status = 'paid' for update", [i.id]);
@@ -307,7 +315,8 @@ async function perform(i) {
       await q("delete from step_files where room = $1", [i.id]);
       await q("delete from bells where room = $1", [i.id]);
       await q("delete from todos where room = $1", [i.id]);
-      const [l] = await q("delete from leads where id = $1 returning code", [i.id]);
+      const [l] = await q("delete from leads where id = $1 returning code, marks", [i.id]);
+      if (l) await dropIdle(q, l.marks);
       await q("delete from mails where key = any($1)", [[`lead-owner-${i.id}`, `lead-client-${i.id}`, `remind-${i.id}`]]);
       if (l) await note(`Demande ${l.code} supprimée`, q);
     });

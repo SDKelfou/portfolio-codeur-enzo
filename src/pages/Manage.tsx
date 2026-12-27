@@ -39,6 +39,7 @@ interface Data {
   content: Content | null;
   todos: Todo[];
   claude: { at: string; used: string | null } | null;
+  accounts?: { id: string; email: string; name: string; at: string; leads: string[]; orders: string[] }[];
   mails: { n: number; dead: number; error: string | null };
   journal: { what: string; at: string }[];
   sessions: number;
@@ -111,6 +112,7 @@ export default function Manage() {
   const [show, setShow] = useState("open");
   const [pick, setSort] = useState(-1);
   const [adding, setAdding] = useState(false);
+  const [people, setPeople] = useState(false);
   const [find, setFind] = useState("");
   const [from, setFrom] = useState<Lead | null>(null);
   const [fresh, setFresh] = useState(false);
@@ -322,6 +324,12 @@ export default function Manage() {
     load();
   };
 
+  /* compte sans e-mail automatique : Enzo donne lui-même le lien qui change le mot de passe */
+  const renew = async (id: string) => {
+    const r = await post<{ link?: string }>("/api/admin", { do: "access", id }).catch(() => ({ link: undefined }));
+    if (!r.link) return say("Le lien n'a pas pu être créé. Réessayez.");
+    await navigator.clipboard.writeText(r.link).then(() => setCopied(id), () => window.prompt("Lien à copier", r.link));
+  };
   const copy = async (what: string) => {
     try {
       await navigator.clipboard.writeText(what);
@@ -495,6 +503,7 @@ export default function Manage() {
   const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + toRefund.length;
   const ideas = data.todos.filter((t) => t.act && !t.done).length;
   const due = data.todos.filter((t) => !t.act && !t.done && t.day && t.day <= new Date().toLocaleDateString("sv-SE")).length;
+  const alone = (data?.accounts ?? []).filter((c) => !c.leads.length && !c.orders.length);
   const jobs = todos.length + flagged + ideas + due;
   /* une demande devenue commande n'a plus de messages à elle */
   const mails = [...clients, ...data.leads].filter((x) => unread(x) > 0).length;
@@ -585,6 +594,11 @@ export default function Manage() {
                 {toRefund.length ? "Rétractation à traiter" : "Paiement à vérifier"}
               </button>
             )}
+            {alone.length > 0 && (
+              <button type="button" className="btn btn-line gx-flag" onClick={() => (go(1), setSort(1), setPeople(true))}>
+                {alone.length} compte{alone.length > 1 ? "s" : ""} sans demande
+              </button>
+            )}
             <Rescue
               next={next}
               go={() => {
@@ -652,6 +666,52 @@ export default function Manage() {
                       </button>
                     </form>
                   </details>
+                  {(data.accounts?.length ?? 0) > 0 && (
+                    <details className="pn-add gx-people" open={people} onToggle={(e) => setPeople(e.currentTarget.open)}>
+                      <summary className="btn btn-line">Comptes créés ({data.accounts!.length})</summary>
+                      <ul>
+                        {data.accounts!.map((c) => {
+                          const room = data.orders.find((o) => c.orders.includes(o.id)) ?? data.leads.find((l) => c.leads.includes(l.id));
+                          return (
+                            <li key={c.id}>
+                              <b>{c.name || "Sans pseudo"}</b>
+                              <span>{c.email}</span>
+                              <span>Créé le {day(c.at)}. {room ? "" : "Rien demandé pour l'instant."}</span>
+                              {room ? (
+                                <button type="button" onClick={() => visit(room.id)}>
+                                  Ouvrir {room.name || "son projet"}
+                                </button>
+                              ) : (
+                                <a href={`mailto:${c.email}`}>Lui écrire</a>
+                              )}
+                              <details>
+                                <summary>Changer le pseudo</summary>
+                                <form
+                                  className="man-form"
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const box = e.currentTarget.closest("details");
+                                    act({ do: "account.name", id: c.id, name: String(new FormData(e.currentTarget).get("name")) }).then((done) => done && box?.removeAttribute("open"));
+                                  }}
+                                >
+                                  <input name="name" defaultValue={c.name} required minLength={2} maxLength={40} aria-label={`Pseudo de ${c.email}`} autoComplete="off" />
+                                  <button type="submit" className="btn btn-line btn-sm" disabled={busy}>
+                                    Enregistrer
+                                  </button>
+                                </form>
+                              </details>
+                              <button type="button" onClick={() => renew(c.id)}>
+                                {copied === c.id ? "Lien copié" : "Mot de passe perdu : copier un lien"}
+                              </button>
+                              <button type="button" disabled={busy} onClick={() => act({ do: "account.drop", id: c.id }, `Effacer le compte ${c.email} ? Ses demandes et ses commandes restent ici.`)}>
+                                Effacer
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  )}
                   {data.leads.some((l) => ["won", "lost"].includes(l.status)) && <label className="man-state">
                     Afficher
                     <select value={show} onChange={(e) => setShow(e.target.value)}>

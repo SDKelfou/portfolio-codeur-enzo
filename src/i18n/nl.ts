@@ -431,6 +431,14 @@ const nl: Dict = {
         q: "Is de domeinnaam van mij?",
         a: "Ja. Met het Zorgeloos-pakket wordt de domeinnaam op uw naam geregistreerd: die is juridisch van u. Ik regel alleen de technische kant (hosting, beveiliging, updates).",
       },
+      {
+        q: "Hoe maak ik mijn account?",
+        a: "Tik op ‘Mijn account’ en vul een naam, een e-mailadres en een wachtwoord in. Het is gratis en vrijblijvend. U vindt er uw aanvraag, onze berichten en de voortgang van uw website, op al uw toestellen.",
+      },
+      {
+        q: "Hoe schrijf ik u en stuur ik mijn foto's?",
+        a: "Open in ‘Mijn account’ de ‘Berichten’. U kunt schrijven of foto's, video's, documenten of een spraakbericht sturen. Ik antwoord binnen 48 uur.",
+      },
     ],
   },
   contact: {
@@ -447,7 +455,7 @@ const nl: Dict = {
     text: "Een project in gedachten?",
   },
   footer: {
-    track: "Mijn project",
+    track: "Mijn account",
     tagline: "Snelle websites op maat.",
     legal: "Juridische vermeldingen",
     privacy: "Privacy",

@@ -431,6 +431,14 @@ const de: Dict = {
         q: "Gehört mir die Domain?",
         a: "Ja. Mit dem Sorglos-Paket wird die Domain auf Ihren Namen registriert: Sie gehört Ihnen rechtlich. Ich kümmere mich nur um die Technik (Hosting, Sicherheit, Updates).",
       },
+      {
+        q: "Wie erstelle ich mein Konto?",
+        a: "Tippen Sie auf „Mein Konto“ und geben Sie einen Anzeigenamen, eine E-Mail-Adresse und ein Passwort ein. Das ist kostenlos und unverbindlich. Dort finden Sie Ihre Anfrage, unsere Nachrichten und den Stand Ihrer Website, auf allen Geräten.",
+      },
+      {
+        q: "Wie schreibe ich Ihnen und sende meine Fotos?",
+        a: "Öffnen Sie in „Mein Konto“ die „Nachrichten“. Sie können schreiben oder Fotos, Videos, Dokumente und Sprachnachrichten senden. Ich antworte innerhalb von 48 Stunden.",
+      },
     ],
   },
   contact: {
@@ -447,7 +455,7 @@ const de: Dict = {
     text: "Ein Projekt im Kopf?",
   },
   footer: {
-    track: "Mein Projekt",
+    track: "Mein Konto",
     tagline: "Schnelle, maßgeschneiderte Websites.",
     legal: "Impressum",
     privacy: "Datenschutz",

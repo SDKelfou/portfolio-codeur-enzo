@@ -152,7 +152,7 @@ export const TRADES: Trade[] = [
     price: "Le même que partout : dès 799\u00a0€ pour une page complète avec vos horaires, vos photos et vos contacts. Un site plus petit peut coûter moins, le devis est gratuit.",
   },
 ];
-export const TRADE_FAQ = [3, 5, 6, 8];
+export const TRADE_FAQ = [3, 5, 6, 8, 10];
 
 /* Le lien que l'on envoie à un commerce : la page de son métier, avec son nom déjà écrit dans l'aperçu. */
 export const NAME_MAX = 24;

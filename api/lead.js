@@ -31,8 +31,10 @@ export const POST = route("demande", async (request) => {
     const [made] = await q(
       `insert into leads (code, attempt_key, name, contact, trade, goals, offer, care, deadline, site, message, lang, marks) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
        on conflict (attempt_key) do nothing returning id, code`,
-      [newCode("R"), i.key, name, contact, v.trade, v.goals, v.offer, v.care, v.when, v.current, v.message, lang, [who.client || who.mark]]
+      [newCode("R"), i.key, name, contact, v.trade, v.goals, v.offer, v.care, v.when, v.current, i.talk === true ? "" : v.message, lang, [who.client || who.mark]]
     );
+    /* sans formulaire : le premier mot ouvre la conversation */
+    if (made && i.talk === true && v.message) await q("insert into steps (lead_id, by, stage, version, word) values ($1, 'client', '', 0, $2)", [made.id, v.message]);
     if (!made) return (await q("select id, code from leads where attempt_key = $1", [i.key]))[0];
     greet = mail && (await limit(contact.toLowerCase(), "accuse", 1, 1440, q).then(() => true, (e) => (e instanceof Refus ? false : Promise.reject(e))));
     if (mailReady()) await queue(q, {

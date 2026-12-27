@@ -23,7 +23,7 @@ const mark = (t) => crypto.createHash("sha256").update(`client:${t}`).digest("he
 export async function visitor(request) {
   const t = token(request);
   if (!/^[\w-]{43}$/.test(t)) return null;
-  const [s] = await sql("select s.mark, s.client_id as client, c.email from client_sessions s left join clients c on c.id = s.client_id where s.mark = $1 and s.expires_at > now()", [mark(t)]);
+  const [s] = await sql("select s.mark, s.client_id as client, c.email, c.name from client_sessions s left join clients c on c.id = s.client_id where s.mark = $1 and s.expires_at > now()", [mark(t)]);
   return s ?? null;
 }
 
@@ -56,7 +56,7 @@ export async function attachLead(q, who, lead) {
 const SHOWN = ["name", "sector", "sectorText", "goal", "site", "styles", "palette", "colors", "font", "render", "pages", "features", "langs"];
 
 export async function space(who) {
-  const base = { mail: mailReady(), email: who?.email ?? null, away: (await siteSet()).away };
+  const base = { mail: mailReady(), email: who?.email ?? null, name: who?.name || null, away: (await siteSet()).away };
   if (!who) return { ...base, projects: [] };
   const list = await sql(
     `select o.*, to_char(o.due, 'YYYY-MM-DD') as day, l.brief from orders o left join leads l on l.id = o.lead_id
@@ -66,7 +66,7 @@ export async function space(who) {
   const ids = list.map((o) => o.id);
   /* demandes sans commande : la conversation est déjà ouverte */
   const waiting = await sql(
-    `select l.id, l.code, l.trade, l.goals, l.brief, l.created_at, l.lang, l.seen_at, l.told_at from leads l where l.marks && $1 and l.status <> 'lost' and l.created_at > now() - interval '1 year'
+    `select l.id, l.code, l.contact, l.trade, l.goals, l.brief, l.created_at, l.lang, l.seen_at, l.told_at from leads l where l.marks && $1 and l.status <> 'lost' and l.created_at > now() - interval '1 year'
      and not exists (select 1 from orders o where o.lead_id = l.id and o.stage is not null and o.status in ('paid','refunded')) order by l.created_at desc limit 10`,
     [[who.mark, who.client].filter(Boolean)]
   );
@@ -94,6 +94,7 @@ export async function space(who) {
     ...base,
     /* l'adresse donnée au paiement devient l'identifiant */
     suggest: who.client ? null : (list.find((o) => o.customer_email)?.customer_email ?? null),
+    hint: who.client ? null : (waiting.find((l) => isMail(l.contact))?.contact ?? null),
     projects: [...list.map((o) => {
       const due = dues.find((d) => d.order_id === o.id);
       return {
@@ -154,9 +155,9 @@ async function fits(password, secret) {
 }
 const good = (p) => typeof p === "string" && p.length >= 8 && p.length <= 200;
 
-/* Lien d'accès : 30 jours, et il ne sert qu'une fois, car il dépend du mot de passe en place. */
+/* Lien d'accès : 30 jours, et il ne sert qu'une fois, car il dépend du mot de passe en place. Il part d'une commande, ou d'un compte sans commande. */
 const sign = (id, until, secret) => crypto.createHmac("sha256", `espace:${config().db}`).update(`${id}.${until}.${secret || ""}`).digest("base64url");
-const holder = async (id, q = sql, lock = "") => (await q(`select o.id, o.customer_email, o.client_id, o.lang, c.secret, c.email from orders o left join clients c on c.id = o.client_id where o.id = $1 and o.stage is not null and o.status in ('paid','refunded') ${lock}`, [id]))[0];
+const holder = async (id, q = sql, lock = "") => (await q(`select id as client_id, null as id, email as customer_email, 'fr' as lang, secret, email from clients where id = $1 ${lock && "for update"}`, [id]))[0] ?? (await q(`select o.id, o.customer_email, o.client_id, o.lang, c.secret, c.email from orders o left join clients c on c.id = o.client_id where o.id = $1 and o.stage is not null and o.status in ('paid','refunded') ${lock && "for update of o"}`, [id]))[0];
 export async function accessLink(id, q = sql) {
   const o = await holder(id, q);
   if (!o) throw new Refus(404, "unknown");
@@ -175,7 +176,8 @@ async function openLink(pass, q = sql, lock = "") {
 async function enter(q, client, before) {
   if (before && !before.client) {
     await q("update orders set client_id = $1 where buyer = $2 and client_id is null", [client, before.mark]);
-    await q("update leads set marks = marks || $1::text where $2 = any(marks) and not $1::text = any(marks)", [client, before.mark]);
+    /* la demande devient celle du compte : les appareils qui l'avaient ouverte par un lien la perdent */
+    await q("update leads set marks = array[$1::text] where $2 = any(marks) and not exists (select 1 from clients c where c.id::text = any(marks) and c.id::text <> $1)", [client, before.mark]);
   }
   if (before) await q("delete from client_sessions where mark = $1", [before.mark]);
   return (await open(client, q)).headers;
@@ -201,7 +203,8 @@ export async function logout(request) {
 export async function peek(request, i) {
   await limit(ip(request), "espace", 20, 15);
   const o = await openLink(i.pass);
-  return { email: o.email || o.customer_email };
+  const [name, host] = String(o.email || o.customer_email).split("@");
+  return { email: `${name.slice(0, 1)}***@${host}` };
 }
 
 /* Première fois, ou mot de passe oublié. Sans lien, seul l'appareil qui a payé peut le faire, et jamais sur un compte existant. */
@@ -213,8 +216,10 @@ export async function join(request, i) {
   return tx(async (q) => {
     let o, email;
     if (i.pass) {
-      o = await openLink(i.pass, q, "for update of o");
+      o = await openLink(i.pass, q, "lock");
       email = o.email || o.customer_email?.toLowerCase();
+      /* un lien transmis ne suffit pas : il faut aussi connaître l'adresse du compte */
+      if (line(i.email, 160).toLowerCase() !== email?.toLowerCase()) throw new Refus(403, "contact");
     } else {
       if (!before || before.client) throw new Refus(401, "login");
       [o] = await q("select id, customer_email from orders where buyer = $1 and client_id is null and stage is not null and status = 'paid' and customer_email is not null order by paid_at desc limit 1", [before.mark]);
@@ -229,11 +234,68 @@ export async function join(request, i) {
     if (!c) throw new Refus(409, "exists");
     if (i.pass) {
       await q("delete from client_sessions where client_id = $1", [c.id]);
-      await q("update orders set client_id = $1 where id = $2 and client_id is null", [c.id, o.id]);
+      if (o.id) await q("update orders set client_id = $1 where id = $2 and client_id is null", [c.id, o.id]);
     }
     return enter(q, c.id, before?.client && before.client !== c.id ? null : before);
   });
 }
+
+/* Compte ouvert à tous, avant toute demande. L'adresse n'est pas vérifiée : elle n'ouvre donc que ce qui a été fait depuis cet appareil ou ce compte, jamais ce qui porte la même adresse. */
+export async function signup(request, i) {
+  /* champ caché aux humains : seuls les robots le remplissent */
+  if (i.site) return {};
+  await limit(ip(request), "espace", 10, 15);
+  const email = line(i.email, 160).toLowerCase();
+  if (!isMail(email)) throw new Refus(400, "email");
+  if (!good(i.password)) throw new Refus(400, "short");
+  const name = line(i.name, 40);
+  if (name.length < 2) throw new Refus(400, "name");
+  const before = await visitor(request);
+  if (before?.client) throw new Refus(409, "exists");
+  await limit(ip(request), "compte", 5, 60);
+  const secret = await seal(i.password);
+  const headers = await tx(async (q) => {
+    const [c] = await q("insert into clients (email, secret, name) values ($1, $2, $3) on conflict (email) do nothing returning id", [email, secret, name]);
+    if (!c) throw new Refus(409, "exists");
+    return enter(q, c.id, before);
+  });
+  await ring();
+  return headers;
+}
+
+/* Le pseudo se change des deux côtés, et suit partout : compte, demandes, conversations. Le nom d'une commande payée ne bouge pas, il sert à la facture. */
+export async function rename(id, v) {
+  const name = line(v, 40);
+  if (name.length < 2) throw new Refus(400, "name");
+  await tx(async (q) => {
+    const [c] = await q("update clients set name = $2 where id = $1 returning id", [id, name]);
+    if (!c) throw new Refus(404, "unknown");
+    await q("update leads set name = $2 where $1 = any(marks)", [id, name]);
+  });
+  return name;
+}
+export async function callMe(request, i) {
+  const who = await visitor(request);
+  if (!who?.client) throw new Refus(401, "login");
+  await limit(who.client, "pseudo", 10, 30);
+  await rename(who.client, i.name);
+}
+
+/* Les comptes, pour Enzo : ce qui s'y rattache, et ceux qui n'ont encore rien demandé. */
+export const accounts = () =>
+  sql(`select c.id, c.email, c.name, c.created_at as at,
+       coalesce((select array_agg(l.id) from leads l where c.id::text = any(l.marks)), '{}') as leads,
+       coalesce((select array_agg(o.id) from orders o where o.client_id = c.id and o.stage is not null), '{}') as orders
+       from clients c order by c.created_at desc limit 200`);
+/* Compte effacé : les demandes et les commandes restent, sans accès. */
+export async function dropAccount(id) {
+  const [c] = await sql("delete from clients where id = $1 returning id", [id]);
+  if (!c) throw new Refus(404, "unknown");
+  await sql("update leads set marks = array_remove(marks, $1) where $1 = any(marks)", [id]);
+}
+/* Avec la dernière demande effacée, le compte part aussi. */
+export const dropIdle = (q, marks) =>
+  q("delete from clients c where c.id::text = any($1) and not exists (select 1 from orders o where o.client_id = c.id and o.stage is not null) and not exists (select 1 from leads l where c.id::text = any(l.marks))", [marks]);
 
 /* La réponse est la même que l'adresse existe ou non. */
 export async function forgot(request, i) {
@@ -247,9 +309,11 @@ export async function forgot(request, i) {
      where o.stage is not null and o.status in ('paid','refunded') and coalesce(c.email, lower(o.customer_email)) = $1 order by o.paid_at desc limit 1`,
     [email]
   );
-  if (o) {
-    const link = await accessLink(o.id);
-    await tx((q) => queue(q, { key: `access-${o.id}-${Date.now()}`, to: email, replyTo: config().owner, ...clientMail("access", o.lang, { link }) }));
+  const [c] = o ? [] : await sql("select id from clients where email = $1", [email]);
+  const to = o ?? c;
+  if (to) {
+    const link = await accessLink(to.id);
+    await tx((q) => queue(q, { key: `access-${to.id}-${Date.now()}`, to: email, replyTo: config().owner, ...clientMail("access", o?.lang ?? "fr", { link }) }));
     await flush();
   }
   return { mail: true };
@@ -291,7 +355,8 @@ export async function moveTalk(q, lead, order) {
   await q("update orders o set seen_at = coalesce(o.seen_at, l.seen_at), read_at = coalesce(o.read_at, l.read_at), told_at = coalesce(o.told_at, l.told_at), tell = o.tell or l.tell, hush = o.hush or l.hush from leads l where l.id = $1 and o.id = $2", [lead, order]);
 }
 
-/* Lien pour rouvrir une demande depuis un autre appareil. Il n'ouvre que sa conversation. */
+/* Lien pour rouvrir une demande depuis un autre appareil. Seul, il n'ouvre rien : avec un compte, il faut entrer ; sans compte, redonner l'e-mail ou le téléphone de la demande. */
+const sameContact = (a, b) => (isMail(b) ? a.toLowerCase() === b.toLowerCase() : a.replace(/\D/g, "").length >= 8 && a.replace(/\D/g, "").slice(-9) === b.replace(/\D/g, "").slice(-9));
 const signAsk = (id, until) => crypto.createHmac("sha256", `demande:${config().db}`).update(`${id}.${until}`).digest("base64url");
 export function askLink(l) {
   const until = Date.now() + 30 * 864e5;
@@ -302,6 +367,13 @@ export async function openAsk(request, i) {
   const [, id, until, sig] = String(i.pass || "").split(".");
   const want = signAsk(id, until);
   if (!isKey(id) || !(Number(until) > Date.now()) || !sig || sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) throw new Refus(403, "link");
+  const [l] = await sql("select contact, marks, exists (select 1 from clients c where c.id::text = any(l.marks)) as kept from leads l where id = $1", [id]);
+  if (!l) throw new Refus(403, "link");
+  if (asks(await visitor(request), l.marks)) return {};
+  if (l.kept) throw new Refus(403, "account");
+  if (!i.contact) throw new Refus(403, "check");
+  await limit(id, "lien", 8, 60);
+  if (!sameContact(line(i.contact, 160), l.contact)) throw new Refus(403, "contact");
   const { who, headers } = await welcome(request);
   await sql("update leads set marks = (array_remove(marks, $2) || $2::text)[greatest(1, cardinality(array_remove(marks, $2)) - 3):] where id = $1", [id, who.client || who.mark]);
   return headers;
@@ -444,7 +516,7 @@ export async function forget(id) {
     await q("delete from mails where key like $1 or key like $2 or key like $3", [`step-${id}-%`, `answer-${id}-%`, `access-${id}-%`]);
     await q("update orders set client_id = null, buyer = null, seen_at = null, read_at = null, told_at = null, note = '', paused = false, archived_at = coalesce(archived_at, now()), updated_at = now() where id = $1", [id]);
     /* un autre site en cours garde son accès */
-    if (o.client_id) await q("delete from clients c where id = $1 and not exists (select 1 from orders o where o.client_id = c.id and o.stage is not null)", [o.client_id]);
+    if (o.client_id) await dropIdle(q, [o.client_id]);
     return orderRef(o.number);
   });
 }

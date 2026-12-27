@@ -429,6 +429,14 @@ const fr = {
         q: "Le nom de domaine m'appartient-il ?",
         a: "Oui. Avec la formule Sérénité, le nom de domaine est enregistré à votre nom : il vous appartient légalement. Je m'occupe uniquement de la partie technique (hébergement, sécurité, mises à jour).",
       },
+      {
+        q: "Comment créer mon compte ?",
+        a: "Touchez « Mon compte », puis donnez un pseudo, une adresse e-mail et un mot de passe. C'est gratuit et sans engagement. Vous y retrouvez votre demande, nos messages et l'avancement de votre site, sur tous vos appareils.",
+      },
+      {
+        q: "Comment vous écrire et envoyer mes photos ?",
+        a: "Dans « Mon compte », ouvrez « Messages ». Vous pouvez écrire, envoyer des photos, des vidéos, des documents ou un message vocal. Je réponds sous 48\u00a0h.",
+      },
     ],
   },
   contact: {
@@ -445,7 +453,7 @@ const fr = {
     text: "Un projet en tête ?",
   },
   footer: {
-    track: "Mon suivi",
+    track: "Mon compte",
     tagline: "Sites web rapides et sur mesure.",
     legal: "Mentions légales",
     privacy: "Confidentialité",

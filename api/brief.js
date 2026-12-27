@@ -60,5 +60,5 @@ export const POST = route("projet", async (request) => {
     return made;
   });
   await Promise.all([flush(), d.fresh && ring()]);
-  return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()), pass: pass(d.id), drop: dropPass(d.id), has: await received(d.id) }, 200, headers);
+  return json({ ok: true, ref: d.code, mailed: Boolean(greet && mailReady()), pass: pass(d.id), drop: dropPass(d.id), has: await received(d.id), account: Boolean(who.client) }, 200, headers);
 });

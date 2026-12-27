@@ -52,7 +52,10 @@ export interface Project {
 export interface Space {
   mail: boolean;
   email: string | null;
+  name?: string | null;
   away?: string | null;
   suggest?: string | null;
+  /* adresse laissée dans une demande : proposée, jamais imposée */
+  hint?: string | null;
   projects: Project[];
 }

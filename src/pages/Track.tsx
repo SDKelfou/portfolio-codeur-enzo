@@ -10,6 +10,8 @@ import { useI18n } from "../i18n";
 import { usePageMeta } from "../lib/head";
 import { euro, fill, post } from "../lib/pay";
 import { CONTACT_EMAIL } from "../lib/site";
+import { How, Me, Secret, Signup, Start } from "../track/Account";
+import { ACCOUNT } from "../track/accountWords";
 import { BOT } from "../track/bot";
 import { FILES } from "../track/fileWords";
 import Hello from "../track/Hello";
@@ -31,12 +33,16 @@ export default function Track() {
   const { t, lang } = useI18n();
   if (!readWords(lang)) use(loadWords(lang));
   const w = TRACK[lang];
-  usePageMeta(`${w.title} | enzo.dev`, w.guest);
+  const a = ACCOUNT[lang];
+  usePageMeta(`${w.title} | enzo.dev`, a.sum);
   const [state, setState] = useState<State>("load");
   const [space, setSpace] = useState<Space | null>(null);
   const [pick, setPick] = useState("");
   const [link, setLink] = useState("");
   const [stale, setStale] = useState(false);
+  /* lien d'une demande sans compte : il faut dire qui on est */
+  const [ask, setAsk] = useState("");
+  const [locked, setLocked] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
 
   const load = useCallback(async () => {
@@ -62,10 +68,12 @@ export default function Track() {
         return setState("demo");
       }
       if (!pass.startsWith("demande.")) return setLink(pass);
-      /* lien d'une demande : il ouvre sa conversation, sans mot de passe */
+      /* lien d'une demande : il s'ouvre seul sur l'appareil du client, jamais ailleurs */
       history.replaceState(null, "", window.location.pathname);
       const r = await post("/api/order", { do: "open", pass }).catch(() => ({ error: "fail" }));
-      setStale(Boolean(r.error));
+      setAsk(r.error === "check" ? pass : "");
+      setLocked(r.error === "account");
+      setStale(Boolean(r.error) && !["check", "account"].includes(r.error ?? ""));
       setPick(pass.split(".")[1]);
       load();
     };
@@ -108,6 +116,9 @@ export default function Track() {
   const entered = async () => {
     history.replaceState(null, "", window.location.pathname);
     setLink("");
+    setAsk("");
+    setLocked(false);
+    setStale(false);
     await load();
     requestAnimationFrame(() => head.current?.focus());
   };
@@ -147,7 +158,7 @@ export default function Track() {
               </button>
             </div>
           )}
-          {list.length > 1 && !link && (
+          {list.length > 1 && !link && !ask && !locked && (
             <div className="sort tk-list">
               {list.map((x) => (
                 <button key={x.id} type="button" aria-pressed={x === p} onClick={() => setPick(x.id)}>
@@ -156,10 +167,10 @@ export default function Track() {
               ))}
             </div>
           )}
-          {link || !p || !space ? (
+          {link || ask || locked || !p || !space ? (
             <>
               <h1 ref={head} tabIndex={-1} className="display phero-title">
-                {link ? w.newT : w.title}
+                {link ? w.newT : ask ? a.youT : locked ? w.title : space?.email && state === "in" ? (space.name ? fill(a.hi, space.name) : a.okT) : w.title}
               </h1>
               {stale && (
                 <p role="alert" className="pay-err">
@@ -168,6 +179,16 @@ export default function Track() {
               )}
               {link ? (
                 <Fresh pass={link} done={entered} />
+              ) : ask ? (
+                <Claim pass={ask} done={entered} />
+              ) : locked ? (
+                <>
+                  <p role="alert" className="phero-lead">
+                    {a.locked}
+                  </p>
+                  {space?.email && <p>{fill(a.as, space.email)}</p>}
+                  <Enter mail={Boolean(space?.mail)} wait={state === "load"} done={entered} />
+                </>
               ) : state === "closed" ? (
                 <>
                   <p className="phero-lead">{w.closed}</p>
@@ -187,14 +208,19 @@ export default function Track() {
                 <p className="phero-lead">{w.fail}</p>
               ) : space?.email ? (
                 <>
-                  <p className="phero-lead">{w.none}</p>
-                  <Out done={load} />
+                  <p className="phero-lead">
+                    {a.okT}. {a.okS}
+                  </p>
+                  <Start email={space.email} name={space.name ?? ""} done={entered} />
+                  <Me email={space.email} name={space.name ?? ""} done={load}>
+                    <Out done={load} />
+                  </Me>
                 </>
               ) : (
                 <>
-                  <p className="phero-lead">{w.guest}</p>
-                  <Enter mail={Boolean(space?.mail)} wait={state === "load"} done={entered} />
-                  <NoSite />
+                  <p className="phero-lead">{a.sum}</p>
+                  <Door mail={Boolean(space?.mail)} wait={state === "load"} old={stale} done={entered} />
+                  <How />
                 </>
               )}
             </>
@@ -282,6 +308,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
             </button>
           </div>
         )}
+        {ask && !demo && !space.email && !space.suggest && <Mine email={space.hint ?? ""} done={done} />}
         <div className="tk-grid">
           {(!ask || p.brief) && <Now p={p} lang={lang} />}
           <div className="tk-side">
@@ -300,7 +327,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
                 {w.files}
               </TLink>
             )}
-            {p.link && (
+            {p.link && !space.email && (
               <div>
                 <h2>{f.keepT}</h2>
                 <p>{f.keepS}</p>
@@ -332,10 +359,9 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
         </div>
         {!space.email && space.suggest && <Keep email={space.suggest} done={done} />}
         {space.email && !demo && (
-          <div className="tk-foot">
-            <p>{space.email}</p>
+          <Me email={space.email} name={space.name ?? ""} done={reload}>
             <Out done={reload} />
-          </div>
+          </Me>
         )}
       </div>
       <div className="tk-chat">
@@ -461,7 +487,7 @@ function Write({ label, send, busy, back }: { label: string; send: (word: string
 const errorOf = (w: (typeof TRACK)["fr"], e: string) => (e === "login" ? w.bad : e === "slow_down" ? w.slow : e === "exists" ? w.exists : e === "link" ? w.old : e === "short" ? w.passS : w.fail);
 
 /* L'e-mail est posé dans le formulaire pour que le téléphone propose d'enregistrer les deux. */
-function Pass({ email, go, extra }: { email: string; go: string; extra: Record<string, unknown> & { done: () => void } }) {
+function Pass({ email, ask, go, extra }: { email: string; ask?: boolean; go: string; extra: Record<string, unknown> & { done: () => void } }) {
   const { lang } = useI18n();
   const w = TRACK[lang];
   const [busy, setBusy] = useState(false);
@@ -469,22 +495,24 @@ function Pass({ email, go, extra }: { email: string; go: string; extra: Record<s
   const { done, ...rest } = extra;
   const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const password = String(new FormData(e.currentTarget).get("password"));
+    const f = new FormData(e.currentTarget);
     setBusy(true);
-    const r = await post("/api/order", { do: "join", password, ...rest }).catch(() => ({ error: "fail" }));
+    const r = await post("/api/order", { do: "join", password: String(f.get("password")), email: String(f.get("email")), ...rest }).catch(() => ({ error: "fail" }));
     setBusy(false);
-    if (r.error) return setError(errorOf(w, r.error));
+    if (r.error) return setError(r.error === "contact" ? ACCOUNT[lang].freshNo : errorOf(w, r.error));
     done();
   };
   return (
     <form className="tk-form" onSubmit={send}>
-      <input type="email" name="email" value={email} autoComplete="username" readOnly hidden />
+      {!ask && <input type="email" name="email" value={email} autoComplete="username" readOnly hidden />}
       <div className="pay-fields pay-fields-one">
-        <label>
-          {w.pass}
-          <input type="password" name="password" required minLength={8} maxLength={200} autoComplete="new-password" />
-          <small>{w.passS}</small>
-        </label>
+        {ask && (
+          <label>
+            {w.mail}
+            <input type="email" name="email" required maxLength={160} autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} />
+          </label>
+        )}
+        <Secret fresh />
       </div>
       {error && (
         <p role="alert" className="pay-err">
@@ -495,6 +523,45 @@ function Pass({ email, go, extra }: { email: string; go: string; extra: Record<s
         {go}
       </button>
     </form>
+  );
+}
+
+/* Première visite : créer son compte. Déjà un compte : entrer. */
+function Door({ mail, wait, old, done }: { mail: boolean; wait: boolean; old: boolean; done: () => void }) {
+  const { lang } = useI18n();
+  const a = ACCOUNT[lang];
+  const [on, setOn] = useState(0);
+  const [who, setWho] = useState("");
+  const enter = on === 1 || (on === 0 && old);
+  return (
+    <div className="ac-door">
+      <div className="sort" role="group" aria-label={TRACK[lang].title}>
+        <button type="button" aria-pressed={!enter} onClick={() => setOn(2)}>
+          {a.make}
+        </button>
+        <button type="button" aria-pressed={enter} onClick={() => setOn(1)}>
+          {a.have}
+        </button>
+      </div>
+      {enter ? <Enter key={who} mail={mail} wait={wait} done={done} email={who} /> : <Signup done={done} enter={(x) => (setWho(x), setOn(1))} />}
+    </div>
+  );
+}
+
+/* Une demande déjà envoyée : le compte la rend disponible partout. */
+function Mine({ email, done }: { email: string; done: () => void }) {
+  const { lang } = useI18n();
+  const a = ACCOUNT[lang];
+  const [who, setWho] = useState<string | null>(null);
+  return (
+    <div className="tk-ask">
+      <h2>{who === null ? a.make : a.have}</h2>
+      <p>{a.keepS}</p>
+      {who === null ? <Signup email={email} done={done} enter={setWho} /> : <Enter mail={false} wait={false} done={done} email={who} bare />}
+      <button type="button" className="ask-back" onClick={() => setWho(who === null ? email : null)}>
+        {who === null ? a.have : a.make}
+      </button>
+    </div>
   );
 }
 
@@ -518,6 +585,45 @@ function Lost({ first, email, done }: { first: string; email: string; done: () =
       <summary>{first}</summary>
       <Enter mail={false} wait={false} done={done} email={email} bare />
     </details>
+  );
+}
+
+/* Un lien transmis à quelqu'un d'autre n'ouvre rien : il faut les coordonnées de la demande. */
+function Claim({ pass, done }: { pass: string; done: () => void }) {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const a = ACCOUNT[lang];
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const contact = String(new FormData(e.currentTarget).get("contact"));
+    setBusy(true);
+    const r = await post("/api/order", { do: "open", pass, contact }).catch(() => ({ error: "fail" }));
+    setBusy(false);
+    if (r.error) return setError(r.error === "contact" || r.error === "check" ? a.youNo : r.error === "account" ? a.locked : errorOf(w, r.error));
+    done();
+  };
+  return (
+    <>
+      <p className="phero-lead">{a.youS}</p>
+      <form className="tk-form" onSubmit={send}>
+        <div className="pay-fields pay-fields-one">
+          <label>
+            {a.youL}
+            <input name="contact" required maxLength={160} autoComplete="email" autoCapitalize="none" spellCheck={false} />
+          </label>
+        </div>
+        {error && (
+          <p role="alert" className="pay-err">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn btn-acid" disabled={busy} aria-busy={busy}>
+          {a.youGo}
+        </button>
+      </form>
+    </>
   );
 }
 
@@ -551,8 +657,8 @@ function Fresh({ pass, done }: { pass: string; done: () => void }) {
   if (!email) return null;
   return (
     <>
-      <p className="phero-lead">{fill(w.newS, email)}</p>
-      <Pass email={email} go={w.enter} extra={{ pass, done }} />
+      <p className="phero-lead">{fill(ACCOUNT[lang].freshS, email)}</p>
+      <Pass email="" ask go={w.enter} extra={{ pass, done }} />
     </>
   );
 }
@@ -587,10 +693,7 @@ function Enter({ mail, wait, done, email = "", bare }: { mail: boolean; wait: bo
           {w.mail}
           <input type="email" name="email" value={who} onChange={(e) => setWho(e.target.value)} required maxLength={160} autoComplete="username" inputMode="email" />
         </label>
-        <label>
-          {w.pass}
-          <input type="password" name="password" required maxLength={200} autoComplete="current-password" />
-        </label>
+        <Secret />
       </div>
       {error && (
         <p role="alert" className="pay-err">

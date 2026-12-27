@@ -44,7 +44,7 @@ export interface Draft {
   /* aperçu masqué par le client */
   hide?: boolean;
   /* projet déjà reçu, il reste des images à faire passer */
-  sent?: { ref: string; pass: string; mailed: boolean; drop?: string; left: string[] };
+  sent?: { ref: string; pass: string; mailed: boolean; drop?: string; left: string[]; account?: boolean };
 }
 
 export function readDraft(): Draft | null {

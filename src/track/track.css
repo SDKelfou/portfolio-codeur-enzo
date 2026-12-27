@@ -1027,3 +1027,46 @@ body:has(.tk-app) .tabbar { display: none; }
 .hq .dy-tick[data-done] b { font-weight: 500; }
 /* l'accueil montre déjà la liste : la bulle cacherait ses boutons */
 .gx[data-tab="0"] .pal-say { display: none; }
+
+/* ── Compte du client ── */
+.ac-door { max-width: 26rem; margin-top: 2rem; }
+.ac-door .sort { margin-bottom: 1.5rem; }
+.ac-pass { display: grid; gap: 0.4rem; font-weight: 700; }
+.ac-pass > span { position: relative; display: block; }
+.pay-fields .ac-pass input { width: 100%; margin-top: 0; padding-right: 6.5rem; }
+.ac-pass span button { position: absolute; inset: 0 0 0 auto; min-width: 5.5rem; min-height: 2.75rem; padding-inline: 0.9rem; font-size: 0.95rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ac-pass small { margin-top: 0; }
+.pay-fields { position: relative; }
+.pay-fields .ac-trap { position: absolute; left: 0; width: 1px; height: 1px; min-height: 0; margin: 0; border: 0; padding: 0; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+.ac-free { margin-top: 1rem; color: var(--ink-2); }
+.ac-free .link { text-decoration: underline; text-underline-offset: 3px; }
+.ac-how { max-width: 40rem; margin-top: 3.5rem; padding-top: 1.75rem; border-top: 3px solid var(--ink); }
+.ac-how ol { display: grid; gap: 1.4rem; margin-top: 1.4rem; counter-reset: pas; }
+.ac-how li { display: grid; grid-template-columns: 2.5rem 1fr; column-gap: 0.75rem; counter-increment: pas; }
+.ac-how li::before { content: counter(pas); grid-row: span 2; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 8px; background: var(--acid); color: #0e0e10; font-weight: 800; }
+.ac-how li span { color: var(--ink-2); }
+.ac-start { display: grid; gap: 2.5rem; margin-top: 2.25rem; }
+.ac-start > * { display: grid; justify-items: start; align-content: start; gap: 0.75rem; max-width: 28rem; }
+.ac-start form { padding-top: 1.75rem; border-top: 3px solid var(--ink); }
+.ac-start .pay-fields { width: 100%; }
+.ac-start .tk-form .btn { margin-top: 0.4rem; }
+@media (min-width: 900px) {
+  .ac-start { grid-template-columns: 1fr 1fr; }
+  .ac-start form { padding-top: 0; border-top: 0; }
+}
+.gx-people ul { display: grid; gap: 1.4rem; margin-top: 1.25rem; }
+.gx-people li { display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line-strong); }
+.gx-people b, .gx-people li > span { flex-basis: 100%; overflow-wrap: anywhere; }
+.gx-people li > span { color: var(--ink-2); }
+.gx-people li button, .gx-people li a { min-height: 2.75rem; align-content: center; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gx-people summary { min-height: 2.75rem; align-content: center; }
+.gx-people li summary { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gx-people li form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-block: 0.5rem 0.75rem; }
+.gx-people li input { min-height: 3rem; min-width: 0; flex: 1 1 12rem; padding-inline: 0.9rem; border: 2px solid var(--line-strong); border-radius: 8px; font-size: 1.05rem; background: var(--surface); color: var(--ink); }
+.gx-people li form button { text-decoration: none; }
+.ac-me b { flex-basis: 100%; font-size: 1.15rem; color: var(--ink); }
+.ac-me .tk-more { margin-top: 0; }
+.ac-me .tk-more[open] { flex-basis: 100%; }
+.ac-me .tk-form { margin-bottom: 1rem; color: var(--ink); }
+.pay-fields textarea { display: block; width: 100%; min-height: 7rem; margin-top: 0.4rem; padding: 0.8rem 0.9rem; border: 2px solid var(--line-strong); border-radius: 8px; font-weight: 400; line-height: 1.45; field-sizing: content; color: var(--ink); background: var(--surface); }
+.pay-fields textarea:focus { border-color: var(--ink); }

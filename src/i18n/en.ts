@@ -431,6 +431,14 @@ const en: Dict = {
         q: "Does the domain name belong to me?",
         a: "Yes. With the Peace of Mind plan, the domain name is registered in your name: it legally belongs to you. I only take care of the technical side (hosting, security, updates).",
       },
+      {
+        q: "How do I create my account?",
+        a: "Tap “My account”, then enter a display name, an email address and a password. It is free, with no commitment. You will find your request, our messages and the progress of your website there, on all your devices.",
+      },
+      {
+        q: "How do I write to you and send my photos?",
+        a: "In “My account”, open “Messages”. You can write, or send photos, videos, documents or a voice message. I reply within 48 hours.",
+      },
     ],
   },
   contact: {
@@ -447,7 +455,7 @@ const en: Dict = {
     text: "Got a project in mind?",
   },
   footer: {
-    track: "My project",
+    track: "My account",
     tagline: "Fast, custom websites.",
     legal: "Legal notice",
     privacy: "Privacy",

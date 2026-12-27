@@ -431,6 +431,14 @@ const it: Dict = {
         q: "Il nome a dominio mi appartiene?",
         a: "Sì. Con il Pacchetto Serenità, il nome a dominio è registrato a suo nome: le appartiene legalmente. Mi occupo soltanto della parte tecnica (hosting, sicurezza, aggiornamenti).",
       },
+      {
+        q: "Come creo il mio account?",
+        a: "Tocchi «Il mio account», poi inserisca un nome, un indirizzo e-mail e una password. È gratuito e senza impegno. Lì ritrova la Sua richiesta, i nostri messaggi e l'avanzamento del sito, su tutti i Suoi dispositivi.",
+      },
+      {
+        q: "Come Le scrivo e invio le mie foto?",
+        a: "In «Il mio account», apra «Messaggi». Può scrivere o inviare foto, video, documenti o un messaggio vocale. Rispondo entro 48 ore.",
+      },
     ],
   },
   contact: {
@@ -447,7 +455,7 @@ const it: Dict = {
     text: "Ha un progetto in mente?",
   },
   footer: {
-    track: "Il mio progetto",
+    track: "Il mio account",
     tagline: "Siti web veloci e su misura.",
     legal: "Note legali",
     privacy: "Privacy",

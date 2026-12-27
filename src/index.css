@@ -1485,6 +1485,7 @@ main:has(.outro:last-child) + .site-footer {
 }
 
 .foot-name {
+  white-space: nowrap;
   margin-left: -0.04em;
   padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
   font-size: clamp(3rem, 15.6vw, 20rem);

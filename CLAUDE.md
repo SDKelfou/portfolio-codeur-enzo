@@ -19,4 +19,6 @@
 - Enzo change ses prix, une annonce et des phrases dans `/gestion`, Réglages. Ces choix sont gardés en base et posés par-dessus le code (`server/live.js`).
 - Écrire les prix dans les textes avec les valeurs de `BASE`. Un nouveau texte hors du dictionnaire passe par `priced()` ou `rate()`, sinon il gardera un ancien prix.
 - L'espace client (demandes, messages, fichiers) est ouvert en ligne ; Enzo le ferme dans Réglages (`needDoor` dans `server/site.js`). Vendre et payer attendent `TERMS_VALIDATED`.
+- Un compte client s'ouvre à tous, dès la première visite (`signup` dans `server/client.js`). Son e-mail n'est pas vérifié : il n'ouvre jamais rien par simple ressemblance d'adresse.
+- Un lien personnel, seul, n'ouvre rien ailleurs que sur l'appareil du client : mot de passe si la demande a un compte, sinon e-mail ou téléphone de la demande.
 - Claude entre dans la gestion par `server/claude.js`. Tout ce qui touche un client, l'argent ou le site y reste une proposition, jamais un geste direct.
