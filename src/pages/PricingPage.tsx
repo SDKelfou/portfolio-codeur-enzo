@@ -1,5 +1,6 @@
 import Layout from "../components/Layout";
 import Pricing from "../components/Pricing";
+import Compare from "../components/Compare";
 import Faq from "../components/Faq";
 import Outro from "../components/Outro";
 import { useI18n } from "../i18n";
@@ -12,6 +13,7 @@ export default function PricingPage() {
   return (
     <Layout>
       <Pricing />
+      <Compare />
       <Faq pick={PRICING_FAQ} />
       <Outro />
     </Layout>

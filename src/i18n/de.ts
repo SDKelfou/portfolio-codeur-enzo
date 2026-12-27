@@ -508,6 +508,96 @@ const de: Dict = {
     updated: "Zuletzt aktualisiert: 25. November 2026",
     fallback: "Diese rechtliche Seite ist auf Französisch und Englisch verfügbar; die französische Fassung ist maßgeblich.",
   },
+  desk: {
+    room: {
+      title: "Ihr Kundenbereich.",
+      tabs: [
+        [
+          "Verfolgen",
+          "Sie sehen, in welcher Phase Ihre Website ist."
+        ],
+        [
+          "Auswählen",
+          "Ich zeige Ihnen Entwürfe, Sie behalten Ihren Favoriten."
+        ],
+        [
+          "Schreiben",
+          "Nachrichten, Fotos und Dokumente an einem Ort."
+        ]
+      ],
+      go: "Mein Konto erstellen",
+      now: "Ich baue Ihre Website",
+      nowS: "Ich setze die Seiten mit Ihren Texten und Bildern zusammen.",
+      line: [
+        "Infos",
+        "Skizzen",
+        "Aufbau",
+        "Ihr Urteil",
+        "Online"
+      ],
+      mock: "Entwurf {x}",
+      chat: [
+        "Hallo Enzo, hier sind meine Fotos.",
+        "Danke, sie sind sehr schön. Ich baue sie ein und zeige es Ihnen.",
+        "Perfekt, ich bin gespannt."
+      ],
+      note: "Ein Beispiel dafür, was Sie sehen werden."
+    },
+    speed: {
+      title: "Bei Ihnen erschien diese Website in",
+      time: "{x} Sekunden",
+      text: "Gerade eben auf Ihrem Computer gemessen. Ihre Website baue ich mit derselben Sorgfalt."
+    },
+    compare: {
+      title: "Angebote vergleichen",
+      yes: "Enthalten",
+      no: "Nicht enthalten",
+      rows: [
+        [
+          "Seiten",
+          "Eine Seite, bis zu 5 Abschnitte",
+          "Mehrere Seiten",
+          "Je nach Projekt"
+        ],
+        [
+          "Handy, Tablet und Computer",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Google-Grundlagen",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Für Sie entworfener Stil",
+          "-",
+          "+",
+          "Laut Angebot"
+        ],
+        [
+          "Eigene Animationen",
+          "-",
+          "+",
+          "Laut Angebot"
+        ],
+        [
+          "Online-Zahlung und Buchung",
+          "-",
+          "-",
+          "+"
+        ],
+        [
+          "Adresse und Hosting",
+          "{x}, optional",
+          "{x}, optional",
+          "Im Angebot"
+        ]
+      ]
+    }
+  },
   formula: {
     more: "Details ansehen",
     whoT: "Passt zu Ihnen, wenn",

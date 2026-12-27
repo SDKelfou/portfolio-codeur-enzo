@@ -508,6 +508,96 @@ const nl: Dict = {
     updated: "Laatst bijgewerkt: 25 november 2026",
     fallback: "Deze juridische pagina is beschikbaar in het Frans en Engels; de Franse versie prevaleert.",
   },
+  desk: {
+    room: {
+      title: "Uw klantomgeving.",
+      tabs: [
+        [
+          "Volgen",
+          "U ziet in welke fase uw site is."
+        ],
+        [
+          "Kiezen",
+          "Ik toon u ontwerpen, u houdt het ontwerp dat u mooi vindt."
+        ],
+        [
+          "Schrijven",
+          "Berichten, foto's en documenten op één plek."
+        ]
+      ],
+      go: "Mijn account maken",
+      now: "Ik maak uw site",
+      nowS: "Ik bouw de pagina's op met uw teksten en beelden.",
+      line: [
+        "Info",
+        "Schetsen",
+        "Bouw",
+        "Uw mening",
+        "Online"
+      ],
+      mock: "Ontwerp {x}",
+      chat: [
+        "Hallo Enzo, hier zijn mijn foto's.",
+        "Dank u, ze zijn erg mooi. Ik zet ze erin en laat het u zien.",
+        "Perfect, ik ben benieuwd."
+      ],
+      note: "Een voorbeeld van wat u zult zien."
+    },
+    speed: {
+      title: "Bij u verscheen deze site in",
+      time: "{x} seconden",
+      text: "Zojuist gemeten, op uw eigen computer. Ik maak uw site met dezelfde zorg."
+    },
+    compare: {
+      title: "Formules vergelijken",
+      yes: "Inbegrepen",
+      no: "Niet inbegrepen",
+      rows: [
+        [
+          "Pagina's",
+          "Eén pagina, tot 5 secties",
+          "Meerdere pagina's",
+          "Afhankelijk van uw project"
+        ],
+        [
+          "Telefoon, tablet en computer",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Basis voor Google",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Stijl voor u gemaakt",
+          "-",
+          "+",
+          "Volgens offerte"
+        ],
+        [
+          "Animaties op maat",
+          "-",
+          "+",
+          "Volgens offerte"
+        ],
+        [
+          "Online betalen en reserveren",
+          "-",
+          "-",
+          "+"
+        ],
+        [
+          "Adres en hosting",
+          "{x}, optioneel",
+          "{x}, optioneel",
+          "In de offerte"
+        ]
+      ]
+    }
+  },
   formula: {
     more: "Bekijk de details",
     whoT: "Iets voor u als",

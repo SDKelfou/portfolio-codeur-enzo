@@ -508,6 +508,96 @@ const es: Dict = {
     updated: "Última actualización: 25 de noviembre de 2026",
     fallback: "Esta página legal está disponible en francés e inglés; prevalece la versión francesa.",
   },
+  desk: {
+    room: {
+      title: "Su espacio de cliente.",
+      tabs: [
+        [
+          "Seguir",
+          "Ve en qué etapa está su web."
+        ],
+        [
+          "Elegir",
+          "Le enseño maquetas y usted se queda con la que le gusta."
+        ],
+        [
+          "Escribir",
+          "Mensajes, fotos y documentos en un mismo lugar."
+        ]
+      ],
+      go: "Crear mi cuenta",
+      now: "Estoy creando su web",
+      nowS: "Monto las páginas con sus textos y sus imágenes.",
+      line: [
+        "Datos",
+        "Esquemas",
+        "Creación",
+        "Su opinión",
+        "En línea"
+      ],
+      mock: "Maqueta {x}",
+      chat: [
+        "Hola Enzo, aquí tiene mis fotos.",
+        "Gracias, son muy bonitas. Las coloco y se lo enseño.",
+        "Perfecto, tengo ganas de verlo."
+      ],
+      note: "Un ejemplo de lo que verá."
+    },
+    speed: {
+      title: "En su ordenador, esta web ha aparecido en",
+      time: "{x} segundos",
+      text: "Medido ahora mismo, en su propio ordenador. Creo su web con el mismo cuidado."
+    },
+    compare: {
+      title: "Comparar las fórmulas",
+      yes: "Incluido",
+      no: "No incluido",
+      rows: [
+        [
+          "Páginas",
+          "Una página, hasta 5 secciones",
+          "Varias páginas",
+          "Según su proyecto"
+        ],
+        [
+          "Móvil, tableta y ordenador",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Bases para Google",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Estilo creado para usted",
+          "-",
+          "+",
+          "Según presupuesto"
+        ],
+        [
+          "Animaciones a medida",
+          "-",
+          "+",
+          "Según presupuesto"
+        ],
+        [
+          "Pago y reserva en línea",
+          "-",
+          "-",
+          "+"
+        ],
+        [
+          "Dirección y alojamiento",
+          "{x}, opcional",
+          "{x}, opcional",
+          "En el presupuesto"
+        ]
+      ]
+    }
+  },
   formula: {
     more: "Ver el detalle",
     whoT: "Es para usted si",

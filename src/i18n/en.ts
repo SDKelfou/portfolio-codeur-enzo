@@ -508,6 +508,96 @@ const en: Dict = {
     updated: "Last updated: 25 November 2026",
     fallback: "The French version of this page prevails in case of discrepancy.",
   },
+  desk: {
+    room: {
+      title: "Your client area.",
+      tabs: [
+        [
+          "Follow",
+          "See which stage your site has reached."
+        ],
+        [
+          "Choose",
+          "I show you mock-ups, you keep the one you like."
+        ],
+        [
+          "Write",
+          "Messages, photos and documents in one place."
+        ]
+      ],
+      go: "Create my account",
+      now: "I'm building your site",
+      nowS: "I'm putting the pages together with your texts and pictures.",
+      line: [
+        "Info",
+        "Layouts",
+        "Build",
+        "Your call",
+        "Live"
+      ],
+      mock: "Mock-up {x}",
+      chat: [
+        "Hello Enzo, here are my photos.",
+        "Thank you, they look great. I'll put them in place and show you.",
+        "Perfect, I can't wait to see it."
+      ],
+      note: "An example of what you will see."
+    },
+    speed: {
+      title: "On your computer, this site appeared in",
+      time: "{x} seconds",
+      text: "Measured just now, on your own computer. I build your site with the same care."
+    },
+    compare: {
+      title: "Compare the plans",
+      yes: "Included",
+      no: "Not included",
+      rows: [
+        [
+          "Pages",
+          "One page, up to 5 sections",
+          "Several pages",
+          "Depends on your project"
+        ],
+        [
+          "Phone, tablet and computer",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Google basics",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Style created for you",
+          "-",
+          "+",
+          "As quoted"
+        ],
+        [
+          "Custom animations",
+          "-",
+          "+",
+          "As quoted"
+        ],
+        [
+          "Online payment and booking",
+          "-",
+          "-",
+          "+"
+        ],
+        [
+          "Address and hosting",
+          "{x}, optional",
+          "{x}, optional",
+          "In the quote"
+        ]
+      ]
+    }
+  },
   formula: {
     more: "See the details",
     whoT: "It's for you if",

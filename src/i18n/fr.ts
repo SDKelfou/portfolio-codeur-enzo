@@ -506,6 +506,96 @@ const fr = {
     updated: "Dernière mise à jour : 25 novembre 2026",
     fallback: "",
   },
+  desk: {
+    room: {
+      title: "Votre espace client.",
+      tabs: [
+        [
+          "Suivre",
+          "Vous voyez à quelle étape en est votre site."
+        ],
+        [
+          "Choisir",
+          "Je vous montre des maquettes, vous gardez celle que vous aimez."
+        ],
+        [
+          "Écrire",
+          "Messages, photos et documents au même endroit."
+        ]
+      ],
+      go: "Créer mon compte",
+      now: "Je crée votre site",
+      nowS: "Je monte les pages avec vos textes et vos images.",
+      line: [
+        "Infos",
+        "Schémas",
+        "Création",
+        "Votre avis",
+        "En ligne"
+      ],
+      mock: "Maquette {x}",
+      chat: [
+        "Bonjour Enzo, voici mes photos.",
+        "Merci, elles sont très belles. Je les mets en place et je vous montre.",
+        "Parfait, j'ai hâte de voir."
+      ],
+      note: "Un exemple de ce que vous verrez."
+    },
+    speed: {
+      title: "Chez vous, ce site s'est affiché en",
+      time: "{x} seconde",
+      text: "C'est mesuré à l'instant, sur votre ordinateur. Je crée votre site avec le même soin."
+    },
+    compare: {
+      title: "Comparer les formules",
+      yes: "Compris",
+      no: "Non compris",
+      rows: [
+        [
+          "Pages",
+          "Une page, jusqu'à 5 sections",
+          "Plusieurs pages",
+          "Selon votre projet"
+        ],
+        [
+          "Téléphone, tablette et ordinateur",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Bases pour Google",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Style créé pour vous",
+          "-",
+          "+",
+          "Selon le devis"
+        ],
+        [
+          "Animations sur mesure",
+          "-",
+          "+",
+          "Selon le devis"
+        ],
+        [
+          "Paiement et réservation en ligne",
+          "-",
+          "-",
+          "+"
+        ],
+        [
+          "Adresse et hébergement",
+          "{x}, en option",
+          "{x}, en option",
+          "Dans le devis"
+        ]
+      ]
+    }
+  },
   formula: {
     more: "Voir le détail",
     whoT: "C'est pour vous si",

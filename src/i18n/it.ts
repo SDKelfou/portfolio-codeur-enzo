@@ -508,6 +508,96 @@ const it: Dict = {
     updated: "Ultimo aggiornamento: 25 novembre 2026",
     fallback: "Questa pagina legale è disponibile in francese e inglese; prevale la versione francese.",
   },
+  desk: {
+    room: {
+      title: "La sua area clienti.",
+      tabs: [
+        [
+          "Seguire",
+          "Vede a che punto è il suo sito."
+        ],
+        [
+          "Scegliere",
+          "Le mostro delle bozze, lei tiene quella che preferisce."
+        ],
+        [
+          "Scrivere",
+          "Messaggi, foto e documenti nello stesso posto."
+        ]
+      ],
+      go: "Creare il mio account",
+      now: "Sto creando il suo sito",
+      nowS: "Monto le pagine con i suoi testi e le sue immagini.",
+      line: [
+        "Info",
+        "Schemi",
+        "Creazione",
+        "Il suo parere",
+        "Online"
+      ],
+      mock: "Bozza {x}",
+      chat: [
+        "Buongiorno Enzo, ecco le mie foto.",
+        "Grazie, sono molto belle. Le inserisco e le mostro il risultato.",
+        "Perfetto, non vedo l'ora."
+      ],
+      note: "Un esempio di ciò che vedrà."
+    },
+    speed: {
+      title: "Da lei, questo sito è apparso in",
+      time: "{x} secondi",
+      text: "Misurato proprio ora, sul suo computer. Creo il suo sito con la stessa cura."
+    },
+    compare: {
+      title: "Confrontare le formule",
+      yes: "Compreso",
+      no: "Non compreso",
+      rows: [
+        [
+          "Pagine",
+          "Una pagina, fino a 5 sezioni",
+          "Più pagine",
+          "Secondo il progetto"
+        ],
+        [
+          "Telefono, tablet e computer",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Basi per Google",
+          "+",
+          "+",
+          "+"
+        ],
+        [
+          "Stile creato per lei",
+          "-",
+          "+",
+          "Secondo preventivo"
+        ],
+        [
+          "Animazioni su misura",
+          "-",
+          "+",
+          "Secondo preventivo"
+        ],
+        [
+          "Pagamento e prenotazione online",
+          "-",
+          "-",
+          "+"
+        ],
+        [
+          "Indirizzo e hosting",
+          "{x}, facoltativo",
+          "{x}, facoltativo",
+          "Nel preventivo"
+        ]
+      ]
+    }
+  },
   formula: {
     more: "Vedi i dettagli",
     whoT: "Fa per Lei se",
