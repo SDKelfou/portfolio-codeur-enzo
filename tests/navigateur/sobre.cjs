@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');let k=0,f=0;const ok=(n,c,x='')=>{k++;if(!c){f++;console.log('ECHEC',n,String(JSON.stringify(x)).slice(0,400))}};
+(async()=>{const b=await chromium.launch();await Promise.all([['light',360],['dark',360],['light',1280]].map(async([th,w])=>{const n=th+w;try{const c=await b.newContext({viewport:{width:w,height:800},hasTouch:w<500});c.setDefaultTimeout(6000);await c.addInitScript(t=>{localStorage.setItem('enzo-dev-consent',JSON.stringify({analytics:false,date:Date.now()}));localStorage.setItem('enzo-dev-theme',t);Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__c=t}}});window.open=()=>({})},th);
+const g=await c.newPage();g.on('pageerror',e=>ok(n+' js',false,e.message));await g.goto('http://localhost:4321/gestion');await g.getByRole('button',{name:'Essayer avec des exemples'}).click();
+await g.locator('.rq-home > summary').click();await g.locator('.rq-now button').click();await g.waitForTimeout(700);
+if(!await g.locator('.st').isVisible())await g.locator('.cl-tabs button',{hasText:/Étapes/}).first().click();await g.waitForTimeout(400);
+const names=await g.locator('.st button:visible').allTextContents();if(n=='light360')console.log(names.join(' | ').slice(0,600));
+const cl=g.locator('.st button',{hasText:/Claude/}).first();if(await cl.count()){await cl.click();await g.waitForTimeout(100);const q=await g.evaluate(()=>window.__c||'');ok(n+' plan joint',q.split("# Mon plan d'action").length==2,q.slice(0,200));ok(n+' fiche jointe',/fiche|cahier/i.test(q));if(n=='light360')require('fs').writeFileSync('/tmp/essais/consigne2.txt',q)}else ok(n+' bouton Claude',false,names);
+const d=g.locator('.st button',{hasText:/Envoyer ce message/}).first();ok(n+' bouton fait',await d.count()==1,names);await d.evaluate(e=>e.scrollIntoView({block:'center'}));await g.waitForTimeout(2800);await d.click();
+for(const t of [40,100,200,500]){await g.waitForTimeout(t==40?40:t==500?300:60);if(n!='dark360'||t==500)await g.screenshot({path:`aud/so-${n}-${t}.png`})}
+ok(n+' message',await g.locator('.gx-note:not([hidden])').count()==1);ok(n+' pas de gouttes',await g.locator('.gx-splash').count()==0);
+const long=await g.evaluate(()=>document.getAnimations().filter(a=>a.animationName&&/^(tk-pop|gx-spread|tk-draw|tk-drop)$/.test(a.animationName)&&a.effect.getTiming().duration>320).map(a=>a.animationName+a.effect.getTiming().duration));ok(n+' courtes',!long.length,long);
+await c.close()}catch(e){ok(n+' ARRET',false,e.message)}}));console.log('sobre',k,'contrôles',f,'échec');await b.close()})();

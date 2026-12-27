@@ -1,0 +1,6 @@
+const { chromium } = require("playwright"); const V = "http://localhost:4321", T = process.env.TAG || "a", W = +(process.env.W || 1920);
+(async () => { const b = await chromium.launch(); const q = [["accueil", "/"], ["projets", "/projets"], ["tarifs", "/tarifs"], ["offre", "/offres/essentiel"], ["config", "/configurateur"], ["metier", "/site-internet-restaurant"], ["compte", "/compte"], ["conf", "/confidentialite"], ["suivi", "/suivi"]];
+ const work = async () => { for (let j; (j = q.shift()); ) { const p = await b.newPage({ viewport: { width: W, height: 1080 } }); await p.addInitScript(() => { localStorage.setItem("enzo-dev-theme", "dark"); localStorage.setItem("enzo-dev-consent", JSON.stringify({ analytics: false, date: Date.now() })); });
+  await p.goto(V + j[1]); await p.waitForTimeout(700); const h = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < Math.min(h, 16000); y += 700) { await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(130); } await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(500);
+  await p.screenshot({ path: `aud/pub-${T}-${j[0]}.png`, fullPage: true }); console.log(j[0], h, await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); await p.close(); } };
+ await Promise.all([work(), work(), work()]); await b.close(); })();

@@ -1,0 +1,16 @@
+const { chromium } = require("playwright"); const V = "http://localhost:4320";
+(async () => { const b = await chromium.launch(); let bad = 0; const mk = async () => { const c = await b.newContext({ viewport: { width: 1920, height: 1000 } }); await c.addInitScript(() => { localStorage.setItem("enzo-dev-theme", "dark"); localStorage.setItem("enzo-dev-consent", JSON.stringify({ analytics: false, date: Date.now() })); }); const p = await c.newPage(); p.setDefaultTimeout(9000); p.on("pageerror", (e) => (bad++, console.log("ERREUR", e.message))); return p; };
+  const ok = (n, x) => { if (!x) bad++; console.log(x ? "ok" : "ECHEC", n); };
+  const k = await mk(), e = await mk();
+  for (const [n, u] of [["accueil", "/"], ["projets", "/projets"], ["tarifs", "/tarifs"]]) { await k.goto(V + u); await k.waitForTimeout(1200); await k.screenshot({ path: `aud/pub-${n}.png` }); }
+  await k.evaluate(() => fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: crypto.randomUUID(), name: "Essai Un", contact: "un@example.com", lang: "fr", message: "Bonjour", want: "new", talk: true }) }));
+  await e.goto(V + "/gestion"); await e.fill("input[type=password]", "un-mot-de-passe-long"); await e.getByRole("button", { name: "Entrer" }).click(); await e.waitForSelector(".dk"); await e.waitForTimeout(1500); await e.screenshot({ path: "aud/vrai0.png" });
+  ok("client dans le tableau", (await e.locator(".dk-table tbody tr", { hasText: "Essai Un" }).count()) === 1);
+  await e.locator(".dk-table tbody tr", { hasText: "Essai Un" }).locator("td").nth(1).click(); await e.waitForSelector(".cl"); ok("la ligne ouvre le client", /Essai Un/.test(await e.locator(".cl-top").innerText()));
+  await e.locator(".man-tabs button", { hasText: "Accueil" }).click(); await e.getByRole("button", { name: "Ajouter un client" }).click(); await e.waitForTimeout(600); ok("formulaire client ouvert", await e.locator(".pn-add[open] input[name=name]").isVisible());
+  await e.locator(".man-tabs button", { hasText: "Accueil" }).click(); await e.getByRole("button", { name: "Nouveau devis" }).click(); await e.waitForTimeout(600); ok("formulaire devis ouvert", await e.locator(".qt-new[open] input[name=title]").isVisible());
+  await e.locator(".man-tabs button", { hasText: "Accueil" }).click(); await e.getByRole("button", { name: "Ajouter une tâche" }).click(); await e.fill("[name=word]", "Appeler Léa"); await e.locator(".dy form [type=submit]").click(); await e.waitForTimeout(800); ok("tâche ajoutée", (await e.locator(".dy-tick", { hasText: "Appeler Léa" }).count()) === 1);
+  await e.locator(".dy-tick", { hasText: "Appeler Léa" }).click(); await e.waitForTimeout(800); ok("tâche cochée", (await e.locator(".dy-tick[data-done]").count()) === 1);
+  await e.locator(".gx-theme").click(); await e.waitForTimeout(400); ok("thème", (await e.evaluate(() => document.documentElement.dataset.theme)) === "light");
+  await e.setViewportSize({ width: 390, height: 800 }); await e.waitForTimeout(500); ok("petit écran : version téléphone", (await e.locator(".dk").count()) === 0 && (await e.locator(".gx-in > .hq").count()) === 1);
+  console.log("pc3", bad, "échec"); await b.close(); })().catch((x) => console.log("ECHEC panne", x.message.slice(0, 400)));

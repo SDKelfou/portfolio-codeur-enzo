@@ -1,0 +1,12 @@
+/* gestion avec une vraie base jetable : la mascotte lit les vrais clients */
+const {chromium,devices}=require('playwright');const fs=require('fs');const V='http://localhost:4320';let f=0;const ok=(n,c,x='')=>{if(!c)f++;console.log(c?'bon':'ECHEC',n,String(x).slice(0,300))};
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1300,height:850}});const g=await c.newPage();await g.addInitScript(()=>{window.open=()=>({});Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__c=t}}})});
+const pw=(fs.readFileSync('../faux.mjs','utf8').match(/ADMIN_PASSWORD\W+([^'"`]+)['"`]/)||[])[1];
+try{await g.goto(V+'/gestion');await g.fill('input[type=password]',pw);await g.getByRole('button',{name:'Entrer'}).click();await g.waitForSelector('.pal');
+const r=await g.evaluate(async()=>{const o=[];for(const [n,t] of [['Boulangerie Essai','Un site vitrine'],['Garage Essai','Prise de rendez-vous']]){const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({do:'lead.new',name:n,contact:'essai@example.com',trade:'commerce',message:t})});o.push(r.status)}return o});ok('ajout',r.every(x=>x==200),r);
+await g.reload();await g.waitForSelector('.pal');const s=g.waitForResponse(x=>/stats=28/.test(x.url()));await g.locator('.pal').click();ok('chiffres',(await s).status()==200);await g.waitForTimeout(300);
+ok('vrais clients',(await g.locator('.pal-box option').allTextContents()).filter(x=>/Essai/.test(x)).length==2);
+await g.getByRole('tab',{name:'Mon activité'}).click();await g.waitForTimeout(120);const a=g.getByRole('button',{name:'Analyser mon site'});ok('analyse active',await a.isEnabled());await a.click();await g.waitForTimeout(100);ok('analyse',/sur 28 jours/.test(await g.evaluate(()=>window.__c)));
+await g.getByRole('tab',{name:'Un client'}).click();await g.waitForTimeout(350);await g.locator('.pal-list>button:has(small)').first().click();await g.waitForTimeout(100);ok('étape',/vitrine|rendez-vous/.test(await g.evaluate(()=>window.__c)));
+await g.getByRole('tab',{name:'Mon activité'}).click();await g.waitForTimeout(120);await g.getByRole('button',{name:'Copier mes clients'}).click();await g.waitForTimeout(100);ok('liste',/Boulangerie Essai=0/.test(await g.evaluate(()=>window.__c)),await g.evaluate(()=>window.__c));
+}catch(e){ok('panne',false,e.message)}console.log('palvrai',f,'échec');await b.close()})()

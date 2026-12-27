@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const fs=require('fs');let f=0;const ok=(n,c,x='')=>{if(!c)f++;console.log(c?'bon':'ECHEC',n,String(x).slice(0,300))};
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:800}});const g=await c.newPage();c.setDefaultTimeout(8000);
+const pw=(fs.readFileSync('../faux.mjs','utf8').match(/ADMIN_PASSWORD\W+([^'"`]+)['"`]/)||[])[1];
+try{let q=[];g.on('request',r=>/stats=/.test(r.url())&&q.push(r.url()));await g.goto('http://localhost:4320/gestion');await g.fill('input[type=password]',pw);await g.getByRole('button',{name:'Entrer'}).click();await g.waitForSelector('.wg');await g.waitForTimeout(800);
+const back=()=>g.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+let a=q.length;await back();await g.waitForTimeout(600);ok('widgets rafraîchis au retour',q.length>a,q.length-a);
+await g.locator('.rq-home > summary').click();await g.locator('.rq-now button').click();await g.waitForTimeout(400);ok('sans client, mène au message',await g.locator('details.pr[open]').count()==1||await g.locator('.st').count()==1);
+await g.locator('.man-tabs button').nth(3).click();await g.waitForSelector('.sx-made');ok('à jour',/À jour à/.test(await g.locator('.sx-made').textContent()));ok('base vide sans erreur',!/NaN|undefined|Infinity/.test(await g.innerText('main')));
+await g.route('**/api/admin?stats*',r=>r.abort());await back();await g.waitForTimeout(500);ok('panne dite',/Pas de connexion\. Chiffres de \d\d:\d\d/.test(await g.locator('.sx-made').textContent()),await g.locator('.sx-made').textContent());
+await g.unroute('**/api/admin?stats*');await back();await g.waitForTimeout(700);ok('retour',/À jour/.test(await g.locator('.sx-made').textContent()))}catch(e){ok('ARRET',false,e.message)}console.log('frais',f,'échec');await b.close()})();

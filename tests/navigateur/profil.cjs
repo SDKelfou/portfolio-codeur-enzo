@@ -1,0 +1,65 @@
+const { chromium } = require("playwright");
+const fs = require("fs");
+const V = "http://localhost:4320";
+let f = 0;
+const ok = (n, x, m = "") => { if (!x) f++; console.log(x ? "ok" : "ECHEC", n, x ? "" : m); };
+const err = [];
+const mk = async (b, w = 384) => {
+  const c = await b.newContext({ viewport: { width: w, height: 800 }, hasTouch: w < 900 });
+  await c.addInitScript(() => localStorage.setItem("enzo-dev-consent", JSON.stringify({ analytics: false, date: Date.now() })));
+  const g = await c.newPage();
+  g.setDefaultTimeout(9000);
+  g.on("pageerror", (e) => err.push(e.message));
+  g.on("dialog", (d) => d.accept());
+  return g;
+};
+const txt = (g) => g.evaluate(() => document.body.innerText);
+const shot = (g, n, full = true) => g.screenshot({ path: "aud/cp-pf-" + n + ".png", fullPage: full });
+const wide = (g) => g.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+const loaded = (g, s) => g.waitForFunction((x) => { const i = document.querySelector(x); return i && i.complete && i.naturalWidth > 0; }, s).then(() => true, () => false);
+(async () => {
+  const b = await chromium.launch();
+  const k = await mk(b), e = await mk(b), m = "pf" + Date.now() + "@example.com";
+  const pic = async (color) => Buffer.from(await k.evaluate(async (c) => { const x = document.createElement("canvas"); x.width = 900; x.height = 600; const g = x.getContext("2d"); g.fillStyle = c; g.fillRect(0, 0, 900, 600); g.fillStyle = "#fff"; g.beginPath(); g.arc(450, 240, 110, 0, 7); g.arc(450, 640, 240, 0, 7); g.fill(); return x.toDataURL("image/png").split(",")[1]; }, color), "base64");
+  try {
+    await k.goto(V + "/suivi");
+    await k.waitForSelector(".ac-door");
+    await k.fill("[name=nick]", "Léa Fleurs"); await k.fill("[name=email]", m); await k.fill("[name=password]", "motdepasse1");
+    await k.locator(".tk-form [type=submit]").click();
+    await k.waitForSelector(".ac-start");
+    await k.setInputFiles(".fc input", { name: "a.png", mimeType: "image/png", buffer: await pic("#2f7d5b") });
+    ok("photo du client affichée", await loaded(k, ".ac-me .fc img"));
+    await k.setInputFiles(".fc input", { name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("non") });
+    await k.locator(".fc [role=alert]").waitFor(); ok("mauvais fichier expliqué", true);
+    await shot(k, "depart"); ok("largeur", (await wide(k)) <= 0);
+    await e.goto(V + "/gestion"); await e.fill("input[type=password]", "un-mot-de-passe-long"); await e.getByRole("button", { name: "Entrer" }).click(); await e.waitForSelector(".man-tabs");
+    await e.locator(".man-tabs button").nth(4).click();
+    await e.setInputFiles(".fc input", { name: "b.png", mimeType: "image/png", buffer: await pic("#222") });
+    ok("photo d'Enzo affichée", await loaded(e, ".fc img")); await shot(e, "reglage", false);
+    await k.locator(".ac-want label", { hasText: "Mettre à jour" }).click(); await k.fill("textarea[name=message]", "Mon site est vieux, on peut le refaire ?"); await k.locator(".ac-start [type=submit]").click(); await k.waitForSelector(".tk-tabs");
+    await e.reload(); await e.waitForSelector(".man-tabs"); await e.locator(".man-tabs button", { hasText: "Clients" }).click(); await e.getByRole("button", { name: /^Demandes/ }).click();
+    const row = e.locator(".man-rows button", { hasText: "Léa Fleurs" }).first(); await row.waitFor();
+    ok("photo dans la liste", await loaded(e, ".man-rows img")); await shot(e, "liste", false);
+    await row.click(); await e.waitForSelector(".cl"); ok("ce qu'elle veut, en haut", /Mise à jour d'un site/.test(await e.locator(".cl-top p").innerText()));
+    ok("photo dans la conversation", await loaded(e, ".tk-face img")); await e.locator(".tk-foot-in textarea").fill("Bonjour, oui bien sûr."); await e.locator(".tk-foot-in [type=submit], .tk-foot-in button[aria-label*=nvoyer]").last().click(); await e.waitForTimeout(900);
+    await e.locator(".cl-tabs button").nth(1).click(); await e.waitForSelector(".cl-say"); await e.waitForTimeout(300); await shot(e, "fiche");
+    ok("trois gestes visibles", (await e.locator(".cl-yes button").count()) === 3);
+    await e.locator(".cl-yes button", { hasText: "Accepter" }).click(); await e.locator(".cl-said").waitFor(); await e.waitForTimeout(400); await shot(e, "accepte", false);
+    await k.reload(); await k.waitForSelector(".tk-now"); ok("le client voit l'accord", /est acceptée/i.test(await txt(k))); await k.waitForTimeout(400); await shot(k, "accord");
+    ok("photo d'Enzo chez le client", (await k.locator(".tk-tabs button").nth(1).click(), await loaded(k, ".tk-face img"))); await k.waitForTimeout(300); await shot(k, "messages", false);
+    await e.locator(".cl-yes button", { hasText: "Refuser" }).click(); await shot(e, "refus"); await e.getByRole("button", { name: "Envoyer et refuser" }).click(); await e.locator(".cl-said", { hasText: "refusé" }).waitFor();
+    await k.reload(); await k.waitForSelector(".tk-now"); ok("le client voit la réponse", /pas retenue/i.test(await txt(k)));
+    await k.locator(".tk-again summary").click(); await k.waitForTimeout(300); await shot(k, "refuse"); ok("largeur", (await wide(k)) <= 0 && (await wide(e)) <= 0);
+    const small = await k.evaluate(() => [...document.querySelectorAll(".tk-main button, .tk-main summary, .ac-want label")].filter((x) => x.offsetParent && x.getBoundingClientRect().height < 43.5).map((x) => x.textContent + x.getBoundingClientRect().height)); ok("cibles au pouce", !small.length, small.join("|"));
+    await k.locator(".tk-again .ac-want label").first().click(); await k.locator(".tk-again textarea").fill("Alors un nouveau site ?"); await k.locator(".tk-again [type=submit]").click(); await k.waitForSelector(".tk-list"); ok("deuxième demande", true);
+    await k.waitForTimeout(500); await k.locator("summary", { hasText: "Supprimer cette demande" }).click(); await k.getByRole("button", { name: "Supprimer la demande" }).click(); await k.waitForSelector(".tk-list", { state: "detached" }); ok("demande effacée par le client", true);
+    await k.locator("summary", { hasText: "Supprimer mon compte" }).click(); const go = k.getByRole("button", { name: "Tout supprimer" }); await k.locator(".ac-me [name=password]").fill("faux-faux"); await go.click(); await k.locator(".ac-me [role=alert]").waitFor(); await shot(k, "partir");
+    await k.locator(".ac-me [name=password]").fill("motdepasse1"); await go.click(); await k.waitForSelector(".ac-door"); await k.waitForTimeout(400); ok("compte supprimé, et dit", /compte est supprimé/.test(await txt(k))); await shot(k, "parti");
+    await e.reload(); await e.waitForSelector(".man-tabs"); await e.locator(".man-tabs button", { hasText: "Clients" }).click(); await e.waitForTimeout(500); ok("plus rien chez Enzo", !(await txt(e)).includes("Léa Fleurs"));
+    const k2 = await mk(b, 360); await k2.goto(V + "/suivi"); await k2.evaluate(() => fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ do: "signup", name: "Lang", email: "l" + Date.now() + "@example.com", password: "motdepasse1" }) }));
+    for (const g of ["en", "es", "de", "it", "pt", "nl"]) { await k2.goto(V + "/" + g + "/suivi"); await k2.waitForSelector(".ac-start"); await k2.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true))); ok("langue " + g, (await wide(k2)) <= 0 && !/undefined/.test(await txt(k2))); if (g === "de") await shot(k2, "de"); }
+    await e.locator(".man-tabs button").nth(4).click(); await e.getByRole("button", { name: "Retirer la photo" }).click(); await e.waitForTimeout(500); ok("photo d'Enzo retirée", !(await e.locator(".fc img").count()));
+  } catch (x) { ok("panne", false, x.message.slice(0, 500)); await shot(e, "panne-e"); await shot(k, "panne-k"); }
+  ok("aucune erreur", !err.length, err.join("|"));
+  console.log("profil", f, "échec"); await b.close();
+})();

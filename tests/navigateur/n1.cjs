@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const B='http://localhost:4321';let ko=0,n=0;const ok=(c,m)=>{n++;if(!c){ko++;console.log('KO',m)}};
+(async()=>{const b=await chromium.launch();
+const mk=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},...o});await c.addInitScript(()=>localStorage.setItem('enzo-dev-consent',JSON.stringify({analytics:false,date:Date.now()})));const g=await c.newPage();g.errs=[];g.on('pageerror',e=>g.errs.push(e.message.slice(0,120)));g.on('console',m=>m.type()=='error'&&!/api\//.test(m.text()+m.location().url)&&g.errs.push(m.text().slice(0,120)));return g};
+await Promise.all([
+(async()=>{// navigation entre pages chargées à la demande
+ const g=await mk();await g.goto(B+'/tarifs');await g.waitForTimeout(500);
+ await g.locator('.plan-more').first().click();await g.waitForURL('**/offres/essentiel');await g.waitForTimeout(700);ok((await g.locator('h1').innerText()).length>5,'page offre');ok(await g.evaluate(()=>scrollY)==0,'haut de page');
+ await g.locator('.offer-other a').first().click();await g.waitForURL('**/direction-artistique');await g.waitForTimeout(700);
+ await g.locator('.offer-go .btn').click();await g.waitForURL('**/configurateur*');await g.waitForTimeout(700);
+ await g.goBack();await g.waitForTimeout(900);await g.goBack();await g.waitForTimeout(900);ok(g.url().includes('offres'),'retour '+g.url());ok(await g.locator('h1').count()>0,'retour affiche');ok(!g.errs.length,'erreurs '+g.errs);})(),
+(async()=>{const g=await mk();await g.goto(B+'/projets');await g.waitForTimeout(500);const vis=()=>g.locator('.cards:visible').last().locator('li:visible').count();ok(await vis()==6,'6 au départ '+await vis());for(const [i,x] of [[1,4],[2,5],[3,4],[4,3]]){await g.locator('.sort button').nth(i).click();await g.waitForTimeout(450);ok(await vis()==x,'filtre '+i+' '+await vis())}
+ await g.locator('.sort button').first().click();await g.waitForTimeout(400);await g.locator('.cards-all').click();await g.waitForTimeout(450);ok(await vis()==16,'tout '+await vis());await g.locator('.cards').last().locator('a').nth(3).click();await g.waitForTimeout(900);ok(await g.locator('dialog[open]').count()==1,'démo ouverte');await g.keyboard.press('Escape');await g.waitForTimeout(500);ok(await g.locator('dialog[open]').count()==0,'démo fermée');ok(!g.errs.length,'erreurs '+g.errs)})(),
+(async()=>{// 7 langues x pages x largeurs : débordement, erreurs d'hydratation
+ for(const w of [320,768]){const g=await mk({viewport:{width:w,height:800}});for(const l of ['','/en','/es','/de','/it','/pt','/nl'])for(const p of ['/offres/essentiel','/offres/direction-artistique','/offres/creation-totale','/configurateur','/projets','/tarifs']){await g.goto(B+l+p);await g.waitForTimeout(120);const d=await g.evaluate(()=>{const o=document.documentElement.scrollWidth-innerWidth;const c=[...document.querySelectorAll('main *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.duo,.ask-trap,.sr-only')}).length;return [o,c]});ok(d[0]<=0&&!d[1],w+l+p+' '+d)}ok(!g.errs.length,'erreurs '+w+g.errs)}})(),
+]);console.log(n,'contrôles,',ko,'échec');await b.close()})()
