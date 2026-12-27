@@ -273,7 +273,7 @@ fs.writeFileSync(
 
 > ${fr.meta.description}
 
-${fr.hero.lead}
+${fr.hero.sub}
 
 ## Offres / Offers
 ${offersLine(fr)}
