@@ -1402,3 +1402,16 @@ test("en ligne, l'espace client est ouvert et se ferme depuis la gestion, jamais
     Object.assign(process.env, old);
   }
 });
+
+test("de fausses demandes ne prennent jamais la place des vrais clients", async () => {
+  const { MAX_ALL } = await import("../server/files.js");
+  const l = await got(api.lead.POST(req("/api/lead", { key: uid(), name: "Curieux", contact: "curieux@example.com", lang: "fr" })));
+  const id = (await db.sql("select id from leads where code = $1", [l.ref]))[0].id;
+  await db.sql("insert into lead_files (lead_id, key, name, type, size, data) values ($1, $2, 'gros', 'image/png', $3, '')", [id, uid(), Math.floor(MAX_ALL * 0.6)]);
+  const ask = (me, room) => talkUp(me, room, "", JSON.stringify({ name: "a.png", size: 1000 }));
+  assert.equal((await ask(bag(l), id)).error, "full", "les demandes s'arrêtent à leur part");
+  const paid = await paidBy("vrai@example.com");
+  assert.equal((await ask(bag(paid), paid.order)).code, 200, "un vrai client garde de la place");
+  await db.sql("delete from lead_files where lead_id = $1", [id]);
+  assert.equal((await ask(bag(l), id)).code, 200);
+});

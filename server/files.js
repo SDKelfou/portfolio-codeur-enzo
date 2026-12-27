@@ -65,6 +65,12 @@ const space = async (more) => {
   if ((await usedSpace()) + more > MAX_ALL) throw new Refus(507, "full");
 };
 
+/* Les demandes sont ouvertes à tous : images du projet et pièces jointes réunies, elles laissent toujours 40 % de la place aux vrais clients. */
+const askSpace = async (more) => {
+  const [r] = await sql("select (select coalesce(sum(size), 0) from lead_files) + (select coalesce(sum(f.size), 0) from step_files f where exists (select 1 from leads l where l.id = f.room)) as n");
+  if (Number(r.n) + more > MAX_ALL * 0.6) throw new Refus(507, "full");
+};
+
 /* ── Conversation : images, vidéos, sons, documents ── */
 export const PART = 3 * 1024 * 1024;
 export const MAX_EACH = Number(process.env.FILE_MAX_MB || 60) * 1024 * 1024;
@@ -108,13 +114,9 @@ export async function startFile(room, by, i) {
   if (NEVER.test(name)) throw new Refus(415, "type");
   await sql("delete from step_files where step_id is null and created_at < now() - interval '1 day'");
   await space(size);
-  const [r] = await sql(
-    `select coalesce(sum(size) filter (where room = $1), 0)::bigint as here,
-     coalesce(sum(size) filter (where exists (select 1 from leads l where l.id = room)), 0)::bigint as asks from step_files`,
-    [room.id]
-  );
-  /* les demandes, ouvertes à tous, ne peuvent pas remplir la place des vrais clients */
-  if (Number(r.here) + size > MAX_ROOM[room.kind] || (room.kind === "lead" && Number(r.asks) + size > MAX_ALL / 2)) throw new Refus(507, "full");
+  const [r] = await sql("select coalesce(sum(size), 0)::bigint as here from step_files where room = $1", [room.id]);
+  if (Number(r.here) + size > MAX_ROOM[room.kind]) throw new Refus(507, "full");
+  if (room.kind === "lead" && by === "client") await askSpace(size);
   const [f] = await sql("insert into step_files (room, by, name, size) values ($1,$2,$3,$4) returning id", [room.id, by, name, size]);
   return { id: f.id, part: PART };
 }
@@ -168,6 +170,7 @@ export const partOf = async (id, n) => (await sql("select data from step_parts w
 export async function put(lead, key, name, bytes) {
   const type = sniff(bytes);
   await space(bytes.length);
+  await askSpace(bytes.length);
   await sql("insert into lead_files (lead_id, key, name, type, size, data) values ($1,$2,$3,$4,$5,$6) on conflict (lead_id, key) do nothing", [lead, key, name, type, bytes.length, bytes]);
 }
 
