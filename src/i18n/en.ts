@@ -248,14 +248,14 @@ const en: Dict = {
       },
       {
         type: "E-commerce · drinks · 3D",
-        text: "An imaginary soda brand with a real-time 3D can: it spins, changes flavour as you scroll and drips with condensation.",
-        role: "Art direction, WebGL 3D and code",
+        text: "An imaginary soda brand across four pages: eight flavours, a 3D can that spins as you scroll, a shop and a pack you build yourself.",
+        role: "Art direction, 3D images and code",
         gain: "The product in 3D at the heart of the page makes people want it.",
       },
       {
         type: "E-commerce · clothing · 3D",
-        text: "An imaginary clothing brand: a 3D t-shirt worn by an invisible mannequin, that you can spin and recolour.",
-        role: "Art direction, WebGL 3D and code",
+        text: "An imaginary clothing brand: a 3D t-shirt you can spin and recolour, a full shop and a guide to find your size.",
+        role: "Art direction, 3D images and code",
         gain: "See the piece from every angle, in every colour, before buying.",
       },
       {
@@ -278,8 +278,8 @@ const en: Dict = {
       },
       {
         type: "Showcase site · watchmaking",
-        text: "A luxury watch in real 3D: fluted bezel and guilloché dial, an exploded view of the parts as you scroll, the movement seen through the caseback, and switches between two editions, rose gold or black steel.",
-        role: "3D model, WebGL, art direction",
+        text: "An imaginary watchmaker: the watch comes apart piece by piece as you scroll, you follow how it is made, build your own, then browse the collection.",
+        role: "Art direction, 3D images and code",
         gain: "The product handles like it would in store, before the appointment.",
       },
       {

@@ -81,7 +81,7 @@ export const PROJECTS: Project[] = [
     copy: 8,
     image: "/projets/montre-rose-hd.webp",
     mobile: "/projets/montre-rose-m.webp",
-    tech: ["WebGL", "three.js", "JS"],
+    tech: ["3D", "HTML", "JS"],
   },
   {
     slug: "oeuvres-rouges",
@@ -125,7 +125,7 @@ export const PROJECTS: Project[] = [
     copy: 3,
     image: "/projets/bullo-hd.webp",
     mobile: "/projets/bullo-m.webp",
-    tech: ["WebGL2", "3D", "JS"],
+    tech: ["3D", "HTML", "JS"],
   },
   {
     slug: "ecume",
@@ -136,7 +136,7 @@ export const PROJECTS: Project[] = [
     copy: 4,
     image: "/projets/ecume-hd.webp",
     mobile: "/projets/ecume-m.webp",
-    tech: ["WebGL2", "3D", "JS"],
+    tech: ["3D", "HTML", "JS"],
   },
   {
     slug: "calanque",

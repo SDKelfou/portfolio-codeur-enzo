@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combien coûte une piscine ? Calanque</title>
+<meta name="description" content="Dessinez votre piscine et voyez son prix tout de suite. Entreprise inventée, site de démonstration.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_kit/boutique.css">
+<link rel="stylesheet" href="style.css">
+<script src="../_kit/boutique.js" defer></script>
+<script src="eau.js" defer></script><script src="piscines.js" defer></script>
+</head>
+<body class="">
+<main>
+<section class="wrap devis"><form id="sim"><h1>Dessinez la vôtre</h1><fieldset class="k-opt"><legend>Sa forme</legend><label><input type="radio" name="forme" value="rect" checked><span>Rectangle</span></label><label><input type="radio" name="forme" value="libre"><span>Forme libre</span></label><label><input type="radio" name="forme" value="couloir"><span>Couloir de nage</span></label></fieldset><label class="r">Longueur <output id="o-lon"></output><input type="range" id="lon" min="4" max="14" value="8"></label><label class="r">Largeur <output id="o-lar"></output><input type="range" id="lar" min="2" max="6" step="0.5" value="4"></label><fieldset class="k-opt"><legend>Et avec ça ?</legend><label><input type="checkbox" name="opt" value="5200"><span>Plage en pierre</span></label><label><input type="checkbox" name="opt" value="6500"><span>Volet roulant</span></label><label><input type="checkbox" name="opt" value="4200"><span>Eau chauffée</span></label><label><input type="checkbox" name="opt" value="900"><span>Lumière</span></label></fieldset></form>
+<div class="plan" aria-live="polite"><svg viewBox="0 0 640 400" role="img" aria-label="Plan de la piscine vue de dessus"><defs><pattern id="car" width="19" height="19" patternUnits="userSpaceOnUse"><rect width="19" height="19" fill="#25b5cd"/><path d="M19 0H0V19" fill="none" stroke="#5fd6de" stroke-width="1.5"/></pattern></defs><rect width="640" height="400" fill="#8dbd5a"/><path id="p-plage" fill="#e9eef0" stroke="#e9eef0" stroke-width="76" stroke-linejoin="round"/><path id="p-bord" fill="#fff" stroke="#fff" stroke-width="18"/><path id="p-eau" fill="url(#car)"/><circle id="p-lampe" cx="320" cy="200" r="16" fill="#fff7b0"/></svg><b id="prix"></b><p id="detail"></p><button type="button" class="k-btn" id="demande">Demander la visite gratuite</button></div></section>
+</main>
+</body>
+</html>

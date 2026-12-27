@@ -246,14 +246,14 @@ const fr = {
       },
       {
         type: "E-commerce · boisson · 3D",
-        text: "Une marque de soda imaginaire avec une canette en 3D temps réel : elle tourne, change de saveur au défilement et ruisselle de condensation.",
-        role: "Direction artistique, 3D WebGL et code",
+        text: "Une marque de soda imaginaire en quatre pages : huit saveurs, une canette 3D qui tourne au défilement, une boutique et un pack à composer soi-même.",
+        role: "Direction artistique, images 3D et code",
         gain: "Le produit en 3D au centre de la page donne envie de l'acheter.",
       },
       {
         type: "E-commerce · vêtement · 3D",
-        text: "Une marque de vêtements imaginaire : un t-shirt en 3D porté par un mannequin invisible, qu'on fait tourner et qu'on change de couleur.",
-        role: "Direction artistique, 3D WebGL et code",
+        text: "Une marque de vêtements imaginaire : un t-shirt en 3D qu'on fait tourner et qu'on change de couleur, une boutique complète et un guide pour trouver sa taille.",
+        role: "Direction artistique, images 3D et code",
         gain: "Voir la pièce sous tous les angles, dans chaque couleur, avant d'acheter.",
       },
       {
@@ -276,8 +276,8 @@ const fr = {
       },
       {
         type: "Site vitrine · horlogerie",
-        text: "Montre de luxe en vraie 3D : lunette cannelée et cadran guilloché, vue éclatée des pièces au fil du scroll, mouvement visible par le fond, et on bascule entre deux éditions, or rose ou acier noir.",
-        role: "Modèle 3D, WebGL, direction artistique",
+        text: "Une maison de montres imaginaire : la montre se démonte pièce par pièce au fil du défilement, on suit sa fabrication, on compose la sienne, puis on parcourt la collection.",
+        role: "Direction artistique, images 3D et code",
         gain: "Le produit se manipule comme en boutique, avant même le rendez-vous.",
       },
       {

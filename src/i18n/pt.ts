@@ -248,14 +248,14 @@ const pt: Dict = {
       },
       {
         type: "E-commerce · bebida · 3D",
-        text: "Uma marca de refrigerante imaginária com uma lata 3D em tempo real: roda, muda de sabor ao fazer scroll e cobre-se de condensação.",
-        role: "Direção de arte, 3D WebGL e código",
+        text: "Uma marca de refrigerante imaginária em quatro páginas: oito sabores, uma lata 3D que roda com o scroll, uma loja e um pack à escolha.",
+        role: "Direção de arte, imagens 3D e código",
         gain: "O produto em 3D no centro da página dá vontade de comprar.",
       },
       {
         type: "E-commerce · roupa · 3D",
-        text: "Uma marca de roupa imaginária: uma t-shirt 3D vestida por um manequim invisível, que se pode rodar e mudar de cor.",
-        role: "Direção de arte, 3D WebGL e código",
+        text: "Uma marca de roupa imaginária: uma t-shirt 3D que se roda e muda de cor, uma loja completa e um guia para encontrar o tamanho.",
+        role: "Direção de arte, imagens 3D e código",
         gain: "Ver a peça de todos os ângulos, em cada cor, antes de comprar.",
       },
       {
@@ -278,8 +278,8 @@ const pt: Dict = {
       },
       {
         type: "Site institucional · relojoaria",
-        text: "Um relógio de luxo em 3D real: luneta canelada e mostrador guilloché, vista explodida das peças com o scroll, mecanismo visível pelo fundo e alterna entre duas edições, ouro rosa ou aço preto.",
-        role: "Modelo 3D, WebGL, direção de arte",
+        text: "Uma casa de relógios imaginária: o relógio desmonta-se peça a peça com o scroll, vê-se como é feito, compõe-se o próprio e percorre-se a coleção.",
+        role: "Direção de arte, imagens 3D e código",
         gain: "O produto manuseia-se como na loja, antes mesmo da marcação.",
       },
       {

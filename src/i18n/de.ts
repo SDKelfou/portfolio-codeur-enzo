@@ -248,14 +248,14 @@ const de: Dict = {
       },
       {
         type: "E-Commerce · Getränk · 3D",
-        text: "Eine erfundene Limonadenmarke mit einer Echtzeit-3D-Dose: Sie dreht sich, wechselt beim Scrollen die Sorte und ist mit Kondenswasser bedeckt.",
-        role: "Art Direction, WebGL-3D und Code",
+        text: "Eine erfundene Limonadenmarke auf vier Seiten: acht Sorten, eine 3D-Dose, die sich beim Scrollen dreht, ein Shop und ein selbst gemischtes Paket.",
+        role: "Art Direction, 3D-Bilder und Code",
         gain: "Das Produkt in 3D im Zentrum der Seite macht Lust auf den Kauf.",
       },
       {
         type: "E-Commerce · Mode · 3D",
-        text: "Eine erfundene Modemarke: ein 3D-T-Shirt an einer unsichtbaren Puppe, das man drehen und umfärben kann.",
-        role: "Art Direction, WebGL-3D und Code",
+        text: "Eine erfundene Modemarke: ein 3D-T-Shirt zum Drehen und Umfärben, ein kompletter Shop und ein Größenberater.",
+        role: "Art Direction, 3D-Bilder und Code",
         gain: "Das Teil vor dem Kauf aus jedem Winkel und in jeder Farbe sehen.",
       },
       {
@@ -278,8 +278,8 @@ const de: Dict = {
       },
       {
         type: "Website · Uhrmacherei",
-        text: "Eine Luxusuhr in echtem 3D: kannelierte Lünette und guillochiertes Zifferblatt, Explosionsansicht beim Scrollen, Uhrwerk durch den Glasboden, und wechselt zwischen zwei Editionen, Roségold oder schwarzer Stahl.",
-        role: "3D-Modell, WebGL, Art Direction",
+        text: "Eine erfundene Uhrenmanufaktur: Beim Scrollen zerlegt sich die Uhr Teil für Teil, man sieht ihre Herstellung, stellt die eigene zusammen und stöbert in der Kollektion.",
+        role: "Art Direction, 3D-Bilder und Code",
         gain: "Das Produkt lässt sich wie im Laden in die Hand nehmen, schon vor dem Termin.",
       },
       {

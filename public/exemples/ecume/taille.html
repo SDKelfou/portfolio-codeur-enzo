@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trouver ma taille, Écume</title>
+<meta name="description" content="Votre taille Écume en deux réponses. Entreprise inventée, site de démonstration.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_kit/boutique.css">
+<link rel="stylesheet" href="style.css">
+<script src="../_kit/boutique.js" defer></script>
+<script src="ecume.js" defer></script>
+</head>
+<body class="">
+<main>
+<section class="wrap taille">
+  <div>
+    <h1>Votre taille en deux gestes</h1>
+    <form id="mesure">
+      <label>Je mesure <output id="o-h">175 cm</output><input type="range" id="h" min="150" max="205" value="175"></label>
+      <label>Je pèse <output id="o-p">70 kg</output><input type="range" id="p" min="42" max="130" value="70"></label>
+      <fieldset class="k-opt"><legend>J'aime mes t-shirts</legend><label><input type="radio" name="f" value="0" checked><span>Droits</span></label><label><input type="radio" name="f" value="1"><span>Amples</span></label></fieldset>
+    </form>
+  </div>
+  <div class="verdict"><img id="v-img" src="img/tee-ecume.webp" alt="T-shirt Horizon" width="800" height="960"><p id="verdict" role="status"></p><a class="k-btn" href="boutique.html#/p/tee-horizon">Prendre le t-shirt</a></div>
+</section>
+<section class="wrap table"><h2>Les mesures, à plat</h2><table><thead><tr><th scope="col">Taille</th><th scope="col">Largeur</th><th scope="col">Longueur</th></tr></thead><tbody id="mesures"></tbody></table></section>
+</main>
+</body>
+</html>

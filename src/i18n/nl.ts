@@ -248,14 +248,14 @@ const nl: Dict = {
       },
       {
         type: "E-commerce · drank · 3D",
-        text: "Een verzonnen frisdrankmerk met een realtime 3D-blikje: het draait, wisselt van smaak tijdens het scrollen en is bedekt met condens.",
-        role: "Art direction, WebGL-3D en code",
+        text: "Een verzonnen frisdrankmerk op vier pagina's: acht smaken, een 3D-blikje dat draait tijdens het scrollen, een winkel en een zelf samengesteld pakket.",
+        role: "Art direction, 3D-beelden en code",
         gain: "Het product in 3D in het hart van de pagina maakt dat mensen het willen.",
       },
       {
         type: "E-commerce · kleding · 3D",
-        text: "Een verzonnen kledingmerk: een 3D-T-shirt gedragen door een onzichtbare paspop, dat je kunt draaien en van kleur kunt veranderen.",
-        role: "Art direction, WebGL-3D en code",
+        text: "Een verzonnen kledingmerk: een 3D-T-shirt dat je draait en van kleur verandert, een complete winkel en een maatgids.",
+        role: "Art direction, 3D-beelden en code",
         gain: "Het stuk van alle kanten en in elke kleur zien voor je koopt.",
       },
       {
@@ -278,8 +278,8 @@ const nl: Dict = {
       },
       {
         type: "Website · horlogerie",
-        text: "Een luxehorloge in echt 3D: gecanneleerde lunette en guilloché wijzerplaat, exploded view tijdens het scrollen, uurwerk zichtbaar door de bodem en wisselt tussen twee edities, roségoud of zwart staal.",
-        role: "3D-model, WebGL, art direction",
+        text: "Een verzonnen horlogehuis: het horloge valt tijdens het scrollen stuk voor stuk uiteen, je ziet hoe het gemaakt wordt, stelt je eigen samen en bekijkt de collectie.",
+        role: "Art direction, 3D-beelden en code",
         gain: "Je bekijkt het product als in de winkel, nog voor de afspraak.",
       },
       {

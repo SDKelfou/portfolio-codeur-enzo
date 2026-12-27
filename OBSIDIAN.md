@@ -31,6 +31,8 @@ Tantine (27 décembre 2026) est une boutique fictive d'objets de maison : une pi
 
 Sept démos ont été entièrement refaites le 25 décembre 2026 : Café Mistral, Atelier Lune, Maison Ferrand, Soleiade, Dévers, Grésil et Dix œuvres rouges. Deux pages chacune : un accueil qui donne envie, et une page où l'on agit (réserver, commander, prendre un billet). Photos Unsplash. Rien n'est envoyé ni payé, c'est voulu.
 
+Quatre autres démos ont été refaites en boutiques complètes et mises à jour le 27 décembre 2026 : Aurèle (`montre-rose/`), Bullo, Écume et Calanque. Elles partagent `public/exemples/_kit/` : `boutique.js` (catalogue, fiches, panier, commande fictive), `boutique.css` et `icones.svg` (Papicons). Leurs photos de produits sont des rendus Blender ; Aurèle montre le démontage de la montre image par image.
+
 ## Les sept démos refaites
 Elles partagent `public/exemples/commun/` : `base.css` et `base.js` (menu, « ouvert maintenant », dates, vérification des formulaires) et `commande.js` (panier). Chaque site a ensuite son `style.css`, son propre `.js` et son dossier `photos/`.
 - Café Mistral : `carte.html`, le décor change selon l'heure

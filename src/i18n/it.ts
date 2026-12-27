@@ -248,14 +248,14 @@ const it: Dict = {
       },
       {
         type: "E-commerce · bevanda · 3D",
-        text: "Un marchio di bibite immaginario con una lattina 3D in tempo reale: ruota, cambia gusto allo scroll e si copre di condensa.",
-        role: "Direzione artistica, 3D WebGL e codice",
+        text: "Un marchio di bibite immaginario in quattro pagine: otto gusti, una lattina 3D che ruota allo scroll, un negozio e una confezione da comporre.",
+        role: "Direzione artistica, immagini 3D e codice",
         gain: "Il prodotto in 3D al centro della pagina fa venire voglia di comprarlo.",
       },
       {
         type: "E-commerce · abbigliamento · 3D",
-        text: "Un marchio di abbigliamento immaginario: una t-shirt 3D indossata da un manichino invisibile, da far girare e cambiare colore.",
-        role: "Direzione artistica, 3D WebGL e codice",
+        text: "Un marchio di abbigliamento immaginario: una t-shirt 3D da far girare e cambiare colore, un negozio completo e una guida alla taglia.",
+        role: "Direzione artistica, immagini 3D e codice",
         gain: "Vedere il capo da ogni angolo e in ogni colore prima di comprare.",
       },
       {
@@ -278,8 +278,8 @@ const it: Dict = {
       },
       {
         type: "Sito vetrina · orologeria",
-        text: "Un orologio di lusso in vero 3D: lunetta zigrinata e quadrante guilloché, vista esplosa dei pezzi con lo scroll, movimento visibile dal fondello e passa tra due edizioni, oro rosa o acciaio nero.",
-        role: "Modello 3D, WebGL, direzione artistica",
+        text: "Una casa di orologi immaginaria: l'orologio si smonta pezzo per pezzo con lo scroll, si segue la sua fabbricazione, si compone il proprio e si sfoglia la collezione.",
+        role: "Direzione artistica, immagini 3D e codice",
         gain: "Il prodotto si maneggia come in negozio, ancora prima dell'appuntamento.",
       },
       {
