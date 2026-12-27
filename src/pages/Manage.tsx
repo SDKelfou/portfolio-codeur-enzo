@@ -9,6 +9,7 @@ import { setPrices } from "../../server/live.js";
 import { allPrompt } from "../../server/brief/prompts.js";
 import { weight } from "../track/send";
 import Ask from "../components/Ask";
+import ThemeSwitch from "../components/ThemeSwitch";
 import Bell from "../components/Bell";
 import Client, { LeadRoom, Rows, leadRow, leadTodo, orderRow, todoOf, unread } from "../track/Client";
 import type { Lead, Order } from "../track/Client";
@@ -18,13 +19,15 @@ import Stats, { time } from "../track/Stats";
 import type { Numbers } from "../track/Stats";
 import Prospect from "../track/Prospect";
 import Rescue from "../track/Rescue";
-import Today from "../track/Today";
+import Desk from "../track/Desk";
+import Today, { Goal, Steps } from "../track/Today";
 import Day from "../track/Day";
 import Direct from "../track/Direct";
 import Face, { FacePick } from "../track/Face";
 import type { Todo } from "../track/Day";
 import Pal from "../track/Pal";
 import { agenda, ended, leadWork } from "../track/quest";
+import { nameOf as stageOf } from "../../server/track.js";
 import { depositOf } from "../track/Studio";
 import { doneWord, press } from "../track/feel";
 
@@ -536,6 +539,43 @@ export default function Manage() {
     { k: "lu", name: "des pages lues en entier", from: (x: Numbers) => (x.trips ? x.read : null), show: (n: number) => `${n}\u00a0%`, list7: (x: Numbers) => x.daily.map((d) => (d.views ? d.read / d.views : 0)), to: () => go(3) },
     { k: "maintenant", name: "sur le site en ce moment", from: (x: Numbers) => x.now, to: () => go(3) },
   ];
+  const dayList = <Day todo={todo.slice(1)} later={later} waiting={waiting} list={data.todos} act={act} busy={busy} visit={visit} name={(id) => works.find((w) => w.id === id)?.name ?? ""} />;
+  const figures = <Widgets all={widgets} stats={demo ? pretendLately : lately} />;
+  const people_ = [
+    ...clients.filter((o) => !ended(o)).map((o) => ({ ...orderRow(o), state: stageOf("fr", o.stage!, o.version) })),
+    ...data.leads.filter((l) => !["won", "lost"].includes(l.status) && !clients.some((o) => o.lead === l.id)).map((l) => ({ ...leadRow(l), state: LEADS[l.status] ?? "" })),
+  ].sort((x, y) => Number(Boolean(y.todo)) - Number(Boolean(x.todo)) || newest(x, y));
+  const alerts = (
+    <>
+            {!demo && <Bell />}
+            {flagged > 0 && (
+              <button type="button" className="btn btn-line gx-flag" onClick={() => go(2)}>
+                {toRefund.length ? "Rétractation à traiter" : "Paiement à vérifier"}
+              </button>
+            )}
+            {alone.length > 0 && (
+              <button type="button" className="btn btn-line gx-flag" onClick={() => (go(1), setSort(1), setPeople(true))}>
+                {alone.length} compte{alone.length > 1 ? "s" : ""} sans demande
+              </button>
+            )}
+    </>
+  );
+  const help = (
+    <>
+            <Rescue
+              next={next}
+              go={() => {
+                if (next) return visit(next.id, next.talk ? 0 : 2);
+                const box = document.querySelector<HTMLDetailsElement>("details.pr");
+                if (!box) return;
+                box.open = true;
+                box.scrollIntoView({ block: "start" });
+                box.querySelector("summary")?.focus({ preventScroll: true });
+              }}
+            />
+            <Prospect say={say} />
+    </>
+  );
   const quit = () => (demo ? (setData(null), setWho(null), setState("closed")) : act({ do: "logout" }));
 
   return (
@@ -552,6 +592,9 @@ export default function Manage() {
       </div>
       <nav className="man-tabs" aria-label="Rubriques" style={{ "--n": tab } as CSSProperties}>
         <i className="gx-drop" aria-hidden="true" />
+        <span className="gx-brand" aria-hidden="true">
+          enzo.dev
+        </span>
         {TABS.map((x, n) => {
           const Icon = ICONS[n];
           const count = n === 0 ? jobs : n === 1 ? mails : n === 2 ? flagged : 0;
@@ -563,6 +606,7 @@ export default function Manage() {
             </button>
           );
         })}
+        {wide && <ThemeSwitch className="gx-theme" />}
         <button type="button" className="gx-out" onClick={quit}>
           <Logout size={22} aria-hidden="true" />
           {demo ? "Quitter" : "Sortir"}
@@ -579,7 +623,37 @@ export default function Manage() {
         stats: x,
       })} />
       <div className="gx-in" key={tab}>
-        {tab === 0 && <Today jobs={jobs} next={next} day={<Day todo={todo.slice(1)} later={later} waiting={waiting} list={data.todos} act={act} busy={busy} visit={visit} name={(id) => works.find((w) => w.id === id)?.name ?? ""} />} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} widgets={<Widgets all={widgets} stats={demo ? pretendLately : lately} />} />}
+        {tab === 0 && !wide && <Today jobs={jobs} next={next} day={dayList} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} widgets={figures} />}
+        {tab === 0 && wide && (
+          <Desk
+            next={next}
+            start={() => next && visit(next.id, next.talk ? 0 : 2)}
+            widgets={figures}
+            numbers={demo ? pretendMonthly : monthly}
+            people={people_}
+            open={visit}
+            cash={data.cash}
+            quotes={data.quotes.filter((x) => x.state === "open")}
+            tab={go}
+            add={() => (setSort(1), setAdding(true), go(1))}
+            quote={() => (setFrom(null), setFresh(true), go(2))}
+            aside={
+              <>
+                {dayList}
+                <section className="dk-goal" aria-label="Objectif du mois">
+                  <Goal total={data.month.total} trial={!s.prod} goal={data.site.goal} act={act} busy={busy} />
+                  <Steps asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} />
+                </section>
+              </>
+            }
+            foot={
+              <>
+                {alerts}
+                {help}
+              </>
+            }
+          />
+        )}
         {(tab === 2 || tab === 4) && (
           <header className="man-top">
             <h1 className="display sec-title">{TABS[tab]}</h1>
@@ -589,31 +663,10 @@ export default function Manage() {
         {tab !== 1 && tab !== 3 && !s.prod && !demo && <p className="pay-test">Version d'essai : rien n'est réellement débité.</p>}
         {alert}
 
-        {tab === 0 && (
+        {tab === 0 && !wide && (
           <>
-            {!demo && <Bell />}
-            {flagged > 0 && (
-              <button type="button" className="btn btn-line gx-flag" onClick={() => go(2)}>
-                {toRefund.length ? "Rétractation à traiter" : "Paiement à vérifier"}
-              </button>
-            )}
-            {alone.length > 0 && (
-              <button type="button" className="btn btn-line gx-flag" onClick={() => (go(1), setSort(1), setPeople(true))}>
-                {alone.length} compte{alone.length > 1 ? "s" : ""} sans demande
-              </button>
-            )}
-            <Rescue
-              next={next}
-              go={() => {
-                if (next) return visit(next.id, next.talk ? 0 : 2);
-                const box = document.querySelector<HTMLDetailsElement>("details.pr");
-                if (!box) return;
-                box.open = true;
-                box.scrollIntoView({ block: "start" });
-                box.querySelector("summary")?.focus({ preventScroll: true });
-              }}
-            />
-            <Prospect say={say} />
+            {alerts}
+            {help}
           </>
         )}
         {tab === 1 && (
@@ -869,6 +922,7 @@ export default function Manage() {
                       <summary>
                         <b className="tnum">{euro(d.amount)}</b>
                         <span>{d.client || d.title}</span>
+                        <small>{STATUS[d.state]}</small>
                       </summary>
                       <p>{d.title}</p>
                     <p>
@@ -920,6 +974,7 @@ export default function Manage() {
                       <summary>
                         <b className="tnum">{euro(o.amount)}</b>
                         <span>{o.name || o.label}</span>
+                        <small>{STATUS[o.status]}, {day(o.at)}</small>
                       </summary>
                       <p>
                         {STATUS[o.status]}, {day(o.at)}
@@ -952,7 +1007,8 @@ export default function Manage() {
         {tab === 3 && <Stats demo={demo ? pretend : undefined} say={say} />}
         {tab === 3 && demoTag}
         {tab === 4 && (
-          <>
+          <div className="gx-halves">
+            <div>
             <section className="man-block">
               <h2>Votre photo</h2>
               <FacePick own demo={demo} src={data.site.face} name="Enzo" words={{ add: "Ajouter une photo", change: "Changer la photo", off: "Retirer la photo", bad: "Cette photo n'a pas pu être ajoutée. Essayez-en une autre, en JPEG ou en PNG.", why: "Vos clients la voient à côté de vos messages." }} done={(face) => setData((d) => d && { ...d, site: { ...d.site, face } })} />
@@ -980,6 +1036,8 @@ export default function Manage() {
               </section>
             )}
             <Site content={data.content} act={act} busy={busy} demo={demo} prod={s.prod} />
+            </div>
+            <div>
             <Block title="Mes absences">
               <form
                 key={data.site.away ?? "la"}
@@ -1061,7 +1119,8 @@ export default function Manage() {
             <button type="button" className="btn btn-line gx-leave" onClick={quit}>
               {demo ? "Quitter la démonstration" : "Se déconnecter"}
             </button>
-          </>
+            </div>
+          </div>
         )}
       </div>
     </main>

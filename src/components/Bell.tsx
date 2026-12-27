@@ -4,7 +4,7 @@ import { post } from "../lib/pay";
 const bytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 type Mode = "wait" | "off" | "on" | "refused" | "home" | "none";
 
-/* Faire sonner ce téléphone à chaque demande, sans passer par une boîte mail. */
+/* Être prévenu sur cet appareil à chaque demande, sans passer par une boîte mail. */
 export default function Bell({ full = false }: { full?: boolean }) {
   const [mode, setMode] = useState<Mode>("wait");
   const [says, setSays] = useState("");
@@ -42,7 +42,7 @@ export default function Bell({ full = false }: { full?: boolean }) {
         throw new Error(r.error);
       }
       setMode("on");
-      setSays("C'est prêt : ce téléphone sonnera à chaque demande.");
+      setSays("C'est prêt : cet appareil vous prévient à chaque demande.");
     });
   const stop = () =>
     run(async () => {
@@ -71,7 +71,7 @@ export default function Bell({ full = false }: { full?: boolean }) {
       {mode === "refused" && <p>Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis rechargez la page.</p>}
       {mode === "off" && (
         <>
-          <p>Faire sonner ce téléphone à chaque nouvelle demande.</p>
+          <p>Être prévenu sur cet appareil à chaque nouvelle demande.</p>
           <button type="button" className="btn btn-acid" onClick={start} disabled={busy}>
             Activer les notifications
           </button>

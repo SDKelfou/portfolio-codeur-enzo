@@ -105,11 +105,11 @@ const SIGNS: Record<string, string> = { rage: "Clics répétés au même endroit
 const ASK: Record<string, string> = { open: "Ouvrent le configurateur", start: "Répondent à une question", recap: "Arrivent à la relecture", sent: "Envoient ou préparent la demande" };
 const tidy = (k: string) => k.replace(/^\/|\/$/g, "").replace(/[/-]+/g, " ").replace(/^./, (c) => c.toUpperCase());
 /* une page ou une partie nouvelle garde son propre nom : rien à ajouter ici pour qu'elle soit comptée */
-const pageName = (p: string) => PAGES[p] ?? tidy(p.replace("/offres/", "Offre "));
+export const pageName = (p: string) => PAGES[p] ?? tidy(p.replace("/offres/", "Offre "));
 const partName = (k: string) => PARTS[k] ?? (FR.steps as Record<string, string[]>)[k]?.[0] ?? tidy(k.replace(/^exemple-/, "Exemple "));
-const nameOf = (k: string) => NAMES[k] ?? PAGES[`/${k}`] ?? tidy(k);
+export const nameOf = (k: string) => NAMES[k] ?? PAGES[`/${k}`] ?? tidy(k);
 export const time = (s: number) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60}` : ""}`);
-const short = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+export const short = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const many = (n: number, one: string) => `${n} ${one}${n > 1 ? "s" : ""}`;
 
 /* les chiffres en phrases, avec leurs noms clairs : c'est ce que Claude reçoit */
@@ -144,7 +144,7 @@ function Fold({ title, say, children }: { title: string; say: string; children: 
     </details>
   );
 }
-function Lines({ list, all, name = nameOf }: { list: Tally[]; all: number; name?: (k: string) => string }) {
+export function Lines({ list, all, name = nameOf }: { list: Tally[]; all: number; name?: (k: string) => string }) {
   return (
     <ul className="sx-lines">
       {list.map((x) => (
@@ -345,6 +345,7 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
               <p className="tk-soft">
                 Comportement mesuré sur {many(s.trips, "visite")} avec accord.{s.trips < 30 && " C'est encore peu : attendez une trentaine de visites avant de tout changer."}
               </p>
+              <section className="sx-sec">
               <h2>Combien de temps ils restent</h2>
               <p className="sx-half">
                 La moitié reste plus de <b className="tnum">{time(s.half)}</b>. La plus longue visite : {time(s.longest)}.
@@ -368,6 +369,8 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                   <Held list={s.shows} name={partName} />
                 </Fold>
               )}
+              </section>
+              <section className="sx-sec" data-wide>
               <h2>Leur trajet</h2>
               <ol className="sx-trip">
                 {([["Ils arrivent sur", s.entries, "des visites"], ["Ils restent le plus sur", s.stay, "du temps passé"], ["Ils partent de", s.leaves, "des départs"]] as const).map(([t, l, of]) =>
@@ -390,8 +393,9 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                 <Donut title="Leur appareil" list={s.devices.map((x) => ({ ...x, name: nameOf(x.k) }))} unit="visites" />
                 <Donut title="Leur ville, estimée" list={s.places.map((x) => ({ ...x, name: x.k }))} unit="visites" />
               </div>
+              </section>
               {weak.length > 0 && (
-                <>
+                <section className="sx-sec">
                   <h2>Les endroits à améliorer</h2>
                   <Seen>
                     <ul className="sx-weak">
@@ -408,12 +412,17 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                       ))}
                     </ul>
                   </Seen>
-                </>
+                </section>
               )}
+              <section className="sx-sec">
               <h2>Quand ils viennent</h2>
               <Heat grid={s.grid} />
+              </section>
+              <section className="sx-sec">
               <h2>De la visite à la demande</h2>
               <Funnel list={[{ k: "all", name: "Visitent le site", n: s.trips }, ...s.ask.map((x) => ({ ...x, name: ASK[x.k] ?? x.k }))]} />
+              </section>
+              <section className="sx-sec">
               <h2>Ce qu'ils lisent</h2>
               <p className="tk-soft">Touchez une page : pourquoi on y vient, ce qu'on y lit, où l'on part.</p>
               <Seen>
@@ -469,19 +478,23 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                 </button>
               )}
               {unseen.length > 0 && <p className="tk-soft">Pas encore vues : {unseen.map(pageName).join(", ")}.</p>}
+              </section>
+              <section className="sx-sec">
               <h2>Ce qui agace</h2>
               <Seen>
                 {s.signs.length ? <Lines list={s.signs} all={s.trips} name={(k) => SIGNS[k] ?? k} /> : <p>Personne n'a montré d'agacement sur cette période.</p>}
                 {s.signs.length > 0 && <p className="tk-soft">Des indices, pas des preuves.</p>}
               </Seen>
+              </section>
               {s.acts.length > 0 && (
-                <>
+                <section className="sx-sec">
                   <h2>Ce qu'ils touchent</h2>
                   <Seen>
                     <Lines list={s.acts.slice(0, 6)} all={s.trips} />
                   </Seen>
-                </>
+                </section>
               )}
+              <section className="sx-sec">
               <h2>Visite par visite</h2>
               <p className="tk-soft">Une ligne par visite acceptée. Touchez-la pour tout voir, geste par geste.</p>
               <ul className="sx-pages sx-visits">
@@ -525,6 +538,8 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                   Voir plus de visites
                 </button>
               )}
+              </section>
+              <section className="sx-sec">
               <h2>Pour aller plus loin</h2>
               {s.spots.length > 0 && (
                 <Fold title="Où ça agace" say={pageName(s.spots[0].page)}>
@@ -566,6 +581,7 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                 <Lines list={s.langs} all={s.trips} />
                 {s.places.length > 0 && <p className="tk-soft">La ville affichée plus haut est souvent la grande ville voisine, surtout sur un téléphone.</p>}
               </Fold>
+              </section>
             </>
           )}
           {s.robots.length > 0 && (

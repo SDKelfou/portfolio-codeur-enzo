@@ -6,52 +6,11 @@ import { OWNER_NAME } from "../lib/site";
 import { Count, Tank } from "./Charts";
 import { euro } from "../lib/pay";
 
-/* L'accueil de la gestion : où en est le mois, et le prochain palier. Seulement de vrais chiffres. */
-export default function Today({ jobs, day, next, go, badge, total, trial, goal, asks, clients, online, visits, act, busy, widgets }: { widgets: ReactNode; jobs: number; day: ReactNode; next?: { name: string; title: string; n: number; total: number }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
-  /* le nombre de choses à faire, sur l'icône de l'application quand l'appareil le permet */
-  useEffect(() => {
-    if (!badge) return;
-    const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
-    (jobs ? nav.setAppBadge?.(jobs) : nav.clearAppBadge?.())?.catch(() => {});
-  }, [badge, jobs]);
+type Act = (x: Record<string, unknown>) => Promise<boolean>;
+export function Goal({ total, trial, goal, act, busy }: { total: number; trial: boolean; goal: number; act: Act; busy: boolean }) {
   const [edit, setEdit] = useState(false);
-  const [bar, setBar] = useState(6);
-  const top = Math.max(1, ...visits.week.map((v) => v.n));
-  const seen = visits.week[bar] ?? { day: "", n: 0 };
-  const name = (d: string, weekday: "long" | "narrow") => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday }) : "");
-  const steps: [string, boolean][] = [
-    ["Première demande", asks > 0],
-    ["Premier client", clients > 0],
-    ["Premier site en ligne", online > 0],
-    ["5 clients", clients >= 5],
-    ["10 clients", clients >= 10],
-    ["25 clients", clients >= 25],
-  ];
-  const goalNext = steps.find(([, ok]) => !ok)?.[0];
-  const got = steps.filter(([, ok]) => ok);
   const part = goal ? Math.min(1, total / goal) : 0;
-  const hour = new Date().getHours();
   return (
-    <header className="hq">
-      <ThemeSwitch className="hq-theme" />
-      <h1>{hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour"} {OWNER_NAME}</h1>
-      {next ? (
-        <button type="button" className="hq-next" onClick={go}>
-          <small>{next.name}</small>
-          <b>{next.title}</b>
-          <ArrowRight size={26} aria-hidden="true" />
-        </button>
-      ) : (
-        <p>Aucun client ne vous attend.</p>
-      )}
-      {day}
-      {widgets}
-      <details className="hq-more" open>
-        <summary>
-          Mon mois en détail
-          <ChevronDown size={22} aria-hidden="true" />
-        </summary>
-      <div className="hq-two">
       <div className="hq-month">
         <p>
           {trial ? "Encaissés ce mois, en essai" : "Encaissés ce mois"}
@@ -85,6 +44,67 @@ export default function Today({ jobs, day, next, go, badge, total, trial, goal, 
           </button>
         )}
       </div>
+  );
+}
+export function Steps({ asks, clients, online }: { asks: number; clients: number; online: number }) {
+  const steps: [string, boolean][] = [
+    ["Première demande", asks > 0],
+    ["Premier client", clients > 0],
+    ["Premier site en ligne", online > 0],
+    ["5 clients", clients >= 5],
+    ["10 clients", clients >= 10],
+    ["25 clients", clients >= 25],
+  ];
+  const goalNext = steps.find(([, ok]) => !ok)?.[0];
+  const got = steps.filter(([, ok]) => ok);
+  return (
+      <ul className="hq-steps" aria-label="Paliers">
+        {got.slice(-3).map(([x]) => (
+          <li key={x}>
+            <Check size={16} aria-hidden="true" />
+            {x}
+          </li>
+        ))}
+        {goalNext && <li data-next>Prochain palier : {goalNext.toLowerCase()}</li>}
+      </ul>
+  );
+}
+
+/* L'accueil de la gestion : où en est le mois, et le prochain palier. Seulement de vrais chiffres. */
+export default function Today({ jobs, day, next, go, badge, total, trial, goal, asks, clients, online, visits, act, busy, widgets }: { widgets: ReactNode; jobs: number; day: ReactNode; next?: { name: string; title: string; n: number; total: number }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
+  /* le nombre de choses à faire, sur l'icône de l'application quand l'appareil le permet */
+  useEffect(() => {
+    if (!badge) return;
+    const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+    (jobs ? nav.setAppBadge?.(jobs) : nav.clearAppBadge?.())?.catch(() => {});
+  }, [badge, jobs]);
+  const [bar, setBar] = useState(6);
+  const top = Math.max(1, ...visits.week.map((v) => v.n));
+  const seen = visits.week[bar] ?? { day: "", n: 0 };
+  const name = (d: string, weekday: "long" | "narrow") => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday }) : "");
+  const hour = new Date().getHours();
+  return (
+    <header className="hq">
+      <ThemeSwitch className="hq-theme" />
+      <h1>{hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour"} {OWNER_NAME}</h1>
+      {next ? (
+        <button type="button" className="hq-next" onClick={go}>
+          <small>{next.name}</small>
+          <b>{next.title}</b>
+          <ArrowRight size={26} aria-hidden="true" />
+        </button>
+      ) : (
+        <p>Aucun client ne vous attend.</p>
+      )}
+      {day}
+      {widgets}
+      <details className="hq-more" open>
+        <summary>
+          Mon mois en détail
+          <ChevronDown size={22} aria-hidden="true" />
+        </summary>
+      <div className="hq-two">
+      <Goal total={total} trial={trial} goal={goal} act={act} busy={busy} />
       <div className="hq-visits">
         <p aria-live="polite">
           {seen.n} visite{seen.n > 1 ? "s" : ""} {bar === 6 ? "aujourd'hui" : name(seen.day, "long")}
@@ -102,15 +122,7 @@ export default function Today({ jobs, day, next, go, badge, total, trial, goal, 
         </p>
       </div>
       </div>
-      <ul className="hq-steps" aria-label="Paliers">
-        {got.slice(-3).map(([x]) => (
-          <li key={x}>
-            <Check size={16} aria-hidden="true" />
-            {x}
-          </li>
-        ))}
-        {goalNext && <li data-next>Prochain palier : {goalNext.toLowerCase()}</li>}
-      </ul>
+      <Steps asks={asks} clients={clients} online={online} />
       </details>
     </header>
   );
