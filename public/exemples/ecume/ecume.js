@@ -1,4 +1,4 @@
-const { init, spin, page, el, euro, reduce } = Boutique;
+const { init, page, el, euro, reduce } = Boutique;
 page({
   id: "ecume", name: "Écume", nav: [["index.html", "Accueil"], ["boutique.html", "Boutique"], ["taille.html", "Ma taille"], ["matiere.html", "La matière"]],
   foot: "Vêtements de bord de mer, imprimés à Valmont.", infos: ["Atelier ouvert du mardi au samedi", "04 65 71 26 90", "Retours offerts pendant 30 jours"],
@@ -35,25 +35,28 @@ if (tour) {
   const COL = [["ecume", "Écume", "#f4f6f6", "#9cc7ea"], ["encre", "Encre", "#1b2440", "#ffd1c4"], ["corail", "Corail", "#f0563c", "#bfe6dc"]];
   const T = [["Le soleil, l'eau, un t-shirt.", "Descendez pour en faire le tour.", 1], ["Coupé droit, il tombe bien.", "Des épaules nettes et un coton lourd qui ne colle pas à la peau."], ["Le dos aussi compte.", "Le même horizon derrière, parce qu'on vous voit surtout partir."], ["Choisissez votre mer.", "Trois couleurs, cinq tailles, 39 €.", 1]];
   const says = document.getElementById("dits"), dots = document.getElementById("nuancier"), word = document.getElementById("fond");
-  const frames = (c) => Array.from({ length: 36 }, (_, i) => `spin/${c}-${String(i).padStart(2, "0")}.webp`);
-  const tee = spin(document.getElementById("tee"), frames("ecume"), { sens: 0.8 });
+  const canvas = document.getElementById("tee");
+  let tee = null, photo = null;
+  const plain = () => { photo = el("img", { id: "tee", class: "fixe", alt: "T-shirt Horizon", src: `img/tee-${COL[Math.max(0, now)][0]}.webp`, width: 800, height: 960 }); canvas.replaceWith(photo); };
   says.append(...T.map(([a, b, buy], i) => el("div", {}, el(i ? "h2" : "h1", {}, a), el("p", {}, b), buy ? el("a", { class: "k-btn", href: i ? "#/p/tee-horizon" : "boutique.html" }, i ? "Prendre le mien" : "Voir la boutique") : "")));
   let picked = false, now = -1;
   const color = (i) => {
     if (i === now) return;
     now = i;
-    tee.set(frames(COL[i][0]));
+    tee?.color(i);
+    if (photo) photo.src = `img/tee-${COL[i][0]}.webp`;
     root.style.setProperty("--mer", COL[i][3]);
     [...dots.children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
   };
   dots.append(...COL.map((c, i) => el("button", { type: "button", style: { "--c": c[2] }, "aria-label": c[1], "aria-pressed": "false", onclick: () => { picked = true; color(i); } })));
   color(0);
   let ease = 0;
+  Tissu(canvas, { mesh: "tissu.bin", reduce, start: -0.3, colors: COL.map((c) => ({ hex: c[2], print: `img/motif-${c[0]}.webp` })) }).then((t) => { if (!t) return plain(); tee = t; canvas.classList.add("pret"); tee.color(now); }).catch(plain);
   const run = () => {
     requestAnimationFrame(run);
     const p = Math.max(0, Math.min(1, (scrollY - tour.offsetTop) / (tour.offsetHeight - innerHeight)));
     ease += (p - ease) * (reduce ? 1 : 0.12);
-    tee.scroll = ease * 36 + 34;
+    if (tee) tee.scroll = ease * Math.PI * 2 - 0.3;
     word.style.setProperty("--x", `${(0.5 - ease) * 40}vw`);
     const s = Math.min(3, Math.floor(p * 3.99));
     [...says.children].forEach((n, i) => n.classList.toggle("on", i === s));

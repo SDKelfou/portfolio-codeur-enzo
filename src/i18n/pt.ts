@@ -9,7 +9,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Exemplos de sites: restaurante, salão, loja | Enzo",
-      description: "17 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 15 demos.",
+      description: "18 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 16 demos.",
     },
     method: {
       title: "Método | Enzo, programador web",
@@ -207,7 +207,7 @@ const pt: Dict = {
     demos: "Sites de exemplo",
     demosLead: "Estes negócios não existem, mas os seus sites funcionam mesmo. Entre como um cliente.",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e quinze demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e dezasseis demos. Cada projeto está identificado pelo que é.",
     kinds: {
       client: "Cliente real",
       soft: "Software próprio",
@@ -323,6 +323,12 @@ const pt: Dict = {
         text: "Um candeeiro de vidro numa sala em 3D: puxa-se a correntinha, que se move como uma corda real, e a luz muda toda a sala. Três vidros, duas decorações, vista explodida, oficina animada e cesto de demonstração.",
         role: "Modelação 3D, luz, direção de arte, código",
         gain: "Já se imagina o candeeiro em casa antes de ver o preço.",
+      },
+      {
+        type: "Hotel subaquático",
+        text: "Um hotel imaginário no fundo do mar: ao deslizar, uma cápsula desce do cimo de um fiorde até aos quartos virados para o recife, e depois reserva-se a noite.",
+        role: "Mundo 3D, direção artística, código",
+        gain: "O visitante vive a chegada ao hotel antes de escolher o quarto.",
       },
     ],
     cats: [

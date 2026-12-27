@@ -7,7 +7,7 @@ const fr = {
   pages: {
     work: {
       title: "Exemples de sites internet : restaurant, salon, boutique | Enzo",
-      description: "17 sites à visiter sur ordinateur et téléphone : restaurant, boucherie, salon de coiffure, boutique, pisciniste. Un client réel, un logiciel et 15 démos.",
+      description: "18 sites à visiter sur ordinateur et téléphone : restaurant, boucherie, salon de coiffure, boutique, pisciniste. Un client réel, un logiciel et 16 démos.",
     },
     method: {
       title: "Méthode | Enzo, développeur web",
@@ -205,7 +205,7 @@ const fr = {
     demos: "Exemples imaginés",
     demosLead: "Ces commerces n'existent pas, mais leurs sites se visitent vraiment. Entrez comme un client.",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et quinze démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et seize démos. Chaque projet est étiqueté pour ce qu'il est.",
     kinds: {
       client: "Client réel",
       soft: "Logiciel maison",
@@ -321,6 +321,12 @@ const fr = {
         text: "Lampe en verre dans une pièce en 3D : on tire sur la chaînette, elle réagit comme une corde réelle, et la lumière change toute la pièce. Trois verres, deux décors, vue éclatée, atelier animé et panier de démonstration.",
         role: "Modélisation 3D, lumière, direction artistique, code",
         gain: "On s'imagine déjà la lampe chez soi avant d'avoir vu le prix.",
+      },
+      {
+        type: "Hôtel sous-marin",
+        text: "Hôtel imaginaire au fond de la mer : on descend en capsule en défilant, du sommet d'un fjord aux chambres face au récif, puis on réserve sa nuit.",
+        role: "Monde 3D, direction artistique, code",
+        gain: "Le visiteur vit l'arrivée à l'hôtel avant de choisir sa chambre.",
       },
     ],
     cats: [

@@ -9,7 +9,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Website-Beispiele: Restaurant, Salon, Shop | Enzo",
-      description: "17 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 15 Demos.",
+      description: "18 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 16 Demos.",
     },
     method: {
       title: "Vorgehen | Enzo, Webentwickler",
@@ -207,7 +207,7 @@ const de: Dict = {
     demos: "Beispiel-Websites",
     demosLead: "Diese Betriebe gibt es nicht, aber ihre Websites funktionieren wirklich. Schauen Sie sich um wie ein Kunde.",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und fünfzehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und sechzehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     kinds: {
       client: "Echter Kunde",
       soft: "Eigene Software",
@@ -323,6 +323,12 @@ const de: Dict = {
         text: "Eine Glaslampe in einem 3D-Raum: Man zieht an der Kette, sie bewegt sich wie eine echte Schnur, und das Licht verändert den ganzen Raum. Drei Gläser, zwei Dekore, Explosionsansicht, animierte Werkstatt und Demo-Warenkorb.",
         role: "3D-Modellierung, Licht, Art Direction, Code",
         gain: "Man stellt sich die Lampe schon zu Hause vor, bevor man den Preis gesehen hat.",
+      },
+      {
+        type: "Unterwasserhotel",
+        text: "Ein erfundenes Hotel auf dem Meeresgrund: Beim Scrollen fährt eine Kapsel vom Gipfel eines Fjords bis zu den Zimmern am Riff, danach bucht man seine Nacht.",
+        role: "3D-Welt, Art Direction, Code",
+        gain: "Besucher erleben die Ankunft im Hotel, bevor sie ihr Zimmer wählen.",
       },
     ],
     cats: [
