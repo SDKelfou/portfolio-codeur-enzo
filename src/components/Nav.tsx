@@ -17,7 +17,7 @@ export function Mark({ size = 22 }: { size?: number }) {
 }
 
 export default function Nav() {
-  const { t } = useI18n();
+  const { t, note } = useI18n();
   const [location] = useLocation();
   const tracking = useTracking();
   const [scrolled, setScrolled] = useState(false);
@@ -64,6 +64,11 @@ export default function Nav() {
             {t.nav.cta}
           </TLink>
         </div>
+        {note && !["/configurateur", "/paiement", "/suivi", "/fichiers", "/retractation"].includes(location) && (
+          <p className="site-note">
+            <span className="wrap">{note}</span>
+          </p>
+        )}
       </header>
       <nav className="tabbar" aria-label={t.nav.menu}>
         {[{ href: "/", label: t.nav.home, Icon: Home }, ...links, { href: "/configurateur", label: t.nav.cta, Icon: Pen }].map(({ href, label, Icon }) => (

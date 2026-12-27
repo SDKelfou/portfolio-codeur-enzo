@@ -220,6 +220,8 @@ alter table leads add column if not exists path jsonb not null default '{}';
 /* dernière lecture des messages par le client */
 alter table orders add column if not exists seen_at timestamptz;
 alter table leads add column if not exists seen_at timestamptz;
+/* prix complet du jour de la commande : un changement de tarif ne touche pas les anciennes */
+alter table orders add column if not exists total int;
 /* et par Enzo */
 alter table orders add column if not exists read_at timestamptz;
 alter table leads add column if not exists read_at timestamptz;

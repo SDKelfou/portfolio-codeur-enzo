@@ -8,6 +8,8 @@ export interface SiteState {
   quotes?: boolean;
   /* Enzo absent : date de retour */
   away?: string | null;
+  /* prix, annonce et phrases changés depuis la gestion */
+  content?: { prices: number[] | null; note: string | null; texts: Record<string, [string, string]> } | null;
 }
 const CLOSED: SiteState = { ready: false, test: false, leads: false };
 

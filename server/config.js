@@ -11,7 +11,7 @@ export const PROD_HOST = "portfolio-codeur-enzo.vercel.app";
 export const LANGS = ["fr", "en", "es", "de", "it", "pt", "nl"];
 export { TERMS_VERSION };
 
-/* Seuls prix acceptés, en centimes : le navigateur n'envoie que le numéro de la formule. */
+/* Prix de départ, en centimes : la gestion peut les changer. Le navigateur n'envoie que le numéro de la formule. */
 export const OFFERS = [
   { name: "Site Essentiel", total: 79900, deposit: 24000 },
   { name: "Site Direction artistique", total: 99000, deposit: 30000 },

@@ -19,7 +19,9 @@ import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 import { setPage } from "./pages/registry";
 import type { PageKey } from "./pages/registry";
-import { registerDict } from "./i18n";
+import { BAKED, baked, registerDict } from "./i18n";
+import { live, pricesNow } from "../server/live.js";
+import { TRADES as JOBS } from "./lib/trades";
 import type { Lang } from "./i18n";
 import fr from "./i18n/fr";
 import en from "./i18n/en";
@@ -38,12 +40,16 @@ import wnl from "./brief/i18n/words-nl";
 export { LANGS, localizedPath } from "./i18n";
 
 export const WORDS = { fr: wfr, en: wen, es: wes, de: wde, it: wit, pt: wpt, nl: wnl };
-export const DICTS = { fr, en, es, de, it, pt, nl };
-for (const [k, v] of Object.entries(DICTS)) registerDict(k as Lang, v);
+const RAW = { fr, en, es, de, it, pt, nl };
+for (const [k, v] of Object.entries(RAW)) registerDict(k as Lang, v);
+/* avec les prix et les phrases du jour */
+export const DICTS = Object.fromEntries(Object.entries(RAW).map(([k, v]) => [k, baked(k as Lang, v)]));
+export const PRICES = pricesNow();
 for (const [k, v] of Object.entries(WORDS)) registerWords(k as Lang, v);
 for (const [k, c] of Object.entries({ home: Home, work: Catalogue, pricing: PricingPage, offer: Offer, trade: Trade, brief: Brief, files: Files, track: Track, pay: Pay, withdraw: Withdraw, legal: Legal, lost: NotFound })) setPage(k as PageKey, c as never);
 export { OFFERS } from "./lib/offers";
-export { TRADES, TRADE_FAQ } from "./lib/trades";
+export const TRADES = live(JOBS, BAKED && { prices: BAKED.prices, texts: {} }, "fr");
+export { TRADE_FAQ } from "./lib/trades";
 export { METIERS } from "./demos/metiers";
 
 export function render(url: string) {

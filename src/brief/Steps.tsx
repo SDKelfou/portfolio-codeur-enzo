@@ -37,14 +37,15 @@ const Sector = (p: Props) => (
   </>
 );
 /* --- Vitrine, boutique ou application --- */
-const SITES: Record<string, [string, number]> = { showcase: ["atelier-lune", START[0]], shop: ["tapage", START[2]], app: ["nexus", START[3]] };
+/* la place du prix dans START, lue au moment d'afficher : la gestion peut le changer */
+const SITES: Record<string, [string, number]> = { showcase: ["atelier-lune", 0], shop: ["tapage", 2], app: ["nexus", 3] };
 function Site(p: Props) {
   const { a, w, toggle, next } = p;
   const { lang } = useI18n();
   return (
     <>
       <ul className="gal gal-wide gal-site">
-        {Object.entries(SITES).map(([s, [demo, from]]) => (
+        {Object.entries(SITES).map(([s, [demo, n]]) => (
           <li key={s} data-on={a.site === s || undefined}>
             <button
               type="button"
@@ -60,7 +61,7 @@ function Site(p: Props) {
                 <Check size={20} aria-hidden="true" />
               </span>
               <b>
-                {label(w, "site", s)} <em className="tnum">{fill(w.ui.from, price(from, lang))}</em>
+                {label(w, "site", s)} <em className="tnum">{fill(w.ui.from, price(START[n], lang))}</em>
               </b>
               <small>{(w.d.site as Record<string, string>)[s]}</small>
             </button>

@@ -5,6 +5,8 @@ import { Refus } from "./http.js";
 import { ensureHook, stripe } from "./stripe.js";
 import { clientLabel } from "./words.js";
 import { moveTalk } from "./client.js";
+import { depositFor } from "./live.js";
+import { contentSet } from "./site.js";
 import { alertMail, orderRef, paidMails, refundMails } from "./mails.js";
 
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -58,10 +60,11 @@ export async function paidByHand(id) {
   });
 }
 
-function wanted(input, quote) {
+function wanted(input, quote, prices) {
   if (quote) return { kind: "quote", offer: null, quote_id: quote.id, label: `Devis ${quote.code} : ${quote.title}`.slice(0, 200), amount: quote.amount, care: false };
   const o = OFFERS[input.offer];
-  return { kind: "offer", offer: input.offer, quote_id: null, label: `${o.name}, acompte`, amount: o.deposit, care: input.care === true };
+  const total = prices ? prices[input.offer] : o.total / 100;
+  return { kind: "offer", offer: input.offer, quote_id: null, label: `${o.name}, acompte`, amount: depositFor(total) * 100, total: total * 100, care: input.care === true };
 }
 
 const drop = (id, status, q = sql) => q("update orders set status = $2, attempt_key = null, updated_at = now() where id = $1 and status = 'pending'", [id, status]);
@@ -100,11 +103,12 @@ export async function checkout(input, { key, lang, origin, who = null }) {
   if (!isOffer && input.kind !== "quote") throw new Refus(400, "invalid");
   if (input.terms !== true) throw new Refus(400, "terms");
 
+  const prices = isOffer ? (await contentSet())?.prices : null;
   for (let i = 0; i < 3; i++) {
     const found = await tx(async (q) => {
       const quote = isOffer ? null : await findQuote(input.code, q, "for update");
       if (quote?.state === "closed") throw new Refus(410, "quote_closed");
-      const w = wanted(input, quote);
+      const w = wanted(input, quote, prices);
       const [prev] = await q("select * from orders where attempt_key = $1 or ($2::uuid is not null and id = $2) order by ($2::uuid is not null and id = $2) desc limit 1", [key, quote?.order?.id ?? null]);
       if (prev) {
         /* un devis ouvert sur l'ordinateur puis payé au téléphone : le suivi s'ouvre là où on paie */
@@ -112,9 +116,9 @@ export async function checkout(input, { key, lang, origin, who = null }) {
         return { prev, w };
       }
       const [o] = await q(
-        `insert into orders (live, kind, offer, quote_id, label, amount, care, lang, attempt_key, terms_version, buyer, client_id)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict do nothing returning *`,
-        [config().live, w.kind, w.offer, w.quote_id, w.label, w.amount, w.care, lang, key, TERMS_VERSION, who?.mark ?? null, who?.client ?? null]
+        `insert into orders (live, kind, offer, quote_id, label, amount, care, lang, attempt_key, terms_version, buyer, client_id, total)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) on conflict do nothing returning *`,
+        [config().live, w.kind, w.offer, w.quote_id, w.label, w.amount, w.care, lang, key, TERMS_VERSION, who?.mark ?? null, who?.client ?? null, w.total ?? null]
       );
       return o ? { made: o, w } : {};
     });

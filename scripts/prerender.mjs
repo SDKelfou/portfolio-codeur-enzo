@@ -22,7 +22,7 @@ if (inline && !fs.readFileSync("vercel.json", "utf8").includes(hash)) {
   throw new Error(`vercel.json CSP must allow the inline theme script: ${hash}`);
 }
 const mod = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
-const { render, DICTS, WORDS, LANGS, OFFERS, PROJECTS, TRADES, TRADE_FAQ, METIERS, localizedPath } = mod;
+const { render, DICTS, WORDS, LANGS, OFFERS, PROJECTS, TRADES, TRADE_FAQ, METIERS, PRICES, localizedPath } = mod;
 ROUTES.splice(6, 0, ...TRADES.map((x) => x.path));
 /* Utiles aux clients, inutiles dans Google */
 const HIDDEN = ["/paiement", "/retractation", "/gestion", "/fichiers", "/suivi"];
@@ -59,7 +59,7 @@ function jsonLd(lang, route, t) {
           description: o.text,
           ...(o.price ? { priceSpecification: { "@type": "PriceSpecification", minPrice: o.price.replace(/[^\d]/g, ""), priceCurrency: "EUR" } } : {}),
         })),
-        { "@type": "Offer", name: t.care.name, description: t.care.text, price: "30", priceCurrency: "EUR" },
+        { "@type": "Offer", name: t.care.name, description: t.care.text, price: String(PRICES[4]), priceCurrency: "EUR" },
       ],
     });
   }
@@ -96,7 +96,7 @@ function jsonLd(lang, route, t) {
       url: abs(route),
       ...(job.area ? { areaServed: job.area.map((name) => ({ "@type": "City", name })) } : {}),
       provider: { "@type": "ProfessionalService", name: "enzo.dev", url: SITE, image: `${SITE}/og.png` },
-      offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: "799", priceCurrency: "EUR" } },
+      offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: String(PRICES[0]), priceCurrency: "EUR" } },
     });
   const crumb = job ? job.link : n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/configurateur": WORDS[lang].intro.h1.replace(/\.$/, "") }[route];
   if (crumb) {
@@ -118,7 +118,7 @@ function jsonLd(lang, route, t) {
       mainEntity: faqPick.map((i) => t.faq.items[i]).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     });
   }
-  return blocks.map((b) => `<script type="application/ld+json">${JSON.stringify(b)}</script>`).join("\n    ");
+  return blocks.map((b) => `<script type="application/ld+json">${JSON.stringify(b).replace(/</g, "\\u003c")}</script>`).join("\n    ");
 }
 
 /* Les morceaux dont la page a besoin partent en même temps que le script principal. */

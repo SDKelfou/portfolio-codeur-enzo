@@ -1250,3 +1250,50 @@ test("durée des visites : médiane, répartition et temps dans les exemples", a
   const none = sum([]);
   assert.deepEqual([none.half, none.longest, none.shows, none.held.source], [0, 0, [], []]);
 });
+
+test("prix, annonce et phrases changés depuis la gestion", async () => {
+  const { sql } = await import("../server/db.js");
+  const { BASE, live, phrases, rate, unrate } = await import("../server/live.js");
+  const seen = async () => (await got(api.checkout.GET(req("/api/checkout")))).content;
+  assert.equal(await seen(), null);
+  assert.equal((await api.admin.POST(req("/api/admin", { do: "content", prices: BASE }))).status, 401);
+  for (const bad of [[1, 2], [0, 990, 2490, 4900, 30], ["850", 990, 2490, 4900, 30], [850.5, 990, 2490, 4900, 30], [850, 990, 2490, 4900, 3000]]) assert.equal((await manage({ do: "content", prices: bad })).code, 400);
+  const before = await buy();
+  await hook(event("checkout.session.completed", pay(sid(before), "ancien@example.com")));
+  assert.equal((await manage({ do: "content", prices: [850, 1090, 12490, 4900, 35] })).code, 200);
+  assert.deepEqual((await seen()).prices, [850, 1090, 12490, 4900, 35]);
+  /* une nouvelle commande suit le nouveau prix, l'ancienne garde le sien */
+  const after = await buy();
+  await hook(event("checkout.session.completed", pay(sid(after), "nouveau@example.com")));
+  const { orders } = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  const of = (mail) => orders.find((o) => o.email === mail);
+  assert.deepEqual([of("ancien@example.com").amount, of("ancien@example.com").rest], [240, 559]);
+  assert.deepEqual([of("nouveau@example.com").amount, of("nouveau@example.com").rest], [260, 590]);
+  /* les montants proches ne bougent pas */
+  const P = [850, 1090, 12490, 4900, 35];
+  assert.equal(rate("Dès 799\u00a0€, 990 €, 2\u00a0490\u00a0€, 30 €/mois, 20 € par an, 1799 €, 799 mots, €799, from €2,490", P), "Dès 850\u00a0€, 1\u00a0090 €, 12\u00a0490\u00a0€, 35 €/mois, 20 € par an, 1799 €, 799 mots, €850, from €12,490");
+  assert.equal(unrate("Dès 850 € ou 1 090 €", P), "Dès 799 € ou 990 €");
+  /* une phrase : la bonne place, la bonne longueur, et jamais un texte légal */
+  const d = { hero: { sub: "Un site clair, dès 799 €." }, pay: { ok: "Payer {x}" }, faq: { items: [{ q: "Le prix {x} ?" }] } };
+  assert.deepEqual(phrases(d).map(([p]) => p), ["hero.sub", "faq.items.0.q"]);
+  const put = (at, was, text) => manage({ do: "content", at, was, text });
+  assert.equal((await put("hero.sub", d.hero.sub, "Votre site clair, 799 €.")).code, 200);
+  assert.equal((await put("pay.ok", "Payer {x}", "Payer {x} !")).code, 400);
+  assert.equal((await put("faq.items.0.q", "Le prix {x} ?", "Le prix ?")).code, 400);
+  assert.equal((await put("hero.sub", d.hero.sub, "x".repeat(200))).code, 400);
+  assert.equal((await put("__proto__.x", "a", "b")).code, 400);
+  const c = await seen();
+  assert.equal(live(d, c, "fr").hero.sub, "Votre site clair, 850 €.");
+  assert.equal(live(d, c, "en").hero.sub, "Un site clair, dès 850 €.");
+  assert.equal(live({ hero: { sub: "Réécrit dans le code." } }, c, "fr").hero.sub, "Réécrit dans le code.");
+  /* annonce : datée, puis retirée */
+  assert.equal((await manage({ do: "content", note: { text: "Trop tard", until: "2020-01-01" } })).code, 400);
+  await manage({ do: "content", note: { text: "Deux places  libres", until: null } });
+  assert.equal((await seen()).note, "Deux places libres");
+  await sql("update settings set value = jsonb_set(value, '{note,until}', '\"2020-01-01\"') where name = 'contenu-essai'");
+  assert.equal((await seen()).note, null);
+  await manage({ do: "content", note: null });
+  await manage({ do: "content", at: "hero.sub", text: null });
+  await manage({ do: "content", prices: null });
+  assert.equal(await seen(), null);
+});

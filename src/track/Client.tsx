@@ -372,6 +372,7 @@ export default function Client({ o, look, act, busy, demo, mail, close, focus, s
               </a>
             )}
           <Copy text={() => [o.phone, o.email].filter(Boolean).join("\n")}>Copier ses coordonnées</Copy>
+          {o.steps.length > 0 && <Copy text={() => talkText(nameFor(o), o.steps)}>Copier la conversation</Copy>}
           <Keep o={o} act={act} busy={busy} demo={demo} />
             </div>
           </details>
@@ -380,6 +381,9 @@ export default function Client({ o, look, act, busy, demo, mail, close, focus, s
     />
   );
 }
+
+/* La conversation en texte simple, à coller où l'on veut. */
+const talkText = (name: string, steps: Step[]) => steps.filter((s) => s.word || s.files.length || s.link).map((s) => `${new Date(s.at).toLocaleString("fr", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}, ${s.by === "client" ? name : "Enzo"} : ${[s.word, s.link, ...s.files.map((f) => `[${f.name}]`)].filter(Boolean).join(" ")}`).join("\n");
 
 /* Garder la main : ce que le client sait, et ce qui sonne. */
 function Quiet({ x, act }: { x: { id: string; tell?: boolean; hush?: boolean }; act: Act }) {
@@ -474,6 +478,7 @@ export function LeadRoom({ l, look, act, demo, close, focus, start, project, too
             {said}
           </p>
           <Copy text={() => l.contact}>Copier ses coordonnées</Copy>
+          {l.steps.length > 0 && <Copy text={() => talkText(l.name, l.steps)}>Copier la conversation</Copy>}
           <div className="cl-keep">{tools}</div>
             </div>
           </details>

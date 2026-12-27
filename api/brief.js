@@ -1,7 +1,7 @@
 import { attachLead, welcome } from "../server/client.js";
 import { LANGS, config } from "../server/config.js";
 import { clean, planFor, relevant } from "../server/brief/catalog.js";
-import { PLANS, shortBrief } from "../server/brief/write.js";
+import { planName, shortBrief } from "../server/brief/write.js";
 import T from "../server/brief/words-fr.js";
 import { tx } from "../server/db.js";
 import { dropPass, pass, received } from "../server/files.js";
@@ -10,6 +10,7 @@ import { siteLink } from "../server/link.js";
 import { flush, mailReady, queue } from "../server/mails.js";
 import { newCode } from "../server/orders.js";
 import { ring } from "../server/push.js";
+import { contentSet } from "../server/site.js";
 import { clientMail } from "../server/words.js";
 
 /* Projet dessiné dans le configurateur : une demande ordinaire, avec ses réponses en plus. */
@@ -24,9 +25,10 @@ export const POST = route("projet", async (request) => {
   const mail = isMail(contact);
   if (!isKey(i.key) || !a.contactName || !(mail || isPhone(contact))) throw new Refus(400, "invalid");
   await limit(ip(request), "projet", 8, 30);
+  await contentSet();
   const lang = LANGS.includes(i.lang) ? i.lang : "fr";
   const o = (k) => (a[k] && T.o[k][a[k]]) || "";
-  const v = { trade: [o("sector"), a.sectorText].filter(Boolean).join(", "), goals: [o("goal"), a.name].filter(Boolean).join(", "), offer: PLANS[planFor(a)], when: o("deadline") };
+  const v = { trade: [o("sector"), a.sectorText].filter(Boolean).join(", "), goals: [o("goal"), a.name].filter(Boolean).join(", "), offer: planName(planFor(a)), when: o("deadline") };
   /* une confirmation par jour et par adresse, comptée seulement si la demande est vraiment nouvelle */
   let greet = false;
   const { who, headers } = await welcome(request);

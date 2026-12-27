@@ -1,8 +1,10 @@
 import { goodSiret, previewHome, suggestPages, hasMembers, CHOICES, PALETTES, STEPS, asks, filled, hasShop, is3d, planFor, relevant, stepsFor } from "./catalog.js";
 import T from "./words-fr.js";
+import { rate } from "../live.js";
 
 /* Rédige le cahier des charges en français, à partir des réponses vérifiées. */
-export const PLANS = ["Essentiel, dès 799 €", "Direction artistique, dès 990 €", "Boutique en ligne, dès 2 490 €", "Application ou SaaS, dès 4 900 €", "Création totale, sur devis"];
+/* les prix du jour, changés depuis la gestion */
+export const planName = (i) => rate(["Essentiel, dès 799 €", "Direction artistique, dès 990 €", "Boutique en ligne, dès 2 490 €", "Application ou SaaS, dès 4 900 €", "Création totale, sur devis"][i]);
 
 /* Une phrase du client reste une citation sur une ligne : elle ne peut pas créer de titre ni de lien dans le document. */
 export const quote = (v) => `« ${String(v).replace(/\s+/g, " ").replace(/([*_`#[\]<>|\\])/g, "\\$1").trim()} »`;
@@ -64,7 +66,7 @@ export function shortBrief(raw, info = {}) {
   const { a, title, meta } = head(raw, info);
   const rows = ["sector", "sectorText", "site", "goal", "goalText", "audience", "styles", "styleMore", "render", "motion", "palette", "colors", "font", "pages", "features", "shopKind", "shopCount", "shopShip", "bookWhat", "bookHow", "langs", "logo", "texts", "photos", "domain", "company", "avoid", "budget", "deadline", "launch", "priorities"].flatMap((k) => bullet(a, k));
   if (a.story) rows.push(`- Description libre du client : ${a.story.split(/\s+/).length} mots, à lire dans le brief détaillé`);
-  return [`# Brief court : ${title}`, meta, "", ...rows, `- Références : ${a.links?.length ?? 0} lien(s), ${a.files?.length ?? 0} fichier(s)`, `- Formule la plus proche : ${PLANS[planFor(a)]}`, `- Questions ouvertes : ${openQuestions(a).length}`, "", `Contact : ${[valueOf(a, "contactName"), valueOf(a, "contact")].filter(Boolean).join(", ") || "non précisé"}`, ""].join("\n");
+  return [`# Brief court : ${title}`, meta, "", ...rows, `- Références : ${a.links?.length ?? 0} lien(s), ${a.files?.length ?? 0} fichier(s)`, `- Formule la plus proche : ${planName(planFor(a))}`, `- Questions ouvertes : ${openQuestions(a).length}`, "", `Contact : ${[valueOf(a, "contactName"), valueOf(a, "contact")].filter(Boolean).join(", ") || "non précisé"}`, ""].join("\n");
 }
 
 export function fullBrief(raw, info = {}) {
@@ -104,7 +106,7 @@ export function fullBrief(raw, info = {}) {
     ...block("Priorités", b("priorities", "priorityText")),
     ...block("À éviter", b("avoid")),
     ...(a.message ? block("Message du client", [`- ${valueOf(a, "message")}`]) : []),
-    ...block("Points d'attention", [`- Formule la plus proche : ${PLANS[planFor(a)]} (indicatif)`, ...warn.map((x) => `- ${x}`)]),
+    ...block("Points d'attention", [`- Formule la plus proche : ${planName(planFor(a))} (indicatif)`, ...warn.map((x) => `- ${x}`)]),
     ...(open.length ? block("Questions encore sans réponse", open.map((x) => `- ${x}`)) : block("Questions encore sans réponse", ["- Aucune"])),
   ].join("\n");
 }

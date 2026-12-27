@@ -13,8 +13,8 @@ import { bySlug } from "../lib/projects";
 import { TRADES, TRADE_FAQ } from "../lib/trades";
 
 function Sheet({ i }: { i: number }) {
-  const { t } = useI18n();
-  const x = TRADES[i];
+  const { t, priced } = useI18n();
+  const x = priced(TRADES[i]);
   usePageMeta(x.title, x.desc);
   const titre = (
     <h1 id="hero-heading" className="display hero-title">

@@ -83,7 +83,7 @@ function Row({ on, off, ok, children, sub }: { on: () => void; off?: boolean; ok
 
 const many = (n: number) => `${n} chose${n > 1 ? "s" : ""} à faire`;
 
-export default function Pal({ works, first, jobs, busy, visit, numbers }: { works: Work[]; first?: string; jobs: number; busy: boolean; visit: (id: string) => void; numbers: () => Promise<Numbers> }) {
+export default function Pal({ works, first, jobs, busy, visit, numbers, whole }: { whole: (s: Numbers | null) => string; works: Work[]; first?: string; jobs: number; busy: boolean; visit: (id: string) => void; numbers: () => Promise<Numbers> }) {
   const box = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(true);
@@ -256,6 +256,9 @@ export default function Pal({ works, first, jobs, busy, visit, numbers }: { work
             )}
             {side === 1 && (
               <>
+            <Row ok={mark === "all"} on={() => give("all", whole(stats && named(stats)), PASTE)} sub="Clients, messages, argent, visites">
+              Tout expliquer à Claude
+            </Row>
             {works.length > 0 && (
               <Row ok={mark === "day"} on={() => give("day", dayPrompt(all.map((a) => ({ name: a.w.name, title: a.step?.title ?? "Site en ligne", wait: Boolean(a.step?.wait), late: a.step?.late ?? 0, last: a.last?.by === "client" }))), PASTE)}>
                 Organiser ma journée

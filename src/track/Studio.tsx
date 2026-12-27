@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { ArrowRight, Check, Clock, Paper, Sparkles } from "@getpapillon/papicons";
 import { START, planFor } from "../../server/brief/catalog.js";
+import { depositFor } from "../../server/live.js";
 import { CANT, buildPrompt, fixPrompt, gatherPrompt, helpPrompt, mocksPrompt, plugPrompt, shown } from "../../server/brief/prompts.js";
 import { openClaude } from "../lib/claude";
 import { euro } from "../lib/pay";
@@ -119,7 +120,7 @@ const priceWord = (x: Work) => {
   return `${from ? `À première vue, un projet comme le vôtre démarre à ${euro(from)}.` : "Votre projet est particulier : je vous prépare un devis sur mesure."} Vous recevez d'abord des idées de maquettes, puis un devis gratuit avec le prix exact. Un acompte lance la création, et le solde se règle à la fin. Est-ce que cela vous convient ?`;
 };
 /* acompte conseillé, à changer dans le devis */
-export const depositOf = (x: Work) => [240, 300][planOf(x)] ?? (Math.round((START[planOf(x)] * 0.3) / 10) * 10 || undefined);
+export const depositOf = (x: Work) => depositFor(START[planOf(x)]) || undefined;
 
 const TONGUE: Record<string, string> = { en: "en anglais", es: "en espagnol", de: "en allemand", it: "en italien", pt: "en portugais", nl: "en néerlandais" };
 /* Un message prêt : on change un mot si on veut, et il part dans la conversation. */

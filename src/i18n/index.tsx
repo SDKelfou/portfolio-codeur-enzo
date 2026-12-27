@@ -1,6 +1,8 @@
-import { createContext, useContext, useEffect, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Dict } from "./fr";
+import { live, rate, setPrices } from "../../server/live.js";
+import { siteState } from "../lib/pay";
 
 export const LANGS = [
   { code: "fr", label: "Français" },
@@ -54,15 +56,42 @@ export function localizedPath(lang: Lang, rest: string) {
   return `${base}${rest}`;
 }
 
+/* Ce qu'Enzo a changé depuis la gestion. */
+export interface Content {
+  prices: number[] | null;
+  note: { text: string; until: string | null } | null;
+  texts: Record<string, [string, string]>;
+}
+type Shown = Pick<Content, "prices" | "texts"> & { note?: string | null };
+declare const __LIVE__: Shown | null;
+/* pris à la publication : la page arrive déjà juste, et Google la lit ainsi */
+export const BAKED = __LIVE__;
+setPrices(BAKED?.prices ?? null);
+export const baked = (lang: Lang, dict: Dict): Dict => live(dict, BAKED, lang);
+
 interface I18nApi {
   lang: Lang;
   t: Dict;
+  note: string | null;
+  /* les prix du jour dans un texte rangé ailleurs que dans le dictionnaire */
+  priced: <T>(x: T) => T;
 }
 
 const I18nCtx = createContext<I18nApi | null>(null);
 
 export function I18nProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
-  const value = useMemo(() => ({ lang, t: (cache[lang] ?? cache.fr)! }), [lang]);
+  const [now, setNow] = useState<Shown | null>(BAKED);
+  useEffect(() => {
+    siteState().then((s) => {
+      if (s.content === undefined || JSON.stringify(s.content) === JSON.stringify(BAKED)) return;
+      setPrices(s.content?.prices ?? null);
+      setNow(s.content);
+    });
+  }, []);
+  const value = useMemo<I18nApi>(() => {
+    const only = now && { prices: now.prices, texts: {} };
+    return { lang, t: live((cache[lang] ?? cache.fr)!, now, lang), note: (lang === "fr" && now?.note) || null, priced: (x) => (typeof x === "string" ? (rate(x, now?.prices ?? undefined) as typeof x) : live(x, only, lang)) };
+  }, [lang, now]);
 
   useEffect(() => {
     document.documentElement.lang = lang;

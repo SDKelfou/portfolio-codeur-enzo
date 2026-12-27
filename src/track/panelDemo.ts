@@ -1,3 +1,5 @@
+import { change, setPrices } from "../../server/live.js";
+import type { Content } from "../i18n";
 import type { Numbers } from "./Stats";
 import { MOCK, readDemo, actDemo, demoMocks } from "./demo";
 import type { Order } from "./Client";
@@ -8,7 +10,7 @@ import type { FileItem, Project, Step } from "./types";
 type Row = Order & { refunded: number; care: boolean; flag: string | null; test: boolean };
 interface Quote { id: string; lead: string | null; order?: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }
 interface Lead { id: string; status: string; note: string; steps: Step[]; path?: Path; joined: boolean; read?: string | null }
-interface Some { orders: Row[]; quotes: Quote[]; leads: Lead[]; site: { hold: boolean; away: string | null; goal: number }; journal: { what: string; at: string }[]; month: { total: number; n: number } }
+interface Some { orders: Row[]; quotes: Quote[]; leads: Lead[]; site: { hold: boolean; away: string | null; goal: number }; content: Content | null; journal: { what: string; at: string }[]; month: { total: number; n: number } }
 
 const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString();
 let n = 1;
@@ -71,6 +73,11 @@ export function demoAct<T extends Some>(d: T, x: Record<string, unknown>): T {
     case "quote.paid": {
       const q = d.quotes.find((y) => y.id === x.id)!;
       return { ...d, quotes: d.quotes.map((y) => (y === q ? { ...y, state: "paid" } : y)), orders: [row({ id: `o${n++}`, ref: `C-000${20 + n}`, label: q.title, amount: q.amount, name: q.client || "Client exemple", at: ago(0), rest: null }), ...d.orders] };
+    }
+    case "content": {
+      const next = change(d.content, x, new Date().toLocaleDateString("sv-SE"));
+      if (next) setPrices(next.prices);
+      return next ? { ...d, content: next } : d;
     }
     case "site":
       return { ...d, site: { ...d.site, ...("goal" in x ? { goal: Number(x.goal) } : "hold" in x ? { hold: Boolean(x.hold) } : { away: (x.away as string) || null }) } };

@@ -11,7 +11,7 @@ import { goodEndpoint, publicKey, ring, ringClient } from "../server/push.js";
 import { createQuote, newCode, refreshAll, paidByHand } from "../server/orders.js";
 import { HOURS, cookie, guard, mark, ready, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
-import { saveSite, siteSet } from "../server/site.js";
+import { contentSet, saveContent, saveSite, siteSet } from "../server/site.js";
 import { statsOf } from "../server/stats.js";
 import { STAGES } from "../server/track.js";
 import { clientMail, dateIn, eur, restTitle } from "../server/words.js";
@@ -72,7 +72,7 @@ export const GET = route("gestion", async (request) => {
   }
   await refreshAll();
   await flush();
-  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits, cash] = await Promise.all([
+  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits, cash, content] = await Promise.all([
     sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 200"),
     sql(`select q.*, to_char(q.valid_until, 'YYYY-MM-DD') as until, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
          exists (select 1 from orders o where o.quote_id = q.id and o.status in ('paid','refunded')) as paid
@@ -91,11 +91,12 @@ export const GET = route("gestion", async (request) => {
          left join visits v on v.day = d::date and v.live = $1 order by d`, [c.prod]),
     sql(`select to_char(m, 'YYYY-MM') as month, coalesce(sum(o.amount - o.refunded), 0)::int as total from generate_series(date_trunc('month', now() at time zone 'Europe/Paris') - interval '11 months', now() at time zone 'Europe/Paris', interval '1 month') m
          left join orders o on o.status in ('paid','refunded') and o.live = $1 and date_trunc('month', o.paid_at at time zone 'Europe/Paris') = m group by m order by m`, [c.live]),
+    contentSet(),
   ]);
   const all = withFiles(steps, await filesOf(steps)).reverse();
   const talk = (key, id) => all.filter((s) => s[key] === id).map(({ order_id: _o, lead_id: _l, ...s }) => ({ ...s, id: Number(s.id) }));
   return json({
-    orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), rest: o.offer === null ? null : (OFFERS[o.offer].total - o.amount) / 100, steps: talk("order_id", o.id), seen: o.seen_at, read: o.read_at, tell: o.tell, hush: o.hush, path: o.path, note: o.note, paused: o.paused, archived: Boolean(o.archived_at) })),
+    orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), rest: o.offer === null ? null : ((o.total ?? OFFERS[o.offer].total) - o.amount) / 100, steps: talk("order_id", o.id), seen: o.seen_at, read: o.read_at, tell: o.tell, hush: o.hush, path: o.path, note: o.note, paused: o.paused, archived: Boolean(o.archived_at) })),
     quotes: quotes.map((d) => ({ id: d.id, lead: d.lead_id, order: d.order_id, code: d.code, title: d.title, client: d.client_name, amount: d.amount / 100, until: d.until, link: siteLink(`/paiement?devis=${d.code}`), state: d.paid ? "paid" : d.cancelled_at ? "cancelled" : d.late ? "late" : "open", test: !d.live })),
     leads: leads.map(({ attempt_key: _k, marks, seen_at, read_at, told_at: _t, ...l }) => ({ ...l, seen: seen_at, read: read_at, joined: marks.length > 0, steps: talk("lead_id", l.id), ask: siteLink(`${l.lang === "fr" ? "" : `/${l.lang}`}/fichiers#${dropPass(l.id)}`), files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
@@ -105,6 +106,7 @@ export const GET = route("gestion", async (request) => {
     journal,
     sessions: sessions[0].n,
     visits: { week: visits.slice(-7), month: visits.slice(6).reduce((n, v) => n + v.n, 0) },
+    content,
     cash: cash.map((x) => ({ month: x.month, total: x.total / 100 })),
     month: { total: sums[0].total / 100, n: sums[0].n },
     setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: c.allowed, pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, mail: mailReady(), cron: Boolean(c.cron) },
@@ -150,6 +152,13 @@ export const POST = route("gestion", async (request) => {
       return json({ ok: true }, 200, cookie("", 0));
     case "quote":
       return json(await makeQuote(i));
+    case "content": {
+      /* prix, annonce ou phrase du site : visible tout de suite */
+      const c = await saveContent(i);
+      if (!c) throw new Refus(400, "content");
+      await note(i.prices !== undefined ? (c.prices ? `Prix du site : ${c.prices.join(", ")} €` : "Prix d'origine remis") : i.note !== undefined ? (c.note ? "Annonce affichée sur le site" : "Annonce retirée") : i.text === null ? "Phrase d'origine remise" : "Phrase du site changée");
+      return json({ ok: true });
+    }
     case "site": {
       const set = {};
       if (typeof i.hold === "boolean") set.hold = i.hold;

@@ -3,7 +3,10 @@ import type { CSSProperties, FormEvent, ReactNode, Ref } from "react";
 import BriefView from "../brief/BriefView";
 import { Card, Check, Cross, Gears, Home, Logout, Pie, User } from "@getpapillon/papicons";
 import { euro, fill, post } from "../lib/pay";
-import type { Lang } from "../i18n";
+import type { Content, Lang } from "../i18n";
+import Site from "../track/Site";
+import { setPrices } from "../../server/live.js";
+import { allPrompt } from "../../server/brief/prompts.js";
 import { weight } from "../track/send";
 import Ask from "../components/Ask";
 import Bell from "../components/Bell";
@@ -30,6 +33,7 @@ interface Data {
   leads: Lead[];
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
   site: { hold: boolean; away: string | null; goal: number };
+  content: Content | null;
   mails: { n: number; dead: number; error: string | null };
   journal: { what: string; at: string }[];
   sessions: number;
@@ -180,7 +184,9 @@ export default function Manage() {
         setWhy(NEEDS[code ?? ""] ?? "");
         return setState(r.status === 503 || r.status === 404 ? "closed" : "error");
       }
-      setData(await r.json());
+      const d = await r.json();
+      setPrices(d.content?.prices ?? null);
+      setData(d);
       setState("in");
     } catch {
       setState("error");
@@ -208,7 +214,7 @@ export default function Manage() {
     const { demoLeads, ownTry } = await import("../brief/demo");
     const mine = await ownTry();
     const { demoOrders, demoQuotes, demoPast, demoCash } = await import("../track/panelDemo");
-    setData({ orders: demoOrders(), quotes: [...demoQuotes(), ...demoPast()], site: { hold: false, away: null, goal: 2000 },
+    setData({ orders: demoOrders(), quotes: [...demoQuotes(), ...demoPast()], site: { hold: false, away: null, goal: 2000 }, content: null,
   visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86 }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, cash: demoCash, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
     setShow("all");
     setState("demo");
@@ -234,7 +240,7 @@ export default function Manage() {
     setBusy(true);
     const r = await post("/api/admin", body).catch(() => ({ error: "réseau" }));
     setBusy(false);
-    const why = !r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "contact" ? "Vérifiez l'e-mail ou le téléphone." : r.error === "phone" ? "Ce numéro ne semble pas valable." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.";
+    const why = !r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "content" ? "Le site n'a pas pris ce changement. Vérifiez le prix, la date ou la longueur du texte." : r.error === "contact" ? "Vérifiez l'e-mail ou le téléphone." : r.error === "phone" ? "Ce numéro ne semble pas valable." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.";
     setError(why);
     setMark(!r.error && body.do === "lead.note" ? "Note gardée." : "");
     if (!r.error && body.do === "lead.delete") (setOpen(null), setWho(null));
@@ -553,7 +559,16 @@ export default function Manage() {
           {demo ? "Quitter" : "Sortir"}
         </button>
       </nav>
-      <Pal works={running} first={who && running.some((x) => x.id === who) ? who : next?.id} jobs={jobs} busy={busy} visit={(id) => visit(id, 2)} numbers={demo ? pretendMonthly : monthly} />
+      <Pal works={running} first={who && running.some((x) => x.id === who) ? who : next?.id} jobs={jobs} busy={busy} visit={(id) => visit(id, 2)} numbers={demo ? pretendMonthly : monthly} whole={(x) => allPrompt({
+        works: works.map((w) => {
+          const r = running.find((y) => y.id === w.id)!;
+          const l = data.leads.find((y) => y.id === w.id || clients.some((o) => o.id === w.id && o.lead === y.id));
+          return { ...w, title: w.title || "Site en ligne", trade: l?.trade ?? "", want: l?.message ?? "", said: r.steps.filter((y) => y.word).slice(-4) };
+        }),
+        content: data.content,
+        money: { month: Math.round(data.month.total), goal: data.site.goal, quotes: data.quotes.filter((y) => y.state === "open").length },
+        stats: x,
+      })} />
       <div className="gx-in" key={tab}>
         {tab === 0 && <Today jobs={jobs} others={todos.filter((x) => x.id !== next?.id).length} list={() => (setSort(todos.some((x) => x.id !== next?.id && clients.some((o) => o.id === x.id)) ? 0 : 1), go(1))} next={next} soon={later && { name: later.name, title: later.title, when: when(later.hold), open: () => visit(later.id, 2) }} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} widgets={<Widgets all={widgets} stats={demo ? pretendLately : lately} />} />}
         {(tab === 2 || tab === 4) && (
@@ -876,7 +891,8 @@ export default function Manage() {
         {tab === 3 && demoTag}
         {tab === 4 && (
           <>
-            <Block title="Mon site">
+            <Site content={data.content} act={act} busy={busy} demo={demo} prod={s.prod} />
+            <Block title="Mes absences">
               <form
                 key={data.site.away ?? "la"}
                 className="pay-fields pay-fields-one man-form"
