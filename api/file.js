@@ -1,4 +1,4 @@
-import { canSee, roomFor, visitor } from "../server/client.js";
+import { canSee, faceOf, roomFor, setFace, setOwnFace, visitor } from "../server/client.js";
 import { sql } from "../server/db.js";
 import { MAX_FILE, PART, fileFor, get, openPass, partOf, put, putPart, putThumb, startFile, thumbOf } from "../server/files.js";
 import { Refus, body, ip, isKey, json, limit, route, sameOrigin } from "../server/http.js";
@@ -11,6 +11,13 @@ export const POST = route("fichier", async (request) => {
   sameOrigin(request);
   /* conversation : annonce, puis morceaux, puis petite image. L'écran d'Enzo envoie pour Enzo, celui du client pour le client. */
   const u = new URL(request.url).searchParams;
+  if (u.has("visage")) {
+    const enzo = u.has("gestion");
+    if (enzo) await guard(request);
+    if (Number(request.headers.get("content-length") || 0) > 400 * 1024) throw new Refus(413, "too_big");
+    const bytes = Buffer.from(await request.arrayBuffer());
+    return json(await (enzo ? setOwnFace(bytes) : setFace(request, bytes)));
+  }
   if (u.has("salon")) {
     const enzo = u.has("gestion");
     if (enzo) await guard(request);
@@ -101,6 +108,14 @@ async function talkFile(request, id, u) {
 /* Lecture réservée à la gestion ; un fichier de conversation se montre aussi à son client. Un PDF se télécharge, il ne s'ouvre jamais dans le site. */
 export const GET = route("fichier", async (request) => {
   const u = new URL(request.url).searchParams;
+  /* photo de profil : celle d'Enzo se montre à ses clients, celle d'un client à lui et à Enzo seulement */
+  const face = u.get("visage");
+  if (face !== null) {
+    if (face !== "enzo" && (!isKey(face) || (await visitor(request))?.client !== face)) await guard(request);
+    const data = face === "enzo" || isKey(face) ? await faceOf(face) : null;
+    if (!data) throw new Refus(404, "missing");
+    return new Response(data, { headers: { ...plain, "Content-Type": "image/jpeg" } });
+  }
   const id = u.get("id");
   if (u.has("suivi")) return talkFile(request, id, u);
   await guard(request);

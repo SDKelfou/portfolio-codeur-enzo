@@ -97,6 +97,8 @@ export function demoAct<T extends Some>(d: T, x: Record<string, unknown>): T {
       return { ...d, leads: [{ ...d.leads.at(-1)!, id: `l${n++}`, code: "EXEMPLE", name: x.name, contact: x.contact, trade: x.trade, message: x.message, goals: "", deadline: "", note: "", brief: null, drive: null, steps: [], joined: false, status: "study", created_at: ago(0) } as unknown as Lead, ...d.leads] };
     case "lead":
       return lead((l) => ({ ...l, status: String(x.status) }));
+    case "lead.want":
+      return lead((l) => ({ ...l, want: String(x.want) }));
     case "lead.note":
       return lead((l) => ({ ...l, note: String(x.note) }));
     case "lead.delete":

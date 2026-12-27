@@ -246,6 +246,11 @@ alter table orders add column if not exists tell boolean not null default false;
 alter table leads add column if not exists tell boolean not null default false;
 alter table orders add column if not exists hush boolean not null default false;
 alter table leads add column if not exists hush boolean not null default false;
+/* photo de profil : l'image, et un repère qui change avec elle */
+alter table clients add column if not exists face text;
+alter table clients add column if not exists face_data bytea;
+/* ce que la personne veut : nouveau site, mise à jour, boutique, entretien, question */
+alter table leads add column if not exists want text not null default '';
 /* arrivées sur le site, un nombre par jour ; essais et site ouvert séparés */
 create table if not exists visits (
   day date not null,

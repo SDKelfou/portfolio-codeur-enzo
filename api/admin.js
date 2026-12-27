@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { checkAll } from "../server/check.js";
-import { accessLink, accounts, advance, askLink, dropAccount, dropIdle, forget, manage, rename, unsay, setPath, showMocks, quiet, readBy } from "../server/client.js";
+import { accessLink, accounts, advance, askLink, dropAccount, dropIdle, forget, manage, rename, unsay, setPath, faceUrl, wipeLead, showMocks, quiet, readBy } from "../server/client.js";
 import { LANGS, OFFERS, config } from "../server/config.js";
 import { sql, tx } from "../server/db.js";
 import { MAX_ALL, usedSpace, dropPass, filesOf, list, withFiles } from "../server/files.js";
@@ -14,7 +14,7 @@ import { HOURS, cookie, guard, mark, ready, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
 import { contentSet, doorOpen, saveContent, saveSite, siteSet } from "../server/site.js";
 import { statsOf } from "../server/stats.js";
-import { STAGES } from "../server/track.js";
+import { STAGES, WANTS, wantOf } from "../server/track.js";
 import { clientMail, dateIn, eur, restTitle } from "../server/words.js";
 
 /* Gestion : réservée à Enzo, protégée par ADMIN_PASSWORD. */
@@ -54,7 +54,7 @@ const euros = (c) => (c / 100).toFixed(2).replace(".", ",");
 async function exportOf(what) {
   if (what === "leads") {
     const l = await sql("select * from leads order by created_at desc");
-    return csv(["Demande", "Date", "État", "Nom", "Contact", "Métier", "Besoins", "Pour quand", "Site actuel", "Formule", "Hébergement", "Message", "Note", "Langue", "Configurateur"], l.map((x) => [x.code, x.created_at, STATES[x.status], x.name, x.contact, x.trade, x.goals, x.deadline, x.site, x.offer, x.care ? "oui" : "non", x.message, x.note, x.lang, x.brief ? "oui" : "non"]));
+    return csv(["Demande", "Date", "État", "Nom", "Contact", "Veut", "Métier", "Besoins", "Pour quand", "Site actuel", "Formule", "Hébergement", "Message", "Note", "Langue", "Configurateur"], l.map((x) => [x.code, x.created_at, STATES[x.status], x.name, x.contact, WANTS[wantOf(x)] ?? "", x.trade, x.goals, x.deadline, x.site, x.offer, x.care ? "oui" : "non", x.message, x.note, x.lang, x.brief ? "oui" : "non"]));
   }
   if (what === "orders") {
     const o = await sql("select * from orders where status in ('paid','refunded') order by paid_at desc");
@@ -93,14 +93,15 @@ async function panel() {
     accounts(),
   ]);
   const all = withFiles(steps, await filesOf(steps)).reverse();
+  const faces = Object.fromEntries(people.map((c) => [c.id, faceUrl(c.id, c.face)]));
   const said = (key, id) => all.filter((s) => s[key] === id).map(({ order_id: _o, lead_id: _l, ...s }) => ({ ...s, id: Number(s.id) }));
   return {
-    orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), rest: o.offer === null ? null : ((o.total ?? OFFERS[o.offer].total) - o.amount) / 100, steps: said("order_id", o.id), seen: o.seen_at, read: o.read_at, tell: o.tell, hush: o.hush, path: o.path, note: o.note, paused: o.paused, archived: Boolean(o.archived_at) })),
+    orders: orders.map((o) => ({ id: o.id, ref: orderRef(o.number), label: o.label, amount: o.amount / 100, refunded: o.refunded / 100, status: o.status, care: o.care, name: o.customer_name, email: o.customer_email, phone: o.customer_phone, flag: o.flag, test: !o.live, at: o.paid_at || o.created_at, lang: o.lang, lead: o.lead_id, stage: o.stage, version: o.version, due: o.due ? new Date(o.due).toLocaleDateString("sv-SE") : null, account: Boolean(o.client_id), face: faces[o.client_id] ?? null, rest: o.offer === null ? null : ((o.total ?? OFFERS[o.offer].total) - o.amount) / 100, steps: said("order_id", o.id), seen: o.seen_at, read: o.read_at, tell: o.tell, hush: o.hush, path: o.path, note: o.note, paused: o.paused, archived: Boolean(o.archived_at) })),
     quotes: quotes.map((d) => ({ id: d.id, lead: d.lead_id, order: d.order_id, code: d.code, title: d.title, client: d.client_name, amount: d.amount / 100, until: d.until, link: siteLink(`/paiement?devis=${d.code}`), state: d.paid ? "paid" : d.cancelled_at ? "cancelled" : d.late ? "late" : "open", test: !d.live })),
-    leads: leads.map(({ attempt_key: _k, marks, seen_at, read_at, told_at: _t, ...l }) => ({ ...l, seen: seen_at, read: read_at, joined: marks.length > 0, steps: said("lead_id", l.id), ask: siteLink(`${l.lang === "fr" ? "" : `/${l.lang}`}/fichiers#${dropPass(l.id)}`), files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
+    leads: leads.map(({ attempt_key: _k, marks, seen_at, read_at, told_at: _t, ...l }) => ({ ...l, want: wantOf(l), face: marks.map((m) => faces[m]).find(Boolean) ?? null, seen: seen_at, read: read_at, joined: marks.length > 0, steps: said("lead_id", l.id), ask: siteLink(`${l.lang === "fr" ? "" : `/${l.lang}`}/fichiers#${dropPass(l.id)}`), files: files.filter((f) => f.lead_id === l.id).map(({ lead_id: _l, ...f }) => f) })),
     withdrawals: withdrawals.map(({ attempt_key: _k, ...w }) => w),
     mails: late[0],
-    site,
+    site: { ...site, face: faceUrl("enzo", site.face) },
     space: { used, max: MAX_ALL },
     journal,
     sessions: sessions[0].n,
@@ -108,7 +109,7 @@ async function panel() {
     content,
     todos,
     claude,
-    accounts: people,
+    accounts: people.map((c) => ({ ...c, face: faces[c.id] })),
     cash: cash.map((x) => ({ month: x.month, total: x.total / 100 })),
     month: { total: sums[0].total / 100, n: sums[0].n },
     setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: c.allowed, pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, door: doorOpen(site, c), mail: mailReady(), cron: Boolean(c.cron) },
@@ -308,16 +309,13 @@ async function perform(i) {
   } else if (i.do === "lead" && Object.hasOwn(STATES, i.status)) {
     const [l] = await sql("update leads set status = $2 where id = $1 returning code", [i.id, i.status]);
     if (l) await note(`Demande ${l.code} : ${STATES[i.status]}`);
-  } else if (i.do === "lead.note") await sql("update leads set note = $2 where id = $1", [i.id, text(i.note, 2000)]);
+  } else if (i.do === "lead.want" && (i.want === "" || Object.hasOwn(WANTS, i.want))) await sql("update leads set want = $2 where id = $1", [i.id, i.want]);
+  else if (i.do === "lead.note") await sql("update leads set note = $2 where id = $1", [i.id, text(i.note, 2000)]);
   else if (i.do === "lead.delete") {
     /* le client disparaît aussi des e-mails gardés en copie */
     await tx(async (q) => {
-      await q("delete from step_files where room = $1", [i.id]);
-      await q("delete from bells where room = $1", [i.id]);
-      await q("delete from todos where room = $1", [i.id]);
-      const [l] = await q("delete from leads where id = $1 returning code, marks", [i.id]);
+      const l = await wipeLead(q, i.id);
       if (l) await dropIdle(q, l.marks);
-      await q("delete from mails where key = any($1)", [[`lead-owner-${i.id}`, `lead-client-${i.id}`, `remind-${i.id}`]]);
       if (l) await note(`Demande ${l.code} supprimée`, q);
     });
   } else if (i.do === "withdraw.done") {

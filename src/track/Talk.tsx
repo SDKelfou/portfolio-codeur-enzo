@@ -7,6 +7,7 @@ import { fill } from "../lib/pay";
 import { BOT } from "./bot";
 import { backOn } from "./Hello";
 import Compose from "./Compose";
+import Face from "./Face";
 import { Album, Shelf, Viewer } from "./Files";
 import Ping from "./Ping";
 import { FILES } from "./fileWords";
@@ -19,7 +20,7 @@ const KEEP = 30;
 const said = (x: Step) => Boolean(x.word || x.link || x.mock || x.files.length);
 /* Enzo touche une phrase, la complète s'il veut, puis envoie */
 const READY = ["Bien reçu, je m'en occupe.", "Ça avance bien, voici où j'en suis.", "Je vous montre la suite demain.", "Il me manque une information :"];
-export default function Talk({ id, name, stage, version, due, at, steps, seen, since, look, tell: shown, who, asks = [], side, lang, speak = lang, demo, off, away, out, drop, pick, send }: {
+export default function Talk({ id, name, stage, version, due, at, steps, seen, since, look, tell: shown, who, face, asks = [], side, lang, speak = lang, demo, off, away, out, drop, pick, send }: {
   id: string;
   /* nom du dossier téléchargé */
   name: string;
@@ -37,6 +38,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, s
   tell?: boolean;
   /* la personne en face */
   who: string;
+  face?: string | null;
   /* demandes prêtes, propres à ce projet */
   asks?: { tag: string; text: string }[];
   side: "me" | "client";
@@ -158,11 +160,7 @@ export default function Talk({ id, name, stage, version, due, at, steps, seen, s
             {s.stage && <Mark text={nameOf(speak, s.stage, s.version)} at={hour(s.at)} />}
             {said(s) && (
               <div className="tk-turn" data-mine={mine || undefined} data-tail={tail || undefined} data-near={(near(steps[i - 1], s) && !s.stage) || undefined}>
-                {!mine && (
-                  <i className="tk-face" aria-hidden="true">
-                    {tail && who.trim()[0]?.toUpperCase()}
-                  </i>
-                )}
+                {!mine && (tail ? <Face src={face} name={who} className="tk-face" /> : <i className="tk-face" aria-hidden="true" />)}
                 <div className="tk-said">
                   <p className="sr-only">{s.by === "me" ? "Enzo" : client ? w.you : who}</p>
                   {Boolean(s.mock) && <p className="tk-mock">{fill(s.by === "me" ? w.mock : w.picked, String(s.mock))}</p>}

@@ -1,6 +1,11 @@
 import type { Lang } from "../i18n";
 
 const fr = {
+  face: { add: "Ajouter une photo", change: "Changer la photo", off: "Retirer la photo", bad: "Cette photo n'a pas pu être ajoutée. Essayez-en une autre, en JPEG ou en PNG.", why: "Vue par vous et par Enzo seulement." },
+  leave: { t: "Supprimer mon compte", s: "Votre photo, vos demandes, nos messages et vos fichiers sont effacés tout de suite, pour toujours. Une commande déjà payée reste chez Enzo avec ses messages : c'est la preuve de l'achat.", go: "Tout supprimer", ok: "Votre compte est supprimé.", bad: "Ce n'est pas le bon mot de passe." },
+  drop: { t: "Supprimer cette demande", s: "Le dessin, les messages et les fichiers de cette demande sont effacés pour toujours.", go: "Supprimer la demande" },
+  wantT: "C'est pour quoi ?", wants: { new: "Un nouveau site", update: "Mettre à jour mon site", shop: "Une boutique en ligne", question: "Une question" },
+  yesT: "Votre demande est acceptée", yesS: "Enzo prend votre projet et prépare la suite avec vous.", noT: "Votre demande n'est pas retenue", noS: "Enzo ne peut pas la prendre. Vous pouvez relire vos messages ou envoyer une autre demande.", again: "Faire une autre demande",
   sum: "Un compte gratuit garde tout au même endroit : votre demande, nos messages et vos fichiers.",
   make: "Créer mon compte", have: "J'ai déjà un compte", show: "Afficher", hide: "Masquer",
   mailS: "Il sert à vous reconnecter et à vous répondre.", mailBad: "Cette adresse e-mail n'est pas complète.",
@@ -27,6 +32,11 @@ export type AccountWords = typeof fr;
 export const ACCOUNT: Record<Lang, AccountWords> = {
   fr,
   en: {
+    face: { add: "Add a photo", change: "Change the photo", off: "Remove the photo", bad: "This photo could not be added. Try another one, in JPEG or PNG.", why: "Seen only by you and Enzo." },
+    leave: { t: "Delete my account", s: "Your photo, requests, our messages and your files are erased right away, for good. An order you have already paid for stays with Enzo along with its messages: it is the proof of purchase.", go: "Delete everything", ok: "Your account is deleted.", bad: "This is not the right password." },
+    drop: { t: "Delete this request", s: "The drawing, messages and files of this request are erased for good.", go: "Delete the request" },
+    wantT: "What is it about?", wants: { new: "A new website", update: "Updating my website", shop: "An online shop", question: "A question" },
+    yesT: "Your request is accepted", yesS: "Enzo is taking on your project and preparing the next steps with you.", noT: "Your request was not accepted", noS: "Enzo cannot take it on. You can read your messages again or send another request.", again: "Make another request",
     sum: "A free account keeps everything in one place: your request, our messages and your files.",
     make: "Create my account", have: "I already have an account", show: "Show", hide: "Hide",
     mailS: "It is used to sign you in and to reply to you.", mailBad: "This email address is not complete.",
@@ -49,6 +59,11 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Signed in as {x}",
   },
   es: {
+    face: { add: "Añadir una foto", change: "Cambiar la foto", off: "Quitar la foto", bad: "No se pudo añadir esta foto. Pruebe con otra, en JPEG o PNG.", why: "Solo la ven usted y Enzo." },
+    leave: { t: "Eliminar mi cuenta", s: "Su foto, sus solicitudes, nuestros mensajes y sus archivos se borran de inmediato y para siempre. Un pedido ya pagado se queda con Enzo junto con sus mensajes: es la prueba de la compra.", go: "Eliminar todo", ok: "Su cuenta se ha eliminado.", bad: "La contraseña no es correcta." },
+    drop: { t: "Eliminar esta solicitud", s: "El dibujo, los mensajes y los archivos de esta solicitud se borran para siempre.", go: "Eliminar la solicitud" },
+    wantT: "¿Qué necesita?", wants: { new: "Una web nueva", update: "Actualizar mi web", shop: "Una tienda en línea", question: "Una pregunta" },
+    yesT: "Su solicitud ha sido aceptada", yesS: "Enzo se encarga de su proyecto y prepara los siguientes pasos con usted.", noT: "Su solicitud no ha sido aceptada", noS: "Enzo no puede encargarse. Puede releer sus mensajes o enviar otra solicitud.", again: "Hacer otra solicitud",
     sum: "Una cuenta gratuita lo guarda todo en un solo lugar: su solicitud, nuestros mensajes y sus archivos.",
     make: "Crear mi cuenta", have: "Ya tengo una cuenta", show: "Mostrar", hide: "Ocultar",
     mailS: "Sirve para volver a entrar y para responderle.", mailBad: "Esta dirección de correo no está completa.",
@@ -71,6 +86,11 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Conectado con {x}",
   },
   de: {
+    face: { add: "Foto hinzufügen", change: "Foto ändern", off: "Foto entfernen", bad: "Dieses Foto konnte nicht hinzugefügt werden. Versuchen Sie ein anderes, als JPEG oder PNG.", why: "Nur für Sie und Enzo sichtbar." },
+    leave: { t: "Mein Konto löschen", s: "Ihr Foto, Ihre Anfragen, unsere Nachrichten und Ihre Dateien werden sofort und endgültig gelöscht. Eine bereits bezahlte Bestellung bleibt mit ihren Nachrichten bei Enzo: Sie ist der Kaufnachweis.", go: "Alles löschen", ok: "Ihr Konto ist gelöscht.", bad: "Das Passwort stimmt nicht." },
+    drop: { t: "Diese Anfrage löschen", s: "Die Skizze, die Nachrichten und die Dateien dieser Anfrage werden endgültig gelöscht.", go: "Anfrage löschen" },
+    wantT: "Worum geht es?", wants: { new: "Eine neue Website", update: "Meine Website aktualisieren", shop: "Ein Onlineshop", question: "Eine Frage" },
+    yesT: "Ihre Anfrage ist angenommen", yesS: "Enzo übernimmt Ihr Projekt und bereitet mit Ihnen die nächsten Schritte vor.", noT: "Ihre Anfrage wurde nicht angenommen", noS: "Enzo kann sie nicht übernehmen. Sie können Ihre Nachrichten noch einmal lesen oder eine andere Anfrage senden.", again: "Weitere Anfrage stellen",
     sum: "Ein kostenloses Konto hält alles zusammen: Ihre Anfrage, unsere Nachrichten und Ihre Dateien.",
     make: "Konto erstellen", have: "Ich habe schon ein Konto", show: "Anzeigen", hide: "Verbergen",
     mailS: "Damit melden Sie sich wieder an, und ich kann Ihnen antworten.", mailBad: "Diese E-Mail-Adresse ist nicht vollständig.",
@@ -93,6 +113,11 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Angemeldet als {x}",
   },
   it: {
+    face: { add: "Aggiungi una foto", change: "Cambia la foto", off: "Togli la foto", bad: "Non è stato possibile aggiungere questa foto. Provi con un'altra, in JPEG o PNG.", why: "La vedete solo Lei ed Enzo." },
+    leave: { t: "Elimina il mio account", s: "La Sua foto, le Sue richieste, i nostri messaggi e i Suoi file vengono cancellati subito e per sempre. Un ordine già pagato resta a Enzo con i suoi messaggi: è la prova dell'acquisto.", go: "Elimina tutto", ok: "Il Suo account è stato eliminato.", bad: "La password non è corretta." },
+    drop: { t: "Elimina questa richiesta", s: "Il disegno, i messaggi e i file di questa richiesta vengono cancellati per sempre.", go: "Elimina la richiesta" },
+    wantT: "Di che cosa si tratta?", wants: { new: "Un nuovo sito", update: "Aggiornare il mio sito", shop: "Un negozio online", question: "Una domanda" },
+    yesT: "La Sua richiesta è accettata", yesS: "Enzo prende in carico il Suo progetto e prepara con Lei i prossimi passi.", noT: "La Sua richiesta non è stata accettata", noS: "Enzo non può prenderla in carico. Può rileggere i Suoi messaggi o inviare un'altra richiesta.", again: "Fai un'altra richiesta",
     sum: "Un account gratuito tiene tutto insieme: la Sua richiesta, i nostri messaggi e i Suoi file.",
     make: "Creare il mio account", have: "Ho già un account", show: "Mostra", hide: "Nascondi",
     mailS: "Serve per rientrare e per risponderLe.", mailBad: "Questo indirizzo e-mail non è completo.",
@@ -115,6 +140,11 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Accesso con {x}",
   },
   pt: {
+    face: { add: "Adicionar uma foto", change: "Mudar a foto", off: "Retirar a foto", bad: "Não foi possível adicionar esta foto. Experimente outra, em JPEG ou PNG.", why: "Vista apenas por si e pelo Enzo." },
+    leave: { t: "Eliminar a minha conta", s: "A sua foto, os seus pedidos, as nossas mensagens e os seus ficheiros são apagados de imediato e para sempre. Uma encomenda já paga fica com o Enzo, com as suas mensagens: é a prova da compra.", go: "Eliminar tudo", ok: "A sua conta foi eliminada.", bad: "A palavra-passe não está correta." },
+    drop: { t: "Eliminar este pedido", s: "O desenho, as mensagens e os ficheiros deste pedido são apagados para sempre.", go: "Eliminar o pedido" },
+    wantT: "De que se trata?", wants: { new: "Um site novo", update: "Atualizar o meu site", shop: "Uma loja online", question: "Uma pergunta" },
+    yesT: "O seu pedido foi aceite", yesS: "O Enzo aceita o seu projeto e prepara consigo os próximos passos.", noT: "O seu pedido não foi aceite", noS: "O Enzo não o pode aceitar. Pode reler as suas mensagens ou enviar outro pedido.", again: "Fazer outro pedido",
     sum: "Uma conta gratuita guarda tudo no mesmo lugar: o seu pedido, as nossas mensagens e os seus ficheiros.",
     make: "Criar a minha conta", have: "Já tenho uma conta", show: "Mostrar", hide: "Ocultar",
     mailS: "Serve para voltar a entrar e para lhe responder.", mailBad: "Este endereço de e-mail não está completo.",
@@ -137,6 +167,11 @@ export const ACCOUNT: Record<Lang, AccountWords> = {
     as: "Sessão iniciada com {x}",
   },
   nl: {
+    face: { add: "Foto toevoegen", change: "Foto wijzigen", off: "Foto verwijderen", bad: "Deze foto kon niet worden toegevoegd. Probeer een andere, in JPEG of PNG.", why: "Alleen zichtbaar voor u en Enzo." },
+    leave: { t: "Mijn account verwijderen", s: "Uw foto, uw aanvragen, onze berichten en uw bestanden worden meteen en voorgoed gewist. Een al betaalde bestelling blijft bij Enzo, met de berichten: dat is het aankoopbewijs.", go: "Alles verwijderen", ok: "Uw account is verwijderd.", bad: "Dit is niet het juiste wachtwoord." },
+    drop: { t: "Deze aanvraag verwijderen", s: "De schets, de berichten en de bestanden van deze aanvraag worden voorgoed gewist.", go: "Aanvraag verwijderen" },
+    wantT: "Waar gaat het om?", wants: { new: "Een nieuwe website", update: "Mijn website bijwerken", shop: "Een webshop", question: "Een vraag" },
+    yesT: "Uw aanvraag is geaccepteerd", yesS: "Enzo neemt uw project aan en bereidt met u de volgende stappen voor.", noT: "Uw aanvraag is niet geaccepteerd", noS: "Enzo kan deze niet aannemen. U kunt uw berichten teruglezen of een andere aanvraag sturen.", again: "Nog een aanvraag doen",
     sum: "Een gratis account houdt alles bij elkaar: uw aanvraag, onze berichten en uw bestanden.",
     make: "Mijn account maken", have: "Ik heb al een account", show: "Tonen", hide: "Verbergen",
     mailS: "Hiermee logt u opnieuw in en kan ik u antwoorden.", mailBad: "Dit e-mailadres is niet volledig.",

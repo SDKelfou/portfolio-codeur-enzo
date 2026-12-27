@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import { cleanUrl } from "./brief/catalog.js";
 import { config, pagePath } from "./config.js";
 import { sql, tx } from "./db.js";
-import { attach, dropPass, filesOf, withFiles } from "./files.js";
+import { attach, dropPass, filesOf, sniff, withFiles } from "./files.js";
 import { Refus, ip, isKey, isMail, isPhone, limit, line, text } from "./http.js";
 import { siteLink } from "./link.js";
 import { alertMail, flush, mailReady, orderRef, queue } from "./mails.js";
@@ -23,7 +23,7 @@ const mark = (t) => crypto.createHash("sha256").update(`client:${t}`).digest("he
 export async function visitor(request) {
   const t = token(request);
   if (!/^[\w-]{43}$/.test(t)) return null;
-  const [s] = await sql("select s.mark, s.client_id as client, c.email, c.name from client_sessions s left join clients c on c.id = s.client_id where s.mark = $1 and s.expires_at > now()", [mark(t)]);
+  const [s] = await sql("select s.mark, s.client_id as client, c.email, c.name, c.face from client_sessions s left join clients c on c.id = s.client_id where s.mark = $1 and s.expires_at > now()", [mark(t)]);
   return s ?? null;
 }
 
@@ -55,8 +55,11 @@ export async function attachLead(q, who, lead) {
 /* Ce qu'il faut pour dessiner l'aperçu, rien d'autre. */
 const SHOWN = ["name", "sector", "sectorText", "goal", "site", "styles", "palette", "colors", "font", "render", "pages", "features", "langs"];
 
+export const faceUrl = (id, mark) => (id && mark ? `/api/file?visage=${id}&v=${mark}` : null);
+
 export async function space(who) {
-  const base = { mail: mailReady(), email: who?.email ?? null, name: who?.name || null, away: (await siteSet()).away };
+  const set = await siteSet();
+  const base = { mail: mailReady(), email: who?.email ?? null, name: who?.name || null, face: faceUrl(who?.client, who?.face), enzo: faceUrl("enzo", set.face), away: set.away };
   if (!who) return { ...base, projects: [] };
   const list = await sql(
     `select o.*, to_char(o.due, 'YYYY-MM-DD') as day, l.brief from orders o left join leads l on l.id = o.lead_id
@@ -66,7 +69,7 @@ export async function space(who) {
   const ids = list.map((o) => o.id);
   /* demandes sans commande : la conversation est déjà ouverte */
   const waiting = await sql(
-    `select l.id, l.code, l.contact, l.trade, l.goals, l.brief, l.created_at, l.lang, l.seen_at, l.told_at from leads l where l.marks && $1 and l.status <> 'lost' and l.created_at > now() - interval '1 year'
+    `select l.id, l.code, l.contact, l.trade, l.goals, l.brief, l.created_at, l.lang, l.status, l.seen_at, l.told_at from leads l where l.marks && $1 and l.created_at > now() - interval '1 year'
      and not exists (select 1 from orders o where o.lead_id = l.id and o.stage is not null and o.status in ('paid','refunded')) order by l.created_at desc limit 10`,
     [[who.mark, who.client].filter(Boolean)]
   );
@@ -127,6 +130,8 @@ export async function space(who) {
         test: false,
         at: l.created_at,
         stage: "ask",
+        /* la réponse d'Enzo, dès qu'il l'a donnée */
+        verdict: ["quoting", "sent", "won"].includes(l.status) ? "yes" : l.status === "lost" ? "no" : null,
         version: 0,
         due: null,
         paused: false,
@@ -134,7 +139,7 @@ export async function space(who) {
         read: l.told_at,
         steps: talk("lead_id", l.id),
         pays: [],
-        rest: due ? { code: due.code, amount: due.amount / 100 } : null,
+        rest: due && l.status !== "lost" ? { code: due.code, amount: due.amount / 100 } : null,
         brief: drawn(l.brief),
         files: null,
         link: askLink(l),
@@ -283,7 +288,7 @@ export async function callMe(request, i) {
 
 /* Les comptes, pour Enzo : ce qui s'y rattache, et ceux qui n'ont encore rien demandé. */
 export const accounts = () =>
-  sql(`select c.id, c.email, c.name, c.created_at as at,
+  sql(`select c.id, c.email, c.name, c.face, c.created_at as at,
        coalesce((select array_agg(l.id) from leads l where c.id::text = any(l.marks)), '{}') as leads,
        coalesce((select array_agg(o.id) from orders o where o.client_id = c.id and o.stage is not null), '{}') as orders
        from clients c order by c.created_at desc limit 200`);
@@ -292,6 +297,98 @@ export async function dropAccount(id) {
   const [c] = await sql("delete from clients where id = $1 returning id", [id]);
   if (!c) throw new Refus(404, "unknown");
   await sql("update leads set marks = array_remove(marks, $1) where $1 = any(marks)", [id]);
+}
+/* Photo de profil : petite, carrée, sans lieu ni date de prise de vue. Vide : retirée. */
+const MAX_FACE = 300 * 1024;
+function cleanFace(bytes) {
+  if (!bytes.length) return null;
+  if (bytes.length > MAX_FACE) throw new Refus(413, "too_big");
+  if (sniff(bytes) !== "image/jpeg") throw new Refus(415, "type");
+  /* lieu, date, appareil : ces morceaux du fichier sont retirés avant d'être gardés */
+  const keep = [bytes.subarray(0, 2)];
+  let i = 2;
+  while (i + 4 <= bytes.length && bytes[i] === 0xff && bytes[i + 1] !== 0xda) {
+    const end = i + 2 + bytes.readUInt16BE(i + 2);
+    if (!((bytes[i + 1] > 0xe0 && bytes[i + 1] <= 0xef) || bytes[i + 1] === 0xfe)) keep.push(bytes.subarray(i, end));
+    i = end;
+  }
+  if (bytes[i] !== 0xff) throw new Refus(415, "type");
+  return { mark: crypto.randomBytes(6).toString("hex"), bytes: Buffer.concat([...keep, bytes.subarray(i)]) };
+}
+export async function setFace(request, bytes) {
+  const who = await visitor(request);
+  if (!who?.client) throw new Refus(401, "login");
+  await limit(who.client, "photo", 15, 30);
+  const f = cleanFace(bytes);
+  await sql("update clients set face = $2, face_data = $3 where id = $1", [who.client, f?.mark ?? null, f?.bytes ?? null]);
+  return { face: faceUrl(who.client, f?.mark) };
+}
+/* Celle d'Enzo, posée depuis la gestion : ses clients la voient dans la conversation. */
+export async function setOwnFace(bytes) {
+  const f = cleanFace(bytes);
+  await tx(async (q) => {
+    const put = (name, value) => q("insert into settings (name, value) values ($1, $2) on conflict (name) do update set value = settings.value || excluded.value", [name, JSON.stringify(value)]);
+    await put("visage", { data: f?.bytes.toString("base64") ?? "" });
+    await put("site", { face: f?.mark ?? null });
+  });
+  return { face: faceUrl("enzo", f?.mark) };
+}
+export async function faceOf(id) {
+  if (id === "enzo") {
+    const [r] = await sql("select value from settings where name = 'visage'");
+    return r?.value?.data ? Buffer.from(r.value.data, "base64") : null;
+  }
+  return (await sql("select face_data from clients where id = $1", [id]))[0]?.face_data ?? null;
+}
+
+/* Une demande disparaît avec tout ce qui la suit, copies d'e-mails comprises. */
+export async function wipeLead(q, id) {
+  await q("delete from step_files where room = $1", [id]);
+  await q("delete from bells where room = $1", [id]);
+  await q("delete from todos where room = $1", [id]);
+  await q("delete from mails where key = any($1) or key like $2 or key like $3", [[`lead-owner-${id}`, `lead-client-${id}`, `remind-${id}`], `step-${id}-%`, `answer-${id}-%`]);
+  return (await q("delete from leads where id = $1 returning code, marks", [id]))[0];
+}
+const PAID = "exists (select 1 from orders o where o.lead_id = l.id and o.status in ('processing','paid','refunded'))";
+const dropBills = (q, ids) => q("update quotes d set cancelled_at = coalesce(cancelled_at, now()), client_name = '', client_email = '' where lead_id = any($1) and not exists (select 1 from orders o where o.quote_id = d.id and o.status in ('processing','paid','refunded'))", [ids]);
+
+/* Le client efface lui-même sa demande, tant que rien n'est payé. */
+export async function dropAsk(request, i) {
+  const who = await visitor(request);
+  await limit(ip(request), "effacer", 10, 30);
+  await tx(async (q) => {
+    const [l] = await q(`select l.id, l.marks, ${PAID} as paid from leads l where l.id = $1 for update of l`, [i.id]);
+    if (!l || !asks(who, l.marks)) throw new Refus(404, "unknown");
+    if (l.paid) throw new Refus(409, "stage");
+    await dropBills(q, [l.id]);
+    const { code } = await wipeLead(q, l.id);
+    await q("insert into journal (what) values ($1)", [`Demande ${code} effacée par le client`]);
+  });
+}
+
+/* Le client efface son compte, avec son mot de passe : photo, demandes, messages et fichiers partent tout de suite. Une commande payée reste chez Enzo, sans accès : la loi l'oblige à garder la preuve du paiement et du travail. */
+export async function leave(request, i) {
+  await limit(ip(request), "espace", 10, 15);
+  const who = await visitor(request);
+  if (!who?.client) throw new Refus(401, "session");
+  await limit(who.client, "partir", 8, 60);
+  const kept = await tx(async (q) => {
+    const [c] = await q("select id, email, secret from clients where id = $1 for update", [who.client]);
+    if (typeof i.password !== "string" || i.password.length > 200 || !(await fits(i.password, c?.secret))) throw new Refus(401, "login");
+    const gone = (await q(`select l.id from leads l where $1 = any(l.marks) and not ${PAID}`, [c.id])).map((l) => l.id);
+    await dropBills(q, gone);
+    for (const id of gone) await wipeLead(q, id);
+    await q("update leads set marks = array_remove(marks, $1) where $1 = any(marks)", [c.id]);
+    const day = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
+    const left = await q("update orders set client_id = null, buyer = null, note = concat_ws(E'\n', nullif(note, ''), $2::text), updated_at = now() where client_id = $1 returning id, number", [c.id, `Compte supprimé par le client le ${day}.`]);
+    await q("delete from bells where room = any($1)", [left.map((o) => o.id)]);
+    await q("delete from mails where key like any($1)", [[c.id, ...left.map((o) => o.id)].map((id) => `access-${id}-%`)]);
+    await q("delete from clients where id = $1", [c.id]);
+    await q("insert into journal (what) values ($1)", [`Compte supprimé par le client${left.length ? `, commande gardée : ${left.map((o) => orderRef(o.number)).join(", ")}` : ""}`]);
+    return left.length;
+  });
+  if (kept) await ring();
+  return cookie("", 0);
 }
 /* Avec la dernière demande effacée, le compte part aussi. */
 export const dropIdle = (q, marks) =>
@@ -391,7 +488,7 @@ export async function answer(request, i) {
     const r = await roomRow(i.id, q, "lock");
     if (!r || !holds(who, r)) throw new Refus(404, "unknown");
     const o = r.row;
-    if (r.kind === "order" ? o.status !== "paid" : !["say", "pick"].includes(i.do)) throw new Refus(409, "stage");
+    if (r.kind === "order" ? o.status !== "paid" : o.status === "lost" || !["say", "pick"].includes(i.do)) throw new Refus(409, "stage");
     /* un écran resté ouvert ne valide pas une autre version que celle affichée */
     if (["ok", "fix"].includes(i.do) && (o.stage !== "review" || i.version !== o.version)) throw new Refus(409, "stage");
     if (i.do === "pick") {

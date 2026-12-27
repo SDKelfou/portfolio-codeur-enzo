@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import { act as mark } from "../lib/measure";
 import { fill, post } from "../lib/pay";
 import { ACCOUNT } from "./accountWords";
+import { FacePick } from "./Face";
 import { TRACK } from "./words";
 
 const mailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim());
@@ -43,7 +44,7 @@ function Nick({ value = "" }: { value?: string }) {
 }
 
 /* Qui est connecté, et son pseudo, qu'il change quand il veut. */
-export function Me({ email, name, done, children }: { email: string; name: string; done: () => void; children: React.ReactNode }) {
+export function Me({ email, name, face, done, children }: { email: string; name: string; face?: string | null; done: () => void; children: React.ReactNode }) {
   const { lang } = useI18n();
   const w = TRACK[lang];
   const a = ACCOUNT[lang];
@@ -63,6 +64,7 @@ export function Me({ email, name, done, children }: { email: string; name: strin
   };
   return (
     <div className="tk-foot ac-me">
+      <FacePick src={face} name={name || email} words={a.face} done={done} />
       {name && <b>{name}</b>}
       <p>{fill(a.as, email)}</p>
       <details className="tk-more" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
@@ -81,8 +83,47 @@ export function Me({ email, name, done, children }: { email: string; name: strin
           </button>
         </form>
       </details>
+      <Leave />
       {children}
     </div>
+  );
+}
+
+/* Partir, sans demander la permission : le mot de passe suffit. */
+function Leave() {
+  const { lang } = useI18n();
+  const w = TRACK[lang];
+  const a = ACCOUNT[lang];
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const password = String(new FormData(e.currentTarget).get("password"));
+    setBusy(true);
+    const r = await post("/api/order", { do: "leave", password }).catch(() => ({ error: "fail" }));
+    setBusy(false);
+    if (r.error) return setError(r.error === "login" ? a.leave.bad : r.error === "slow_down" ? w.slow : w.fail);
+    sessionStorage.setItem("enzo-dev-parti", "1");
+    window.location.reload();
+  };
+  return (
+    <details className="tk-more">
+      <summary>{a.leave.t}</summary>
+      <form className="tk-form" onSubmit={send}>
+        <p>{a.leave.s}</p>
+        <div className="pay-fields pay-fields-one">
+          <Secret />
+        </div>
+        {error && (
+          <p role="alert" className="pay-err">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn btn-ink" disabled={busy} aria-busy={busy}>
+          {a.leave.go}
+        </button>
+      </form>
+    </details>
   );
 }
 
@@ -175,7 +216,7 @@ export function Start({ email, name, done }: { email: string; name: string; done
     const message = String(f.get("message")).trim();
     if (!message) return;
     setBusy(true);
-    const r = await post("/api/lead", { key: key.current, name: name || email.split("@")[0], contact: email, message, lang, talk: true }).catch(() => ({ error: "fail" }));
+    const r = await post("/api/lead", { key: key.current, name: name || email.split("@")[0], contact: email, message, lang, talk: true, want: String(f.get("want") ?? "") }).catch(() => ({ error: "fail" }));
     setBusy(false);
     if (r.error) return setError(r.error === "slow_down" ? w.slow : w.fail);
     done();
@@ -193,6 +234,15 @@ export function Start({ email, name, done }: { email: string; name: string; done
       <form className="tk-form" onSubmit={send}>
         <h2>{a.askT}</h2>
         <p>{a.askS}</p>
+        <fieldset className="ac-want">
+          <legend>{a.wantT}</legend>
+          {Object.entries(a.wants).map(([k, x]) => (
+            <label key={k}>
+              <input type="radio" name="want" value={k} required />
+              <span>{x}</span>
+            </label>
+          ))}
+        </fieldset>
         <div className="pay-fields pay-fields-one">
           <label>
             {a.msg}

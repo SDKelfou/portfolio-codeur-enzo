@@ -5,12 +5,12 @@ import { change, setPrices } from "./live.js";
 
 /* Ce qu'Enzo règle depuis la gestion, sans toucher au code : paiements suspendus, date de retour. */
 export async function siteSet() {
-  if (!config().db) return { hold: false, away: null, goal: 0, open: false };
+  if (!config().db) return { hold: false, away: null, goal: 0, open: false, face: null };
   const [r] = await sql("select value from settings where name = 'site'");
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
   const away = r?.value?.away;
   /* la date passée, l'absence s'efface toute seule */
-  return { hold: r?.value?.hold === true, away: typeof away === "string" && away > today ? away : null, goal: Number(r?.value?.goal) || 0, open: r?.value?.open !== false };
+  return { hold: r?.value?.hold === true, away: typeof away === "string" && away > today ? away : null, goal: Number(r?.value?.goal) || 0, open: r?.value?.open !== false, face: r?.value?.face ?? null };
 }
 
 /* Demandes, messages et fichiers : l'espace client est ouvert, et Enzo peut le fermer depuis la gestion. Vendre et payer attendent toujours les textes validés. */

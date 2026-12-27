@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowLeft, Calendar, Check, Folder, Link, Mail, Phone, TextBubble } from "@getpapillon/papicons";
-import { nameOf } from "../../server/track.js";
+import { WANTS, nameOf, wantOf } from "../../server/track.js";
 import type { Lang } from "../i18n";
 import type { Answers } from "../brief/model";
 import type { Drive, ProjectFile } from "../brief/BriefView";
 import { euro, post } from "../lib/pay";
 import { loadWords, readWords } from "../brief/words";
+import Face from "./Face";
 import Move, { Money } from "./Move";
 import Studio, { Copy } from "./Studio";
 import { leadWork, orderWork, plugsOf } from "./quest";
@@ -16,7 +17,7 @@ import Veil from "./Veil";
 import type { Tracked } from "./Move";
 import type { FileItem, Step } from "./types";
 
-export type Order = Tracked & { ref: string; label: string; amount: number; status: string; at: string; lead: string | null; note: string; paused: boolean; archived: boolean; seen?: string | null; read?: string | null; tell?: boolean; hush?: boolean; path?: Path };
+export type Order = Tracked & { ref: string; label: string; amount: number; status: string; at: string; lead: string | null; face?: string | null; note: string; paused: boolean; archived: boolean; seen?: string | null; read?: string | null; tell?: boolean; hush?: boolean; path?: Path };
 export interface Lead {
   id: string;
   code: string;
@@ -32,6 +33,8 @@ export interface Lead {
   note: string;
   lang: string;
   status: string;
+  want?: string;
+  face?: string | null;
   created_at: string;
   steps: Step[];
   seen?: string | null;
@@ -81,6 +84,9 @@ export interface Person {
   name: string;
   todo: string;
   last: string;
+  face?: string | null;
+  /* nouveau site, mise à jour… */
+  want?: string;
   at: string;
   /* messages du client pas encore ouverts */
   fresh: number;
@@ -101,20 +107,19 @@ const wordOf = (steps: Step[]) => {
   const s = steps.findLast((x) => x.word || x.mock || x.files.length);
   return s ? `${s.by === "me" ? "Vous : " : ""}${s.word || (s.mock ? `Maquette ${s.mock}` : "") || `${s.files.length} fichier${s.files.length > 1 ? "s" : ""}`}` : "";
 };
-export const orderRow = (o: Order): Person => ({ ...marks(o), id: o.id, name: nameFor(o), todo: told(todoOf(o), o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
+export const orderRow = (o: Order): Person => ({ ...marks(o), id: o.id, face: o.face, name: nameFor(o), todo: told(todoOf(o), o), last: wordOf(o.steps) || `${nameOf("fr", o.stage!, o.version)}, ${o.ref}`, at: o.steps.at(-1)?.at ?? o.at });
 export const leadTodo = (l: Lead) => {
   const last = l.steps.at(-1);
   if (last?.by === "client") return last.mock ? `A choisi la maquette ${last.mock}` : "Vous a écrit";
   if (l.status !== "new" && l.status !== "study") return "";
   return Date.now() - new Date(l.created_at).getTime() > 1728e5 && !l.steps.length ? "Demande en retard : à répondre" : l.steps.length ? "" : "Demande à étudier";
 };
-export const leadRow = (l: Lead): Person => ({ ...marks(l), id: l.id, name: l.name, todo: told(leadTodo(l), l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
+export const wantName = (l: Lead) => (WANTS as Record<string, string>)[wantOf(l)] ?? "";
+export const leadRow = (l: Lead): Person => ({ ...marks(l), id: l.id, face: l.face, want: wantName(l), name: l.name, todo: told(leadTodo(l), l), last: wordOf(l.steps) || l.message || l.trade || l.goals, at: l.steps.at(-1)?.at ?? l.created_at });
 const ago = (s: string) => {
   const d = new Date(s);
   return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 };
-
-export const first = (name: string) => (name.trim()[0] ?? "?").toUpperCase();
 
 export function Rows({ list, open, on }: { list: Person[]; open: (id: string) => void; on?: string }) {
   if (!list.length) return null;
@@ -123,9 +128,7 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
       {list.map((p) => (
         <li key={p.id}>
           <button type="button" onClick={() => open(p.id)} aria-current={p.id === on || undefined}>
-            <i className="pn-face" data-fresh={p.fresh > 0 || undefined} aria-hidden="true">
-              {first(p.name)}
-            </i>
+            <Face src={p.face} name={p.name} className="pn-face" fresh={p.fresh > 0} />
             <b>{p.name}</b>
             <time dateTime={p.at}>{ago(p.at)}</time>
             <span data-todo={p.todo ? "" : undefined}>
@@ -136,6 +139,7 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
                   Vu
                 </em>
               )}
+              {p.want ? `${p.want}. ` : ""}
               {p.todo || p.last}
             </span>
             {p.fresh > 0 && (
@@ -151,7 +155,7 @@ export function Rows({ list, open, on }: { list: Person[]; open: (id: string) =>
 }
 
 /* La conversation au centre, la fiche à côté. Sur téléphone et petit écran, deux onglets. */
-function Room({ name, sub, close, focus, start = 0, fresh, chat, work, side, out }: { fresh: number; out?: ReactNode; name: string; sub: string; close: () => void; focus: boolean; start?: number; chat: ReactNode; work: ReactNode; side: ReactNode }) {
+function Room({ name, face, sub, close, focus, start = 0, fresh, chat, work, side, out }: { fresh: number; out?: ReactNode; name: string; face?: string | null; sub: string; close: () => void; focus: boolean; start?: number; chat: ReactNode; work: ReactNode; side: ReactNode }) {
   const head = useRef<HTMLHeadingElement>(null);
   const [tab, setTab] = useState(start);
   useEffect(() => {
@@ -163,9 +167,7 @@ function Room({ name, sub, close, focus, start = 0, fresh, chat, work, side, out
         <button type="button" className="cl-back" onClick={close} aria-label="Tous les clients">
           <ArrowLeft size={22} aria-hidden="true" />
         </button>
-        <i className="pn-face" aria-hidden="true">
-          {first(name)}
-        </i>
+        <Face src={face} name={name} className="pn-face" />
         <div>
           <h1 ref={head} tabIndex={-1}>
             {name}
@@ -294,6 +296,7 @@ export default function Client({ o, look, act, busy, demo, mail, close, focus, s
   return (
     <Room
       name={nameFor(o)}
+      face={o.face}
       sub={`${o.ref}, ${nameOf("fr", o.stage!, o.version)}`}
       close={close}
       focus={focus}
@@ -314,6 +317,7 @@ export default function Client({ o, look, act, busy, demo, mail, close, focus, s
             tell={o.tell}
             look={focus ? look : undefined}
             who={nameFor(o)}
+            face={o.face}
             asks={askFor(x)}
             side="me"
             lang="fr"
@@ -405,17 +409,19 @@ export function LeadRoom({ l, look, act, demo, close, focus, start, project, too
   return (
     <Room
       name={l.name}
-      sub={`${l.code}${l.trade ? `, ${l.trade}` : ""}`}
+      face={l.face}
+      sub={`${wantName(l) ? `${wantName(l)}, ` : ""}${l.code}${l.trade ? `, ${l.trade}` : ""}`}
       close={close}
       focus={focus}
       start={start}
       fresh={unread(l)}
-      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} seen={l.seen} since={readOf(l)} tell={l.tell} look={focus ? look : undefined} who={l.name} asks={askFor(x)} side="me" lang="fr" speak={l.lang as Lang} demo={demo} out={closed ? outOf(x) : undefined} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
+      chat={ready && <Talk id={l.id} name={l.code} stage="ask" version={0} due={null} at={l.created_at} steps={l.steps} seen={l.seen} since={readOf(l)} tell={l.tell} look={focus ? look : undefined} who={l.name} face={l.face} asks={askFor(x)} side="me" lang="fr" speak={l.lang as Lang} demo={demo} out={closed ? outOf(x) : undefined} drop={(step) => act({ do: "step.delete", id: l.id, step }, NODROP)} send={sender(act, l.id, demo)} />}
       work={<Studio x={x} act={act} busy={false} demo={demo} shut={shut} project={project} quote={quote} />}
       out={closed ? <Out x={x} phone={mail ? null : l.contact} email={mail ? l.contact : null} act={act} busy={false} /> : undefined}
       side={
         <>
           {leadTodo(l) && <p className="cl-todo">{leadTodo(l)}</p>}
+          <Verdict l={l} act={act} quote={quote} />
           <Veil label="Lire sa fiche">
           <dl className="cl-facts">
             {[
@@ -468,6 +474,81 @@ export function LeadRoom({ l, look, act, demo, close, focus, start, project, too
         </>
       }
     />
+  );
+}
+
+/* Ce que la personne veut, et la réponse d'Enzo : trois gestes, toujours au même endroit. */
+const NOTAKE = "Bonjour, merci pour votre demande. Je ne peux pas la prendre en ce moment, et je préfère vous le dire tout de suite. Bonne suite pour votre projet.";
+function Verdict({ l, act, quote }: { l: Lead; act: Act; quote: () => void }) {
+  const [no, setNo] = useState(false);
+  const [word, setWord] = useState(NOTAKE);
+  const [busy, setBusy] = useState(false);
+  const open = l.status === "new" || l.status === "study";
+  const refuse = async (say: boolean) => {
+    setBusy(true);
+    if (!say || !word.trim() || (await act({ do: "step", id: l.id, stage: "", word: word.trim(), files: [] }))) if (await act({ do: "lead", id: l.id, status: "lost" })) setNo(false);
+    setBusy(false);
+  };
+  return (
+    <section className="cl-say" aria-label="Votre réponse à cette demande">
+      <label className="man-state">
+        Cette personne veut
+        <select value={wantOf(l)} onChange={(e) => act({ do: "lead.want", id: l.id, want: e.target.value })}>
+          <option value="">À préciser</option>
+          {Object.entries(WANTS).map(([k, x]) => (
+            <option key={k} value={k}>
+              {x}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!open && <p className="cl-said">{l.status === "lost" ? "Vous avez refusé cette demande." : l.status === "won" ? "Le client a accepté votre devis." : l.status === "sent" ? "Demande acceptée, devis envoyé." : "Vous avez accepté cette demande."}</p>}
+      {no ? (
+        <div className="cl-no">
+          <label>
+            Votre mot au client
+            <textarea rows={4} value={word} maxLength={1000} onChange={(e) => setWord(e.target.value)} />
+          </label>
+          <button type="button" className="btn btn-ink" disabled={busy} onClick={() => refuse(true)}>
+            Envoyer et refuser
+          </button>
+          <button type="button" className="st-link" disabled={busy} onClick={() => refuse(false)}>
+            Refuser sans écrire
+          </button>
+          <button type="button" className="st-link" onClick={() => setNo(false)}>
+            Annuler
+          </button>
+        </div>
+      ) : (
+        <div className="cl-yes">
+          {open && (
+            <button type="button" className="btn btn-acid" onClick={() => act({ do: "lead", id: l.id, status: "quoting" })}>
+              <Check size={18} aria-hidden="true" />
+              Accepter
+            </button>
+          )}
+          {l.status === "quoting" && (
+            <button type="button" className="btn btn-acid" onClick={quote}>
+              Préparer le devis
+            </button>
+          )}
+          {l.status === "lost" ? (
+            <button type="button" className="btn btn-line" onClick={() => act({ do: "lead", id: l.id, status: "study" })}>
+              Reprendre la demande
+            </button>
+          ) : (
+            l.status !== "won" && (
+              <button type="button" className="btn btn-line" onClick={() => setNo(true)}>
+                Refuser
+              </button>
+            )
+          )}
+          <button type="button" className="st-link" onClick={() => act({ do: "lead.delete", id: l.id }, `Supprimer définitivement la demande de ${l.name} ? Ses messages et ses fichiers partent aussi, des deux côtés.`)}>
+            Supprimer
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -22,3 +22,4 @@
 - Un compte client s'ouvre à tous, dès la première visite (`signup` dans `server/client.js`). Son e-mail n'est pas vérifié : il n'ouvre jamais rien par simple ressemblance d'adresse.
 - Un lien personnel, seul, n'ouvre rien ailleurs que sur l'appareil du client : mot de passe si la demande a un compte, sinon e-mail ou téléphone de la demande.
 - Claude entre dans la gestion par `server/claude.js`. Tout ce qui touche un client, l'argent ou le site y reste une proposition, jamais un geste direct.
+- Un client supprime lui-même son compte et ses demandes non payées (`leave`, `dropAsk`). Toute nouvelle donnée liée à un client doit partir avec. Une commande payée reste, sans accès.

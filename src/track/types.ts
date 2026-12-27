@@ -33,6 +33,8 @@ export interface Project {
   version: number;
   due: string | null;
   paused?: boolean;
+  /* demande : acceptée ou refusée par Enzo */
+  verdict?: "yes" | "no" | null;
   /* dernière lecture des messages par le client */
   seen?: string | null;
   /* et par Enzo, s'il a choisi de le montrer */
@@ -53,6 +55,9 @@ export interface Space {
   mail: boolean;
   email: string | null;
   name?: string | null;
+  /* sa photo, et celle d'Enzo */
+  face?: string | null;
+  enzo?: string | null;
   away?: string | null;
   suggest?: string | null;
   /* adresse laissée dans une demande : proposée, jamais imposée */

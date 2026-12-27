@@ -17,3 +17,7 @@ export const NAMES = {
   nl: { ask: "Uw aanvraag is aangekomen", paid: "Bestelling betaald", learn: "Ik verdiep me in uw project", sketch: "Ik teken de schetsen", build: "Ik bouw uw website", review: "Uw V{x} is klaar", fix: "Ik voer uw wijzigingen door", launch: "Goedgekeurd, ik bereid de lancering voor", online: "Uw website staat online", balance: "Restbedrag betaald" },
 };
 export const nameOf = (lang, stage, version = 1) => (NAMES[lang] ?? NAMES.fr)[stage]?.replace("{x}", String(Math.max(1, version))) ?? "";
+
+/* Ce qu'une personne vient demander. Dit par elle, corrigé par Enzo, sinon déduit de son projet dessiné. */
+export const WANTS = { new: "Nouveau site", update: "Mise à jour d'un site", shop: "Boutique en ligne", care: "Hébergement, entretien", question: "Question" };
+export const wantOf = (l) => l.want || (l.brief ? (l.brief.current || l.site ? "update" : l.brief.site === "shop" ? "shop" : "new") : l.site ? "update" : "");

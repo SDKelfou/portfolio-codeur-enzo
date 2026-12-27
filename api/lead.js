@@ -6,6 +6,7 @@ import { flush, mailReady, queue } from "../server/mails.js";
 import { newCode } from "../server/orders.js";
 import { ring } from "../server/push.js";
 import { needDoor } from "../server/site.js";
+import { WANTS } from "../server/track.js";
 import { clientMail } from "../server/words.js";
 
 /* Demande de devis : enregistrée d'abord, envoyée par e-mail ensuite. */
@@ -22,16 +23,16 @@ export const POST = route("demande", async (request) => {
   if (!isKey(i.key) || !name || !(mail || isPhone(contact))) throw new Refus(400, "invalid");
   await limit(ip(request), "demande", 6, 30);
   const lang = LANGS.includes(i.lang) ? i.lang : "fr";
-  const v = { trade: line(i.trade, 80), goals: line(i.goals, 300), offer: line(i.offer, 80), care: i.care === true, when: line(i.when, 60), current: line(i.current, 200), message: text(i.message, 3000) };
+  const v = { trade: line(i.trade, 80), goals: line(i.goals, 300), offer: line(i.offer, 80), care: i.care === true, when: line(i.when, 60), current: line(i.current, 200), message: text(i.message, 3000), want: Object.hasOwn(WANTS, i.want) ? i.want : "" };
   /* une confirmation par jour et par adresse, comptée seulement si la demande est vraiment nouvelle */
   let greet = false;
   /* cet appareil retrouve sa demande et peut écrire tout de suite */
   const { who, headers } = await welcome(request);
   const d = await tx(async (q) => {
     const [made] = await q(
-      `insert into leads (code, attempt_key, name, contact, trade, goals, offer, care, deadline, site, message, lang, marks) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+      `insert into leads (code, attempt_key, name, contact, trade, goals, offer, care, deadline, site, message, lang, marks, want) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
        on conflict (attempt_key) do nothing returning id, code`,
-      [newCode("R"), i.key, name, contact, v.trade, v.goals, v.offer, v.care, v.when, v.current, i.talk === true ? "" : v.message, lang, [who.client || who.mark]]
+      [newCode("R"), i.key, name, contact, v.trade, v.goals, v.offer, v.care, v.when, v.current, i.talk === true ? "" : v.message, lang, [who.client || who.mark], v.want]
     );
     /* sans formulaire : le premier mot ouvre la conversation */
     if (made && i.talk === true && v.message) await q("insert into steps (lead_id, by, stage, version, word) values ($1, 'client', '', 0, $2)", [made.id, v.message]);

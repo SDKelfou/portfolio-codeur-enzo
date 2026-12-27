@@ -1,4 +1,4 @@
-import { answer, bell, callMe, forgot, openAsk, isMine, join, login, logout, peek, seen, signup, space, visitor } from "../server/client.js";
+import { answer, bell, callMe, dropAsk, forgot, openAsk, isMine, join, leave, login, logout, peek, seen, signup, space, visitor } from "../server/client.js";
 import { sql } from "../server/db.js";
 import { Refus, body, ip, isKey, json, limit, route, sameOrigin } from "../server/http.js";
 import { flush, orderRef } from "../server/mails.js";
@@ -34,6 +34,12 @@ export const POST = route("espace", async (request) => {
       return json({ ok: true }, 200, await signup(request, i));
     case "name":
       await callMe(request, i);
+      return json({ ok: true });
+    case "leave":
+      return json({ ok: true }, 200, await leave(request, i));
+    case "drop":
+      if (!isKey(i.id)) throw new Refus(400, "invalid");
+      await dropAsk(request, i);
       return json({ ok: true });
     case "join":
       return json({ ok: true }, 200, await join(request, i));

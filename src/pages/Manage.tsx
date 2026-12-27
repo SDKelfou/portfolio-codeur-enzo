@@ -21,6 +21,7 @@ import Rescue from "../track/Rescue";
 import Today from "../track/Today";
 import Day from "../track/Day";
 import Direct from "../track/Direct";
+import Face, { FacePick } from "../track/Face";
 import type { Todo } from "../track/Day";
 import Pal from "../track/Pal";
 import { agenda, ended, leadWork } from "../track/quest";
@@ -35,11 +36,11 @@ interface Data {
   quotes: { id: string; lead: string | null; order?: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }[];
   leads: Lead[];
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
-  site: { hold: boolean; away: string | null; goal: number };
+  site: { hold: boolean; away: string | null; goal: number; face?: string | null };
   content: Content | null;
   todos: Todo[];
   claude: { at: string; used: string | null } | null;
-  accounts?: { id: string; email: string; name: string; at: string; leads: string[]; orders: string[] }[];
+  accounts?: { id: string; email: string; name: string; face?: string | null; at: string; leads: string[]; orders: string[] }[];
   mails: { n: number; dead: number; error: string | null };
   journal: { what: string; at: string }[];
   sessions: number;
@@ -429,9 +430,11 @@ export default function Manage() {
       <button type="button" onClick={() => (setOpen(null), prepare(l))}>
         Préparer un devis
       </button>
-      <button type="button" onClick={() => act({ do: "lead.delete", id: l.id }, `Supprimer définitivement la demande de ${l.name} ?`)}>
-        Supprimer
-      </button>
+      {l.brief && open === l.id && (
+        <button type="button" onClick={() => act({ do: "lead.delete", id: l.id }, `Supprimer définitivement la demande de ${l.name} ?`)}>
+          Supprimer
+        </button>
+      )}
       <details open={l.note ? true : undefined}>
         <summary>Note privée</summary>
         <form
@@ -674,6 +677,7 @@ export default function Manage() {
                           const room = data.orders.find((o) => c.orders.includes(o.id)) ?? data.leads.find((l) => c.leads.includes(l.id));
                           return (
                             <li key={c.id}>
+                              <Face src={c.face} name={c.name || c.email} className="pn-face" />
                               <b>{c.name || "Sans pseudo"}</b>
                               <span>{c.email}</span>
                               <span>Créé le {day(c.at)}. {room ? "" : "Rien demandé pour l'instant."}</span>
@@ -949,6 +953,10 @@ export default function Manage() {
         {tab === 3 && demoTag}
         {tab === 4 && (
           <>
+            <section className="man-block">
+              <h2>Votre photo</h2>
+              <FacePick own demo={demo} src={data.site.face} name="Enzo" words={{ add: "Ajouter une photo", change: "Changer la photo", off: "Retirer la photo", bad: "Cette photo n'a pas pu être ajoutée. Essayez-en une autre, en JPEG ou en PNG.", why: "Vos clients la voient à côté de vos messages." }} done={(face) => setData((d) => d && { ...d, site: { ...d.site, face } })} />
+            </section>
             <Direct on={data.claude} act={act} reload={load} busy={busy} demo={demo} prod={s.prod} />
             {(s.prod && !s.legal) && (
               <section className="man-block gs-door" data-open={s.door}>

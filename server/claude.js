@@ -8,6 +8,7 @@ import { change, pricesNow } from "./live.js";
 import { ring } from "./push.js";
 import { agenda, questOf } from "./quest.js";
 import { mark, ready } from "./session.js";
+import { WANTS } from "./track.js";
 
 /*
   L'accès de Claude à la gestion, par un connecteur (MCP). Il lit, il note, il prépare.
@@ -149,7 +150,7 @@ async function use(name, a, { panel, stats, note }) {
         client: x.id,
         nom: quote(hide(x.name || x.ref || "")),
         langue: x.lang,
-        ...(l && { demande: Object.fromEntries([["metier", l.trade], ["besoins", l.goals], ["formule", l.offer], ["pour_quand", l.deadline], ["site_actuel", l.site], ["message", l.message]].filter(([, v]) => v).map(([k, v]) => [k, quote(hide(v))])), projet_dessine: Boolean(l.brief) }),
+        ...(l && { demande: Object.fromEntries([["veut", WANTS[l.want]], ["metier", l.trade], ["besoins", l.goals], ["formule", l.offer], ["pour_quand", l.deadline], ["site_actuel", l.site], ["message", l.message]].filter(([, v]) => v).map(([k, v]) => [k, quote(hide(v))])), projet_dessine: Boolean(l.brief) }),
         ...(x.stage && { commande: { objet: x.label, paye: x.amount, reste: x.rest, version: x.version, prevu_le: x.due, en_pause: x.paused } }),
         ...(x.note && { note_d_enzo: hide(x.note) }),
         ...(q && { parcours: q.list.map((s, i) => ({ etape: s.title, etat: s.done ? "fait" : i === q.now ? (s.wait ? "en attente" : "maintenant") : "à venir" })) }),

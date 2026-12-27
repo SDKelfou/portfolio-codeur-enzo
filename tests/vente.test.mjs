@@ -1490,6 +1490,66 @@ test("compte ouvert à tous : inscription, premier message, mot de passe perdu, 
   assert.equal((await got(api.admin.POST(req("/api/admin", { do: "account.drop", id: d.id })))).code, 401);
 });
 
+test("photo de profil : sans lieu, vue par les bonnes personnes ; type et réponse à la demande ; départ du client", async () => {
+  const panel = () => got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
+  const jpg = (exif) => {
+    const seg = (m, d) => Buffer.concat([Buffer.from([0xff, m, (d.length + 2) >> 8, (d.length + 2) & 255]), d]);
+    return Buffer.concat([Buffer.from([0xff, 0xd8]), exif ? seg(0xe1, Buffer.from("Exif\0\0lieu-secret")) : Buffer.alloc(0), seg(0xc0, Buffer.from([8, 1, 64, 1, 64, 1, 1, 17, 0])), seg(0xda, Buffer.from([1, 1, 0, 0, 63, 0])), Buffer.from([1, 2, 3, 0xff, 0xd9])]);
+  };
+  const put = (bytes, cookie, q = "") => got(api.file.POST(new Request(`https://${H}/api/file?visage=1${q}`, { method: "POST", headers: { host: H, origin: `https://${H}`, "x-real-ip": `10.7.0.${n++}`, ...(cookie && { cookie }) }, body: bytes })));
+  const see = (url, cookie) => api.file.GET(new Request(`https://${H}${url}`, { headers: { host: H, "x-real-ip": "10.7.1.1", ...(cookie && { cookie }) } }));
+  const me = bag(await space(null, { do: "signup", name: "Photo", email: "photo@example.com", password: "assez-long" }));
+  const other = bag(await space(null, { do: "signup", name: "Autre", email: "autre-photo@example.com", password: "assez-long" }));
+  assert.equal((await put(jpg(), null)).code, 401);
+  assert.equal((await put(png(), me)).error, "type");
+  assert.equal((await put(Buffer.from("<svg onload=alert(1)>"), me)).code, 415);
+  const { face } = await put(jpg(true), me);
+  assert.equal((await space(me)).face, face);
+  const mine = await see(face, me);
+  assert.deepEqual([mine.status, mine.headers.get("content-type"), Buffer.from(await mine.arrayBuffer()).includes("lieu-secret")], [200, "image/jpeg", false]);
+  assert.deepEqual([(await see(face, other)).status, (await see(face)).status, (await see(face, admin)).status], [401, 401, 200]);
+  /* celle d'Enzo : posée par lui seul, vue par ses clients */
+  assert.equal((await put(jpg(), me, "&gestion=1")).code, 401);
+  const own = await put(jpg(), admin, "&gestion=1");
+  assert.equal((await space(me)).enzo, own.face);
+  assert.equal((await see(own.face, me)).status, 200);
+  assert.equal((await panel()).site.face, own.face);
+  await put(Buffer.alloc(0), admin, "&gestion=1");
+  assert.equal((await space(me)).enzo, null);
+  /* ce qu'elle veut, puis la réponse */
+  const say = (message, want) => got(api.lead.POST(req("/api/lead", { key: uid(), name: "Photo", contact: "photo@example.com", message, want, lang: "fr", talk: true }, { cookie: me })));
+  await say("Mon site est vieux", "update");
+  let l = (await panel()).leads.find((x) => x.contact === "photo@example.com");
+  assert.deepEqual([l.want, l.face], ["update", face]);
+  await manage({ do: "lead.want", id: l.id, want: "shop" });
+  assert.equal((await manage({ do: "lead.want", id: l.id, want: "nimporte" })).code, 400);
+  await manage({ do: "lead", id: l.id, status: "quoting" });
+  assert.equal((await space(me)).projects[0].verdict, "yes");
+  await manage({ do: "lead", id: l.id, status: "lost" });
+  assert.equal((await space(me)).projects[0].verdict, "no");
+  assert.equal((await space(me, { do: "say", id: l.id, word: "Et pourquoi ?" })).error, "stage", "refusée : la conversation est close");
+  l = (await panel()).leads.find((x) => x.id === l.id);
+  assert.equal(l.want, "shop");
+  /* effacer une demande : la sienne seulement */
+  assert.equal((await space(other, { do: "drop", id: l.id })).code, 404);
+  assert.equal((await space(me, { do: "drop", id: l.id })).code, 200);
+  assert.equal((await space(me)).projects.length, 0);
+  /* partir : bon mot de passe, tout s'efface, sauf ce qui est payé */
+  await say("Encore une idée", "question");
+  const [c] = await db.sql("select id from clients where email = 'photo@example.com'");
+  const paid = await paidBy("photo@example.com", {}, { cookie: me });
+  await db.sql("update orders set client_id = $2, buyer = null where id = $1", [paid.order, c.id]);
+  assert.equal((await space(me, { do: "leave", password: "mauvais-mot" })).error, "login");
+  assert.equal((await space(null, { do: "leave", password: "assez-long" })).error, "session");
+  assert.equal((await space(me, { do: "leave", password: "assez-long" })).code, 200);
+  assert.deepEqual([(await db.sql("select 1 from clients where id = $1", [c.id])).length, (await db.sql("select 1 from leads where contact = 'photo@example.com' and $1 = any(marks)", [c.id])).length, (await db.sql("select 1 from steps where word = 'Encore une idée'")).length], [0, 0, 0]);
+  const o = await row(paid.order);
+  assert.deepEqual([o.status, o.client_id, o.buyer, /Compte supprimé par le client/.test(o.note)], ["paid", null, null, true]);
+  assert.equal((await space(me)).email, null);
+  assert.equal((await see(face, admin)).status, 404);
+  assert.equal((await space(null, { do: "login", email: "photo@example.com", password: "assez-long" })).code, 401);
+});
+
 test("inscriptions : essais limités", async () => {
   const codes = [];
   for (let k = 0; k < 8; k++) codes.push((await got(api.order.POST(req("/api/order", { do: "signup", name: "Foule", email: `foule${k}@example.com`, password: "assez-long" }, { ip: "10.8.8.8" })))).code);

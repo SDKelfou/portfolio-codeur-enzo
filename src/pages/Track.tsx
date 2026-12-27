@@ -43,6 +43,12 @@ export default function Track() {
   /* lien d'une demande sans compte : il faut dire qui on est */
   const [ask, setAsk] = useState("");
   const [locked, setLocked] = useState(false);
+  /* compte supprimé à l'instant : on le dit une fois */
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem("enzo-dev-parti")) setGone(true);
+    sessionStorage.removeItem("enzo-dev-parti");
+  }, []);
   const head = useRef<HTMLHeadingElement>(null);
 
   const load = useCallback(async () => {
@@ -172,6 +178,11 @@ export default function Track() {
               <h1 ref={head} tabIndex={-1} className="display phero-title">
                 {link ? w.newT : ask ? a.youT : locked ? w.title : space?.email && state === "in" ? (space.name ? fill(a.hi, space.name) : a.okT) : w.title}
               </h1>
+              {gone && (
+                <p role="status" className="phero-lead">
+                  {a.leave.ok}
+                </p>
+              )}
               {stale && (
                 <p role="alert" className="pay-err">
                   {w.old}
@@ -212,7 +223,7 @@ export default function Track() {
                     {a.okT}. {a.okS}
                   </p>
                   <Start email={space.email} name={space.name ?? ""} done={entered} />
-                  <Me email={space.email} name={space.name ?? ""} done={load}>
+                  <Me email={space.email} name={space.name ?? ""} face={space.face} done={load}>
                     <Out done={load} />
                   </Me>
                 </>
@@ -225,7 +236,7 @@ export default function Track() {
               )}
             </>
           ) : (
-            <View key={p.id} p={p} act={act} head={head} space={space} demo={demo} done={entered} reload={load} />
+            <View key={p.id} p={p} act={act} head={head} space={space} demo={demo} done={entered} next={() => (setPick(""), entered(), window.scrollTo({ top: 0, behavior: "instant" }))} reload={load} />
           )}
         </div>
       </section>
@@ -233,13 +244,16 @@ export default function Track() {
   );
 }
 
-function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Act; head: React.Ref<HTMLHeadingElement>; space: Space; demo: boolean; done: () => void; reload: () => void }) {
+function View({ p, act, head, space, demo, done, next, reload }: { p: Project; act: Act; head: React.Ref<HTMLHeadingElement>; space: Space; demo: boolean; done: () => void; next: () => void; reload: () => void }) {
   const { lang } = useI18n();
   const w = TRACK[lang];
+  const a = ACCOUNT[lang];
   const b = BOT[lang];
   const f = FILES[lang];
   const off = p.status !== "paid";
   const ask = p.stage === "ask";
+  const no = ask && p.verdict === "no";
+  const yes = ask && p.verdict === "yes" && !p.rest;
   /* sur téléphone : le site d'un côté, les messages de l'autre */
   const [tab, setTab] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -269,10 +283,10 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
           {p.label && `, ${p.label}`}
         </p>
         <div role="status">
-          <h1 ref={head} tabIndex={-1} className="display phero-title tk-now" key={`${p.stage}${p.version}`}>
-            {off ? w.refunded : p.paused ? b.pauseT : ask && p.rest ? f.offerT : nameOf(lang, p.stage, p.version)}
+          <h1 ref={head} tabIndex={-1} className="display phero-title tk-now" key={`${p.stage}${p.version}${p.verdict ?? ""}`}>
+            {no ? a.noT : yes ? a.yesT : off ? w.refunded : p.paused ? b.pauseT : ask && p.rest ? f.offerT : nameOf(lang, p.stage, p.version)}
           </h1>
-          <p className="phero-lead">{off ? w.refundedS : p.paused ? b.pauseS : ask && p.rest ? fill(f.offerS, euro(p.rest.amount)) : w.say[p.stage]}</p>
+          <p className="phero-lead">{no ? a.noS : yes ? a.yesS : off ? w.refundedS : p.paused ? b.pauseS : ask && p.rest ? fill(f.offerS, euro(p.rest.amount)) : w.say[p.stage]}</p>
           {p.due && !off && !p.paused && <p className="tk-due">{fill(w.due, date(`${p.due}T12:00`))}</p>}
         </div>
         {!off && !ask && <Line stage={p.stage} lang={lang} />}
@@ -304,7 +318,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
             )}
             <button type="button" className={`btn tk-open ${p.rest ? "btn-line" : "btn-acid"}`} onClick={() => go(1)}>
               <TextBubble size={18} aria-hidden="true" />
-              {f.talk}
+              {no ? f.msgs : f.talk}
             </button>
           </div>
         )}
@@ -312,7 +326,7 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
         <div className="tk-grid">
           {(!ask || p.brief) && <Now p={p} lang={lang} />}
           <div className="tk-side">
-            {!p.brief && !off && ["ask", "learn", "sketch"].includes(p.stage) && (
+            {!p.brief && !off && !no && ["ask", "learn", "sketch"].includes(p.stage) && (
               <div>
                 <h2>{w.drawNo}</h2>
                 <p>{w.drawS}</p>
@@ -359,14 +373,21 @@ function View({ p, act, head, space, demo, done, reload }: { p: Project; act: Ac
         </div>
         {!space.email && space.suggest && <Keep email={space.suggest} done={done} />}
         {space.email && !demo && (
-          <Me email={space.email} name={space.name ?? ""} done={reload}>
+          <details className="tk-fold tk-again">
+            <summary>{a.again}</summary>
+            <Start email={space.email} name={space.name ?? ""} done={next} />
+          </details>
+        )}
+        {ask && !demo && <Drop act={act} id={p.id} />}
+        {space.email && !demo && (
+          <Me email={space.email} name={space.name ?? ""} face={space.face} done={reload}>
             <Out done={reload} />
           </Me>
         )}
       </div>
       <div className="tk-chat">
         {tab === 1 && <h1 className="sr-only">{f.msgs}</h1>}
-        <Talk id={p.id} name={p.ref} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} seen={p.read} since={p.seen} who="Enzo" side="client" lang={lang} demo={demo} off={off} away={space.away} send={say} pick={off || !["ask", "learn", "sketch", "build"].includes(p.stage) ? undefined : (mock) => act({ do: "pick", id: p.id, mock })} />
+        <Talk id={p.id} name={p.ref} stage={p.stage} version={p.version} due={p.due} at={p.at} steps={p.steps} seen={p.read} since={p.seen} who="Enzo" face={space.enzo} side="client" lang={lang} demo={demo} off={off || no} away={space.away} send={say} pick={off || no || !["ask", "learn", "sketch", "build"].includes(p.stage) ? undefined : (mock) => act({ do: "pick", id: p.id, mock })} />
       </div>
       <div className="tk-tabs" role="group" aria-label={w.title}>
         <button type="button" aria-pressed={tab === 0} onClick={() => go(0)}>
@@ -438,6 +459,37 @@ function Review({ p, act }: { p: Project; act: Act }) {
         </p>
       )}
     </div>
+  );
+}
+
+/* Rien n'est payé : la personne efface sa demande quand elle veut. */
+function Drop({ id, act }: { id: string; act: Act }) {
+  const { lang } = useI18n();
+  const a = ACCOUNT[lang];
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <details className="tk-more">
+      <summary>{a.drop.t}</summary>
+      <p>{a.drop.s}</p>
+      {error && (
+        <p role="alert" className="pay-err">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        className="btn btn-line"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError(await act({ do: "drop", id }));
+          setBusy(false);
+        }}
+      >
+        {a.drop.go}
+      </button>
+    </details>
   );
 }
 
