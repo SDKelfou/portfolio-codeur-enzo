@@ -9,7 +9,7 @@ const de: Dict = {
   pages: {
     work: {
       title: "Website-Beispiele: Restaurant, Salon, Shop | Enzo",
-      description: "15 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 13 Demos.",
+      description: "16 Websites zum Ausprobieren auf Computer und Handy: Restaurant, Metzgerei, Friseur, Shop, Poolbau. Ein echter Kunde, eine Software, 14 Demos.",
     },
     method: {
       title: "Vorgehen | Enzo, Webentwickler",
@@ -207,7 +207,7 @@ const de: Dict = {
     demos: "Beispiel-Websites",
     demosLead: "Diese Betriebe gibt es nicht, aber ihre Websites funktionieren wirklich. Schauen Sie sich um wie ein Kunde.",
     filterAll: "Alle",
-    lead: "Ein echter Kunde, eine eigene Software und dreizehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
+    lead: "Ein echter Kunde, eine eigene Software und vierzehn Demos. Jedes Projekt ist als das gekennzeichnet, was es ist.",
     kinds: {
       client: "Echter Kunde",
       soft: "Eigene Software",
@@ -311,6 +311,12 @@ const de: Dict = {
         text: "Ein Reisebüro vom Fensterplatz aus: Beim Öffnen zieht ein ganzer Tag vorbei, danach sechs Reiseziele in echtem 3D, die man frei überfliegt, mit Maus oder Finger.",
         role: "3D-Engine, Design, Code",
         gain: "Man besucht den Ort vor der Buchung, und der Preis folgt der gewählten Stadt und dem Monat.",
+      },
+      {
+        type: "E-Commerce · Wohnobjekte",
+        text: "Shop für Geschirr und Wohnobjekte: An der Jalousieschnur ziehen, die Sonne füllt den 3D-Raum und die ganze Website wechselt von Nacht zu Tag. 14 Produkte, Produktseiten, Warenkorb und Bestellung ohne Konto.",
+        role: "3D-Szene, Fotos, Design, Code",
+        gain: "Lieferdatum und Gesamtpreis stehen vor dem Bezahlen fest, und die Bestellung passt auf eine Seite.",
       },
     ],
     cats: [

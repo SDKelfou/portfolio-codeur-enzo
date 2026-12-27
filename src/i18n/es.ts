@@ -9,7 +9,7 @@ const es: Dict = {
   pages: {
     work: {
       title: "Ejemplos de páginas web: restaurante, salón, tienda | Enzo",
-      description: "15 webs para visitar en ordenador y móvil: restaurante, carnicería, peluquería, tienda, piscinas. Un cliente real, un programa y 13 demos.",
+      description: "16 webs para visitar en ordenador y móvil: restaurante, carnicería, peluquería, tienda, piscinas. Un cliente real, un programa y 14 demos.",
     },
     method: {
       title: "Método | Enzo, desarrollador web",
@@ -207,7 +207,7 @@ const es: Dict = {
     demos: "Webs de ejemplo",
     demosLead: "Estos negocios no existen, pero sus webs funcionan de verdad. Entre como un cliente.",
     filterAll: "Todo",
-    lead: "Un cliente real, un software propio y trece demos. Cada proyecto lleva la etiqueta de lo que es.",
+    lead: "Un cliente real, un software propio y catorce demos. Cada proyecto lleva la etiqueta de lo que es.",
     kinds: {
       client: "Cliente real",
       soft: "Software propio",
@@ -311,6 +311,12 @@ const es: Dict = {
         text: "Una agencia de viajes vista desde la ventanilla: un día entero pasa al abrir la página, y luego seis destinos en 3D real que se sobrevuelan libremente, con el ratón o con el dedo.",
         role: "Motor 3D, diseño, código",
         gain: "Se visita el lugar antes de reservar, y el precio sigue la ciudad y el mes elegidos.",
+      },
+      {
+        type: "E-commerce · objetos para el hogar",
+        text: "Tienda de vajilla y objetos para el hogar: se tira del cordón de la persiana, el sol entra en la habitación en 3D y toda la web pasa de la noche al día. 14 objetos, fichas de producto, carrito y pedido sin cuenta.",
+        role: "Escena 3D, fotos, diseño, código",
+        gain: "La fecha de entrega y el total se conocen antes de pagar, y el pedido cabe en una página.",
       },
     ],
     cats: [

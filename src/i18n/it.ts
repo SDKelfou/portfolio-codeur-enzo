@@ -9,7 +9,7 @@ const it: Dict = {
   pages: {
     work: {
       title: "Esempi di siti web: ristorante, salone, negozio | Enzo",
-      description: "15 siti da visitare su computer e telefono: ristorante, macelleria, parrucchiere, negozio, piscine. Un cliente reale, un software e 13 demo.",
+      description: "16 siti da visitare su computer e telefono: ristorante, macelleria, parrucchiere, negozio, piscine. Un cliente reale, un software e 14 demo.",
     },
     method: {
       title: "Metodo | Enzo, sviluppatore web",
@@ -207,7 +207,7 @@ const it: Dict = {
     demos: "Siti di esempio",
     demosLead: "Queste attività non esistono, ma i loro siti funzionano davvero. Entri come un cliente.",
     filterAll: "Tutti",
-    lead: "Un cliente reale, un software proprio e tredici demo. Ogni progetto è etichettato per quello che è.",
+    lead: "Un cliente reale, un software proprio e quattordici demo. Ogni progetto è etichettato per quello che è.",
     kinds: {
       client: "Cliente reale",
       soft: "Software proprio",
@@ -311,6 +311,12 @@ const it: Dict = {
         text: "Un'agenzia di viaggi vista dal finestrino: all'apertura scorre un'intera giornata, poi sei destinazioni in vero 3D da sorvolare liberamente, con il mouse o con il dito.",
         role: "Motore 3D, design, codice",
         gain: "Si visita il luogo prima di prenotare, e il prezzo segue la città e il mese scelti.",
+      },
+      {
+        type: "E-commerce · oggetti per la casa",
+        text: "Negozio di stoviglie e oggetti per la casa: si tira il cordino della veneziana, il sole entra nella stanza in 3D e tutto il sito passa dalla notte al giorno. 14 oggetti, schede prodotto, carrello e ordine senza account.",
+        role: "Scena 3D, foto, design, codice",
+        gain: "Data di consegna e totale sono noti prima di pagare, e l'ordine sta in una sola pagina.",
       },
     ],
     cats: [

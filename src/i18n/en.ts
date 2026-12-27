@@ -9,7 +9,7 @@ const en: Dict = {
   pages: {
     work: {
       title: "Website examples: restaurant, salon, online shop | Enzo",
-      description: "15 websites to visit on computer and phone: restaurant, butcher, hair salon, shop, pool builder. One real client, one software product and 13 demos.",
+      description: "16 websites to visit on computer and phone: restaurant, butcher, hair salon, shop, pool builder. One real client, one software product and 14 demos.",
     },
     method: {
       title: "Process | Enzo, web developer",
@@ -207,7 +207,7 @@ const en: Dict = {
     demos: "Example sites",
     demosLead: "These businesses don't exist, but their websites really work. Step in like a customer.",
     filterAll: "All",
-    lead: "One real client, one in-house software and thirteen demos. Every project is labelled for what it is.",
+    lead: "One real client, one in-house software and fourteen demos. Every project is labelled for what it is.",
     kinds: {
       client: "Real client",
       soft: "In-house software",
@@ -311,6 +311,12 @@ const en: Dict = {
         text: "A travel agency seen from the window seat: a whole day flies by as the page opens, then six destinations in real 3D you can fly over freely, by mouse or by touch.",
         role: "3D engine, design, code",
         gain: "You visit the place before booking, and the price follows the city and month you pick.",
+      },
+      {
+        type: "E-commerce · homeware",
+        text: "Tableware and homeware shop: pull the blind's cord, sunlight fills the 3D room and the whole site goes from night to day. 14 products, product pages, cart and guest checkout.",
+        role: "3D scene, photos, design, code",
+        gain: "Delivery date and total are known before paying, and checkout fits on one page.",
       },
     ],
     cats: [

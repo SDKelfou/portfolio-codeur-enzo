@@ -1,7 +1,7 @@
 ---
 tags: [projet]
 projet: enzo.dev
-maj: 2026-12-25
+maj: 2026-12-27
 ---
 # enzo.dev, le portfolio
 
@@ -24,9 +24,10 @@ Vite, React 19, TypeScript, Tailwind 4, wouter, icônes Papicons. Chaque page es
 - `PRODUCT.md` : le positionnement et les règles du site
 
 ## Où ça en est
-Treize démos. Tapage (24 décembre 2026) est une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
+Quatorze démos. Tapage (24 décembre 2026) est une boutique fictive de meubles et d'objets en couleurs : accueil, catalogue de 81 produits avec filtres et recherche, fiche produit, favoris et panier. Les produits sont dans `public/exemples/tapage/data.js`, les photos viennent d'Unsplash (auteurs dans `CREDITS.md`). La commande s'arrête avant le paiement, c'est voulu.
 Tapage est en ligne depuis le 25 décembre 2026. Ajoutés ensuite : un menu plein écran en bandes de couleur, et sur l'accueil un essai où le commerçant écrit le nom de son commerce et choisit sa couleur.
 Longjour (25 décembre 2026) est une agence de voyage fictive vécue depuis le hublot d'un avion : ouverture en plein ciel, six mondes en 3D à survoler, séquence cinéma, globe, photos à lancer, valise et billet qui s'écrit. Rien n'est réservé ni envoyé, c'est voulu.
+Tantine (27 décembre 2026) est une boutique fictive d'objets de maison : une pièce en 3D dont on tire le cordon du store, 14 objets, fiches produit, panier, commande sans compte et aide. Rien n'est vendu ni envoyé, c'est voulu. Le dossier `public/exemples/tantine/` est le résultat fabriqué : les sources sont dans un projet à part, `tantine`, avec sa propre fiche. Pour la changer, modifier les sources, lancer `npm run build`, puis recopier `dist/`.
 
 Sept démos ont été entièrement refaites le 25 décembre 2026 : Café Mistral, Atelier Lune, Maison Ferrand, Soleiade, Dévers, Grésil et Dix œuvres rouges. Deux pages chacune : un accueil qui donne envie, et une page où l'on agit (réserver, commander, prendre un billet). Photos Unsplash. Rien n'est envoyé ni payé, c'est voulu.
 
@@ -53,6 +54,7 @@ HTML, CSS et JavaScript sans bibliothèque, dans `public/exemples/longjour/`. Te
 - Les démos, une note par marque inventée
 - La boutique Tapage
 - Longjour, démo d'agence de voyage
+- Tantine, boutique avec une pièce en 3D
 - Les langues du site
 - La mise en ligne
 

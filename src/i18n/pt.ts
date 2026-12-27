@@ -9,7 +9,7 @@ const pt: Dict = {
   pages: {
     work: {
       title: "Exemplos de sites: restaurante, salão, loja | Enzo",
-      description: "15 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 13 demos.",
+      description: "16 sites para visitar no computador e no telemóvel: restaurante, talho, cabeleireiro, loja, piscinas. Um cliente real, um software e 14 demos.",
     },
     method: {
       title: "Método | Enzo, programador web",
@@ -207,7 +207,7 @@ const pt: Dict = {
     demos: "Sites de exemplo",
     demosLead: "Estes negócios não existem, mas os seus sites funcionam mesmo. Entre como um cliente.",
     filterAll: "Todos",
-    lead: "Um cliente real, um software próprio e treze demos. Cada projeto está identificado pelo que é.",
+    lead: "Um cliente real, um software próprio e catorze demos. Cada projeto está identificado pelo que é.",
     kinds: {
       client: "Cliente real",
       soft: "Software próprio",
@@ -311,6 +311,12 @@ const pt: Dict = {
         text: "Uma agência de viagens vista da janela do avião: um dia inteiro passa na abertura, e depois seis destinos em 3D real para sobrevoar livremente, com o rato ou com o dedo.",
         role: "Motor 3D, design, código",
         gain: "Visita-se o lugar antes de reservar, e o preço acompanha a cidade e o mês escolhidos.",
+      },
+      {
+        type: "E-commerce · objetos para a casa",
+        text: "Loja de loiça e objetos para a casa: puxa-se o cordão do estore, o sol entra na sala em 3D e todo o site passa da noite ao dia. 14 objetos, fichas de produto, carrinho e encomenda sem conta.",
+        role: "Cena 3D, fotos, design, código",
+        gain: "A data de entrega e o total são conhecidos antes de pagar, e a encomenda cabe numa página.",
       },
     ],
     cats: [

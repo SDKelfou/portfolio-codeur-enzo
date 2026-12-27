@@ -51,6 +51,17 @@ export const PROJECTS: Project[] = [
     tech: ["WebGL2", "3D", "JS"],
   },
   {
+    slug: "tantine",
+    name: "Tantine",
+    href: "/exemples/tantine/",
+    external: false,
+    example: true,
+    copy: 14,
+    image: "/projets/tantine-hd.webp",
+    mobile: "/projets/tantine-m.webp",
+    tech: ["WebGL", "three.js", "JS"],
+  },
+  {
     slug: "tapage",
     name: "Tapage",
     href: "/exemples/tapage/",
@@ -184,12 +195,12 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const DEMOS = ["longjour", "tapage", "boucherie-ferrand", "soleiade", "cafe-mistral", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
+export const DEMOS = ["longjour", "tantine", "boucherie-ferrand", "soleiade", "cafe-mistral", "tapage", "atelier-lune", "escalade", "oeuvres-rouges", "calanque", "montre-rose", "radio", "bullo", "ecume"];
 
 /* Même ordre que work.cats dans les traductions */
 export const KINDS = [
   ["boucherie-ferrand", "soleiade", "cafe-mistral", "bullo"],
-  ["tapage", "montre-rose", "ecume"],
+  ["tantine", "tapage", "montre-rose", "ecume"],
   ["longjour", "atelier-lune", "calanque"],
   ["escalade", "oeuvres-rouges", "radio"],
 ];

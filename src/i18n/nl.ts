@@ -9,7 +9,7 @@ const nl: Dict = {
   pages: {
     work: {
       title: "Voorbeelden van websites: restaurant, salon, winkel | Enzo",
-      description: "15 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 13 demo's.",
+      description: "16 websites om te bekijken op computer en telefoon: restaurant, slager, kapper, winkel, zwembadbouwer. Eén echte klant, één programma en 14 demo's.",
     },
     method: {
       title: "Werkwijze | Enzo, webontwikkelaar",
@@ -207,7 +207,7 @@ const nl: Dict = {
     demos: "Voorbeeldsites",
     demosLead: "Deze bedrijven bestaan niet, maar hun websites werken echt. Kijk rond als een klant.",
     filterAll: "Alle",
-    lead: "Eén echte klant, eigen software en dertien demo's. Elk project is gelabeld voor wat het is.",
+    lead: "Eén echte klant, eigen software en veertien demo's. Elk project is gelabeld voor wat het is.",
     kinds: {
       client: "Echte klant",
       soft: "Eigen software",
@@ -311,6 +311,12 @@ const nl: Dict = {
         text: "Een reisbureau vanaf de raamplaats: bij het openen trekt een hele dag voorbij, daarna zes bestemmingen in echt 3D waar je vrij overheen vliegt, met de muis of je vinger.",
         role: "3D-engine, design, code",
         gain: "Je bezoekt de plek voor je boekt, en de prijs volgt de gekozen stad en maand.",
+      },
+      {
+        type: "E-commerce · woonaccessoires",
+        text: "Winkel voor servies en woonaccessoires: trek aan het koord van de jaloezie, de zon valt de 3D-kamer binnen en de hele site gaat van nacht naar dag. 14 producten, productpagina's, winkelmand en bestellen zonder account.",
+        role: "3D-scène, foto's, design, code",
+        gain: "Leverdatum en totaal zijn bekend voor het betalen, en bestellen past op één pagina.",
       },
     ],
     cats: [

@@ -7,7 +7,7 @@ const fr = {
   pages: {
     work: {
       title: "Exemples de sites internet : restaurant, salon, boutique | Enzo",
-      description: "15 sites à visiter sur ordinateur et téléphone : restaurant, boucherie, salon de coiffure, boutique, pisciniste. Un client réel, un logiciel et 13 démos.",
+      description: "16 sites à visiter sur ordinateur et téléphone : restaurant, boucherie, salon de coiffure, boutique, pisciniste. Un client réel, un logiciel et 14 démos.",
     },
     method: {
       title: "Méthode | Enzo, développeur web",
@@ -205,7 +205,7 @@ const fr = {
     demos: "Exemples imaginés",
     demosLead: "Ces commerces n'existent pas, mais leurs sites se visitent vraiment. Entrez comme un client.",
     filterAll: "Tout",
-    lead: "Un client réel, un logiciel maison et treize démos. Chaque projet est étiqueté pour ce qu'il est.",
+    lead: "Un client réel, un logiciel maison et quatorze démos. Chaque projet est étiqueté pour ce qu'il est.",
     kinds: {
       client: "Client réel",
       soft: "Logiciel maison",
@@ -309,6 +309,12 @@ const fr = {
         text: "Agence de voyage vue du hublot : une journée entière défile à l'ouverture, puis six destinations en vraie 3D qu'on survole librement, à la souris ou au doigt.",
         role: "Moteur 3D, design, code",
         gain: "On visite l'endroit avant de réserver, et le prix suit la ville et le mois choisis.",
+      },
+      {
+        type: "E-commerce · objets de maison",
+        text: "Boutique d'objets de table et de maison : on tire le cordon du store, le soleil entre dans la pièce en 3D et tout le site passe de la nuit au jour. 14 objets, fiches produit, panier et commande sans compte.",
+        role: "Scène 3D, photos, design, code",
+        gain: "La date de livraison et le total sont connus avant de payer, et la commande tient sur une page.",
       },
     ],
     cats: [

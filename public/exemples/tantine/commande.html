@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr" data-page="caisse">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commande, Tantine</title>
+<meta name="description" content="Finaliser la commande.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="familjen.woff2" as="font" type="font/woff2" crossorigin>
+<script src="clair.js"></script>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header class="haut"><div class="large">
+<a class="logo" href="index.html" aria-label="Tantine, accueil">Tantine</a>
+<a class="rond" href="boutique.html">Retour à la boutique</a>
+</div></header>
+<main id="contenu">
+<div class="large vide" id="caisse-vide" hidden><h1>Votre panier est vide</h1><p>Ajoutez un objet pour passer commande.</p><a class="btn" href="boutique.html">Voir la boutique</a></div>
+<div class="large caisse" id="caisse"><div><h1>Commande</h1><p>Pas de compte à créer. Tout tient sur cette page.</p>
+<form id="f-caisse" novalidate><section><h2>Vos coordonnées</h2><div class="champs"><div class="champ "><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="f-email"><span class="faute" id="f-email"></span></div><div class="champ "><label for="nom">Prénom et nom</label><input id="nom" name="nom" type="text" autocomplete="name" aria-describedby="f-nom"><span class="faute" id="f-nom"></span></div><div class="champ "><label for="adresse">Adresse</label><input id="adresse" name="adresse" type="text" autocomplete="street-address" aria-describedby="f-adresse"><span class="faute" id="f-adresse"></span></div><div class="champ demi"><label for="cp">Code postal</label><input id="cp" name="cp" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="5" aria-describedby="f-cp"><span class="faute" id="f-cp"></span></div><div class="champ demi"><label for="ville">Ville</label><input id="ville" name="ville" type="text" autocomplete="address-level2" aria-describedby="f-ville"><span class="faute" id="f-ville"></span></div></div></section>
+<section><h2 id="l-liv">Livraison</h2><div role="radiogroup" aria-labelledby="l-liv"><label class="option"><input type="radio" name="livraison" value="domicile" checked><span>À domicile<small data-livre></small></span><b data-frais="domicile"></b></label><label class="option"><input type="radio" name="livraison" value="relais"><span>En point relais<small data-livre></small></span><b data-frais="relais"></b></label></div></section>
+<section><h2 id="l-pai">Paiement</h2><div role="radiogroup" aria-labelledby="l-pai"><label class="option"><input type="radio" name="paiement" value="carte" checked><span>Carte bancaire</span><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M19 11c.943 0 1.414 0 1.707.293S21 12.057 21 13c0 2.828 0 4.242-.879 5.121S17.828 19 15 19H9c-2.828 0-4.242 0-5.121-.879S3 15.828 3 13c0-.943 0-1.414.293-1.707S4.057 11 5 11zM6.6 13c-.114 0-.299-.002-.462.02-.193.025-.496.1-.757.36-.26.262-.336.565-.361.758-.022.163-.02.348-.02.462v.8c0 .114-.002.299.02.462.025.193.1.496.36.757.262.26.565.336.758.361.163.022.348.02.462.02h2.8c.114 0 .299.002.462-.02.193-.025.496-.1.757-.36.26-.262.336-.565.361-.758.022-.163.02-.348.02-.462v-.8c0-.114.002-.299-.02-.462a1.3 1.3 0 0 0-.36-.757 1.3 1.3 0 0 0-.758-.361C9.7 12.998 9.514 13 9.4 13zM15 5c2.828 0 4.242 0 5.121.879.29.29.485.64.616 1.08.244.825.366 1.238.066 1.64S19.976 9 18.921 9H5.08c-1.055 0-1.582 0-1.882-.402-.3-.401-.178-.814.066-1.64.13-.439.325-.788.616-1.08C4.758 5 6.172 5 9 5z"/></svg></label><label class="option"><input type="radio" name="paiement" value="paypal"><span>PayPal</span></label></div><p class="demo">Démonstration : aucune carte n'est demandée et rien ne sera débité. Vos coordonnées ne sont envoyées nulle part.</p></section>
+<button class="btn" id="payer">Valider la commande</button></form></div>
+<aside class="recap" aria-labelledby="h-rec"><h2 id="h-rec">Votre commande</h2><ul id="recap"></ul><div class="compte"><div><span>Articles</span><span id="c-sous"></span></div><div><span>Livraison</span><span id="c-port"></span></div><div class="total"><span>Total</span><span id="c-total"></span></div></div></aside></div>
+</main>
+<footer class="pied"><div class="large">
+<div><a class="logo" href="index.html" aria-label="Tantine, accueil">Tantine</a><p>De beaux objets pour la table, la cuisine et la maison. Boutique imaginaire : ce site est une démonstration réalisée par <a href="/">enzo.dev</a>, aucun article n'est en vente.</p></div>
+<div><h2>Boutique</h2><a href="boutique.html">Tous les objets</a><a href="boutique.html?rayon=table">Table</a><a href="boutique.html?rayon=cuisine">Cuisine</a><a href="boutique.html?rayon=maison">Maison</a></div>
+<div><h2>Besoin d'aide</h2><a href="aide.html#livraison">Livraison</a><a href="aide.html#retours">Retours</a><a href="aide.html#contact">Nous écrire</a><a href="mentions.html">Mentions et données</a></div>
+</div></footer>
+
+<p class="cache" id="annonce" role="status"></p>
+</body>
+</html>
