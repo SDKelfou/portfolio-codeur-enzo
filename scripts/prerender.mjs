@@ -22,11 +22,13 @@ if (inline && !fs.readFileSync("vercel.json", "utf8").includes(hash)) {
   throw new Error(`vercel.json CSP must allow the inline theme script: ${hash}`);
 }
 const mod = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
-const { render, DICTS, WORDS, LANGS, OFFERS, PROJECTS, localizedPath } = mod;
+const { render, DICTS, WORDS, LANGS, OFFERS, PROJECTS, TRADES, TRADE_FAQ, METIERS, localizedPath } = mod;
+ROUTES.splice(6, 0, ...TRADES.map((x) => x.path));
 /* Utiles aux clients, inutiles dans Google */
 const HIDDEN = ["/paiement", "/retractation", "/gestion", "/fichiers", "/suivi"];
-/* Page privée, en français seulement */
-const FR_ONLY = ["/gestion"];
+/* En français seulement : la page privée et les pages par métier */
+const FR_ONLY = ["/gestion", ...TRADES.map((x) => x.path)];
+const tradeOf = (route) => TRADES.findIndex((x) => x.path === route);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const abs = (p) => `${SITE}${p === "/" ? "" : p}` || SITE;
@@ -83,7 +85,19 @@ function jsonLd(lang, route, t) {
       ...(o.price ? { offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: o.price.replace(/[^\d]/g, ""), priceCurrency: "EUR" } } } : {}),
     });
   }
-  const crumb = n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/configurateur": WORDS[lang].intro.h1.replace(/\.$/, "") }[route];
+  const job = TRADES[tradeOf(route)];
+  if (job)
+    blocks.push({
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: job.title.replace(/ dès .*/, ""),
+      serviceType: job.link,
+      description: job.desc,
+      url: abs(route),
+      provider: { "@type": "ProfessionalService", name: "enzo.dev", url: SITE, image: `${SITE}/og.png` },
+      offers: { "@type": "Offer", priceCurrency: "EUR", priceSpecification: { "@type": "PriceSpecification", minPrice: "799", priceCurrency: "EUR" } },
+    });
+  const crumb = job ? job.link : n >= 0 ? t.offers.items[n].name : { "/projets": t.nav.work, "/tarifs": t.nav.pricing, "/configurateur": WORDS[lang].intro.h1.replace(/\.$/, "") }[route];
   if (crumb) {
     blocks.push({
       "@context": "https://schema.org",
@@ -95,7 +109,7 @@ function jsonLd(lang, route, t) {
       ],
     });
   }
-  const faqPick = n >= 0 ? OFFERS[n].faq : { "/tarifs": [3, 5, 4, 6, 7] }[route];
+  const faqPick = job ? TRADE_FAQ : n >= 0 ? OFFERS[n].faq : { "/tarifs": [3, 5, 4, 6, 7] }[route];
   if (faqPick) {
     blocks.push({
       "@context": "https://schema.org",
@@ -120,7 +134,7 @@ const needs = (js, seen = new Set()) => {
   return seen;
 };
 function preloads(lang, route) {
-  const need = [lang, route === "/gestion" ? null : PAGE[route] ?? "Offer", route === "/gestion" ? null : "Layout", ["/configurateur", "/fichiers", "/suivi"].includes(route) ? `words-${lang}` : null].filter(Boolean);
+  const need = [lang, route === "/gestion" ? null : PAGE[route] ?? (tradeOf(route) < 0 ? "Offer" : "Trade"), route === "/gestion" ? null : "Layout", ["/configurateur", "/fichiers", "/suivi"].includes(route) ? `words-${lang}` : null].filter(Boolean);
   const more = new Set();
   const tags = need.flatMap((n) => {
     const js = chunk(n, ".js");
@@ -138,7 +152,7 @@ function preloads(lang, route) {
 /* textes légaux : écrits en français et en anglais. Les autres langues montrent l'anglais, qui reste la seule adresse à référencer. */
 const LEGAL = ["/mentions-legales", "/confidentialite", "/cgv"];
 const official = (lang, route) => (LEGAL.includes(route) && lang !== "fr" ? "en" : lang);
-const versions = (route) => LANGS.filter((l) => official(l.code, route) === l.code);
+const versions = (route) => LANGS.filter((l) => official(l.code, route) === l.code && (l.code === "fr" || !FR_ONLY.includes(route)));
 
 function page(lang, route, { html, head }, { noindex = false } = {}) {
   const t = DICTS[lang];
@@ -149,12 +163,13 @@ function page(lang, route, { html, head }, { noindex = false } = {}) {
         ...versions(route).map((l) => `<link rel="alternate" hreflang="${l.code}" href="${abs(localizedPath(l.code, route))}" />`),
         `<link rel="alternate" hreflang="x-default" href="${abs(localizedPath("fr", route))}" />`,
       ].join("\n    ");
+  const shot = METIERS[route === "/" ? 0 : tradeOf(route)]?.photo;
   const extra = [
     ...preloads(lang, route),
-    ...(route === "/"
+    ...(shot
       ? [
-          '<link rel="preload" as="image" href="/vitrine/terrasse-m.webp" media="(max-width: 700px)" fetchpriority="high" />',
-          '<link rel="preload" as="image" href="/vitrine/terrasse.webp" media="(min-width: 700.02px)" fetchpriority="high" />',
+          `<link rel="preload" as="image" href="/vitrine/${shot}-m.webp" media="(max-width: 700px)" fetchpriority="high" />`,
+          `<link rel="preload" as="image" href="/vitrine/${shot}.webp" media="(min-width: 700.02px)" fetchpriority="high" />`,
         ]
       : []),
     noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${abs(localizedPath(official(lang, route), route))}" />`,

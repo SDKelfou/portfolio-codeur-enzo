@@ -13,6 +13,7 @@ import { Columns, Count, Donut } from "../track/Charts";
 import Widgets from "../track/Widgets";
 import Stats, { time } from "../track/Stats";
 import type { Numbers } from "../track/Stats";
+import Prospect from "../track/Prospect";
 import Today from "../track/Today";
 import Pal from "../track/Pal";
 import { questOf } from "../track/quest";
@@ -558,6 +559,7 @@ export default function Manage() {
                 {toRefund.length ? "Rétractation à traiter" : "Paiement à vérifier"}
               </button>
             )}
+            <Prospect say={say} />
           </>
         )}
         {tab === 1 && (

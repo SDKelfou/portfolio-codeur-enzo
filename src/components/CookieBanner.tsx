@@ -14,7 +14,20 @@ export default function CookieBanner() {
     if (bannerOpen) setAnalytics(consent?.analytics ?? false);
   }, [bannerOpen, consent]);
 
-  if (!bannerOpen) return null;
+  /* un commerce qui ouvre l'aperçu à son nom le voit d'abord : la question arrive au premier défilement, ou après cinq secondes. Rien n'est mesuré avant sa réponse. */
+  const [later, setLater] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("nom"));
+  useEffect(() => {
+    if (!later) return;
+    const go = () => setLater(false);
+    const id = window.setTimeout(go, 5000);
+    window.addEventListener("scroll", go, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("scroll", go);
+    };
+  }, [later]);
+
+  if (!bannerOpen || later) return null;
 
   return (
     <div

@@ -10,6 +10,7 @@ import DemoViewer from "./components/DemoViewer";
 import CookieBanner from "./components/CookieBanner";
 import { loadPage, readPage } from "./pages/registry";
 import type { PageKey } from "./pages/registry";
+import { TRADES } from "./lib/trades";
 
 const Manage = lazy(() => import("./pages/Manage"));
 
@@ -49,6 +50,9 @@ function Routes() {
       <Route path="/projets">{() => <Page k="work" />}</Route>
       <Route path="/tarifs">{() => <Page k="pricing" />}</Route>
       <Route path="/offres/:slug">{({ slug }) => <Page k="offer" slug={slug} />}</Route>
+      {TRADES.map((x, i) => (
+        <Route key={x.path} path={x.path}>{() => <Page k="trade" i={i} />}</Route>
+      ))}
       <Route path="/paiement">{() => <Page k="pay" />}</Route>
       <Route path="/suivi">{() => <Page k="track" />}</Route>
       <Route path="/retractation">{() => <Page k="withdraw" />}</Route>

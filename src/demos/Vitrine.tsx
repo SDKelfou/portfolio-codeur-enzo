@@ -4,6 +4,7 @@ import { ArrowRight } from "@getpapillon/papicons";
 import { useI18n } from "../i18n";
 import TLink from "../components/TLink";
 import { makeWish } from "../lib/wish";
+import { NAME_MAX } from "../lib/trades";
 import { enseigne } from "./enseigne";
 import type { Enseigne } from "./enseigne";
 import { METIERS } from "./metiers";
@@ -63,11 +64,12 @@ function Nom({ texte, police }: { texte: string; police: string }) {
   );
 }
 
-export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: ReactNode }) {
+/* depart : la page d'un métier montre le sien, sans tour ni choix */
+export default function Vitrine({ titre, prix, depart }: { titre: ReactNode; prix: ReactNode; depart?: number }) {
   const { t } = useI18n();
   const x = t.tryit;
   const [saisi, setSaisi] = useState("");
-  const [metier, setMetier] = useState(0);
+  const [metier, setMetier] = useState(depart ?? 0);
   const [vue, setVue] = useState(0);
   const [tel, setTel] = useState(false);
   const [ouvert, setOuvert] = useState(false);
@@ -80,11 +82,18 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
   const scene = useRef<HTMLDivElement>(null);
 
   /* tous les boutons « Demander mon site » emportent ce qui est écrit ici */
-  const souhait = (n: string, i: number, choisi = touche) => makeWish({ sector: choisi ? TRADE[i] : undefined, name: n.trim() || undefined });
+  const souhait = (n: string, i: number, choisi = touche || depart !== undefined) => makeWish({ sector: choisi ? TRADE[i] : undefined, name: n.trim() || undefined });
+
+  /* un lien envoyé à un commerce porte son nom : son aperçu l'attend déjà */
+  useEffect(() => {
+    const n = (new URLSearchParams(window.location.search).get("nom") ?? "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+    if (n) setSaisi(n);
+    if (n || depart !== undefined) makeWish({ sector: depart === undefined ? undefined : TRADE[depart], name: n || undefined });
+  }, [depart]);
 
   /* Un seul tour des quatre métiers, tant que personne n'a rien touché. */
   useEffect(() => {
-    if (touche || saisi || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (depart !== undefined || touche || saisi || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let id = 0;
     let fini = false;
     const stop = () => {
@@ -117,7 +126,7 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
     if (scene.current) vu.observe(scene.current);
     signes.forEach((s) => window.addEventListener(s, stop, true));
     return stop;
-  }, [touche, saisi]);
+  }, [touche, saisi, depart]);
 
   return (
     <div className="v">
@@ -125,9 +134,9 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
         {titre}
         <label>
           {x.lead}
-          <input value={saisi} maxLength={24} placeholder={m.nom} autoComplete="off" enterKeyHint="done" onChange={(e) => (setSaisi(e.target.value), souhait(e.target.value, metier))} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+          <input value={saisi} maxLength={NAME_MAX} placeholder={m.nom} autoComplete="off" enterKeyHint="done" onChange={(e) => (setSaisi(e.target.value), souhait(e.target.value, metier))} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
         </label>
-        <div className="v-jobs" role="group" aria-label={x.job}>
+        {depart === undefined && <div className="v-jobs" role="group" aria-label={x.job}>
           {METIERS.map((n, i) => (
             <button
               key={n.id}
@@ -144,7 +153,7 @@ export default function Vitrine({ titre, prix }: { titre: ReactNode; prix: React
               {x.jobs[i].name}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
 
       <div className="v-scene" ref={scene}>

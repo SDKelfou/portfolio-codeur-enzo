@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Catalogue from "./pages/Catalogue";
 import PricingPage from "./pages/PricingPage";
 import Offer from "./pages/Offer";
+import Trade from "./pages/Trade";
 import Brief from "./pages/Brief";
 import { registerWords } from "./brief/words";
 import Pay from "./pages/Pay";
@@ -40,8 +41,10 @@ export const WORDS = { fr: wfr, en: wen, es: wes, de: wde, it: wit, pt: wpt, nl:
 export const DICTS = { fr, en, es, de, it, pt, nl };
 for (const [k, v] of Object.entries(DICTS)) registerDict(k as Lang, v);
 for (const [k, v] of Object.entries(WORDS)) registerWords(k as Lang, v);
-for (const [k, c] of Object.entries({ home: Home, work: Catalogue, pricing: PricingPage, offer: Offer, brief: Brief, files: Files, track: Track, pay: Pay, withdraw: Withdraw, legal: Legal, lost: NotFound })) setPage(k as PageKey, c as never);
+for (const [k, c] of Object.entries({ home: Home, work: Catalogue, pricing: PricingPage, offer: Offer, trade: Trade, brief: Brief, files: Files, track: Track, pay: Pay, withdraw: Withdraw, legal: Legal, lost: NotFound })) setPage(k as PageKey, c as never);
 export { OFFERS } from "./lib/offers";
+export { TRADES, TRADE_FAQ } from "./lib/trades";
+export { METIERS } from "./demos/metiers";
 
 export function render(url: string) {
   const head: HeadData = { title: "", description: "" };

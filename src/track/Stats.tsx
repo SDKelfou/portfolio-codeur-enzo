@@ -4,6 +4,7 @@ import { Sparkles } from "@getpapillon/papicons";
 import { statsPrompt, visitPrompt } from "../../server/brief/prompts.js";
 import FR from "../../server/brief/words-fr.js";
 import { openClaude } from "../lib/claude";
+import { TRADES } from "../lib/trades";
 import { euro } from "../lib/pay";
 import { Area, Count, Donut, Funnel, Heat, Seen, Spark } from "./Charts";
 import { Copy } from "./Studio";
@@ -82,9 +83,9 @@ const SPANS: [number, string, number][] = [
   [84, "3 mois", 7],
   [0, "Tout", 0],
 ];
-const PAGES: Record<string, string> = { "/": "Accueil", "/projets": "Projets", "/tarifs": "Tarifs", "/configurateur": "Configurateur", "/mentions-legales": "Mentions légales", "/confidentialite": "Confidentialité", "/cgv": "Conditions de vente" };
-const PARTS: Record<string, string> = { hero: "Haut de page", page: "Haut de page", accueil: "Accueil du configurateur", realisations: "Réalisations", projets: "Liste des projets", etapes: "Les étapes", outro: "Invitation finale", tarifs: "Les prix", faq: "Questions fréquentes", inc: "Ce qui est compris", like: "Exemples proches", other: "Autres offres", recap: "Relecture", pied: "Bas de page", menu: "Le menu", ailleurs: "Hors des parties connues" };
-const NAMES: Record<string, string> = { direct: "Lien direct ou inconnu", telephone: "Téléphone", tablette: "Tablette", ordinateur: "Ordinateur", demande: "Demande envoyée ou préparée", email: "Écrire un e-mail", configurateur: "Ouvrir le configurateur", tarifs: "Voir les tarifs", projets: "Voir les projets", "lien-externe": "Lien vers un autre site", fr: "Français", en: "Anglais", es: "Espagnol", de: "Allemand", it: "Italien", pt: "Portugais", nl: "Néerlandais" };
+const PAGES: Record<string, string> = { "/": "Accueil", "/projets": "Projets", "/tarifs": "Tarifs", "/configurateur": "Configurateur", ...Object.fromEntries(TRADES.map((x) => [x.path, x.link])), "/mentions-legales": "Mentions légales", "/confidentialite": "Confidentialité", "/cgv": "Conditions de vente" };
+const PARTS: Record<string, string> = { besoins: "Ce que les clients cherchent", prix: "Le prix", hero: "Haut de page", page: "Haut de page", accueil: "Accueil du configurateur", realisations: "Réalisations", projets: "Liste des projets", etapes: "Les étapes", outro: "Invitation finale", tarifs: "Les prix", faq: "Questions fréquentes", inc: "Ce qui est compris", like: "Exemples proches", other: "Autres offres", recap: "Relecture", pied: "Bas de page", menu: "Le menu", ailleurs: "Hors des parties connues" };
+const NAMES: Record<string, string> = { message: "Message à un commerce", direct: "Lien direct ou inconnu", telephone: "Téléphone", tablette: "Tablette", ordinateur: "Ordinateur", demande: "Demande envoyée ou préparée", email: "Écrire un e-mail", configurateur: "Ouvrir le configurateur", tarifs: "Voir les tarifs", projets: "Voir les projets", "lien-externe": "Lien vers un autre site", fr: "Français", en: "Anglais", es: "Espagnol", de: "Allemand", it: "Italien", pt: "Portugais", nl: "Néerlandais" };
 const SIGNS: Record<string, string> = { rage: "Clics répétés au même endroit", dead: "Clics sur ce qui ne s'ouvre pas", back: "Retour aussitôt en arrière", turns: "Montent et descendent sans cesse", zoom: "Doivent zoomer pour lire", err: "Erreur du site", load: "Page lente à s'afficher", lag: "Site lent à répondre", shift: "Page qui bouge toute seule" };
 const ASK: Record<string, string> = { open: "Ouvrent le configurateur", start: "Répondent à une question", recap: "Arrivent à la relecture", sent: "Envoient ou préparent la demande" };
 const tidy = (k: string) => k.replace(/^\/|\/$/g, "").replace(/[/-]+/g, " ").replace(/^./, (c) => c.toUpperCase());

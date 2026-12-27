@@ -10,6 +10,11 @@
   ],
   "redirects": [
     {
+      "source": "/:lang(en|es|de|it|pt|nl)/site-internet-:job",
+      "destination": "/:lang",
+      "permanent": false
+    },
+    {
       "source": "/contact",
       "destination": "/configurateur",
       "permanent": false

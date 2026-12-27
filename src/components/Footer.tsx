@@ -3,11 +3,12 @@ import { useConsent } from "../lib/consent";
 import { useI18n } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/site";
 import { offerPath } from "../lib/offers";
+import { TRADES } from "../lib/trades";
 import { useTracking } from "../lib/pay";
 import TLink from "./TLink";
 
 export default function Footer() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { openBanner } = useConsent();
   const tracking = useTracking();
   const f = t.footer;
@@ -50,6 +51,15 @@ export default function Footer() {
               </TLink>
             )}
           </nav>
+          {lang === "fr" && (
+            <nav aria-label="Sites par métier" className="foot-links">
+              {TRADES.map((x) => (
+                <TLink key={x.path} href={x.path} className="link">
+                  {x.link}
+                </TLink>
+              ))}
+            </nav>
+          )}
           <nav aria-label={f.legal} className="foot-links">
             <TLink href="/mentions-legales" className="link">
               {f.legal}

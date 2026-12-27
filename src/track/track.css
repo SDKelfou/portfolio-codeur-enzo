@@ -934,3 +934,8 @@ body:has(.tk-app) .tabbar { display: none; }
   .pal-box { margin: auto; border-radius: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .pal-say, .pal-pic, .pal-list > *, .pal-box svg, .pal-box[open], .pal-box::backdrop { animation: none !important; } .pal, .pal-tabs::after, .pal-box svg { transition: none !important; } }
+
+/* contacter un commerce : deux réponses, un message prêt */
+.pr input { min-height: 3.1rem; padding: 0.6rem 0.9rem; border: 2px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--surface); }
+.pr-text { padding-left: 0.9rem; border-left: 5px solid var(--acid); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.pr-go { display: flex; flex-wrap: wrap; gap: 0.6rem; }

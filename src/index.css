@@ -2574,6 +2574,12 @@ main:has(.outro:last-child) + .site-footer {
   grid-column: 1 / -1;
 }
 
+.trade-price {
+  max-width: 44rem;
+  margin-block: 0.75rem 1.5rem;
+  line-height: 1.6;
+}
+
 /* Texte très agrandi sur téléphone (réglage du système) : tout grossit, rien ne sort de l'écran */
 @media (max-width: 700px) {
   .outro-grid,

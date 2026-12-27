@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { splitPath } from "../i18n";
 import { loadWords } from "../brief/words";
+import { TRADES } from "../lib/trades";
 
 /* Chaque page se charge quand on en a besoin ; le serveur, lui, les connaît toutes. */
 type Mod = { default: ComponentType<never> };
@@ -9,6 +10,7 @@ const LOADERS = {
   work: () => import("./Catalogue"),
   pricing: () => import("./PricingPage"),
   offer: () => import("./Offer"),
+  trade: () => import("./Trade"),
   brief: () => Promise.all([import("./Brief"), loadWords(splitPath(window.location.pathname).lang)]).then(([m]) => m),
   files: () => Promise.all([import("./Files"), loadWords(splitPath(window.location.pathname).lang)]).then(([m]) => m),
   track: () => Promise.all([import("./Track"), loadWords(splitPath(window.location.pathname).lang)]).then(([m]) => m),
@@ -25,7 +27,7 @@ const coming: Partial<Record<PageKey, Promise<void>>> = {};
 export const pageFor = (path: string): PageKey => {
   const p = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
   const known: Record<string, PageKey> = { "/": "home", "/projets": "work", "/tarifs": "pricing", "/contact": "brief", "/configurateur": "brief", "/fichiers": "files", "/suivi": "track", "/paiement": "pay", "/retractation": "withdraw", "/mentions-legales": "legal", "/confidentialite": "legal", "/cgv": "legal" };
-  return known[p] ?? (p.startsWith("/offres/") ? "offer" : "lost");
+  return known[p] ?? (p.startsWith("/offres/") ? "offer" : TRADES.some((x) => x.path === p) ? "trade" : "lost");
 };
 
 export const setPage = (k: PageKey, c: ComponentType<never>) => {
