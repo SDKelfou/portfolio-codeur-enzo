@@ -1047,6 +1047,20 @@ test("lectures : avec accord seulement, bornées, sans rien de personnel", async
   for (const d of [28, 84]) assert.equal((await got(stats(d))).visits.length, d);
 });
 
+test("la connexion à la base vérifie toujours le certificat", async () => {
+  const { strict } = await import("../server/db.js");
+  const { parse } = await import("pg-connection-string");
+  for (const m of ["require", "prefer", "verify-ca", "verify-full"]) {
+    const u = strict(`postgresql://u:p%26sslmode=require@h.example/b?sslmode=${m}&channel_binding=require`);
+    assert.match(u, /[?]sslmode=verify-full&channel_binding=require$/);
+    assert.equal(parse(u).password, "p&sslmode=require");
+    assert.deepEqual(parse(u).ssl, {});
+  }
+  const local = "postgres://u@localhost/b?sslmode=disable";
+  assert.equal(strict(local), local);
+  assert.equal(strict("postgres://u@localhost/b"), "postgres://u@localhost/b");
+});
+
 test("chaque partie d'une page publique est mesurée", async () => {
   const { readFile, readdir } = await import("node:fs/promises");
   const dir = new URL("../src/", import.meta.url);

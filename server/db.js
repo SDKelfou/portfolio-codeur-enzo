@@ -3,6 +3,9 @@ import { config } from "./config.js";
 
 /* Postgres. Les tables se créent toutes seules au premier appel. */
 
+/* « require » vérifie aujourd'hui le certificat, mais ne le fera plus avec pg 9 : on demande la vérification en toutes lettres */
+export const strict = (url) => String(url).replace(/([?&]sslmode=)(?:prefer|require|verify-ca)(?=&|$)/, "$1verify-full");
+
 const SCHEMA = `
 create table if not exists leads (
   id uuid primary key default gen_random_uuid(),
@@ -271,7 +274,7 @@ let ready;
 /* Pas de statement_timeout ici : l'adresse « pooled » de Neon refuse ce réglage à la connexion. */
 function getPool() {
   if (pool) return pool;
-  pool = new pg.Pool({ connectionString: config().db, max: 4, idleTimeoutMillis: 5000, connectionTimeoutMillis: 9000, query_timeout: 9000 });
+  pool = new pg.Pool({ connectionString: strict(config().db), max: 4, idleTimeoutMillis: 5000, connectionTimeoutMillis: 9000, query_timeout: 9000 });
   /* Neon coupe les connexions au repos : sans ceci, la fonction entière s'arrêterait */
   pool.on("error", (e) => console.error("base", e?.code || e?.message));
   return pool;
