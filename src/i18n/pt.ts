@@ -436,6 +436,10 @@ const pt: Dict = {
         a: "Toque em «A minha conta» e indique um nome, um endereço de e-mail e uma palavra-passe. É gratuito e sem compromisso. Aí encontra o seu pedido, as nossas mensagens e o avanço do seu site, em todos os seus aparelhos.",
       },
       {
+        q: "Como elimino a minha conta?",
+        a: "Abra «A minha conta», toque em «Eliminar a minha conta» e confirme com a sua palavra-passe. A sua foto, os seus pedidos, as nossas mensagens e os seus ficheiros são apagados de imediato. Uma encomenda já paga é conservada, como prova da compra.",
+      },
+      {
         q: "Como lhe escrevo e envio as minhas fotos?",
         a: "Em «A minha conta», abra «Mensagens». Pode escrever ou enviar fotografias, vídeos, documentos ou uma mensagem de voz. Respondo em 48 horas.",
       },

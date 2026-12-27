@@ -436,6 +436,10 @@ const nl: Dict = {
         a: "Tik op ‘Mijn account’ en vul een naam, een e-mailadres en een wachtwoord in. Het is gratis en vrijblijvend. U vindt er uw aanvraag, onze berichten en de voortgang van uw website, op al uw toestellen.",
       },
       {
+        q: "Hoe verwijder ik mijn account?",
+        a: "Open ‘Mijn account’, tik op ‘Mijn account verwijderen’ en bevestig met uw wachtwoord. Uw foto, uw aanvragen, onze berichten en uw bestanden worden meteen gewist. Een al betaalde bestelling blijft bewaard, als aankoopbewijs.",
+      },
+      {
         q: "Hoe schrijf ik u en stuur ik mijn foto's?",
         a: "Open in ‘Mijn account’ de ‘Berichten’. U kunt schrijven of foto's, video's, documenten of een spraakbericht sturen. Ik antwoord binnen 48 uur.",
       },

@@ -436,6 +436,10 @@ const it: Dict = {
         a: "Tocchi «Il mio account», poi inserisca un nome, un indirizzo e-mail e una password. È gratuito e senza impegno. Lì ritrova la Sua richiesta, i nostri messaggi e l'avanzamento del sito, su tutti i Suoi dispositivi.",
       },
       {
+        q: "Come elimino il mio account?",
+        a: "Apra «Il mio account», tocchi «Elimina il mio account» e confermi con la password. La Sua foto, le Sue richieste, i nostri messaggi e i Suoi file vengono cancellati subito. Un ordine già pagato viene conservato, come prova dell'acquisto.",
+      },
+      {
         q: "Come Le scrivo e invio le mie foto?",
         a: "In «Il mio account», apra «Messaggi». Può scrivere o inviare foto, video, documenti o un messaggio vocale. Rispondo entro 48 ore.",
       },

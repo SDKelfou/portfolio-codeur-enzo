@@ -436,6 +436,10 @@ const es: Dict = {
         a: "Toque «Mi cuenta» y escriba un nombre, un correo y una contraseña. Es gratis y sin compromiso. Allí encontrará su solicitud, nuestros mensajes y el avance de su web, en todos sus dispositivos.",
       },
       {
+        q: "¿Cómo elimino mi cuenta?",
+        a: "Abra «Mi cuenta», toque «Eliminar mi cuenta» y confirme con su contraseña. Su foto, sus solicitudes, nuestros mensajes y sus archivos se borran de inmediato. Un pedido ya pagado se conserva, como prueba de la compra.",
+      },
+      {
         q: "¿Cómo le escribo y le envío mis fotos?",
         a: "En «Mi cuenta», abra «Mensajes». Puede escribir o enviar fotos, vídeos, documentos o un mensaje de voz. Respondo en 48 horas.",
       },

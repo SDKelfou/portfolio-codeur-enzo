@@ -434,6 +434,10 @@ const fr = {
         a: "Touchez « Mon compte », puis donnez un pseudo, une adresse e-mail et un mot de passe. C'est gratuit et sans engagement. Vous y retrouvez votre demande, nos messages et l'avancement de votre site, sur tous vos appareils.",
       },
       {
+        q: "Comment supprimer mon compte ?",
+        a: "Ouvrez « Mon compte », touchez « Supprimer mon compte », puis confirmez avec votre mot de passe. Votre photo, vos demandes, nos messages et vos fichiers sont effacés tout de suite. Une commande déjà payée est conservée, comme preuve de l'achat.",
+      },
+      {
         q: "Comment vous écrire et envoyer mes photos ?",
         a: "Dans « Mon compte », ouvrez « Messages ». Vous pouvez écrire, envoyer des photos, des vidéos, des documents ou un message vocal. Je réponds sous 48\u00a0h.",
       },

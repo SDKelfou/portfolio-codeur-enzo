@@ -436,6 +436,10 @@ const en: Dict = {
         a: "Tap “My account”, then enter a display name, an email address and a password. It is free, with no commitment. You will find your request, our messages and the progress of your website there, on all your devices.",
       },
       {
+        q: "How do I delete my account?",
+        a: "Open “My account”, tap “Delete my account”, then confirm with your password. Your photo, requests, our messages and your files are erased right away. An order you have already paid for is kept, as proof of purchase.",
+      },
+      {
         q: "How do I write to you and send my photos?",
         a: "In “My account”, open “Messages”. You can write, or send photos, videos, documents or a voice message. I reply within 48 hours.",
       },

@@ -436,6 +436,10 @@ const de: Dict = {
         a: "Tippen Sie auf „Mein Konto“ und geben Sie einen Anzeigenamen, eine E-Mail-Adresse und ein Passwort ein. Das ist kostenlos und unverbindlich. Dort finden Sie Ihre Anfrage, unsere Nachrichten und den Stand Ihrer Website, auf allen Geräten.",
       },
       {
+        q: "Wie lösche ich mein Konto?",
+        a: "Öffnen Sie „Mein Konto“, tippen Sie auf „Mein Konto löschen“ und bestätigen Sie mit Ihrem Passwort. Ihr Foto, Ihre Anfragen, unsere Nachrichten und Ihre Dateien werden sofort gelöscht. Eine bereits bezahlte Bestellung bleibt als Kaufnachweis erhalten.",
+      },
+      {
         q: "Wie schreibe ich Ihnen und sende meine Fotos?",
         a: "Öffnen Sie in „Mein Konto“ die „Nachrichten“. Sie können schreiben oder Fotos, Videos, Dokumente und Sprachnachrichten senden. Ich antworte innerhalb von 48 Stunden.",
       },
