@@ -1407,7 +1407,7 @@ test("de fausses demandes ne prennent jamais la place des vrais clients", async 
   const { MAX_ALL } = await import("../server/files.js");
   const l = await got(api.lead.POST(req("/api/lead", { key: uid(), name: "Curieux", contact: "curieux@example.com", lang: "fr" })));
   const id = (await db.sql("select id from leads where code = $1", [l.ref]))[0].id;
-  await db.sql("insert into lead_files (lead_id, key, name, type, size, data) values ($1, $2, 'gros', 'image/png', $3, '')", [id, uid(), Math.floor(MAX_ALL * 0.6)]);
+  await db.sql("insert into lead_files (lead_id, key, name, type, size, data) select $1, gen_random_uuid(), 'gros', 'image/png', 4194304, '' from generate_series(1, $2::int)", [id, Math.floor((MAX_ALL * 0.6) / 4194304)]);
   const ask = (me, room) => talkUp(me, room, "", JSON.stringify({ name: "a.png", size: 1000 }));
   assert.equal((await ask(bag(l), id)).error, "full", "les demandes s'arrêtent à leur part");
   const paid = await paidBy("vrai@example.com");
