@@ -58,7 +58,7 @@ export default function Site({ content, act, busy, demo, prod }: { content: Cont
 
   return (
     <>
-      {!demo && !prod && <p className="pay-test">Version d'essai : ces changements se voient sur ce brouillon, pas sur votre vrai site.</p>}
+      {!demo && !prod && <p>Ces changements se voient sur ce brouillon, pas sur votre vrai site.</p>}
       <section className="man-block">
         <h2>Prix du site</h2>
         <form className="gs-prices" onSubmit={savePrices}>

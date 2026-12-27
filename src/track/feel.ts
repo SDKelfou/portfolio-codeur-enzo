@@ -16,6 +16,7 @@ const DONE: Record<string, string> = {
   mocks: "Maquettes envoyées", quote: "Devis créé", "quote.cancel": "Devis annulé", "quote.paid": "Paiement noté", rest: "Solde préparé",
   lead: "État changé", "lead.new": "Client ajouté", "lead.note": "Note gardée", "lead.delete": "Demande supprimée",
   client: "Fiche à jour", "client.forget": "Messages effacés", "step.delete": "Message retiré", "withdraw.done": "Rétractation traitée", site: "Réglage gardé",
+  "claude.off": "Accès coupé", "todo.new": "Ajouté", "todo.yes": "C'est fait", "todo.no": "Écarté",
 };
 /* Ce qui vient vraiment de se passer. « Envoyé » seulement si le client peut le lire. */
 export function doneWord(x: Record<string, unknown>, closed: boolean, joined: boolean): string {
@@ -29,6 +30,7 @@ export function doneWord(x: Record<string, unknown>, closed: boolean, joined: bo
     return x.do === "mocks" ? DONE.mocks : x.stage === "review" ? "Version montrée au client" : x.stage === "online" ? "Ouverture annoncée" : x.stage && !x.word ? "Suivi mis à jour" : "Message envoyé";
   }
   if (x.do === "quiet") return x.tell === undefined ? (x.hush ? "Silencieux pour ce client" : "Ses messages sonnent") : x.tell ? "Il verra quand vous lisez" : "Vos lectures restent cachées";
+  if (x.do === "todo.done") return x.done === false ? "Remis à faire" : "Fait";
   if (x.do === "content") return x.prices !== undefined ? "Prix changés sur le site" : x.note === null ? "Annonce retirée" : x.note ? "Annonce affichée" : x.text === null ? "Phrase d'origine remise" : "Phrase changée";
   return DONE[String(x.do)] ?? "";
 }

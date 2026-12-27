@@ -79,6 +79,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
       {
         h: "Transferts hors de l'Union européenne",
         p: [
+          "Pour m'organiser et préparer mes réponses, je peux utiliser l'assistant Claude, de la société américaine Anthropic. Il lit alors votre demande et notre conversation, sans votre e-mail ni votre téléphone. Il n'envoie rien : je relis et décide moi-même.",
           "Vercel et Stripe sont des sociétés américaines. Les transferts de données sont encadrés par le EU-U.S. Data Privacy Framework et/ou les clauses contractuelles types de la Commission européenne.",
         ],
       },
@@ -269,6 +270,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
       {
         h: "Transfers outside the EU",
         p: [
+          "To organise my work and prepare my replies, I may use the assistant Claude, by the US company Anthropic. It then reads your request and our conversation, without your email or phone number. It sends nothing: I review and decide myself.",
           "Vercel and Stripe are US companies. Transfers are covered by the EU-U.S. Data Privacy Framework and/or the European Commission's standard contractual clauses.",
         ],
       },

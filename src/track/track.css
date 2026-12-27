@@ -988,3 +988,42 @@ body:has(.tk-app) .tabbar { display: none; }
 .gs-hits small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--ink-2); }
 .gs-ask { display: grid; gap: 0.4rem; font-weight: 700; }
 .gs-ask textarea { width: 100%; padding: 0.7rem 0.9rem; font: inherit; font-weight: 400; color: var(--ink); background: var(--surface); border: 2px solid var(--line-strong); border-radius: 8px; }
+.dr-steps { display: grid; gap: 1.1rem; margin: 1rem 0; padding-left: 1.4rem; list-style: decimal; }
+.dr-steps li::marker { font-weight: 850; }
+.dr-steps .btn { display: flex; width: fit-content; margin-top: 0.6rem; }
+
+/* la journée, sous la grande action */
+.dy { display: grid; gap: 1.4rem; max-width: 32rem; margin-top: 1.6rem; }
+.dy h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; font-weight: 800; }
+.dy > .hq-edit { justify-self: start; }
+.dy li + li { border-top: 1px solid #3a3a40; }
+.dy-go, .dy-tick { display: flex; align-items: center; gap: 0.9rem; width: 100%; min-height: 3.6rem; padding: 0.6rem 0; text-align: left; cursor: pointer; }
+.dy-go { justify-content: space-between; }
+.dy-go span, .dy-tick span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.dy small { font-size: 0.95rem; font-weight: 400; color: #b9b8b2; }
+.hq .dy-tick { display: flex; gap: 0.9rem; }
+.hq .dy-tick input { position: absolute; width: 1.7rem; height: 1.7rem; min-height: 0; opacity: 0; }
+.dy-tick i { display: grid; flex: none; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid #b9b8b2; border-radius: 6px; color: transparent; transition: background 160ms, color 160ms; }
+.dy-tick[data-done] i { color: #0e0e10; background: #fff010; border-color: #fff010; }
+.dy-tick[data-done] b { font-weight: 500; text-decoration: line-through; color: #b9b8b2; }
+.dy-tick:has(:focus-visible) i { outline: 3px solid #fff; outline-offset: 3px; }
+.dy-idea { display: grid; gap: 0.5rem; padding: 0.9rem 0 1.1rem; }
+.dy-idea textarea { width: 100%; padding: 0.7rem 0.9rem; border: 2px solid #8a8a90; border-radius: 8px; color: #0e0e10; background: #fff; }
+.dy-idea p { color: #d9d8d2; overflow-wrap: anywhere; }
+.dy-idea p span { display: block; color: #fff; font-weight: 650; }
+.dy-idea > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem; }
+.dy-later summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; font-weight: 800; cursor: pointer; list-style: none; }
+.dy-later summary::-webkit-details-marker { display: none; }
+.dy-later summary svg { margin-left: auto; transition: transform 180ms var(--ease-out); }
+.dy-later[open] summary svg { transform: rotate(180deg); }
+.dy-later summary span { color: #fff010; }
+.hq .dy form { margin: 0; }
+.hq .dy form label { width: 100%; }
+.hq .dy form input { width: 100%; }
+.dy form > div { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; }
+.dy form > div button { min-height: 2.75rem; padding: 0 0.8rem; font-weight: 650; border: 1.5px solid #8a8a90; border-radius: 8px; cursor: pointer; }
+.dy form > div button[aria-pressed="true"] { color: #0e0e10; background: #fff010; border-color: #fff010; }
+.hq .dy-tick, .hq .dy-tick b { font-weight: 700; font-stretch: normal; }
+.hq .dy-tick[data-done] b { font-weight: 500; }
+/* l'accueil montre déjà la liste : la bulle cacherait ses boutons */
+.gx[data-tab="0"] .pal-say { display: none; }

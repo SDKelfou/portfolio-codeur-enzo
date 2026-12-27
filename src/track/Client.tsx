@@ -9,8 +9,8 @@ import { euro, post } from "../lib/pay";
 import { loadWords, readWords } from "../brief/words";
 import Move, { Money } from "./Move";
 import Studio, { Copy } from "./Studio";
-import { plugsOf } from "./quest";
-import type { Path, Work } from "./quest";
+import { leadWork, orderWork, plugsOf } from "./quest";
+import type { Bill, Path, Work } from "./quest";
 import Talk from "./Talk";
 import Veil from "./Veil";
 import type { Tracked } from "./Move";
@@ -283,23 +283,6 @@ const sender = (act: Act, id: string, demo: boolean) => async (x: { word: string
   (await act({ do: "step", id, stage: "", word: x.word, files: demo ? x.files : x.files.map((f) => f.id) })) ? "" : "Le message n'est pas parti. Réessayez.";
 const NODROP = "Retirer ce message ? Le client ne le verra plus.";
 
-/* De quoi tracer le parcours et écrire les consignes pour Claude : la fiche complète, sinon ce que la personne a dit. */
-const sheet = (l?: Lead) => {
-  const drive = l?.drive;
-  const brief = l?.brief ? { ...l.brief, ...(drive ? { drive: drive.url, ...(drive.assets.length ? { assets: drive.assets } : {}) } : {}) } : null;
-  return {
-    brief: brief as Answers | null,
-    info: l ? { ref: l.code, at: l.created_at, lang: l.lang, received: (l.files ?? []).map((f) => f.key) } : undefined,
-    facts: (l ? [["Métier", l.trade], ["Besoins", l.goals], ["Formule", l.offer], ["Pour quand", l.deadline], ["Site actuel", l.site], ["Message", l.message]] : []) as [string, string][],
-  };
-};
-export interface Bill { code: string; link: string; amount: number; state: string; lead: string | null; order?: string | null }
-export const leadWork = (l: Lead, bills: Bill[] = []): Work => ({ id: l.id, name: l.name, stage: "ask", at: l.created_at, bill: bills.find((b) => b.lead === l.id && !b.order && b.state === "open"), version: 0, steps: l.steps, lang: l.lang, rest: null, quoted: l.status === "sent", path: l.path ?? {}, ...sheet(l) });
-/* ce qui était coché avant le paiement reste coché */
-export const orderWork = (o: Order, l?: Lead, bills: Bill[] = []): Work => {
-  const x = sheet(l);
-  return { id: o.id, name: nameFor(o), at: o.at, bill: bills.find((b) => b.order === o.id && b.state === "open"), stage: o.stage!, version: o.version, steps: o.steps, lang: o.lang, rest: o.rest, path: { ...l?.path, ...o.path }, ...x, facts: [...x.facts, ["Formule", o.label]] };
-};
 /* phrases prêtes de la conversation : ce que ce projet demande */
 const askFor = (x: Work) => plugsOf(x).filter((p) => !x.path[p.k]).map((p) => ({ tag: p.tag, text: p.ask }));
 

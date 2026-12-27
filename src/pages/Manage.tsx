@@ -10,7 +10,7 @@ import { allPrompt } from "../../server/brief/prompts.js";
 import { weight } from "../track/send";
 import Ask from "../components/Ask";
 import Bell from "../components/Bell";
-import Client, { LeadRoom, Rows, leadRow, leadTodo, leadWork, orderRow, orderWork, todoOf, unread } from "../track/Client";
+import Client, { LeadRoom, Rows, leadRow, leadTodo, orderRow, todoOf, unread } from "../track/Client";
 import type { Lead, Order } from "../track/Client";
 import { Columns, Count, Donut } from "../track/Charts";
 import Widgets from "../track/Widgets";
@@ -19,9 +19,12 @@ import type { Numbers } from "../track/Stats";
 import Prospect from "../track/Prospect";
 import Rescue from "../track/Rescue";
 import Today from "../track/Today";
+import Day from "../track/Day";
+import Direct from "../track/Direct";
+import type { Todo } from "../track/Day";
 import Pal from "../track/Pal";
-import { questOf } from "../track/quest";
-import { depositOf, when } from "../track/Studio";
+import { agenda, ended, leadWork } from "../track/quest";
+import { depositOf } from "../track/Studio";
 import { doneWord, press } from "../track/feel";
 
 /* vrai seulement hors du site en ligne */
@@ -34,6 +37,8 @@ interface Data {
   withdrawals: { id: string; order_ref: string; name: string; email: string; done_at: string | null; created_at: string }[];
   site: { hold: boolean; away: string | null; goal: number };
   content: Content | null;
+  todos: Todo[];
+  claude: { at: string; used: string | null } | null;
   mails: { n: number; dead: number; error: string | null };
   journal: { what: string; at: string }[];
   sessions: number;
@@ -213,8 +218,8 @@ export default function Manage() {
     if (!__PREVIEW__) return;
     const { demoLeads, ownTry } = await import("../brief/demo");
     const mine = await ownTry();
-    const { demoOrders, demoQuotes, demoPast, demoCash } = await import("../track/panelDemo");
-    setData({ orders: demoOrders(), quotes: [...demoQuotes(), ...demoPast()], site: { hold: false, away: null, goal: 2000 }, content: null,
+    const { demoOrders, demoQuotes, demoPast, demoCash, demoTodos } = await import("../track/panelDemo");
+    setData({ orders: demoOrders(), quotes: [...demoQuotes(), ...demoPast()], site: { hold: false, away: null, goal: 2000 }, content: null, todos: demoTodos(), claude: null,
   visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86 }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, cash: demoCash, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
     setShow("all");
     setState("demo");
@@ -240,7 +245,7 @@ export default function Manage() {
     setBusy(true);
     const r = await post("/api/admin", body).catch(() => ({ error: "réseau" }));
     setBusy(false);
-    const why = !r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "content" ? "Le site n'a pas pris ce changement. Vérifiez le prix, la date ou la longueur du texte." : r.error === "contact" ? "Vérifiez l'e-mail ou le téléphone." : r.error === "phone" ? "Ce numéro ne semble pas valable." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.";
+    const why = !r.error ? "" : r.error === "need_link" ? "Ajoutez le lien de la version à montrer." : r.error === "link" ? "Ce lien ne semble pas valable." : r.error === "empty" ? "Écrivez un mot ou ajoutez un lien." : r.error === "amount" || r.error === "invalid" ? "Vérifiez les champs. Un montant va de 50 à 10 000 €." : r.error === "content" ? "Le site n'a pas pris ce changement. Vérifiez le prix, la date ou la longueur du texte." : r.error === "gone" ? "Cette proposition a déjà été traitée." : r.error === "contact" ? "Vérifiez l'e-mail ou le téléphone." : r.error === "phone" ? "Ce numéro ne semble pas valable." : r.error === "email" ? "Ce devis n'a pas l'e-mail du client. Refaites-le avec son adresse : elle ouvre son suivi." : r.error === "busy" ? "Un paiement est en cours ou déjà fait. Réessayez dans 2 heures s'il a été abandonné." : "L'action n'a pas marché. Réessayez.";
     setError(why);
     setMark(!r.error && body.do === "lead.note" ? "Note gardée." : "");
     if (!r.error && body.do === "lead.delete") (setOpen(null), setWho(null));
@@ -478,27 +483,18 @@ export default function Manage() {
 
   const toRefund = data.withdrawals.filter((w) => !w.done_at);
   const clients = data.orders.filter((o) => o.stage && (o.status === "paid" || o.status === "refunded"));
-  const ended = (o: Order) => o.archived || o.stage === "online" || o.status === "refunded";
   /* rien en cours : on ouvre directement les demandes */
   const sort = pick >= 0 ? pick : clients.some((o) => !ended(o)) || !data.leads.some((l) => !["won", "lost"].includes(l.status)) ? 0 : 1;
   const newest = (x: { at: string }, y: { at: string }) => y.at.localeCompare(x.at);
   const from_ = (o: Order) => data.leads.find((l) => l.id === o.lead);
-  /* la prochaine chose à faire, tous clients confondus : répondre d'abord, avancer ensuite */
-  const running = [
-    ...clients.filter((o) => !ended(o) && !o.paused).map((o) => orderWork(o, from_(o), data.quotes)),
-    ...data.leads.filter((l) => !["won", "lost"].includes(l.status) && !clients.some((o) => o.lead === l.id)).map((l) => leadWork(l, data.quotes)),
-  ];
-  const works = running.map((x) => {
-    const { list, now } = questOf(x);
-    const last = x.steps.at(-1);
-    const talk = last?.by === "client" && !last.mock && !last.stage;
-    return { id: x.id, name: x.name, title: talk ? "Répondre à son message" : (list[now]?.title ?? ""), talk, wait: !talk && (!list[now] || Boolean(list[now].wait)), hold: talk ? 0 : (list[now]?.hold ?? 0), late: list[now]?.late ?? 0, at: last?.at ?? "", n: now, total: list.length };
-  });
-  const next = works.filter((x) => !x.wait).sort((x, y) => Number(y.talk) - Number(x.talk) || y.late - x.late || x.at.localeCompare(y.at))[0];
-  const later = works.filter((x) => x.wait && x.hold).sort((x, y) => x.hold - y.hold)[0];
+  /* la prochaine chose à faire, tous clients confondus */
+  const { running, works, todo, later, waiting } = agenda(data);
+  const next = todo[0];
   const todos = [...clients.filter(todoOf).map((o) => orderRow(o)), ...data.leads.filter(leadTodo).map(leadRow)].sort(newest);
   const flagged = data.orders.filter((o) => o.flag || o.status === "processing").length + toRefund.length;
-  const jobs = todos.length + flagged;
+  const ideas = data.todos.filter((t) => t.act && !t.done).length;
+  const due = data.todos.filter((t) => !t.act && !t.done && t.day && t.day <= new Date().toLocaleDateString("sv-SE")).length;
+  const jobs = todos.length + flagged + ideas + due;
   /* une demande devenue commande n'a plus de messages à elle */
   const mails = [...clients, ...data.leads].filter((x) => unread(x) > 0).length;
   const q = flat(find.trim());
@@ -570,7 +566,7 @@ export default function Manage() {
         stats: x,
       })} />
       <div className="gx-in" key={tab}>
-        {tab === 0 && <Today jobs={jobs} others={todos.filter((x) => x.id !== next?.id).length} list={() => (setSort(todos.some((x) => x.id !== next?.id && clients.some((o) => o.id === x.id)) ? 0 : 1), go(1))} next={next} soon={later && { name: later.name, title: later.title, when: when(later.hold), open: () => visit(later.id, 2) }} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} widgets={<Widgets all={widgets} stats={demo ? pretendLately : lately} />} />}
+        {tab === 0 && <Today jobs={jobs} next={next} day={<Day todo={todo.slice(1)} later={later} waiting={waiting} list={data.todos} act={act} busy={busy} visit={visit} name={(id) => works.find((w) => w.id === id)?.name ?? ""} />} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} widgets={<Widgets all={widgets} stats={demo ? pretendLately : lately} />} />}
         {(tab === 2 || tab === 4) && (
           <header className="man-top">
             <h1 className="display sec-title">{TABS[tab]}</h1>
@@ -891,6 +887,7 @@ export default function Manage() {
         {tab === 3 && demoTag}
         {tab === 4 && (
           <>
+            <Direct on={data.claude} act={act} reload={load} busy={busy} demo={demo} prod={s.prod} />
             <Site content={data.content} act={act} busy={busy} demo={demo} prod={s.prod} />
             <Block title="Mes absences">
               <form

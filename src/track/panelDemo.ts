@@ -1,5 +1,6 @@
 import { change, setPrices } from "../../server/live.js";
 import type { Content } from "../i18n";
+import type { Todo } from "./Day";
 import type { Numbers } from "./Stats";
 import { MOCK, readDemo, actDemo, demoMocks } from "./demo";
 import type { Order } from "./Client";
@@ -10,7 +11,7 @@ import type { FileItem, Project, Step } from "./types";
 type Row = Order & { refunded: number; care: boolean; flag: string | null; test: boolean };
 interface Quote { id: string; lead: string | null; order?: string | null; link: string; code: string; title: string; client: string; amount: number; until: string; state: string; test: boolean }
 interface Lead { id: string; status: string; note: string; steps: Step[]; path?: Path; joined: boolean; read?: string | null }
-interface Some { orders: Row[]; quotes: Quote[]; leads: Lead[]; site: { hold: boolean; away: string | null; goal: number }; content: Content | null; journal: { what: string; at: string }[]; month: { total: number; n: number } }
+interface Some { orders: Row[]; quotes: Quote[]; leads: Lead[]; site: { hold: boolean; away: string | null; goal: number }; content: Content | null; todos: Todo[]; journal: { what: string; at: string }[]; month: { total: number; n: number } }
 
 const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString();
 let n = 1;
@@ -73,6 +74,17 @@ export function demoAct<T extends Some>(d: T, x: Record<string, unknown>): T {
     case "quote.paid": {
       const q = d.quotes.find((y) => y.id === x.id)!;
       return { ...d, quotes: d.quotes.map((y) => (y === q ? { ...y, state: "paid" } : y)), orders: [row({ id: `o${n++}`, ref: `C-000${20 + n}`, label: q.title, amount: q.amount, name: q.client || "Client exemple", at: ago(0), rest: null }), ...d.orders] };
+    }
+    case "todo.new":
+      return { ...d, todos: [...d.todos, { id: `t${n++}`, word: String(x.word), day: (x.day as string) || null, room: null, by: "me", why: "", act: null, done: null }] };
+    case "todo.done":
+      return { ...d, todos: d.todos.map((t) => (t.id === x.id ? { ...t, done: x.done === false ? null : ago(0) } : t)) };
+    case "todo.no":
+      return { ...d, todos: d.todos.filter((t) => t.id !== x.id) };
+    case "todo.yes": {
+      const t = d.todos.find((y) => y.id === x.id);
+      const rest = { ...d, todos: d.todos.filter((y) => y !== t) };
+      return t?.act ? demoAct(rest, { ...t.act, ...(x.word ? { word: x.word } : {}), ...(x.at ? { at: x.at } : {}) }) : d;
     }
     case "content": {
       const next = change(d.content, x, new Date().toLocaleDateString("sv-SE"));
@@ -144,3 +156,10 @@ export const demoCash = [0, 0, 240, 0, 480, 240, 990, 540, 0, 1290, 799, 780].ma
 });
 /* anciens devis, pour le graphique */
 export const demoPast = (): Quote[] => (["paid", "paid", "paid", "late", "cancelled"] as const).map((state, i) => ({ ...demoQuotes()[0], id: `demo-p${i}`, code: `D-EXEMP-P${i}`, title: "Site vitrine", client: `Exemple ${i + 1}`, amount: 480, state }));
+
+const inDays = (k: number) => new Date(Date.now() + k * 864e5).toLocaleDateString("sv-SE");
+export const demoTodos = (): Todo[] => [
+  { id: "t-idee", word: "Donner des nouvelles au garage", day: null, room: "demo-3", by: "claude", why: "Rien envoyé depuis plusieurs jours, et il a lu votre dernier message.", act: { do: "step", id: "demo-3", word: "Bonjour, votre site avance bien : la page d'accueil est prête. Je vous montre une première version cette semaine." }, done: null },
+  { id: "t-1", word: "Prendre des photos au salon", day: inDays(0), room: null, by: "me", why: "", act: null, done: null },
+  { id: "t-2", word: "Relancer la boulangerie", day: inDays(3), room: null, by: "claude", why: "", act: null, done: null },
+];

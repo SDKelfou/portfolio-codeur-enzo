@@ -198,6 +198,19 @@ create table if not exists journal (
   what text not null,
   at timestamptz not null default now()
 );
+create table if not exists todos (
+  id uuid primary key default gen_random_uuid(),
+  word text not null,
+  day date,
+  room uuid,
+  by text not null default 'me',
+  why text not null default '',
+  act jsonb,
+  done_at timestamptz,
+  said text not null default '',
+  live boolean not null default true,
+  created_at timestamptz not null default now()
+);
 create table if not exists settings (
   name text primary key,
   value jsonb not null

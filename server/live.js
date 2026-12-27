@@ -55,7 +55,7 @@ export const roomFor = (was) => Math.max(Math.round(was.length * 1.25), was.leng
 export function change(old, x, today) {
   const c = { prices: old?.prices ?? null, note: old?.note ?? null, texts: { ...old?.texts } };
   if (x.prices !== undefined) {
-    if (x.prices !== null && !(Array.isArray(x.prices) && x.prices.length === 5 && x.prices.every((n, i) => Number.isInteger(n) && n >= FROM[i] && n <= TO[i]))) return null;
+    if (x.prices !== null && !(Array.isArray(x.prices) && x.prices.length === 5 && x.prices.every((n, i) => Number.isInteger(n) && n >= FROM[i] && n <= TO[i]) && x.prices[0] <= x.prices[1])) return null;
     c.prices = x.prices && String(x.prices) !== String(BASE) ? x.prices : null;
     return c;
   }

@@ -7,7 +7,7 @@ import { Count, Tank } from "./Charts";
 import { euro } from "../lib/pay";
 
 /* L'accueil de la gestion : où en est le mois, et le prochain palier. Seulement de vrais chiffres. */
-export default function Today({ jobs, others, list, next, soon, go, badge, total, trial, goal, asks, clients, online, visits, act, busy, widgets }: { widgets: ReactNode; jobs: number; others: number; list: () => void; next?: { name: string; title: string; n: number; total: number }; /* prêt, à envoyer plus tard */ soon?: { name: string; title: string; when: string; open: () => void }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
+export default function Today({ jobs, day, next, go, badge, total, trial, goal, asks, clients, online, visits, act, busy, widgets }: { widgets: ReactNode; jobs: number; day: ReactNode; next?: { name: string; title: string; n: number; total: number }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
   /* le nombre de choses à faire, sur l'icône de l'application quand l'appareil le permet */
   useEffect(() => {
     if (!badge) return;
@@ -15,9 +15,9 @@ export default function Today({ jobs, others, list, next, soon, go, badge, total
     (jobs ? nav.setAppBadge?.(jobs) : nav.clearAppBadge?.())?.catch(() => {});
   }, [badge, jobs]);
   const [edit, setEdit] = useState(false);
-  const [day, setDay] = useState(6);
+  const [bar, setBar] = useState(6);
   const top = Math.max(1, ...visits.week.map((v) => v.n));
-  const seen = visits.week[day] ?? { day: "", n: 0 };
+  const seen = visits.week[bar] ?? { day: "", n: 0 };
   const name = (d: string, weekday: "long" | "narrow") => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday }) : "");
   const steps: [string, boolean][] = [
     ["Première demande", asks > 0],
@@ -42,20 +42,9 @@ export default function Today({ jobs, others, list, next, soon, go, badge, total
           <ArrowRight size={26} aria-hidden="true" />
         </button>
       ) : (
-        <p>{others || soon ? "Rien d'urgent." : "Tout est fait."}</p>
+        <p>Aucun client ne vous attend.</p>
       )}
-      {!next && soon && (
-        <button type="button" className="hq-next hq-soon" onClick={soon.open}>
-          <small>{soon.name}, {soon.when}</small>
-          <b>{soon.title}</b>
-          <ArrowRight size={26} aria-hidden="true" />
-        </button>
-      )}
-      {others > 0 && (
-        <button type="button" className="hq-edit" onClick={list}>
-          {next ? `${others} autre${others > 1 ? "s" : ""} à voir` : `${others} client${others > 1 ? "s" : ""} à voir`}
-        </button>
-      )}
+      {day}
       {widgets}
       <details className="hq-more" open>
         <summary>
@@ -98,11 +87,11 @@ export default function Today({ jobs, others, list, next, soon, go, badge, total
       </div>
       <div className="hq-visits">
         <p aria-live="polite">
-          {seen.n} visite{seen.n > 1 ? "s" : ""} {day === 6 ? "aujourd'hui" : name(seen.day, "long")}
+          {seen.n} visite{seen.n > 1 ? "s" : ""} {bar === 6 ? "aujourd'hui" : name(seen.day, "long")}
         </p>
         <div className="hq-bars" role="group" aria-label="Visites des sept derniers jours">
           {visits.week.map((v, i) => (
-            <button key={v.day} type="button" aria-pressed={i === day} aria-label={`${name(v.day, "long")} : ${v.n}`} onClick={() => setDay(i)} onPointerEnter={(e) => e.pointerType === "mouse" && setDay(i)}>
+            <button key={v.day} type="button" aria-pressed={i === bar} aria-label={`${name(v.day, "long")} : ${v.n}`} onClick={() => setBar(i)} onPointerEnter={(e) => e.pointerType === "mouse" && setBar(i)}>
               <i style={{ height: `${(v.n / top) * 100}%` }} />
               <span aria-hidden="true">{name(v.day, "narrow")}</span>
             </button>
