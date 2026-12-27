@@ -810,6 +810,21 @@
 }
 
 @container site (max-width: 330px) {
+  .v-haut {
+    padding-inline: 0.3rem;
+  }
+
+  .v-haut button {
+    padding-inline: 0.4rem;
+    font-size: 0.875rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .v-haut button[aria-pressed="true"] {
+    background-size: calc(100% - 0.8rem) 2px;
+  }
+
   .book {
     padding-inline: 0.75rem;
   }
