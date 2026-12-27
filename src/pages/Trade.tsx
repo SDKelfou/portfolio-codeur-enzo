@@ -16,23 +16,35 @@ function Sheet({ i }: { i: number }) {
   const { t } = useI18n();
   const x = TRADES[i];
   usePageMeta(x.title, x.desc);
+  const titre = (
+    <h1 id="hero-heading" className="display hero-title">
+      {x.h1}
+    </h1>
+  );
   return (
     <Layout>
-      <section className="tone-base hero" aria-labelledby="hero-heading">
+      <section className={`tone-base ${x.demo === "none" ? "phero" : "hero"}`} aria-labelledby="hero-heading">
         <div className="wrap">
-          <Vitrine
-            depart={i}
-            titre={
-              <h1 id="hero-heading" className="display hero-title">
-                {x.h1}
-              </h1>
-            }
-            prix={
-              <p className="hero-price">
-                <TLink href="/tarifs">{t.hero.price}</TLink>
-              </p>
-            }
-          />
+          {x.demo === "none" ? (
+            <div className="trade-top">
+              {titre}
+              <p className="phero-lead">{x.desc}</p>
+              <TLink href="/configurateur" className="btn btn-acid">
+                {t.nav.cta}
+                <ArrowRight size={18} aria-hidden="true" />
+              </TLink>
+            </div>
+          ) : (
+            <Vitrine
+              depart={x.demo === "job" ? i : undefined}
+              titre={titre}
+              prix={
+                <p className="hero-price">
+                  <TLink href="/tarifs">{t.hero.price}</TLink>
+                </p>
+              }
+            />
+          )}
         </div>
       </section>
       <section className="tone-base sec sec-first" aria-labelledby="besoins-heading">
@@ -52,8 +64,8 @@ function Sheet({ i }: { i: number }) {
             </ul>
           </div>
           <div>
-            <h2 className="sub-title">Un exemple à visiter</h2>
-            <ul>
+            <h2 className="sub-title">{x.likeT ?? "Un exemple à visiter"}</h2>
+            <ul className="trade-like">
               {bySlug([x.like]).map((p) => (
                 <ProjectCard key={p.slug} p={p} big />
               ))}

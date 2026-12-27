@@ -2574,6 +2574,15 @@ main:has(.outro:last-child) + .site-footer {
   grid-column: 1 / -1;
 }
 
+.trade-top .phero-lead,
+.trade-top .btn {
+  margin-top: 1.25rem;
+}
+
+.trade-like {
+  margin-top: 1rem;
+}
+
 .trade-price {
   max-width: 44rem;
   margin-block: 0.75rem 1.5rem;

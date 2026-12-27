@@ -10,6 +10,11 @@
   ],
   "redirects": [
     {
+      "source": "/:lang(en|es|de|it|pt|nl)/developpeur-web-freelance",
+      "destination": "/:lang",
+      "permanent": false
+    },
+    {
       "source": "/:lang(en|es|de|it|pt|nl)/site-internet-:job",
       "destination": "/:lang",
       "permanent": false

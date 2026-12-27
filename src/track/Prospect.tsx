@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NAME_MAX, linkFor } from "../lib/trades";
 import { Copy } from "./Studio";
 
-const JOBS = ["Restaurant, café", "Coiffeur", "Boucherie", "Primeur, épicerie", "Autre commerce"];
+const JOBS = ["Restaurant, café", "Coiffeur", "Boucherie", "Primeur, épicerie", "Artisan", "Autre commerce"];
 
 /* Un message prêt pour un commerce, avec un aperçu à son nom. Rien n'est envoyé ni gardé : tout se passe ici. */
 export default function Prospect({ say }: { say: (x: string) => void }) {
@@ -10,11 +10,11 @@ export default function Prospect({ say }: { say: (x: string) => void }) {
   const [job, setJob] = useState(0);
   const n = name.trim();
   const own = job < 4;
-  const url = linkFor(window.location.origin, job, n);
+  const url = linkFor(window.location.origin, job === JOBS.length - 1 ? -1 : job, n);
   const text = `Bonjour,
 
 Je m'appelle Enzo et je crée des sites internet pour les commerces.
-${own ? `J'ai préparé un aperçu au nom de ${n} :` : `Je me suis dit que ${n} pourrait en avoir l'usage. Voici mes réalisations :`}
+${own ? `J'ai préparé un aperçu au nom de ${n} :` : `Je me suis dit que ${n} pourrait en avoir l'usage. Voici ce que je fais :`}
 ${url}
 
 ${own ? "C'est une simple démonstration, gratuite et sans engagement. " : ""}Si l'idée vous plaît, je vous fais une proposition adaptée, avec un prix clair. Sinon, dites-le-moi et je ne vous réécrirai pas.

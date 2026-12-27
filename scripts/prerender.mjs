@@ -163,7 +163,7 @@ function page(lang, route, { html, head }, { noindex = false } = {}) {
         ...versions(route).map((l) => `<link rel="alternate" hreflang="${l.code}" href="${abs(localizedPath(l.code, route))}" />`),
         `<link rel="alternate" hreflang="x-default" href="${abs(localizedPath("fr", route))}" />`,
       ].join("\n    ");
-  const shot = METIERS[route === "/" ? 0 : tradeOf(route)]?.photo;
+  const shot = METIERS[route === "/" || TRADES[tradeOf(route)]?.demo === "all" ? 0 : tradeOf(route)]?.photo;
   const extra = [
     ...preloads(lang, route),
     ...(shot
