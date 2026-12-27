@@ -50,6 +50,29 @@ const tally = (list) => {
   return [...m].map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n);
 };
 
+/* Combien de temps ils restent. La médiane d'abord : une seule visite très longue ne la fausse pas. */
+const SPREAD = [["10", 0, 10], ["30", 10, 30], ["60", 30, 60], ["180", 60, 180], ["plus", 180, Infinity]];
+const half = (l) => {
+  const s = [...l].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length ? Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0;
+};
+function lasting(all) {
+  const long = all.map((t) => ({ t, s: t.reduce((n, v) => n + v.secs, 0) }));
+  const by = (f) => [...Map.groupBy(long, f)].map(([k, l]) => ({ k, n: l.length, secs: half(l.map((x) => x.s)) })).sort((a, b) => b.n - a.n).slice(0, 8);
+  const shows = Map.groupBy(all.flatMap((t) => t.flatMap((v) => Object.entries(v.parts).filter(([k]) => k.startsWith("exemple-")))), ([k]) => k);
+  return {
+    half: half(long.map((x) => x.s)),
+    longest: Math.max(0, ...long.map((x) => x.s)),
+    spread: SPREAD.map(([k, a, b]) => ({ k, n: long.filter((x) => x.s >= a && x.s < b).length })),
+    held: { source: by((x) => x.t[0].source || "direct"), device: by((x) => x.t[0].device), again: by((x) => (x.t[0].more.again ? "revenus" : "nouveaux")) },
+    /* temps passé dans chaque exemple ouvert */
+    shows: [...shows].map(([k, l]) => ({ k, n: l.length, secs: half(l.map(([, s]) => s)) })).sort((a, b) => b.n * b.secs - a.n * a.secs),
+    /* durée d'une visite qui finit par une demande */
+    ready: half(long.filter((x) => x.t.some((v) => v.acts.includes("demande"))).map((x) => x.s)),
+  };
+}
+
 /* Une visite, du début à la fin. Aucun numéro ne sort d'ici : la même personne n'est pas reliée d'un jour à l'autre. */
 function journey(t) {
   const end = t.at(-1).trace.at(-1)?.[1] ?? "";
@@ -150,6 +173,7 @@ export function sum(rows) {
       ["recap", (t) => t.some((v) => v.parts.recap)],
       ["sent", (t) => t.some((v) => v.acts.includes("demande"))],
     ].map(([k, f]) => ({ k, n: all.filter(f).length })),
+    ...lasting(all),
     trips: all.length,
     secs: mean(all.map((t) => t.reduce((n, v) => n + v.secs, 0))),
     pagesPer: all.length ? Math.round((rows.length / all.length) * 10) / 10 : 0,
@@ -180,7 +204,7 @@ export async function statsOf(span, live, paying) {
   const [first] = await sql("select greatest(7, (now() at time zone 'Europe/Paris')::date - min(day) + 1)::int as n from visits where live = $1", [live]);
   const days = span || first.n || 7;
   const since = `date_trunc('day', now() at time zone 'Europe/Paris') - ($1::int - 1) * interval '1 day'`;
-  const [visits, old, rows, [money], [asks], [now], robots] = await Promise.all([
+  const [visits, old, rows, [money], [asks], [now], robots, [was]] = await Promise.all([
     sql(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(v.n, 0)::int as n from generate_series(${since}, now() at time zone 'Europe/Paris', interval '1 day') d left join visits v on v.day = d::date and v.live = $2 order by d`, [days, live]),
     sql(`select coalesce(v.n, 0)::int as n from generate_series(${since} - $1::int * interval '1 day', ${since} - interval '1 day', interval '1 day') d left join visits v on v.day = d::date and v.live = $2 order by d`, [days, live]),
     sql(`select sid, at, page, lang, device, source, secs, depth, parts, acts, more, hot, eyed, place, stop, ms, trace from views where live = $2 and at >= (${since}) at time zone 'Europe/Paris' order by at desc limit 50000`, [days, live]),
@@ -189,6 +213,8 @@ export async function statsOf(span, live, paying) {
     /* quelqu'un qui lit envoie un signe toutes les vingt secondes */
     sql("select count(distinct sid)::int as n from views where live = $1 and last > now() - interval '45 seconds'", [live]),
     sql(`select name as k, sum(n)::int as n from robots where live = $2 and day >= (${since})::date group by name order by n desc`, [days, live]),
+    /* la même durée, juste avant : pour savoir si l'on reste plus longtemps */
+    sql(`select count(distinct sid)::int as trips, coalesce(sum(secs), 0)::int as secs from views where live = $2 and at < (${since}) at time zone 'Europe/Paris' and at >= (${since} - $1::int * interval '1 day') at time zone 'Europe/Paris'`, [days, live]),
   ]);
-  return { days, since: first.n || 0, visits, total: visits.reduce((n, v) => n + v.n, 0), before: old.reduce((n, v) => n + v.n, 0), past: old.map((v) => v.n), now: now.n, robots, daily: daily(visits, rows), asks: asks.n, clients: money.n, money: money.total / 100, ...sum(rows) };
+  return { days, since: first.n || 0, visits, total: visits.reduce((n, v) => n + v.n, 0), before: old.reduce((n, v) => n + v.n, 0), past: old.map((v) => v.n), now: now.n, robots, made: new Date().toISOString(), wasTrips: was.trips, wasSecs: was.trips ? Math.round(was.secs / was.trips) : 0, daily: daily(visits, rows), asks: asks.n, clients: money.n, money: money.total / 100, ...sum(rows) };
 }

@@ -34,9 +34,15 @@ export default function Widgets({ all, stats }: { all: Widget[]; stats: () => Pr
   const need = all.some((w) => w.from && on.includes(w.k));
   useEffect(() => {
     let live = true;
-    if (need) stats().then((x) => live && setS(x), () => {});
+    const load = () => need && document.visibilityState === "visible" && void stats().then((x) => live && setS(x), () => {});
+    load();
+    /* accueil ouvert ou retrouvé : les chiffres restent ceux du moment */
+    const id = window.setInterval(load, 60000);
+    document.addEventListener("visibilitychange", load);
     return () => {
       live = false;
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", load);
     };
   }, [need, stats]);
   const pick = (k: string) => {

@@ -5,10 +5,12 @@ import { START, planFor } from "../../server/brief/catalog.js";
 import { CANT, buildPrompt, fixPrompt, gatherPrompt, helpPrompt, mocksPrompt, plugPrompt, shown } from "../../server/brief/prompts.js";
 import { openClaude } from "../lib/claude";
 import { euro } from "../lib/pay";
+import { DONE } from "./plan";
 import { PLUGS } from "./plugs";
 import type { Plug } from "./plugs";
 import { pickOf, plugsOf, questOf, told } from "./quest";
 import type { Path, Work } from "./quest";
+import { Trouble } from "./Rescue";
 import { Stop, upload } from "./send";
 import type { FileItem, Step } from "./types";
 
@@ -135,6 +137,13 @@ function Say({ x, text, act, busy, label, stage = "", go = "Envoyer ce message",
       className="st-say"
       onSubmit={async (e) => {
         e.preventDefault();
+        /* un modèle à trous ne part jamais tel quel */
+        const box = e.currentTarget.elements.namedItem("word") as HTMLTextAreaElement;
+        if (/\[[^\]]+\]/.test(box.value)) {
+          box.setCustomValidity("Complétez d'abord ce qui est entre crochets.");
+          box.reportValidity();
+          return;
+        }
         if (await act({ do: "step", id: x.id, stage, word: new FormData(e.currentTarget).get("word"), files: [] })) {
           setSent(true);
           then?.();
@@ -143,7 +152,7 @@ function Say({ x, text, act, busy, label, stage = "", go = "Envoyer ce message",
     >
       <label>
         {label}
-        <textarea name="word" required rows={5} maxLength={4000} defaultValue={text} />
+        <textarea name="word" required rows={5} maxLength={4000} defaultValue={text} onInput={(e) => e.currentTarget.setCustomValidity("")} />
       </label>
       {TONGUE[x.lang] && <p className="tk-soft">Cette personne lit {TONGUE[x.lang]} : traduisez avant d'envoyer.</p>}
       <button type="submit" className="btn btn-acid" disabled={busy}>
@@ -398,6 +407,7 @@ export default function Studio({ x, act, busy, demo, off, shut, project, quote }
       <div className="st-panel" key={s.k}>
         <h2>{s.title}</h2>
         {Boolean(s.late) && <p className="st-late">Le client attend depuis {s.late} jours. Envoyez au moins une nouvelle.</p>}
+        {!s.done && DONE[s.k] && <p className="tk-soft">C'est bon quand {DONE[s.k]}</p>}
         {guide ? (
           <>
             <Plugged p={guide} x={all} act={act} busy={busy} />
@@ -420,6 +430,10 @@ export default function Studio({ x, act, busy, demo, off, shut, project, quote }
           </button>
         )}
       </div>
+      <details className="st-adapt rq-in">
+        <summary>Un souci avec ce client ?</summary>
+        <Trouble key={x.stage} from={over || ["review", "fix", "launch", "online"].includes(x.stage) ? 2 : lead ? 0 : 1} x={x} say={(text) => <Say x={x} act={act} busy={busy} label={text.includes("[") ? "Complétez les crochets, puis envoyez" : "Changez un mot si besoin"} text={text} />} />
+      </details>
       <details className="st-adapt">
         <summary>Adapter ce parcours</summary>
         <ul>

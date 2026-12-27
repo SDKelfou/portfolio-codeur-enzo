@@ -939,3 +939,27 @@ body:has(.tk-app) .tabbar { display: none; }
 .pr input { min-height: 3.1rem; padding: 0.6rem 0.9rem; border: 2px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--surface); }
 .pr-text { padding-left: 0.9rem; border-left: 5px solid var(--acid); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
 .pr-go { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* « Je suis perdu » et « Que faire si… » */
+.rq-now { display: grid; justify-items: start; gap: 0.9rem; padding-left: 1rem; border-left: 5px solid var(--acid); font-size: 1.15rem; }
+.rq, .rq-one { display: grid; justify-items: start; gap: 1rem; width: 100%; max-width: 38rem; }
+.rq-list { width: 100%; }
+.rq-list > li { border-bottom: 1px solid var(--line-strong); }
+.rq-list > li > button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.25rem; padding-block: 0.6rem; font-weight: 700; text-align: left; cursor: pointer; }
+.rq-list > li > button svg { flex: none; transition: rotate 200ms var(--ease-out); }
+.rq-list > li > button[aria-expanded="true"] svg { rotate: 90deg; }
+.rq-one { padding-block: 0.4rem 1.5rem; animation: gx-in 260ms var(--ease-out); }
+.rq-one ol { display: grid; gap: 0.5rem; padding-left: 1.4rem; list-style: decimal; }
+.rq-one ol li::marker { font-weight: 850; }
+.rq-plan > summary { min-height: 3.25rem; }
+.rq-plan > :not(summary) { margin-bottom: 1rem; }
+.rq-road { display: grid; gap: 0.9rem; max-width: 38rem; counter-reset: r; }
+.rq-road li { position: relative; display: grid; padding-left: 3rem; counter-increment: r; }
+.rq-road li::before { content: counter(r); position: absolute; left: 0; top: 0.1rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-weight: 850; color: #0e0e10; background: #fff010; }
+.rq-road li:not(:last-child)::after { content: ""; position: absolute; left: calc(1rem - 1px); top: 2.4rem; bottom: -0.7rem; width: 2px; background: var(--line-strong); }
+.rq-road span, .rq-rules span { color: var(--ink-2); }
+.rq-rules { display: grid; gap: 0.6rem; max-width: 38rem; }
+@media (prefers-reduced-motion: reduce) { .rq-one { animation: none; } .rq-list > li > button svg { transition: none; } }
+.sx-made { color: #b9b8b2; font-size: 0.95rem; }
+.sx-half { max-width: 38rem; font-size: 1.2rem; }
+.sx-half b { font-weight: 850; }

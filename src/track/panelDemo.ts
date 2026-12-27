@@ -88,7 +88,11 @@ export function demoStats(span: number): Numbers {
   const trips = Math.round(total * 0.4);
   const of = (p: number) => Math.round(trips * p);
   return {
-    days, since: 120, now: 2, past: visits.map((v, i) => Math.max(1, Math.round(v.n * 0.85) + ((i * 5) % 7) - 3)), daily: visits.map((v, i) => { const t = Math.max(1, Math.round(v.n * 0.4)); return { trips: t, secs: t * (80 + ((i * 13) % 40)), views: t * 2 + (i % 3), read: Math.round(t * (0.5 + (i % 4) * 0.1)), taps: t * (4 + (i % 3)), upset: i % 3 === 0 ? 1 : 0 }; }),
+    days, since: 120, made: new Date().toISOString(), half: 58, longest: 742, ready: 214, wasTrips: Math.round(trips * 0.8), wasSecs: 81,
+    spread: [{ k: "10", n: of(0.22) }, { k: "30", n: of(0.16) }, { k: "60", n: of(0.14) }, { k: "180", n: of(0.33) }, { k: "plus", n: trips - of(0.22) - of(0.16) - of(0.14) - of(0.33) }],
+    held: { source: [{ k: "instagram", n: of(0.45), secs: 49 }, { k: "direct", n: of(0.35), secs: 72 }, { k: "google.com", n: of(0.2), secs: 95 }], device: [{ k: "telephone", n: of(0.75), secs: 52 }, { k: "ordinateur", n: of(0.25), secs: 88 }], again: [{ k: "nouveaux", n: of(0.82), secs: 51 }, { k: "revenus", n: of(0.18), secs: 97 }] },
+    shows: [{ k: "exemple-longjour", n: of(0.12), secs: 64 }, { k: "exemple-cafe-mistral", n: of(0.09), secs: 41 }],
+    now: 2, past: visits.map((v, i) => Math.max(1, Math.round(v.n * 0.85) + ((i * 5) % 7) - 3)), daily: visits.map((v, i) => { const t = Math.max(1, Math.round(v.n * 0.4)); return { trips: t, secs: t * (80 + ((i * 13) % 40)), views: t * 2 + (i % 3), read: Math.round(t * (0.5 + (i % 4) * 0.1)), taps: t * (4 + (i % 3)), upset: i % 3 === 0 ? 1 : 0 }; }),
     grid: Array.from({ length: 7 }, (_, d) => Array.from({ length: 24 }, (_, h) => Math.max(0, Math.round((h > 8 && h < 14 ? 3 : h > 16 && h < 22 ? 5 : h < 7 ? 0 : 1) + ((d * 5 + h * 3) % 4) - 1 + (d === 5 ? 2 : 0))))), visits, upset: 14, taps: 5.2, again: 18, later: 6, places: [{ k: "Toulouse, FR", n: of(0.55) }, { k: "Paris, FR", n: of(0.2) }, { k: "Bruxelles, BE", n: of(0.05) }], eyed: [{ k: "tarifs", n: of(0.07) }], ask: [{ k: "open", n: of(0.2) }, { k: "start", n: of(0.14) }, { k: "recap", n: of(0.06) }, { k: "sent", n: of(0.05) }], load: 1900,
     hours: [1, 0, 0, 0, 0, 0, 1, 3, 6, 8, 9, 7, 12, 10, 6, 5, 7, 11, 16, 18, 14, 9, 5, 2], week: [18, 22, 20, 24, 21, 30, 15],
     signs: [{ k: "dead", n: of(0.08) }, { k: "back", n: of(0.05) }, { k: "rage", n: of(0.03) }], spots: [{ page: "/", k: "realisations", n: 6 }, { page: "/tarifs", k: "tarifs", n: 3 }],

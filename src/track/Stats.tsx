@@ -26,6 +26,9 @@ export interface Visit {
   end: string;
   steps: { page: string; ms: number; depth: number; trace: [number, string, string][] }[];
 }
+interface Held extends Tally {
+  secs: number;
+}
 interface Spot {
   k: string;
   seen: number;
@@ -45,6 +48,17 @@ export interface Numbers {
   /* mesuré seulement chez ceux qui ont accepté */
   trips: number;
   secs: number;
+  /* durée des visites, en secondes */
+  half: number;
+  longest: number;
+  spread: Tally[];
+  held: { source: Held[]; device: Held[]; again: Held[] };
+  shows: Held[];
+  ready: number;
+  wasTrips: number;
+  wasSecs: number;
+  /* l'heure du calcul */
+  made: string;
   pagesPer: number;
   read: number;
   quick: number;
@@ -85,14 +99,15 @@ const SPANS: [number, string, number][] = [
 ];
 const PAGES: Record<string, string> = { "/": "Accueil", "/projets": "Projets", "/tarifs": "Tarifs", "/configurateur": "Configurateur", ...Object.fromEntries(TRADES.map((x) => [x.path, x.link])), "/mentions-legales": "Mentions légales", "/confidentialite": "Confidentialité", "/cgv": "Conditions de vente" };
 const PARTS: Record<string, string> = { besoins: "Ce que les clients cherchent", prix: "Le prix", hero: "Haut de page", page: "Haut de page", accueil: "Accueil du configurateur", realisations: "Réalisations", projets: "Liste des projets", etapes: "Les étapes", outro: "Invitation finale", tarifs: "Les prix", faq: "Questions fréquentes", inc: "Ce qui est compris", like: "Exemples proches", other: "Autres offres", recap: "Relecture", pied: "Bas de page", menu: "Le menu", ailleurs: "Hors des parties connues" };
-const NAMES: Record<string, string> = { message: "Message à un commerce", direct: "Lien direct ou inconnu", telephone: "Téléphone", tablette: "Tablette", ordinateur: "Ordinateur", demande: "Demande envoyée ou préparée", email: "Écrire un e-mail", configurateur: "Ouvrir le configurateur", tarifs: "Voir les tarifs", projets: "Voir les projets", "lien-externe": "Lien vers un autre site", fr: "Français", en: "Anglais", es: "Espagnol", de: "Allemand", it: "Italien", pt: "Portugais", nl: "Néerlandais" };
+const LONG: Record<string, string> = { "10": "Moins de 10 secondes", "30": "10 à 30 secondes", "60": "30 secondes à 1 minute", "180": "1 à 3 minutes", plus: "Plus de 3 minutes" };
+const NAMES: Record<string, string> = { revenus: "Déjà venus", nouveaux: "Première visite", instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube", google: "Google",  message: "Message à un commerce", direct: "Lien direct ou inconnu", telephone: "Téléphone", tablette: "Tablette", ordinateur: "Ordinateur", demande: "Demande envoyée ou préparée", email: "Écrire un e-mail", configurateur: "Ouvrir le configurateur", tarifs: "Voir les tarifs", projets: "Voir les projets", "lien-externe": "Lien vers un autre site", fr: "Français", en: "Anglais", es: "Espagnol", de: "Allemand", it: "Italien", pt: "Portugais", nl: "Néerlandais" };
 const SIGNS: Record<string, string> = { rage: "Clics répétés au même endroit", dead: "Clics sur ce qui ne s'ouvre pas", back: "Retour aussitôt en arrière", turns: "Montent et descendent sans cesse", zoom: "Doivent zoomer pour lire", err: "Erreur du site", load: "Page lente à s'afficher", lag: "Site lent à répondre", shift: "Page qui bouge toute seule" };
 const ASK: Record<string, string> = { open: "Ouvrent le configurateur", start: "Répondent à une question", recap: "Arrivent à la relecture", sent: "Envoient ou préparent la demande" };
 const tidy = (k: string) => k.replace(/^\/|\/$/g, "").replace(/[/-]+/g, " ").replace(/^./, (c) => c.toUpperCase());
 /* une page ou une partie nouvelle garde son propre nom : rien à ajouter ici pour qu'elle soit comptée */
 const pageName = (p: string) => PAGES[p] ?? tidy(p.replace("/offres/", "Offre "));
 const partName = (k: string) => PARTS[k] ?? (FR.steps as Record<string, string[]>)[k]?.[0] ?? tidy(k.replace(/^exemple-/, "Exemple "));
-const nameOf = (k: string) => NAMES[k] ?? tidy(k);
+const nameOf = (k: string) => NAMES[k] ?? PAGES[`/${k}`] ?? tidy(k);
 export const time = (s: number) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60}` : ""}`);
 const short = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const many = (n: number, one: string) => `${n} ${one}${n > 1 ? "s" : ""}`;
@@ -100,6 +115,9 @@ const many = (n: number, one: string) => `${n} ${one}${n > 1 ? "s" : ""}`;
 /* les chiffres en phrases, avec leurs noms clairs : c'est ce que Claude reçoit */
 export const named = (s: Numbers) => ({
   ...s,
+  spread: s.spread.map((x) => ({ ...x, k: LONG[x.k] ?? x.k })),
+  held: { ...s.held, source: s.held.source.map((x) => ({ ...x, k: nameOf(x.k) })), device: s.held.device.map((x) => ({ ...x, k: nameOf(x.k) })) },
+  shows: s.shows.map((x) => ({ ...x, k: partName(x.k) })),
   stories: s.trail.slice(0, 12).map(story),
   leaves: s.leaves.map((x) => ({ ...x, k: pageName(x.k) })),
   stay: s.stay.map((x) => ({ ...x, k: pageName(x.k) })),
@@ -140,7 +158,24 @@ function Lines({ list, all, name = nameOf }: { list: Tally[]; all: number; name?
   );
 }
 
-const ADS: [string, string][] = [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["google", "Google"], ["carte", "Carte de visite"]];
+/* Une durée par ligne : la barre compare, le chiffre dit tout. */
+function Held({ list, name = nameOf }: { list: Held[]; name?: (k: string) => string }) {
+  const top = Math.max(1, ...list.map((x) => x.secs));
+  return (
+    <ul className="sx-lines">
+      {list.map((x) => (
+        <li key={x.k}>
+          <span>{name(x.k)}</span>
+          <b className="tnum">{time(x.secs)}</b>
+          <i aria-hidden="true" style={{ width: `${(x.secs / top) * 100}%` }} />
+          <small>{many(x.n, "visite")}</small>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const ADS: [string, string][] = [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["youtube", "YouTube"], ["google", "Google"], ["carte", "Carte de visite"]];
 
 /* Ce que disent les gestes, en un mot. Le plus gênant d'abord ; sous cinq lectures, on ne juge pas. */
 function judge(x: Spot, n: number): [string, number] {
@@ -185,18 +220,24 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
   const [on, setOn] = useState(-1);
   const [ad, setAd] = useState(ADS[0][0]);
   const [more, setMore] = useState(6);
+  const [whole, setWhole] = useState(false);
+  /* une mise à jour manquée se dit : on ne montre pas un vieux chiffre pour un neuf */
+  const [late, setLate] = useState(false);
   const [days, , fixed] = SPANS[span];
   useEffect(() => {
     let live = true;
     const load = (first: boolean) =>
       (demo ? demo(days) : fetch(`/api/admin?stats=${days}`).then((r) => (r.ok ? (r.json() as Promise<Numbers>) : Promise.reject(new Error("stats")))))
-        .then((x) => live && (setS(x), setBad(false), first && setOn(-1)))
-        .catch(() => live && first && setBad(true));
+        .then((x) => live && (setS(x), setBad(false), setLate(false), first && setOn(-1)))
+        .catch(() => live && (first ? setBad(true) : setLate(true)));
     void load(true);
     /* écran ouvert : les chiffres se mettent à jour chaque minute */
-    const id = window.setInterval(() => document.visibilityState === "visible" && void load(false), 60000);
+    const look = () => document.visibilityState === "visible" && void load(false);
+    const id = window.setInterval(look, 60000);
+    document.addEventListener("visibilitychange", look);
     return () => {
       live = false;
+      document.removeEventListener("visibilitychange", look);
       window.clearInterval(id);
     };
   }, [days, demo]);
@@ -217,6 +258,7 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
   const dec = (n: number) => String(n / 10).replace(".", ",");
   const has = Boolean(s?.trips);
   const weak = s ? s.pages.flatMap((p) => p.parts.map((x) => ({ page: p.page, x, v: judge(x, p.n) }))).filter((y) => y.v[1]).sort((a, b) => b.v[1] - a.v[1] || b.x.hot + b.x.stop - a.x.hot - a.x.stop).slice(0, 6) : [];
+  const unseen = s ? Object.keys(PAGES).filter((p) => !LAW.includes(p) && !s.pages.some((x) => x.page === p)) : [];
   const share = (l: Tally[]) => Math.round((l[0].n / Math.max(1, l.reduce((n, x) => n + x.n, 0))) * 100);
   const keys: { name: string; n: number | null; show?: (n: number) => string; list?: number[] }[] = s
     ? [
@@ -264,6 +306,9 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
               {s.before >= 10 && <span className="sx-key">période d'avant</span>}
               <span>Aujourd'hui</span>
             </p>
+            <p className="sx-made">
+              {late ? "Pas de connexion. Chiffres de" : "À jour à"} {new Date(s.made).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+            </p>
             {s.now > 0 && (
               <p className="sx-now">
                 <i aria-hidden="true" />
@@ -300,6 +345,29 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
               <p className="tk-soft">
                 Comportement mesuré sur {many(s.trips, "visite")} avec accord.{s.trips < 30 && " C'est encore peu : attendez une trentaine de visites avant de tout changer."}
               </p>
+              <h2>Combien de temps ils restent</h2>
+              <p className="sx-half">
+                La moitié reste plus de <b className="tnum">{time(s.half)}</b>. La plus longue visite : {time(s.longest)}.
+                {s.wasTrips >= 5 && ` En moyenne ${time(s.secs)}, contre ${time(s.wasSecs)} avant.`}
+              </p>
+              <Seen>
+                <Lines list={s.spread} all={s.trips} name={(k) => LONG[k] ?? k} />
+              </Seen>
+              <Fold title="Qui reste le plus longtemps" say="Origine, appareil, retour">
+                <h3>Selon l'origine</h3>
+                <Held list={s.held.source} />
+                <h3>Selon l'appareil</h3>
+                <Held list={s.held.device} />
+                <h3>Première visite ou retour</h3>
+                <Held list={s.held.again} />
+                {s.ready > 0 && <p>Une visite qui finit par une demande dure {time(s.ready)}.</p>}
+                <p className="tk-soft">Durée du milieu : la moitié reste plus, la moitié reste moins. Seul le temps réellement passé devant la page compte.</p>
+              </Fold>
+              {s.shows.length > 0 && (
+                <Fold title="Temps dans vos exemples" say={partName(s.shows[0].k)}>
+                  <Held list={s.shows} name={partName} />
+                </Fold>
+              )}
               <h2>Leur trajet</h2>
               <ol className="sx-trip">
                 {([["Ils arrivent sur", s.entries, "des visites"], ["Ils restent le plus sur", s.stay, "du temps passé"], ["Ils partent de", s.leaves, "des départs"]] as const).map(([t, l, of]) =>
@@ -350,7 +418,7 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
               <p className="tk-soft">Touchez une page : pourquoi on y vient, ce qu'on y lit, où l'on part.</p>
               <Seen>
                 <ul className="sx-pages">
-                  {s.pages.slice(0, 8).map((p) => (
+                  {s.pages.slice(0, whole ? undefined : 8).map((p) => (
                     <li key={p.page}>
                       <details>
                         <summary>
@@ -395,6 +463,12 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
                   ))}
                 </ul>
               </Seen>
+              {s.pages.length > 8 && !whole && (
+                <button type="button" className="btn btn-line" onClick={() => setWhole(true)}>
+                  Voir les {s.pages.length} pages
+                </button>
+              )}
+              {unseen.length > 0 && <p className="tk-soft">Pas encore vues : {unseen.map(pageName).join(", ")}.</p>}
               <h2>Ce qui agace</h2>
               <Seen>
                 {s.signs.length ? <Lines list={s.signs} all={s.trips} name={(k) => SIGNS[k] ?? k} /> : <p>Personne n'a montré d'agacement sur cette période.</p>}

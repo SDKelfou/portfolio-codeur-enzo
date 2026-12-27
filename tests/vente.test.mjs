@@ -1021,6 +1021,10 @@ test("lectures : avec accord seulement, bornées, sans rien de personnel", async
   assert.deepEqual([page.from, page.next], [[{ k: "instagram", n: 1 }], [{ k: "/", n: 1 }]]);
   const end = now.pages.find((p) => p.page === "/");
   assert.deepEqual([end.next, end.parts[0].stop, end.out], [[{ k: "", n: 1 }], 100, 100]);
+  /* 40 s puis 3600 s : une seule visite de 3640 s */
+  assert.deepEqual([now.half, now.longest, now.ready, now.spread.map((x) => x.n)], [3640, 3640, 3640, [0, 0, 0, 0, 1]]);
+  assert.deepEqual(now.held, { source: [{ k: "instagram", n: 1, secs: 3640 }], device: [{ k: "telephone", n: 1, secs: 3640 }], again: [{ k: "revenus", n: 1, secs: 3640 }] });
+  assert.ok(Date.now() - new Date(now.made) < 60000 && now.wasTrips === 0 && now.wasSecs === 0);
   const [trip] = now.trail;
   assert.deepEqual([trip.place, trip.end, trip.sent, trip.ms, trip.steps.map((x) => x.page)], ["Saint-Étienne, FR", "x", true, 44210, ["/tarifs", "/"]]);
   assert.deepEqual(trip.steps[1].trace, [[12, "p", "hero"], [4210, "x", ""]]);
@@ -1189,4 +1193,17 @@ test("panneau : commandes suspendues, absence, client ajouté à la main", async
   const l = await manage({ do: "lead.new", name: "Paul Rivet", contact: "06 11 22 33 44", trade: "Fleuriste" });
   const g = await got(api.admin.GET(req("/api/admin", undefined, { cookie: admin })));
   assert.ok(g.leads.some((x) => x.name === "Paul Rivet" && x.status === "study"));
+});
+
+test("durée des visites : médiane, répartition et temps dans les exemples", async () => {
+  const { sum } = await import("../server/stats.js");
+  const v = (sid, secs, x = {}) => ({ sid, at: new Date(), page: "/", lang: "fr", device: "telephone", source: "", secs, depth: 50, parts: {}, acts: [], more: { no: 1 }, hot: {}, eyed: {}, place: "", stop: "", ms: secs * 1000, trace: [], ...x });
+  const s = sum([v("a", 5), v("b", 9, { parts: { "exemple-bullo": 4 } }), v("b", 11, { more: { no: 2 }, parts: { "exemple-bullo": 8 } }), v("c", 60, { source: "tiktok" }), v("d", 1000, { device: "ordinateur" })]);
+  /* 5, 20, 60, 1000 : le milieu est 40, la moyenne 271 */
+  assert.deepEqual([s.half, s.longest, s.secs, s.ready], [40, 1000, 271, 0]);
+  assert.deepEqual(s.spread.map((x) => x.n), [1, 1, 0, 1, 1]);
+  assert.deepEqual(s.held.source, [{ k: "direct", n: 3, secs: 20 }, { k: "tiktok", n: 1, secs: 60 }]);
+  assert.deepEqual(s.shows, [{ k: "exemple-bullo", n: 2, secs: 6 }]);
+  const none = sum([]);
+  assert.deepEqual([none.half, none.longest, none.shows, none.held.source], [0, 0, [], []]);
 });

@@ -14,6 +14,7 @@ import Widgets from "../track/Widgets";
 import Stats, { time } from "../track/Stats";
 import type { Numbers } from "../track/Stats";
 import Prospect from "../track/Prospect";
+import Rescue from "../track/Rescue";
 import Today from "../track/Today";
 import Pal from "../track/Pal";
 import { questOf } from "../track/quest";
@@ -503,6 +504,7 @@ export default function Manage() {
     { k: "demandes", name: "demandes ouvertes", n: open_, list: asked, to: () => (setSort(1), go(1)) },
     { k: "clients", name: "clients en cours", n: clients.filter((o) => !ended(o)).length, to: () => (setSort(0), go(1)) },
     { k: "temps", name: "en moyenne sur le site", from: (x: Numbers) => (x.trips ? x.secs : null), show: time, list7: (x: Numbers) => x.daily.map((d) => (d.trips ? d.secs / d.trips : 0)), to: () => go(3) },
+    { k: "milieu", name: "la moitié reste plus", from: (x: Numbers) => (x.trips ? x.half : null), show: time, to: () => go(3) },
     { k: "agace", name: "visites agacées, 7 jours", from: (x: Numbers) => (x.trips ? x.upset : null), show: (n: number) => `${n}\u00a0%`, to: () => go(3) },
     { k: "lu", name: "des pages lues en entier", from: (x: Numbers) => (x.trips ? x.read : null), show: (n: number) => `${n}\u00a0%`, list7: (x: Numbers) => x.daily.map((d) => (d.views ? d.read / d.views : 0)), to: () => go(3) },
     { k: "maintenant", name: "sur le site en ce moment", from: (x: Numbers) => x.now, to: () => go(3) },
@@ -559,6 +561,17 @@ export default function Manage() {
                 {toRefund.length ? "Rétractation à traiter" : "Paiement à vérifier"}
               </button>
             )}
+            <Rescue
+              next={next}
+              go={() => {
+                if (next) return visit(next.id, next.talk ? 0 : 2);
+                const box = document.querySelector<HTMLDetailsElement>("details.pr");
+                if (!box) return;
+                box.open = true;
+                box.scrollIntoView({ block: "start" });
+                box.querySelector("summary")?.focus({ preventScroll: true });
+              }}
+            />
             <Prospect say={say} />
           </>
         )}
