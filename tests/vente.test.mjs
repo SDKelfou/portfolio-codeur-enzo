@@ -1372,3 +1372,33 @@ test("Claude en direct : il lit, il prépare, Enzo dit oui", async () => {
   await manage({ do: "claude.off" });
   assert.equal((await call(key, { jsonrpc: "2.0", id: 1, method: "ping" })).status, 401);
 });
+
+test("en ligne, l'espace client est ouvert et se ferme depuis la gestion, jamais le paiement", async () => {
+  const old = { ...process.env };
+  const ask = () => got(api.lead.POST(req("/api/lead", { key: uid(), name: "Nina", contact: "nina@example.com", lang: "fr" })));
+  const state_ = () => got(api.checkout.GET(req("/api/checkout")));
+  process.env.VERCEL_ENV = "production";
+  try {
+    /* le connecteur et la gestion reprennent une session dans ce mode */
+    const r = await got(api.admin.POST(req("/api/admin", { do: "login", password: process.env.ADMIN_PASSWORD })));
+    const boss = r.cookie.split(";")[0];
+    const set = (open) => got(api.admin.POST(req("/api/admin", { do: "site", open }, { cookie: boss })));
+    assert.equal((await state_()).leads, true, "ouvert dès la mise en ligne");
+    assert.equal((await got(api.admin.POST(req("/api/admin", { do: "site", open: false })))).code, 401, "sans connexion, personne ne ferme");
+    assert.equal((await set(false)).code, 200);
+    assert.deepEqual([(await state_()).leads, (await ask()).code, (await got(api.order.GET(req("/api/order")))).code], [false, 503, 503]);
+    assert.equal((await set(true)).code, 200);
+    const s = await state_();
+    assert.deepEqual([s.leads, s.ready, s.quotes], [true, false, false]);
+    assert.equal((await ask()).code, 200);
+    assert.equal((await got(api.order.GET(req("/api/order")))).code, 200);
+    assert.equal((await buy()).code, 503, "le paiement reste fermé");
+    const p = await got(api.admin.GET(req("/api/admin", undefined, { cookie: boss })));
+    assert.deepEqual([p.setup.door, p.setup.pay, p.setup.legal], [true, false, false]);
+    assert.equal((await set(false)).code, 200);
+    assert.deepEqual([(await state_()).leads, (await ask()).code], [false, 503]);
+  } finally {
+    delete process.env.VERCEL_ENV;
+    Object.assign(process.env, old);
+  }
+});

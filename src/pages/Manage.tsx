@@ -46,7 +46,7 @@ interface Data {
   cash: { month: string; total: number }[];
   visits: { week: { day: string; n: number }[]; month: number };
   space: { used: number; max: number };
-  setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; legal: boolean; mail: boolean; cron: boolean };
+  setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; legal: boolean; door: boolean; mail: boolean; cron: boolean };
 }
 
 const LEADS: Record<string, string> = { new: "Nouvelle", study: "À étudier", quoting: "Devis en préparation", sent: "Devis envoyé", won: "Accepté", lost: "Refusé" };
@@ -220,12 +220,12 @@ export default function Manage() {
     const mine = await ownTry();
     const { demoOrders, demoQuotes, demoPast, demoCash, demoTodos } = await import("../track/panelDemo");
     setData({ orders: demoOrders(), quotes: [...demoQuotes(), ...demoPast()], site: { hold: false, away: null, goal: 2000 }, content: null, todos: demoTodos(), claude: null,
-  visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86 }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, cash: demoCash, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, mail: false, cron: false } });
+  visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86 }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, cash: demoCash, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, door: true, mail: false, cron: false } });
     setShow("all");
     setState("demo");
   };
 
-    const closed = Boolean(data && !demo && data.setup.prod && !data.setup.legal);
+    const closed = Boolean(data && !demo && !data.setup.door);
   const wordFor = (body: Record<string, unknown>) => {
     const l = data?.leads.find((x) => x.id === body.id);
     return doneWord(body, closed, demo || !l || l.joined || Boolean(data?.setup.mail && l.contact.includes("@")));
@@ -477,6 +477,7 @@ export default function Manage() {
     [s.webhook, "Suivi automatique des paiements"],
     [s.mail, "E-mails aux clients (facultatif)"],
     [s.cron, "Vérification quotidienne"],
+    [s.door, "Espace client ouvert"],
     [s.legal, "Textes juridiques validés"],
     [s.pay, s.pay ? (s.prod ? "Paiement ouvert, argent réel" : "Paiement ouvert en test") : "Paiement ouvert"],
   ];
@@ -888,6 +889,27 @@ export default function Manage() {
         {tab === 4 && (
           <>
             <Direct on={data.claude} act={act} reload={load} busy={busy} demo={demo} prod={s.prod} />
+            {(s.prod && !s.legal) && (
+              <section className="man-block gs-door" data-open={s.door}>
+                <h2>Espace client</h2>
+                <p>
+                  <b>{s.door ? "Ouvert." : "Fermé."}</b>{" "}
+                  {s.door
+                    ? "Vos clients envoient leur demande, vous écrivent et vous donnent leurs fichiers sur le site. Le paiement reste fermé."
+                    : "Les demandes arrivent par e-mail. Ouvert, vos clients s'inscrivent, vous écrivent et vous envoient leurs fichiers sur le site. Le paiement reste fermé."}
+                </p>
+                <div className="pn-go">
+                  <button
+                    type="button"
+                    className={s.door ? "btn btn-line" : "btn btn-acid"}
+                    disabled={busy}
+                    onClick={() => act({ do: "site", open: !s.door }, s.door ? "Fermer l'espace client ? Vos clients ne pourront plus lire ni écrire, rien n'est effacé." : "Ouvrir l'espace client à tous les visiteurs du site ?")}
+                  >
+                    {s.door ? "Fermer" : "Ouvrir l'espace client"}
+                  </button>
+                </div>
+              </section>
+            )}
             <Site content={data.content} act={act} busy={busy} demo={demo} prod={s.prod} />
             <Block title="Mes absences">
               <form

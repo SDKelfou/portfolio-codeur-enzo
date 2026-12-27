@@ -60,6 +60,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
           "Conversation et suivi : dès votre demande, vos messages, les fichiers que vous envoyez (photos, vidéos, messages vocaux, documents) et vos validations sont gardés avec votre demande, puis avec votre commande. L'heure de votre dernière lecture est gardée et je la vois. Je peux choisir de vous montrer la mienne (« vu »). Seuls vous et moi pouvons les voir, ainsi que toute personne à qui vous donnez votre lien personnel. Les fichiers sont conservés tels quels, pour garder leur qualité : une photo peut contenir sa date et son lieu de prise de vue. Un message envoyé par erreur peut être retiré, et ses fichiers avec. L'assistant automatique donne des réponses écrites d'avance : il ne transmet rien à une intelligence artificielle. Si vous créez un accès, votre e-mail et une empreinte de votre mot de passe sont enregistrés, jamais le mot de passe lui-même. L'accès est effacé 3 ans après la dernière activité, ou avant sur demande.",
           "Rétractation : votre nom, votre e-mail, le numéro de commande et la date de votre déclaration sont conservés 5 ans, comme preuve.",
           "Protection contre les abus : votre adresse IP est transformée en une empreinte, effacée après 2 à 3 jours.",
+          "Base de données : vos demandes, messages et fichiers sont gardés chez Neon, un service de la société américaine Databricks.",
           "Hébergement : Vercel enregistre des journaux techniques (adresse IP, navigateur) nécessaires à la sécurité et au bon fonctionnement du site.",
           "Notifications (seulement si vous les activez) : l'adresse technique donnée par votre navigateur est gardée pour vous prévenir d'un nouveau message. Elle est effacée quand vous les désactivez, ou avec votre conversation. La notification ne contient aucun message.",
           "Nombre de visites : le site compte ses arrivées, jour par jour. C'est un simple total : aucune page, aucun appareil et aucune personne n'y sont associés. Pour éviter les abus, votre adresse IP est transformée en une empreinte, effacée après quelques jours.",
@@ -80,7 +81,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
         h: "Transferts hors de l'Union européenne",
         p: [
           "Pour m'organiser et préparer mes réponses, je peux utiliser l'assistant Claude, de la société américaine Anthropic. Il lit alors votre demande et notre conversation, sans votre e-mail ni votre téléphone. Il n'envoie rien : je relis et décide moi-même.",
-          "Vercel et Stripe sont des sociétés américaines. Les transferts de données sont encadrés par le EU-U.S. Data Privacy Framework et/ou les clauses contractuelles types de la Commission européenne.",
+          "Vercel, Neon et Stripe sont des services de sociétés américaines. Les transferts de données sont encadrés par le EU-U.S. Data Privacy Framework et/ou les clauses contractuelles types de la Commission européenne.",
         ],
       },
       {
@@ -251,6 +252,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
           "Conversation and tracking: from your first request, your messages, the files you send (photos, videos, voice messages, documents) and your approvals are kept with your request, then with your order. The time you last read the conversation is kept and I can see it; I may choose to show you mine (\"seen\"). Only you and I can see them, along with anyone you give your personal link to. Files are kept as they are to preserve their quality: a photo may contain the date and place it was taken. A message sent by mistake can be withdrawn, along with its files. The automatic assistant gives pre-written answers: it sends nothing to an artificial intelligence. If you create an access, your email and a fingerprint of your password are stored, never the password itself. The access is erased 3 years after the last activity, or earlier on request.",
           "Withdrawal: your name, email, order number and the date of your statement are kept for 5 years as proof.",
           "Abuse protection: your IP address is turned into a fingerprint, erased after 2 to 3 days.",
+          "Database: your requests, messages and files are stored with Neon, a service of the US company Databricks.",
           "Hosting: Vercel keeps technical logs (IP address, browser) required for security and operation of the site.",
           "Notifications (only if you turn them on): the technical address given by your browser is kept to tell you about a new message. It is erased when you turn them off, or with your conversation. The notification contains no message.",
           "Number of visits: the site counts arrivals, day by day. It is a plain total: no page, device or person is linked to it. To prevent abuse, your IP address is turned into a fingerprint, erased after a few days.",
@@ -271,7 +273,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
         h: "Transfers outside the EU",
         p: [
           "To organise my work and prepare my replies, I may use the assistant Claude, by the US company Anthropic. It then reads your request and our conversation, without your email or phone number. It sends nothing: I review and decide myself.",
-          "Vercel and Stripe are US companies. Transfers are covered by the EU-U.S. Data Privacy Framework and/or the European Commission's standard contractual clauses.",
+          "Vercel, Neon and Stripe are services of US companies. Transfers are covered by the EU-U.S. Data Privacy Framework and/or the European Commission's standard contractual clauses.",
         ],
       },
       {

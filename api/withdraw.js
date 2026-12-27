@@ -4,11 +4,12 @@ import { Refus, body, ip, isKey, isMail, json, limit, line, route, sameOrigin } 
 import { clientMail, dateIn } from "../server/words.js";
 import { flush, mailReady, queue } from "../server/mails.js";
 import { ring } from "../server/push.js";
+import { needDoor } from "../server/site.js";
 
 /* Rétractation en ligne : déclaration datée, puis accusé de réception par e-mail. */
 export const POST = route("retractation", async (request) => {
   const c = config();
-  if (!c.leads) throw new Refus(503, "not_ready");
+  await needDoor();
   sameOrigin(request);
   const i = await body(request);
   const name = line(i.name, 80);

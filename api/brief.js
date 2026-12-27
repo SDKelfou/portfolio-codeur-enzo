@@ -10,13 +10,13 @@ import { siteLink } from "../server/link.js";
 import { flush, mailReady, queue } from "../server/mails.js";
 import { newCode } from "../server/orders.js";
 import { ring } from "../server/push.js";
-import { contentSet } from "../server/site.js";
+import { contentSet, needDoor } from "../server/site.js";
 import { clientMail } from "../server/words.js";
 
 /* Projet dessiné dans le configurateur : une demande ordinaire, avec ses réponses en plus. */
 export const POST = route("projet", async (request) => {
   const c = config();
-  if (!c.leads) throw new Refus(503, "not_ready");
+  await needDoor();
   sameOrigin(request);
   const i = await body(request, 60000);
   if (i.site) return json({ ok: true });

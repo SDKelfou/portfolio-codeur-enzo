@@ -5,12 +5,13 @@ import { Refus, body, ip, isKey, isMail, isPhone, json, limit, line, route, same
 import { flush, mailReady, queue } from "../server/mails.js";
 import { newCode } from "../server/orders.js";
 import { ring } from "../server/push.js";
+import { needDoor } from "../server/site.js";
 import { clientMail } from "../server/words.js";
 
 /* Demande de devis : enregistrée d'abord, envoyée par e-mail ensuite. */
 export const POST = route("demande", async (request) => {
   const c = config();
-  if (!c.leads) throw new Refus(503, "not_ready");
+  await needDoor();
   sameOrigin(request);
   const i = await body(request);
   /* champ caché aux humains : seuls les robots le remplissent */

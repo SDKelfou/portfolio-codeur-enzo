@@ -53,7 +53,13 @@ const fr: Record<LegalPageKey, LegalDoc> = {
       {
         h: "Données que je traite",
         p: [
-          "Demandes de contact et de devis : lorsque vous m'écrivez par e-mail, je reçois votre adresse e-mail, votre nom et le contenu de votre message. Base légale : mesures précontractuelles prises à votre demande. Durée de conservation : 3 ans après notre dernier échange, ou la durée légale de conservation des documents comptables si nous travaillons ensemble.",
+          "Demandes de contact et de devis : votre nom, votre e-mail ou téléphone, votre métier, vos besoins, votre délai, l'adresse de votre site actuel et votre message, reçus par le formulaire ou par e-mail. Base légale : mesures précontractuelles prises à votre demande. Durée de conservation : 3 ans après notre dernier échange, ou la durée légale de conservation des documents comptables si nous travaillons ensemble.",
+          "Projet dessiné en ligne : vos choix, vos textes, vos liens et les images ou PDF que vous ajoutez, pour préparer votre devis. Les images sont allégées et leur position GPS est retirée sur votre appareil avant l'envoi. Même durée de conservation, effacés avec votre demande. Votre cahier des charges et vos images, sans votre nom ni votre contact, peuvent être lus par un outil d'intelligence artificielle (Claude, d'Anthropic) qui m'aide à construire le site.",
+          "Dictée vocale : si vous touchez « Parler », votre navigateur transforme votre voix en texte, parfois avec les serveurs de son éditeur (Google ou Apple, par exemple). Ce site ne reçoit et ne garde que le texte, jamais le son. Dossier partagé : si vous donnez un lien Google Drive, SwissTransfer ou autre, je garde ce lien avec votre demande et je copie les fichiers utiles à votre site. Ces services appliquent leurs propres règles. Entreprise : si vous donnez votre SIRET, il sert à retrouver votre entreprise dans l'annuaire public et à écrire les mentions légales de votre site.",
+          "Conversation et suivi : dès votre demande, vos messages, les fichiers que vous envoyez (photos, vidéos, messages vocaux, documents) et vos validations sont gardés avec votre demande, puis avec votre commande. L'heure de votre dernière lecture est gardée et je la vois. Je peux choisir de vous montrer la mienne (« vu »). Seuls vous et moi pouvons les voir, ainsi que toute personne à qui vous donnez votre lien personnel. Les fichiers sont conservés tels quels, pour garder leur qualité : une photo peut contenir sa date et son lieu de prise de vue. Un message envoyé par erreur peut être retiré, et ses fichiers avec. L'assistant automatique donne des réponses écrites d'avance : il ne transmet rien à une intelligence artificielle. Si vous créez un accès, votre e-mail et une empreinte de votre mot de passe sont enregistrés, jamais le mot de passe lui-même. L'accès est effacé 3 ans après la dernière activité, ou avant sur demande.",
+          "Notifications (seulement si vous les activez) : l'adresse technique donnée par votre navigateur est gardée pour vous prévenir d'un nouveau message. Elle est effacée quand vous les désactivez, ou avec votre conversation. La notification ne contient aucun message.",
+          "Protection contre les abus : votre adresse IP est transformée en une empreinte, effacée après 2 à 3 jours.",
+          "Base de données : vos demandes, messages et fichiers sont gardés chez Neon, un service de la société américaine Databricks.",
           "Facturation : si nous travaillons ensemble, les informations nécessaires à la facture (nom, adresse, montant) sont transmises à Impérial Boutique, qui émet les factures pour le compte du Prestataire.",
           "Paiement en ligne : les paiements sont traités par Stripe. Je ne reçois ni ne stocke vos données bancaires. Voir stripe.com/fr/privacy.",
           "Hébergement : Vercel enregistre des journaux techniques (adresse IP, navigateur) nécessaires à la sécurité et au bon fonctionnement du site.",
@@ -65,7 +71,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
         id: "cookies",
         h: "Cookies et stockage local",
         p: [
-          "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur et de vos choix de cookies, dans le stockage local de votre navigateur.",
+          "Essentiels (toujours actifs, sans consentement requis) : mémorisation de votre langue, de votre thème clair/sombre, de votre couleur, de vos choix de cookies et, si vous commandez, du numéro de votre tentative pour éviter un double paiement, dans le stockage local de votre navigateur. Le brouillon de votre demande de devis, sans votre nom ni votre contact, est gardé jusqu'à la fermeture de l'onglet. Le projet dessiné en ligne et ses images restent 30 jours sur votre appareil, sans votre nom ni votre contact, pour que vous puissiez le reprendre. Si vous commandez, un cookie de connexion ouvre votre suivi sur cet appareil pendant 90 jours, ou jusqu'à ce que vous vous déconnectiez.",
           "Mesure de lecture (optionnelle) : active uniquement après votre accord, et arrêtée dès que vous le retirez. Votre choix est conservé 6 mois, puis vous sera redemandé.",
           "Vous pouvez modifier votre choix à tout moment via le lien « Gérer les cookies » en bas de chaque page.",
         ],
@@ -74,7 +80,7 @@ const fr: Record<LegalPageKey, LegalDoc> = {
         h: "Transferts hors de l'Union européenne",
         p: [
           "Pour m'organiser et préparer mes réponses, je peux utiliser l'assistant Claude, de la société américaine Anthropic. Il lit alors votre demande et notre conversation, sans votre e-mail ni votre téléphone. Il n'envoie rien : je relis et décide moi-même.",
-          "Vercel et Stripe sont des sociétés américaines. Les transferts de données sont encadrés par le EU-U.S. Data Privacy Framework et/ou les clauses contractuelles types de la Commission européenne.",
+          "Vercel, Neon et Stripe sont des services de sociétés américaines. Les transferts de données sont encadrés par le EU-U.S. Data Privacy Framework et/ou les clauses contractuelles types de la Commission européenne.",
         ],
       },
       {
@@ -193,7 +199,13 @@ const en: Record<LegalPageKey, LegalDoc> = {
       {
         h: "Data I process",
         p: [
-          "Contact and quote requests: when you email me, I receive your email address, your name and your message. Legal basis: pre-contractual steps taken at your request. Retention: 3 years after our last exchange, or the legal retention period for accounting records if we work together.",
+          "Contact and quote requests: your name, email or phone, trade, needs, deadline, current website address and message, received through the form or by email. Legal basis: pre-contractual steps taken at your request. Retention: 3 years after our last exchange, or the legal retention period for accounting records if we work together.",
+          "Project designed online: your choices, texts, links and the images or PDFs you add, to prepare your quote. Images are made lighter and their GPS position is removed on your device before sending. Same retention period, deleted with your request. Your specification and images, without your name or contact details, may be read by an artificial intelligence tool (Claude, by Anthropic) that helps me build the site.",
+          "Voice dictation: if you tap “Speak”, your browser turns your voice into text, sometimes using its publisher's servers (Google or Apple, for example). This site only receives and keeps the text, never the sound. Shared folder: if you give a Google Drive, SwissTransfer or other link, I keep that link with your request and copy the files your site needs. Those services apply their own rules. Business: if you give your company number, I use it to find your business in the public register and to write your site's legal notice.",
+          "Conversation and tracking: from your first request, your messages, the files you send (photos, videos, voice messages, documents) and your approvals are kept with your request, then with your order. The time you last read the conversation is kept and I can see it; I may choose to show you mine (\"seen\"). Only you and I can see them, along with anyone you give your personal link to. Files are kept as they are to preserve their quality: a photo may contain the date and place it was taken. A message sent by mistake can be withdrawn, along with its files. The automatic assistant gives pre-written answers: it sends nothing to an artificial intelligence. If you create an access, your email and a fingerprint of your password are stored, never the password itself. The access is erased 3 years after the last activity, or earlier on request.",
+          "Notifications (only if you turn them on): the technical address given by your browser is kept to tell you about a new message. It is erased when you turn them off, or with your conversation. The notification contains no message.",
+          "Abuse protection: your IP address is turned into a fingerprint, erased after 2 to 3 days.",
+          "Database: your requests, messages and files are stored with Neon, a service of the US company Databricks.",
           "Invoicing: if we work together, the details needed for the invoice (name, address, amount) are shared with Impérial Boutique, which issues invoices on the Provider's behalf.",
           "Online payments are processed by Stripe. I never receive or store your card details. See stripe.com/privacy.",
           "Hosting: Vercel keeps technical logs (IP address, browser) required for security and operation of the site.",
@@ -205,7 +217,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
         id: "cookies",
         h: "Cookies and local storage",
         p: [
-          "Essential (always on, no consent required): your language, light/dark theme, accent colour and cookie choices are remembered in your browser's local storage.",
+          "Essential (always on, no consent required): your language, light/dark theme, accent colour, cookie choices and, if you order, your attempt number to prevent double payment, are remembered in your browser's local storage. The draft of your quote request, without your name or contact details, is kept until you close the tab. The project designed online and its images stay on your device for 30 days, without your name or contact details, so that you can pick it up again. If you order, a sign-in cookie opens your project page on this device for 90 days, or until you sign out.",
           "Reading measurement (optional): active only after your consent, and stopped as soon as you withdraw it. Your choice is kept for 6 months, then asked again.",
           "You can change your choice at any time with the “Manage cookies” link at the bottom of every page.",
         ],
@@ -214,7 +226,7 @@ const en: Record<LegalPageKey, LegalDoc> = {
         h: "Transfers outside the EU",
         p: [
           "To organise my work and prepare my replies, I may use the assistant Claude, by the US company Anthropic. It then reads your request and our conversation, without your email or phone number. It sends nothing: I review and decide myself.",
-          "Vercel and Stripe are US companies. Transfers are covered by the EU-U.S. Data Privacy Framework and/or the European Commission's standard contractual clauses.",
+          "Vercel, Neon and Stripe are services of US companies. Transfers are covered by the EU-U.S. Data Privacy Framework and/or the European Commission's standard contractual clauses.",
         ],
       },
       {

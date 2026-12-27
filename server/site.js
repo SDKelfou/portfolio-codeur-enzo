@@ -1,15 +1,23 @@
 import { config } from "./config.js";
 import { close, sql, tx } from "./db.js";
+import { Refus } from "./http.js";
 import { change, setPrices } from "./live.js";
 
 /* Ce qu'Enzo règle depuis la gestion, sans toucher au code : paiements suspendus, date de retour. */
 export async function siteSet() {
-  if (!config().db) return { hold: false, away: null, goal: 0 };
+  if (!config().db) return { hold: false, away: null, goal: 0, open: false };
   const [r] = await sql("select value from settings where name = 'site'");
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
   const away = r?.value?.away;
   /* la date passée, l'absence s'efface toute seule */
-  return { hold: r?.value?.hold === true, away: typeof away === "string" && away > today ? away : null, goal: Number(r?.value?.goal) || 0 };
+  return { hold: r?.value?.hold === true, away: typeof away === "string" && away > today ? away : null, goal: Number(r?.value?.goal) || 0, open: r?.value?.open !== false };
+}
+
+/* Demandes, messages et fichiers : l'espace client est ouvert, et Enzo peut le fermer depuis la gestion. Vendre et payer attendent toujours les textes validés. */
+export const doorOpen = (set, c = config()) => Boolean(c.leads || (c.db && c.prod && set.open));
+export async function needDoor() {
+  const c = config();
+  if (!c.leads && !doorOpen(await siteSet(), c)) throw new Refus(503, "not_ready");
 }
 
 export async function saveSite(change) {

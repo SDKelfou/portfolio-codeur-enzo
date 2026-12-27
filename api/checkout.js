@@ -2,14 +2,14 @@ import { welcome } from "../server/client.js";
 import { LANGS, config, siteHost } from "../server/config.js";
 import { Refus, body, ip, isKey, json, limit, route, sameOrigin } from "../server/http.js";
 import { checkout } from "../server/orders.js";
-import { publicContent, siteSet } from "../server/site.js";
+import { doorOpen, publicContent, siteSet } from "../server/site.js";
 
 /* Ce que le site a le droit de proposer en ce moment. */
 export const GET = route("etat", async () => {
   const c = config();
-  const [{ hold, away }, content] = await Promise.all([siteSet(), publicContent()]);
-  const ready = c.pay && !hold;
-  return json({ ready, test: c.pay && !c.live, quotes: c.pay, leads: c.leads, away, content });
+  const [set, content] = await Promise.all([siteSet(), publicContent()]);
+  const ready = c.pay && !set.hold;
+  return json({ ready, test: c.pay && !c.live, quotes: c.pay, leads: doorOpen(set, c), away: set.away, content });
 });
 
 export const POST = route("commande", async (request) => {

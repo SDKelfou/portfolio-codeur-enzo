@@ -1,13 +1,13 @@
 import { canSee, roomFor, visitor } from "../server/client.js";
-import { config } from "../server/config.js";
 import { sql } from "../server/db.js";
 import { MAX_FILE, PART, fileFor, get, openPass, partOf, put, putPart, putThumb, startFile, thumbOf } from "../server/files.js";
 import { Refus, body, ip, isKey, json, limit, route, sameOrigin } from "../server/http.js";
 import { guard } from "../server/session.js";
+import { needDoor } from "../server/site.js";
 
 /* Un fichier à la fois, seulement s'il était annoncé dans le projet. */
 export const POST = route("fichier", async (request) => {
-  if (!config().leads) throw new Refus(503, "not_ready");
+  await needDoor();
   sameOrigin(request);
   /* conversation : annonce, puis morceaux, puis petite image. L'écran d'Enzo envoie pour Enzo, celui du client pour le client. */
   const u = new URL(request.url).searchParams;

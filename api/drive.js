@@ -1,13 +1,13 @@
-import { config } from "../server/config.js";
 import { DRIVE, clean, cleanUrl } from "../server/brief/catalog.js";
 import { sql } from "../server/db.js";
 import { openPass } from "../server/files.js";
 import { Refus, body, ip, json, limit, route, sameOrigin, text } from "../server/http.js";
 import { ring } from "../server/push.js";
+import { needDoor } from "../server/site.js";
 
 /* Le client donne le lien du dossier où il a réuni ses fichiers. Rien n'est lu ni téléchargé ici. */
 export const POST = route("dossier", async (request) => {
-  if (!config().leads) throw new Refus(503, "not_ready");
+  await needDoor();
   sameOrigin(request);
   const i = await body(request);
   if (i.site) return json({ ok: true });

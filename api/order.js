@@ -1,14 +1,14 @@
 import { answer, bell, forgot, openAsk, isMine, join, login, logout, peek, seen, space, visitor } from "../server/client.js";
-import { config } from "../server/config.js";
 import { sql } from "../server/db.js";
 import { Refus, body, ip, isKey, json, limit, route, sameOrigin } from "../server/http.js";
 import { flush, orderRef } from "../server/mails.js";
 import { refresh } from "../server/orders.js";
+import { needDoor } from "../server/site.js";
 import { clientLabel } from "../server/words.js";
 
 /* Avec un numéro : l'état d'un paiement, sans donnée personnelle. Sans numéro : l'espace du client. */
 export const GET = route("suivi", async (request) => {
-  if (!config().leads) throw new Refus(503, "not_ready");
+  await needDoor();
   const id = new URL(request.url).searchParams.get("id");
   const who = await visitor(request);
   if (id === null) return json(await space(who));
@@ -22,7 +22,7 @@ export const GET = route("suivi", async (request) => {
 });
 
 export const POST = route("espace", async (request) => {
-  if (!config().leads) throw new Refus(503, "not_ready");
+  await needDoor();
   sameOrigin(request);
   const i = await body(request);
   switch (i.do) {

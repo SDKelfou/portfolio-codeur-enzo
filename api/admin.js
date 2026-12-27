@@ -12,7 +12,7 @@ import { addTodo, answer, claudeKey, claudeOff, claudeSet, isClaude, talk as cla
 import { createQuote, newCode, refreshAll, paidByHand } from "../server/orders.js";
 import { HOURS, cookie, guard, mark, ready, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
-import { contentSet, saveContent, saveSite, siteSet } from "../server/site.js";
+import { contentSet, doorOpen, saveContent, saveSite, siteSet } from "../server/site.js";
 import { statsOf } from "../server/stats.js";
 import { STAGES } from "../server/track.js";
 import { clientMail, dateIn, eur, restTitle } from "../server/words.js";
@@ -109,7 +109,7 @@ async function panel() {
     claude,
     cash: cash.map((x) => ({ month: x.month, total: x.total / 100 })),
     month: { total: sums[0].total / 100, n: sums[0].n },
-    setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: c.allowed, pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, mail: mailReady(), cron: Boolean(c.cron) },
+    setup: { stripe: c.live ? "live" : c.test ? "test" : "none", webhook: c.allowed, pay: c.pay, prod: c.prod, opened: c.opened, legal: TERMS_VALIDATED, door: doorOpen(site, c), mail: mailReady(), cron: Boolean(c.cron) },
   };
 }
 
@@ -192,6 +192,7 @@ async function perform(i) {
     case "site": {
       const set = {};
       if (typeof i.hold === "boolean") set.hold = i.hold;
+      if (typeof i.open === "boolean") set.open = i.open;
       if (i.away !== undefined) {
         const away = i.away || null;
         if (away && (!/^\d{4}-\d{2}-\d{2}$/.test(away) || Number.isNaN(Date.parse(away)))) throw new Refus(400, "invalid");
@@ -204,7 +205,7 @@ async function perform(i) {
       }
       if (!Object.keys(set).length) throw new Refus(400, "invalid");
       await saveSite(set);
-      await note(set.goal !== undefined ? "Objectif du mois changé" : set.hold === undefined ? (set.away ? `Absence jusqu'au ${set.away}` : "Fin de l'absence") : set.hold ? "Nouvelles commandes suspendues" : "Nouvelles commandes ouvertes");
+      await note(set.open !== undefined ? (set.open ? "Espace client ouvert" : "Espace client fermé") : set.goal !== undefined ? "Objectif du mois changé" : set.hold === undefined ? (set.away ? `Absence jusqu'au ${set.away}` : "Fin de l'absence") : set.hold ? "Nouvelles commandes suspendues" : "Nouvelles commandes ouvertes");
       return json({ ok: true });
     }
     case "lead.new": {
