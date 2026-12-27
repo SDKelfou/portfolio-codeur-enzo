@@ -74,7 +74,7 @@ function Sheet({ i }: { i: number }) {
         </div>
       </section>
       <section className="tone-base sec sec-first" aria-labelledby="prix-heading">
-        <div className="wrap">
+        <div className="wrap trade-cost">
           <h2 id="prix-heading" className="sub-title">
             {x.priceT}
           </h2>

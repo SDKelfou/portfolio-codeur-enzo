@@ -2646,3 +2646,70 @@ main:has(.outro:last-child) + .site-footer {
 body:has(.site-note) main { --nav-h: 6.45rem; }
 @media (max-width: 767px) { body:has(.site-note) main { --nav-h: 5.95rem; } }
 .site-note span { display: block; padding-block: 0.45rem; text-align: center; text-wrap: balance; }
+
+/* Grand écran : la place sert à montrer plus, le téléphone ne change pas */
+@media (max-width: 1023px) {
+  .on-desk {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cards-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .steps li {
+    grid-template-columns: 3.5rem 1fr;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .step-n {
+    font-size: 2.6rem;
+  }
+
+  .steps p {
+    max-width: 38ch;
+    margin-top: 0.3rem;
+  }
+
+  .outro > .wrap {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 2rem 6vw;
+    align-items: center;
+  }
+
+  .outro .outro-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    margin-top: 0;
+  }
+
+  .outro-go .btn {
+    min-width: 17rem;
+    min-height: 3.6rem;
+  }
+
+  .trade-cost {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 0 6vw;
+  }
+
+  .trade-cost > :is(p, .btn) {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .trade-cost > .trade-price {
+    grid-row: 1;
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+
+  .trade-cost > .steps-in {
+    grid-column: 1 / -1;
+  }
+}

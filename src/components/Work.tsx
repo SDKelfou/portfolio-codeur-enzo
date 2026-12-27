@@ -5,6 +5,8 @@ import ProjectCard from "./ProjectCard";
 import TLink from "./TLink";
 
 const LIST = bySlug(["leos-export", "longjour"]);
+/* sur ordinateur seulement : la place y est, le téléphone garde deux projets */
+const MORE = bySlug(["nadir", "montre-rose", "bullo", "escalade", "boucherie-ferrand", "atelier-lune"]);
 
 export default function Work() {
   const { t } = useI18n();
@@ -17,6 +19,11 @@ export default function Work() {
         <ul className="cards cards-2">
           {LIST.map((p) => (
             <ProjectCard key={p.slug} p={p} big />
+          ))}
+        </ul>
+        <ul className="cards cards-3 on-desk">
+          {MORE.map((p) => (
+            <ProjectCard key={p.slug} p={p} />
           ))}
         </ul>
         <TLink href="/projets" className="btn btn-line cards-all">
