@@ -27,7 +27,7 @@ export const POST = route("visite", async (request) => {
     return json({ ok: true });
   }
   sameOrigin(request);
-  const x = request.headers.get("content-length") === "0" || !request.body ? {} : await body(request, 12000);
+  const x = await body(request, 12000, true);
   if (x.id !== undefined) {
     await limit(ip(request), "lecture", 200, 10);
     await keepView(x, c.prod, placeOf(request));

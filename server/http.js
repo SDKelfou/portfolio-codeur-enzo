@@ -34,8 +34,9 @@ export function sameOrigin(request) {
   if (!host || host !== request.headers.get("host")) throw new Refus(403, "origin");
 }
 
-export async function body(request, max = 12000) {
+export async function body(request, max = 12000, blank = false) {
   const raw = await request.text();
+  if (blank && !raw) return {};
   if (raw.length > max) throw new Refus(413, "too_big");
   try {
     const v = JSON.parse(raw);
