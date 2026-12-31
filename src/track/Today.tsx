@@ -4,6 +4,9 @@ import { ArrowRight, Check, ChevronDown } from "@getpapillon/papicons";
 import ThemeSwitch from "../components/ThemeSwitch";
 import { OWNER_NAME } from "../lib/site";
 import { Count, Tank } from "./Charts";
+import Cheer from "./Cheer";
+import type { Visits } from "./Cheer";
+import type { Numbers } from "./Stats";
 import { euro } from "../lib/pay";
 
 type Act = (x: Record<string, unknown>) => Promise<boolean>;
@@ -71,16 +74,17 @@ export function Steps({ asks, clients, online }: { asks: number; clients: number
 }
 
 /* L'accueil de la gestion : où en est le mois, et le prochain palier. Seulement de vrais chiffres. */
-export default function Today({ jobs, day, next, go, badge, total, trial, goal, asks, clients, online, visits, act, busy, widgets }: { widgets: ReactNode; jobs: number; day: ReactNode; next?: { name: string; title: string; n: number; total: number }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: { week: { day: string; n: number }[]; month: number }; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
+export default function Today({ jobs, day, next, go, badge, total, trial, goal, asks, clients, online, visits, stats, act, busy, widgets }: { widgets: ReactNode; jobs: number; day: ReactNode; next?: { name: string; title: string; n: number; total: number }; go: () => void; badge: boolean; total: number; trial: boolean; goal: number; asks: number; clients: number; online: number; visits: Visits; stats: () => Promise<Numbers>; act: (x: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
   /* le nombre de choses à faire, sur l'icône de l'application quand l'appareil le permet */
   useEffect(() => {
     if (!badge) return;
     const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
     (jobs ? nav.setAppBadge?.(jobs) : nav.clearAppBadge?.())?.catch(() => {});
   }, [badge, jobs]);
-  const [bar, setBar] = useState(6);
+  const [bar, setBar] = useState(-1);
   const top = Math.max(1, ...visits.week.map((v) => v.n));
-  const seen = visits.week[bar] ?? { day: "", n: 0 };
+  const seen = visits.week[bar];
+  const n = seen ? seen.n : visits.week.reduce((a, v) => a + v.n, 0);
   const name = (d: string, weekday: "long" | "narrow") => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday }) : "");
   const hour = new Date().getHours();
   return (
@@ -107,19 +111,18 @@ export default function Today({ jobs, day, next, go, badge, total, trial, goal, 
       <Goal total={total} trial={trial} goal={goal} act={act} busy={busy} />
       <div className="hq-visits">
         <p aria-live="polite">
-          {seen.n} visite{seen.n > 1 ? "s" : ""} {bar === 6 ? "aujourd'hui" : name(seen.day, "long")}
+          <b className="hq-sum tnum">{n}</b> visite{n > 1 ? "s" : ""} {!seen ? "en 7 jours" : bar === 6 ? "aujourd'hui" : name(seen.day, "long")}
         </p>
         <div className="hq-bars" role="group" aria-label="Visites des sept derniers jours">
           {visits.week.map((v, i) => (
-            <button key={v.day} type="button" aria-pressed={i === bar} aria-label={`${name(v.day, "long")} : ${v.n}`} onClick={() => setBar(i)} onPointerEnter={(e) => e.pointerType === "mouse" && setBar(i)}>
+            <button key={v.day} type="button" aria-pressed={i === bar} aria-label={`${name(v.day, "long")} : ${v.n}`} onClick={() => setBar(i === bar ? -1 : i)} onPointerEnter={(e) => e.pointerType === "mouse" && setBar(i)}>
               <i style={{ height: `${(v.n / top) * 100}%` }} />
               <span aria-hidden="true">{name(v.day, "narrow")}</span>
             </button>
           ))}
         </div>
-        <p>
-          {visits.month} depuis le début du mois{trial && ", sur le site d'essai"}
-        </p>
+        {trial && <p>Sur le site d'essai.</p>}
+        <Cheer visits={visits} stats={stats} />
       </div>
       </div>
       <Steps asks={asks} clients={clients} online={online} />

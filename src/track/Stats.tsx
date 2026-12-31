@@ -263,8 +263,8 @@ export default function Stats({ demo, say }: { demo?: (days: number) => Promise<
   const keys: { name: string; n: number | null; show?: (n: number) => string; list?: number[] }[] = s
     ? [
         { name: s.asks > 1 ? "demandes" : "demande", n: s.asks },
-        { name: s.clients > 1 ? "clients" : "client", n: s.clients },
-        { name: "gagnés", n: s.money, show: euro },
+        ...(s.clients ? [{ name: s.clients > 1 ? "clients" : "client", n: s.clients }] : []),
+        ...(s.money ? [{ name: "gagnés", n: s.money, show: euro }] : []),
         { name: "visites pour une demande", n: s.asks ? Math.round(s.total / s.asks) : null },
         { name: "passés sur le site", n: has ? s.secs : null, show: time, list: group((d) => d.secs, (d) => d.trips) },
         { name: "des pages lues en entier", n: has ? s.read : null, show: pc, list: group((d) => d.read, (d) => d.views) },

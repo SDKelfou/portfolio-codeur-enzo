@@ -13,7 +13,7 @@ import { createQuote, newCode, refreshAll, paidByHand } from "../server/orders.j
 import { HOURS, cookie, guard, mark, ready, token } from "../server/session.js";
 import { TERMS_VALIDATED } from "../server/terms.js";
 import { contentSet, doorOpen, saveContent, saveSite, siteSet } from "../server/site.js";
-import { statsOf } from "../server/stats.js";
+import { ARRIVALS, statsOf } from "../server/stats.js";
 import { STAGES, WANTS, wantOf } from "../server/track.js";
 import { clientMail, dateIn, eur, restTitle } from "../server/words.js";
 
@@ -68,7 +68,7 @@ async function panel() {
   const c = config();
   await refreshAll();
   await flush();
-  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits, cash, content, todos, claude, people] = await Promise.all([
+  const [orders, quotes, leads, withdrawals, late, journal, sessions, sums, files, steps, site, used, visits, cash, content, todos, claude, people, [ever], [best]] = await Promise.all([
     sql("select * from orders where status <> 'expired' and not (status = 'pending' and created_at < now() - interval '1 day') order by created_at desc limit 200"),
     sql(`select q.*, to_char(q.valid_until, 'YYYY-MM-DD') as until, q.valid_until < (now() at time zone 'Europe/Paris')::date as late,
          exists (select 1 from orders o where o.quote_id = q.id and o.status in ('paid','refunded')) as paid
@@ -84,13 +84,15 @@ async function panel() {
     siteSet(),
     usedSpace(),
     sql(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(v.n, 0)::int as n from generate_series(date_trunc('month', now() at time zone 'Europe/Paris') - interval '6 days', now() at time zone 'Europe/Paris', interval '1 day') d
-         left join visits v on v.day = d::date and v.live = $1 order by d`, [c.prod]),
+         left join ${ARRIVALS} v on v.day = d::date and v.live = $1 order by d`, [c.prod]),
     sql(`select to_char(m, 'YYYY-MM') as month, coalesce(sum(o.amount - o.refunded), 0)::int as total from generate_series(date_trunc('month', now() at time zone 'Europe/Paris') - interval '11 months', now() at time zone 'Europe/Paris', interval '1 month') m
          left join orders o on o.status in ('paid','refunded') and o.live = $1 and date_trunc('month', o.paid_at at time zone 'Europe/Paris') = m group by m order by m`, [c.live]),
     contentSet(),
     todoList(),
     claudeSet(),
     accounts(),
+    sql(`select coalesce(sum(n), 0)::int as total, to_char(min(day), 'YYYY-MM-DD') as since from ${ARRIVALS} v where live = $1`, [c.prod]),
+    sql(`select to_char(day, 'YYYY-MM-DD') as day, n from ${ARRIVALS} v where live = $1 order by n desc, day desc limit 1`, [c.prod]),
   ]);
   const all = withFiles(steps, await filesOf(steps)).reverse();
   const faces = Object.fromEntries(people.map((c) => [c.id, faceUrl(c.id, c.face)]));
@@ -105,7 +107,7 @@ async function panel() {
     space: { used, max: MAX_ALL },
     journal,
     sessions: sessions[0].n,
-    visits: { week: visits.slice(-7), month: visits.slice(6).reduce((n, v) => n + v.n, 0) },
+    visits: { week: visits.slice(-7), month: visits.slice(6).reduce((n, v) => n + v.n, 0), total: ever.total, since: ever.since, best: best ?? null },
     content,
     todos,
     claude,

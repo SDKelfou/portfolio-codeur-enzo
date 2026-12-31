@@ -138,7 +138,7 @@ async function use(name, a, { panel, stats, note }) {
         propositions_en_attente: p.todos.filter((t) => t.act && !t.done).map(idea),
         derniers_messages: plan.running.map((x) => ({ client: x.id, messages: said(x.steps, 3) })).filter((x) => x.messages.length),
         argent: { recu_ce_mois: p.month.total, objectif: p.site.goal || null, devis_en_cours: p.quotes.filter((q) => q.state === "open").map((q) => ({ titre: q.title, montant: q.amount, jusqu_au: q.until })), devis_expires: p.quotes.filter((q) => q.state === "late").length, retractations_a_traiter: p.withdrawals.filter((w) => !w.done_at).length },
-        visites: { aujourd_hui: p.visits.week.at(-1)?.n ?? 0, ce_mois: p.visits.month },
+        visites: { aujourd_hui: p.visits.week.at(-1)?.n ?? 0, hier: p.visits.week.at(-2)?.n ?? 0, sept_jours: p.visits.week.reduce((n, v) => n + v.n, 0), ce_mois: p.visits.month, depuis_le_debut: p.visits.total, compte_depuis: p.visits.since, meilleur_jour: p.visits.best },
         prix_du_site: Object.fromEntries(["essentiel", "direction_artistique", "boutique", "application", "hebergement_par_mois"].map((k, i) => [k, pricesNow()[i]])),
         annonce: p.content?.note?.text ?? null,
         absent_jusqu_au: p.site.away,

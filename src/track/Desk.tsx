@@ -36,7 +36,7 @@ const when = (s: string) => {
 };
 
 /* L'accueil sur ordinateur : tout le travail sur un écran. Le téléphone garde le sien. */
-export default function Desk({ next, start, widgets, aside, foot, numbers, people, open, cash, quotes, tab, add, quote }: { next?: { name: string; title: string }; start: () => void; widgets: ReactNode; aside: ReactNode; foot: ReactNode; numbers: () => Promise<Numbers>; people: Line[]; open: (id: string) => void; cash: { month: string; total: number }[]; quotes: { id: string; client: string; title: string; amount: number; until: string }[]; tab: (n: number) => void; add: () => void; quote: () => void }) {
+export default function Desk({ cheer, next, start, widgets, aside, foot, numbers, people, open, cash, quotes, tab, add, quote }: { cheer: ReactNode; next?: { name: string; title: string }; start: () => void; widgets: ReactNode; aside: ReactNode; foot: ReactNode; numbers: () => Promise<Numbers>; people: Line[]; open: (id: string) => void; cash: { month: string; total: number }[]; quotes: { id: string; client: string; title: string; amount: number; until: string }[]; tab: (n: number) => void; add: () => void; quote: () => void }) {
   const [s, setS] = useState<Numbers | null>(null);
   const [bad, setBad] = useState(false);
   const [on, setOn] = useState(-1);
@@ -106,6 +106,7 @@ export default function Desk({ next, start, widgets, aside, foot, numbers, peopl
                 ))}
                 <span>Aujourd'hui</span>
               </p>
+              {cheer}
             </>
           ) : (
             none

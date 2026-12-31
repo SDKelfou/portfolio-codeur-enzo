@@ -2,6 +2,7 @@ import { sql } from "./db.js";
 import { Refus, isKey } from "./http.js";
 
 /* Lectures du site : seulement des mots connus et des nombres, jamais un nom, une adresse IP ou un texte écrit. */
+export const ARRIVALS = `(select day, live, max(n)::int as n from (select day, live, n from visits union all select (at at time zone 'Europe/Paris')::date, live, count(distinct sid) from views group by 1, 2) x group by day, live)`;
 const MORE = { no: 500, again: 1, gap: 999, taps: 999, rage: 99, dead: 99, back: 1, turns: 99, zoom: 1, err: 99, load: 60000, lag: 10000, shift: 10000 };
 const KEY = /^[a-z0-9.-]{1,40}$/;
 const count = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
@@ -201,12 +202,12 @@ function daily(visits, rows) {
 
 export async function statsOf(span, live, paying) {
   /* « tout » : depuis la toute première visite comptée */
-  const [first] = await sql("select greatest(7, (now() at time zone 'Europe/Paris')::date - min(day) + 1)::int as n from visits where live = $1", [live]);
+  const [first] = await sql("select greatest(7, (now() at time zone 'Europe/Paris')::date - min(day) + 1)::int as n from " + ARRIVALS + " v where live = $1", [live]);
   const days = span || first.n || 7;
   const since = `date_trunc('day', now() at time zone 'Europe/Paris') - ($1::int - 1) * interval '1 day'`;
   const [visits, old, rows, [money], [asks], [now], robots, [was]] = await Promise.all([
-    sql(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(v.n, 0)::int as n from generate_series(${since}, now() at time zone 'Europe/Paris', interval '1 day') d left join visits v on v.day = d::date and v.live = $2 order by d`, [days, live]),
-    sql(`select coalesce(v.n, 0)::int as n from generate_series(${since} - $1::int * interval '1 day', ${since} - interval '1 day', interval '1 day') d left join visits v on v.day = d::date and v.live = $2 order by d`, [days, live]),
+    sql(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(v.n, 0)::int as n from generate_series(${since}, now() at time zone 'Europe/Paris', interval '1 day') d left join ${ARRIVALS} v on v.day = d::date and v.live = $2 order by d`, [days, live]),
+    sql(`select coalesce(v.n, 0)::int as n from generate_series(${since} - $1::int * interval '1 day', ${since} - interval '1 day', interval '1 day') d left join ${ARRIVALS} v on v.day = d::date and v.live = $2 order by d`, [days, live]),
     sql(`select sid, at, page, lang, device, source, secs, depth, parts, acts, more, hot, eyed, place, stop, ms, trace from views where live = $2 and at >= (${since}) at time zone 'Europe/Paris' order by at desc limit 50000`, [days, live]),
     sql(`select count(*) filter (where stage is not null)::int as n, coalesce(sum(amount - refunded), 0)::int as total from orders where status in ('paid','refunded') and live = $2 and paid_at >= (${since}) at time zone 'Europe/Paris'`, [days, paying]),
     sql(`select count(*)::int as n from leads where created_at >= (${since}) at time zone 'Europe/Paris'`, [days]),

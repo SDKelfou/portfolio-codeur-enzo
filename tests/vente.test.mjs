@@ -991,9 +991,20 @@ test("visites : comptées par jour, sans robots ni gestion, rien de personnel", 
   await come({ "user-agent": "Googlebot/2.1" });
   await come({ cookie: admin });
   assert.equal((await come({ origin: "https://ailleurs.example" })).status, 403);
+  const empty = await api.visit.POST(new Request(`https://${H}/api/visit`, { method: "POST", duplex: "half", headers: { ...Object.fromEntries(req("/api/visit", {}).headers), "user-agent": "Mozilla/5.0 (Android)" }, body: new ReadableStream({ start: (c) => c.close() }) }));
+  assert.equal(empty.status, 200, "une arrivée part sans contenu");
   const now = await seen();
-  assert.equal(now.week[6].n, was.week[6].n + 2);
-  assert.equal(now.month, was.month + 2);
+  assert.equal(now.week[6].n, was.week[6].n + 3);
+  assert.equal(now.month, was.month + 3);
+  assert.equal(now.total, was.total + 3);
+  assert.ok(now.best.n >= now.week[6].n);
+  const old = "2020-02-03";
+  const { sql } = await import("../server/db.js");
+  const live = (await sql("select live from visits limit 1"))[0].live;
+  for (let i = 0; i < 4; i++) await sql("insert into views (id, sid, live, at, page, lang, device) values ($1, $2, $3, $4, '/', 'fr', 'telephone')", [uid(), uid(), live, `${old} 12:00+00`]);
+  const back = await seen();
+  assert.deepEqual([back.total, back.since], [now.total + 4, old], "un jour non compté reprend les visites acceptées");
+  await sql("delete from views where at < '2021-01-01'");
 });
 
 test("lectures : avec accord seulement, bornées, sans rien de personnel", async () => {

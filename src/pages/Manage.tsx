@@ -17,6 +17,8 @@ import { Columns, Count, Donut } from "../track/Charts";
 import Widgets from "../track/Widgets";
 import Stats, { time } from "../track/Stats";
 import type { Numbers } from "../track/Stats";
+import Cheer from "../track/Cheer";
+import type { Visits } from "../track/Cheer";
 import Prospect from "../track/Prospect";
 import Rescue from "../track/Rescue";
 import Desk from "../track/Desk";
@@ -49,7 +51,7 @@ interface Data {
   sessions: number;
   month: { total: number; n: number };
   cash: { month: string; total: number }[];
-  visits: { week: { day: string; n: number }[]; month: number };
+  visits: Visits;
   space: { used: number; max: number };
   setup: { stripe: string; webhook: boolean; pay: boolean; prod: boolean; opened: boolean; legal: boolean; door: boolean; mail: boolean; cron: boolean };
 }
@@ -226,7 +228,7 @@ export default function Manage() {
     const mine = await ownTry();
     const { demoOrders, demoQuotes, demoPast, demoCash, demoTodos } = await import("../track/panelDemo");
     setData({ orders: demoOrders(), quotes: [...demoQuotes(), ...demoPast()], site: { hold: false, away: null, goal: 2000 }, content: null, todos: demoTodos(), claude: null,
-  visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86 }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, cash: demoCash, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, door: true, mail: false, cron: false } });
+  visits: { week: [4, 7, 3, 9, 12, 8, 15].map((n, i) => ({ day: new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString("sv-SE"), n })), month: 86, total: 212, since: new Date(Date.now() - 60 * 864e5).toLocaleDateString("sv-SE"), best: { day: new Date().toLocaleDateString("sv-SE"), n: 15 } }, withdrawals: [], leads: [...(mine ? [mine] : []), ...demoLeads()], mails: { n: 0, dead: 0, error: null }, journal: [], sessions: 0, month: { total: 780, n: 3 }, cash: demoCash, space: { used: 0, max: 0 }, setup: { stripe: "none", webhook: false, pay: false, prod: false, opened: false, legal: false, door: true, mail: false, cron: false } });
     setShow("all");
     setState("demo");
   };
@@ -529,7 +531,8 @@ export default function Manage() {
   const open_ = data.leads.filter((l) => !["won", "lost"].includes(l.status)).length;
   const widgets = [
     { k: "mois", name: "gagnés ce mois", n: Math.round(data.month.total), show: euro, list: data.cash.map((x) => x.total), to: () => go(2) },
-    { k: "visites", name: "visites aujourd'hui", n: data.visits.week.at(-1)?.n ?? 0, list: data.visits.week.map((v) => v.n), to: () => go(3) },
+    { k: "visites", name: "visites en 7 jours", n: data.visits.week.reduce((a, v) => a + v.n, 0), list: data.visits.week.map((v) => v.n), to: () => go(3) },
+    { k: "visites-jour", name: "visites aujourd'hui", n: data.visits.week.at(-1)?.n ?? 0, to: () => go(3) },
     { k: "visites-mois", name: "visites ce mois", n: data.visits.month, to: () => go(3) },
     { k: "demandes", name: "demandes ouvertes", n: open_, list: asked, to: () => (setSort(1), go(1)) },
     { k: "clients", name: "clients en cours", n: clients.filter((o) => !ended(o)).length, to: () => (setSort(0), go(1)) },
@@ -623,9 +626,10 @@ export default function Manage() {
         stats: x,
       })} />
       <div className="gx-in" key={tab}>
-        {tab === 0 && !wide && <Today jobs={jobs} next={next} day={dayList} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} act={act} busy={busy} widgets={figures} />}
+        {tab === 0 && !wide && <Today jobs={jobs} next={next} day={dayList} go={() => next && visit(next.id, next.talk ? 0 : 2)} badge={!demo} total={data.month.total} trial={!s.prod} goal={data.site.goal} asks={data.leads.length} clients={clients.length} online={clients.filter((o) => o.stage === "online").length} visits={data.visits} stats={demo ? pretendLately : lately} act={act} busy={busy} widgets={figures} />}
         {tab === 0 && wide && (
           <Desk
+            cheer={<Cheer visits={data.visits} stats={demo ? pretendLately : lately} />}
             next={next}
             start={() => next && visit(next.id, next.talk ? 0 : 2)}
             widgets={figures}
